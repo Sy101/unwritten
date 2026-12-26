@@ -45,7 +45,9 @@ public partial class SelfTest
         var prayers = Master.Prayers;
         var talk = new List<string>();
         WakeAll();
-        var one = Map.mapPawns.FreeColonistsSpawned.First(pawn => !pawn.Downed && !pawn.InMentalState);
+        // Some religions let only men or only women have a role.
+        var leading = ModsConfig.IdeologyActive ? Faction.OfPlayer.ideos.PrimaryIdeo.RolesListForReading.Where(role => role.def == PreceptDefOf.IdeoRole_Moralist || role.def == PreceptDefOf.IdeoRole_Leader).ToList() : [];
+        var one = Map.mapPawns.FreeColonistsSpawned.Where(pawn => !pawn.Downed && !pawn.InMentalState).OrderByDescending(pawn => leading.All(role => role.RequirementsMet(pawn))).First();
         if (ModsConfig.IdeologyActive && one.Ideo != Faction.OfPlayer.ideos.PrimaryIdeo) one.ideo.SetIdeo(Faction.OfPlayer.ideos.PrimaryIdeo);
         void Fake(string answer) { if (!live) Say(Answer("[]", ",\"answer\":" + answer)); }
 
