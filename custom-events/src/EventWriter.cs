@@ -17,7 +17,6 @@ public sealed class EventWriter
 
     private readonly StringBuilder message = new();
     private readonly CancellationTokenSource cancel = new();
-    private readonly Service service = Settings.Current.Service;
     private readonly string rules = EventProtocol.WriterRules.Replace("[TYPES]", EventReference.TypeList);
     private readonly Draft draft;
     private readonly string title;
@@ -26,6 +25,7 @@ public sealed class EventWriter
     private Task<Built> building;
     private RehearsalRun rehearsal;
     private int lookups, fixes, failures;
+    private (Service service, string program, string address, string key, (string model, string effort, TimeSpan timeout) how) used;
     private bool counted, clicked;
     private Action next;
     private int waitUntil;
@@ -43,8 +43,6 @@ public sealed class EventWriter
         }
     }
     public bool AwaitsClick { get; private set; }
-    public bool Counted => counted;
-    public bool Outdated => service != Settings.Current.Service;
     public string Status => AwaitsClick ? "waiting for you to send a request" : next != null ? "waiting: " + waitWhy : rehearsal != null ? "in rehearsal" : fixes > 0 ? "being corrected" : "being written";
 
     public EventWriter(Draft draft, Map map)
@@ -83,6 +81,10 @@ public sealed class EventWriter
         (next, waitWhy, waitUntil) = (then, why, Find.TickManager.TicksGame + 6 * GenDate.TicksPerHour);
         Log.Message($"[Unwritten] The custom event \"{title}\" waits: {why}");
     }
+
+    // The player may correct these or choose another service at any time. Every request has the whole talk in it, so any service can go on.
+    private (Service, string, string, string, (string, string, TimeSpan)) Chosen =>
+        (Settings.Current.Service, Settings.Current.ProgramPath, Settings.Current.Address, Settings.Current.Key, fixes > 0 ? CustomEventsSettings.Current.Repairing : CustomEventsSettings.Current.Writing);
 
     public void Click() => clicked = true;
 
@@ -123,9 +125,9 @@ public sealed class EventWriter
             var reply = asking.Result;
             asked.Problem = reply.Error;
             asking = null;
-            Settings.Current.Answered(service, reply);
+            Settings.Current.Answered(used.service, reply);
             if (reply.Answer != null) { failures = 0; Handle(reply.Answer); }
-            else if (!reply.Unsent && ++failures > 2) Problem = reply.Error;
+            else if (!reply.Unsent && used == Chosen && ++failures > 2) Problem = reply.Error;
             else Wait(reply.Error, Send);
         }
         else if (building is { IsCompleted: true })
@@ -156,8 +158,7 @@ public sealed class EventWriter
     private void Send()
     {
         AwaitsClick = false;
-        // Asked again each time, because writing goes on for days and the player may correct them meanwhile.
-        if (Settings.Current.Missing is { } missing) { Wait(missing.TrimEnd('.'), Send); return; }
+        if (Settings.Current.Missing is { } missing) { clicked = false; Wait(missing.TrimEnd('.'), Send); return; }
         // The other half is for planning the days, which can't wait.
         bool room = Settings.Current.CallsUsed * 2 < Settings.Current.callLimit;
         if (room && !clicked && Settings.Current.AskFirst) { AwaitsClick = true; return; }
@@ -166,8 +167,9 @@ public sealed class EventWriter
         if (!counted) draft.tries++; // Not before, because waiting may go on over many saves and loads.
         counted = true;
         string text = message.ToString();
-        string program = Settings.Current.ProgramPath, address = Settings.Current.Address, key = Settings.Current.Key;
-        var (model, effort, timeout) = fixes > 0 ? CustomEventsSettings.Current.Repairing : CustomEventsSettings.Current.Writing;
+        if (used != Chosen) failures = 0;
+        used = Chosen;
+        var (service, program, address, key, (model, effort, timeout)) = used;
         var sent = asked = ProblemReport.Sent(fixes > 0 ? "Correcting a custom event" : "Writing a custom event", service, program, model, effort, text);
         asking = sent.Reply = Task.Run(() => service.Program != null
             ? Programs.Ask(service, program, model, effort, rules, EventProtocol.WriterSchema, text, timeout, cancel.Token, sent.Hear)

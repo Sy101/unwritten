@@ -223,7 +223,7 @@ Recipes only combine what we built. As a last resort the AI may also invent an e
 - Approved code is stored in the player's config folder and the save only holds its fingerprint. So a save from someone else can't bring code, and on another computer the event is dropped.
 - The event keeps nothing but texts in `Memory`, so its class never gets into a save.
 - When it happens, the game is saved first ("Before a custom event"), a loop that never ends is stopped, and an error ends the event.
-- They use the service the player chose. The models for writing and for fixing them can be set on their own.
+- They use the service the player chose. After a change the next request goes to the new one, and nothing is written again. The models for writing and for fixing them can be set on their own.
 - They may only use half of the request limit, the rest is for planning. After each one, made or given up, the next idea waits a week.
 - Nobody plays in the hidden copy, so what depends on the player (rescuing, capturing) is not rehearsed, only the answers to letters are.
 - In the hidden copy no storyteller sends anything, and the man in black stays away too. What comes by itself would count as the event's own: his gear made a good event "too generous".

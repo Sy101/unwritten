@@ -4,7 +4,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Text;
 using System.Text.Json.Nodes;
+using System.Threading.Tasks;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -105,22 +108,28 @@ public static class CustomTest
         foreach (int _ in Frames(5)) yield return 0;
         Check(!Workshop.AwaitsClick, "and goes on after it: " + Workshop.Status);
         while (!Workshop.Status.StartsWith("waiting:")) yield return 0;
-        Set.service = "mistral";
-        Set.Key = "x";
-        foreach (int _ in Frames(5)) yield return 0;
-        Check(Workshop.AwaitsClick && Workshop.Drafts[0].tries == 0, "with another service, one that waits to try again starts anew instead of asking the old one: " + Workshop.Status);
-        Set.Key = "";
-        Set.service = now;
+        var clock = Stopwatch.StartNew();
+        using (var web = new HttpListener())
+        {
+            var (got, model) = (new List<string>(), Set.model);
+            UseLocal(web, got, () => new JsonObject { ["look_up"] = new JsonArray("ThingDef: gold"), ["code"] = "" });
+            Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + 6 * GenDate.TicksPerHour);
+            foreach (int _ in Frames(5)) yield return 0;
+            Check(Workshop.AwaitsClick && Workshop.Drafts[0].tries == 1 && got.Count == 0, "with another service, one that waits to try again goes on with that one, and asks first: " + Workshop.Status);
+            Workshop.Click();
+            foreach (int _ in Frames(5)) yield return 0;
+            while (!Workshop.AwaitsClick && clock.Elapsed.TotalSeconds < 30) yield return 0;
+            Check(got.Count == 1 && got[0].StartsWith("Bearer local-key") && got[0].Contains("=== IDEA ===") && Workshop.Drafts[0].tries == 1 && Directory.GetFiles(Fake, "prompt-*.txt").Length == 3, $"it gets the whole talk with its own key, and the old one is not asked again: {got.Count} requests, {Workshop.Status}");
+            (Set.Key, Set.service, Set.model, Set.address) = ("", now, model, Service.LocalAddress);
+        }
         string program = Set.program;
         Set.program = "nowhere.exe";
-        Workshop.Stop();
+        Set.askFirst = false;
         foreach (int _ in Frames(5)) yield return 0;
         string lost = Workshop.Status;
         Set.program = program;
-        Set.askFirst = false;
-        var clock = Stopwatch.StartNew();
-        Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", "none");
-        for (int i = 0; i < 3; i++)
+        clock.Restart();
+        for (int i = 0; i < 2; i++)
         {
             Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + 6 * GenDate.TicksPerHour);
             foreach (int _ in Frames(5)) yield return 0;
@@ -156,6 +165,7 @@ public static class CustomTest
         }
         var prompts = Directory.GetFiles(Fake, "prompt-*.txt").Order().Skip(1).Select(File.ReadAllText).ToList();
         Check(prompts.Count > 6 && Set.UsageDetails.Contains($": {(prompts.Count + 1) * 12_000:N0} tokens sent"), $"every request for a custom event is in the cost: {prompts.Count + 1} requests. {Set.Usage} {Set.UsageDetails}");
+        Check(prompts.Count > 2 && prompts[2].Split("=== IDEA ===").Length == 2 && prompts[2].Contains("Gold (gold)"), "back with the first service, the talk goes on where the other one left it");
         Check(prompts.Count > 3 && prompts[3].Contains("static Pawn GeneratePawn(") && prompts[3].Contains("Steel (steel)") && prompts[3].Contains("not an allowed type"), "lookups show what the game offers, and nothing else");
         Check(prompts.Count > 4 && prompts[4].Contains("System.IO.File.Delete is not allowed"), "forbidden code is sent back");
         Check(UsedModels().Skip(3).Take(3).SequenceEqual(["claude-haiku-5-5 medium", "claude-haiku-5-5 medium", "claude-sonnet-5-6 high"]), "writing and fixing each use their own model and reasoning level: " + string.Join(", ", UsedModels()));
@@ -274,6 +284,7 @@ public static class CustomTest
         Own.customEvents = false;
         foreach (int _ in Ticks(120)) yield return 0;
         Check(Workshop.Running.Count == 0, "switching it off ends what is going on");
+        foreach (int _ in OtherServices()) yield return 0;
 
         var harmony = new Harmony("Unwritten.CustomTest");
         harmony.Patch(AccessTools.Method(typeof(EventWriter), "Report"), new HarmonyMethod(typeof(CustomTest), nameof(Break)));
@@ -286,6 +297,89 @@ public static class CustomTest
     }
 
     private static void Break() => throw new InvalidOperationException("broken report");
+
+    private static void UseLocal(HttpListener web, List<string> got, Func<JsonObject> answer)
+    {
+        int port;
+        using (var any = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0)) { any.Start(); port = ((IPEndPoint)any.LocalEndpoint).Port; }
+        (Set.service, Set.model, Set.address) = ("local", "qwen3:8b", $"http://localhost:{port}");
+        Set.Key = "local-key";
+        web.Prefixes.Add(Set.Address + "/");
+        web.Start();
+        Task.Run(async () =>
+        {
+            while (web.IsListening)
+            {
+                var context = await web.GetContextAsync();
+                string sent = context.Request.Headers["Authorization"] + " " + await new StreamReader(context.Request.InputStream).ReadToEndAsync();
+                var said = answer();
+                if (said == null) context.Response.StatusCode = 500;
+                context.Response.Close(Encoding.UTF8.GetBytes(new JsonObject { ["choices"] = new JsonArray(new JsonObject { ["message"] = new JsonObject { ["content"] = said?.ToJsonString() } }) }.ToJsonString()), false);
+                got.Add(sent);
+            }
+        });
+    }
+
+    private static IEnumerable<int> OtherServices()
+    {
+        const string Quiet = "public class Event : StoryEvent { public override void Start() { Letter(\"Quiet\", \"x\"); End(); } }";
+        var (own, model) = (Set.service, Set.model);
+        using var web = new HttpListener();
+        var (got, clock) = (new List<string>(), Stopwatch.StartNew());
+        IEnumerable<int> Until(Func<bool> done, int seconds)
+        {
+            clock.Restart();
+            while (!done() && clock.Elapsed.TotalSeconds < seconds) yield return 0;
+        }
+        void Later() => Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + 6 * GenDate.TicksPerHour);
+        void Paid() => (Set.service, Set.model) = ("claude-key", model);
+        string Cost()
+        {
+            string now = Set.service;
+            Set.service = "claude-key";
+            string cost = Set.UsageDetails;
+            Set.service = now;
+            return cost;
+        }
+        int Asked() => Directory.GetFiles(Fake, "prompt-*.txt").Length;
+        void Idea(string title) => Workshop.Add(new Draft { id = Master.NextId(), title = title, idea = "x", due = Find.TickManager.TicksGame + 9 * GenDate.TicksPerDay });
+        bool Planned(string title) => Master.Plans.Any(item => item.title == title && Workshop.IsCustom(item));
+
+        UseLocal(web, got, () => null);
+        Own.customEvents = true;
+        Idea("Handed on");
+        foreach (int _ in Until(() => got.Count == 1 && Workshop.Status.StartsWith("waiting:"), 30)) yield return 0;
+        Later();
+        foreach (int _ in Until(() => got.Count == 2 && Workshop.Status.StartsWith("waiting:"), 30)) yield return 0;
+        Paid();
+        int asked = Asked();
+        Say(null, "crash");
+        Later();
+        foreach (int _ in Until(() => Asked() == asked + 1 && Workshop.Status.StartsWith("waiting"), 30)) yield return 0;
+        Check(got.Count == 2 && Asked() == asked + 1 && Workshop.Drafts.Count == 1, $"the failures of one service don't count against the next: {got.Count} and {Asked() - asked} requests, {Workshop.Status}");
+        Say(new JsonObject { ["look_up"] = new JsonArray(), ["code"] = Quiet });
+        Later();
+        foreach (int _ in Until(() => Workshop.Status == "in rehearsal", 60)) yield return 0;
+        bool rehearsed = Workshop.Status == "in rehearsal";
+        Set.service = "mistral";
+        foreach (int _ in Until(() => Workshop.Drafts.Count == 0, 240)) yield return 0;
+        Check(rehearsed && Set.Missing != null && Planned("Handed on") && Asked() == asked + 2, $"a rehearsal goes on while the new service has no key yet: {Workshop.Status}, {Asked() - asked} requests. {Master.Decisions[^1].text}");
+        Workshop.Cancel([.. Workshop.Drafts.Select(draft => draft.id)]);
+
+        Paid();
+        (asked, string cost) = (Asked(), Cost());
+        Say(new JsonObject { ["look_up"] = new JsonArray(), ["code"] = Quiet });
+        Idea("Asked before");
+        foreach (int _ in Until(() => AccessTools.Field(typeof(Workshop), "writer").GetValue(Workshop) is { } writer && AccessTools.Field(typeof(EventWriter), "asking").GetValue(writer) != null, 30)) yield return 0;
+        Set.service = "local";
+        foreach (int _ in Until(() => Workshop.Status == "in rehearsal", 60)) yield return 0;
+        rehearsed = Workshop.Status == "in rehearsal";
+        foreach (int _ in Until(() => Workshop.Drafts.Count == 0, 240)) yield return 0;
+        Check(rehearsed && Set.Missing == null && Planned("Asked before") && Asked() == asked + 1 && got.Count == 2, $"it goes on with a new service that is ready too, and nothing is written again: {Workshop.Status}, {Asked() - asked} and {got.Count - 2} requests. {Master.Decisions[^1].text}");
+        Check(cost != null && Cost() != cost, $"an answer that comes after the change is in the cost of the service that was asked: {cost}, then {Cost()}");
+        Workshop.Cancel([.. Workshop.Drafts.Select(draft => draft.id)]);
+        (Set.Key, Set.service, Set.model, Set.address, Own.customEvents) = ("", own, model, Service.LocalAddress, false);
+    }
 
     private static IEnumerable<int> WithAddOn()
     {

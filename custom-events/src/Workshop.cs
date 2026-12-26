@@ -50,7 +50,7 @@ public class Workshop : AddOn
     public IReadOnlyList<RunningEvent> Running => running;
     public override bool Alone => Rehearsal.On;
     public string Status => writer?.Status ?? "waiting";
-    public override bool AwaitsClick => writer is { AwaitsClick: true, Outdated: false };
+    public override bool AwaitsClick => writer is { AwaitsClick: true } && Settings.Current.MissingWith(UnwrittenMod.ShownPath(Settings.Current)) == null;
     public override void Click() => writer?.Click();
 
     private static GameMaster Master => GameMaster.Current;
@@ -135,12 +135,6 @@ public class Workshop : AddOn
         if (drafts.Count == 0) return;
         var draft = drafts[0];
         if (Now > draft.due + MaxLateTicks) { Stop(); GiveUp(draft, "there was not enough time"); return; }
-        if (writer?.Outdated == true)
-        {
-            if (Settings.Current.Missing != null) return; // The player is still setting up the new service, and may go back to the old one.
-            if (writer.Counted) draft.tries--;
-            Stop();
-        }
         if (writer == null)
         {
             if (Colony.Home == null) return;
