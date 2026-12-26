@@ -298,6 +298,20 @@ public static class CustomTest
             Workshop.Start(EventBuilder.Fingerprint(source), "Broken", Map);
             Check(Workshop.Running.All(one => one.title != "Broken") && clock.Elapsed.TotalSeconds < 8 && Master.Decisions.Last().text.Contains("was stopped"), $"stopped without harm in {clock.Elapsed.TotalSeconds:0.0} s: {bad}");
         }
+        Thing Sword(QualityCategory quality)
+        {
+            var sword = ThingMaker.MakeThing(ThingDef.Named("MeleeWeapon_LongSword"), ThingDefOf.Steel);
+            sword.TryGetComp<CompQuality>().SetQuality(quality, ArtGenerationContext.Outsider);
+            GenPlace.TryPlaceThing(sword, Map.mapPawns.FreeColonistsSpawned[0].Position, Map, ThingPlaceMode.Near);
+            return sword;
+        }
+        var (best, worst) = (Sword(QualityCategory.Legendary), Sword(QualityCategory.Awful));
+        const string Price = "public class Event : StoryEvent { public override void Start() { Take(Def<ThingDef>(\"MeleeWeapon_LongSword\"), 1); End(); } }";
+        EventBuilder.Approve(Price);
+        Workshop.Start(EventBuilder.Fingerprint(Price), "Price", Map);
+        Check(!best.Destroyed && worst.Destroyed, "an event's price takes the least valuable first");
+        best.Destroy();
+
         const string Endless = "public class Event : StoryEvent { public override void Start() => Ask(\"Still there?\", \"y\", \"Yes\"); }";
         EventBuilder.Approve(Endless);
         var endless = Workshop.Start(EventBuilder.Fingerprint(Endless), "Endless", Map);
