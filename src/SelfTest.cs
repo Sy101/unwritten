@@ -87,7 +87,7 @@ public partial class SelfTest(Game game) : GameComponent
         while (count > 0)
         {
             var clock = Stopwatch.StartNew();
-            while (count-- > 0 && clock.ElapsedMilliseconds < 60) Find.TickManager.DoSingleTick();
+            for (; count > 0 && clock.ElapsedMilliseconds < 60; count--) Find.TickManager.DoSingleTick();
             yield return 0;
         }
     }
@@ -891,6 +891,7 @@ public partial class SelfTest(Game game) : GameComponent
 
         foreach (int _ in FightRecords()) yield return 0;
         three = Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == three.thingIDNumber);
+        three.health.RemoveAllHediffs(); // On a cold map they can be down by now.
 
         Find.Storyteller.def = StorytellerDefOf.Cassandra;
         BringToBreak(three);
