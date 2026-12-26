@@ -16,23 +16,22 @@ public static class Portrait
 
     private static (Texture2D large, Texture2D tiny)? normal;
     private static (Texture2D large, Texture2D tiny)? loaded;
-    private static (string, bool) shown = ("", false);
+    private static string shown = "";
 
     // The game draws what the def holds, but each colony has its own picture.
     public static void Show()
     {
-        try { Show(GameMaster.Current?.Portrait ?? "", GameMaster.Current is { OwnPersonality: not "" }); }
+        try { Show(GameMaster.Current?.Portrait ?? ""); }
         catch (Exception e) { Log.WarningOnce("[Unwritten] The portrait could not be shown. " + e, 0x51A8); }
     }
 
-    internal static void Show(string name, bool written)
+    internal static void Show(string name)
     {
-        if ((name, written) == shown) return;
-        shown = (name, written);
+        if (name == shown) return;
+        shown = name;
         var def = Catalog.Ours;
         normal ??= (def.portraitLargeTex, def.portraitTinyTex);
-        var placeholder = ContentFinder<Texture2D>.Get("Unwritten/Placeholder");
-        (def.portraitLargeTex, def.portraitTinyTex) = written ? (placeholder, placeholder) : normal.Value;
+        (def.portraitLargeTex, def.portraitTinyTex) = normal.Value;
         if (loaded is { } old)
         {
             UnityEngine.Object.Destroy(old.large);
@@ -88,7 +87,7 @@ public static class Portrait
             string name = Convert.ToHexString(SHA256.HashData(copy))[..16] + ".png";
             Directory.CreateDirectory(Folder);
             File.WriteAllBytes(Path.Combine(Folder, name), copy);
-            shown = default; // The same picture may have been missing until now.
+            shown = null; // The same picture may have been missing until now.
             return name;
         }
         finally

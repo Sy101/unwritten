@@ -136,7 +136,7 @@ public static partial class Steps
                     var before = (check.InChoice, check.InChance, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot);
                     string whyNot = Text.Clean(Json.Str(choice, "if_not"), 400, lines: true);
                     check.WhyNot = whyNot != "" ? whyNot : Costs(choice).Any() ? WhyNot : "";
-                    (check.InChoice, check.InChance, check.Since, check.Rares, check.GiftValue) = (true, false, (Unwritten.Check.LongAgo, Unwritten.Check.LongAgo), [], gifts);
+                    (check.InChoice, check.InChance, check.Since, check.Rares, check.GiftValue) = (true, false, (Check.LongAgo, Check.LongAgo), [], gifts);
                     if (choice["steps"] is JsonArray list) CheckList(list, check, depth + 1);
                     (check.InChoice, check.InChance, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot) = before;
                     mostGifts = Math.Max(mostGifts, check.GiftValue);
@@ -161,8 +161,7 @@ public static partial class Steps
             }
             if (kind == "chance")
             {
-                var branch = step[Rand.Chance((Json.Num(step, "percent") ?? 50) / 100f) ? "steps" : "otherwise"] as JsonArray;
-                if (branch != null) left.InsertRange(0, branch.OfType<JsonObject>().Select(inner => (JsonObject)inner.DeepClone()));
+                left.InsertRange(0, Json.List(step, Rand.Chance((Json.Num(step, "percent") ?? 50) / 100f) ? "steps" : "otherwise"));
                 Excuse(scene.Item.title, Json.Str(step, "if_not"), left);
                 continue;
             }
@@ -611,7 +610,7 @@ public static partial class Steps
             left -= take;
             thing.SplitOff(take).Destroy();
         }
-        scene.Master.Record($"The colony paid {(int)(Json.Num(step, "amount") ?? 1) - Math.Max(0, left)} {def.label}", told: true);
+        scene.Master.Record($"The colony paid {(int)(Json.Num(step, "amount") ?? 1) - left} {def.label}", told: true);
         return Outcome.Done;
     }
 

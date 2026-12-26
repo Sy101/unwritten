@@ -74,9 +74,13 @@ public class Prayers : IExposable
         plea.words = Text.Clean(plea.words, MaxWords, lines: true).Replace("«", "\"").Replace("»", "\"");
         all.Add(plea);
         if (all.Count > Kept) all.RemoveAt(0);
-        if (!plea.Direct) master.Record($"{(plea.who == "" ? "The colony" : plea.who)} turned to you ({plea.way.ToString().ToLowerInvariant()}) and {plea.tone}", told: true);
-        if (plea.Direct) master.PlanNow(byPlayer: true);
-        else if (plea.way != Way.Prayer) master.PlanSoon();
+        if (plea.Direct)
+        {
+            master.PlanNow(byPlayer: true);
+            return;
+        }
+        master.Record($"{(plea.who == "" ? "The colony" : plea.who)} turned to you ({plea.way.ToString().ToLowerInvariant()}) and {plea.tone}", told: true);
+        if (plea.way != Way.Prayer) master.PlanSoon();
     }
 
     public void Send(Pawn pawn, Plea plea)
@@ -328,7 +332,9 @@ public class Dialog_Plea : Window
 
     internal void Send()
     {
-        var plea = new Plea { way = pawn == null ? Way.Ritual : Way.Prayer, tone = Prayers.Tones[tone].id, words = words, who = pawn == null ? "" : Colony.Tag(pawn), with = listening?.with ?? (pawn.Ideo?.GetRole(pawn) is { } role ? Text.Clean(role.LabelForPawn(pawn), 40) : "") };
+        var plea = pawn == null ? new Plea { way = Way.Ritual, with = listening.with }
+            : new Plea { way = Way.Prayer, who = Colony.Tag(pawn), with = pawn.Ideo?.GetRole(pawn) is { } role ? Text.Clean(role.LabelForPawn(pawn), 40) : "" };
+        (plea.tone, plea.words) = (Prayers.Tones[tone].id, words);
         if (pawn == null)
         {
             master.Prayers.Say(plea);

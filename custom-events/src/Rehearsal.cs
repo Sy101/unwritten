@@ -45,7 +45,7 @@ public sealed class RehearsalRun : IDisposable
         GC.Collect(0);
         var memory = GC.GetGCMemoryInfo(GCKind.Any);
         long free = memory.TotalAvailableMemoryBytes - memory.MemoryLoadBytes, needed = (long)(Environment.WorkingSet * 0.6);
-        why = $"a rehearsal needs {needed >> 20} MB of free memory, and there are {free >> 20}";
+        why = $"a rehearsal needs {needed >> 20} MB of free memory, but only {free >> 20} MB are free";
         return free > needed;
     }
 

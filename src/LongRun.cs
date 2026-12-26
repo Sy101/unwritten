@@ -64,8 +64,6 @@ public partial class SelfTest
 
     private static int Pick(int count) => new Random(Gen.HashCombineInt(run.seed, run.picks++)).Next(count);
 
-    private static void SetBackup(string name) => Master.Backup = DefDatabase<StorytellerDef>.GetNamed(name);
-
     private static IEnumerable<int> LongRun()
     {
         var total = Stopwatch.StartNew();
@@ -82,13 +80,11 @@ public partial class SelfTest
         Set.timeoutSeconds = Settings.Seconds(Set.effort);
         // A limit for the whole run. One per hour would stop a run in which a day takes a minute.
         (Set.callLimit, Set.callPeriod) = (Option("maxCalls", 60), Period.Week);
-        SetBackup(Json.Str(LongOptions, "backup"));
+        Master.Backup = DefDatabase<StorytellerDef>.GetNamed(Json.Str(LongOptions, "backup"));
 
         if (Json.Bool(LongOptions, "continue"))
         {
-            GameDataSaveLoader.LoadGame(LongSave);
-            yield return 0;
-            while (LongEventHandler.AnyEventNowOrWaiting) yield return 0;
+            foreach (int _ in Load(LongSave)) yield return 0;
             run = JsonSerializer.Deserialize<RunState>(File.ReadAllText(Path.Combine(LongFolder, "state.json")), Whole);
             run.setup += $"\nContinued on {When} for {days} more days.";
         }
@@ -209,14 +205,14 @@ public partial class SelfTest
     // The test itself moves the game, so its own lines in a stack trace don't count.
     private static void CollectErrors()
     {
-        foreach (var message in Verse.Log.Messages.Where(message => message.type != LogMessageType.Message && Seen.Add(message)))
+        foreach (var message in Log.Messages.Where(message => message.type != LogMessageType.Message && Seen.Add(message)))
         {
             string whole = message.text + "\n" + message.StackTrace;
             if (!whole.Split('\n').Any(line => !line.Contains("SelfTest") && line.Contains("Unwritten"))) continue;
             string first = $"{message.type}: {message.text.Split('\n')[0]}";
             if (!run.errors.Contains(first)) { run.errors.Add(first); Append("errors.txt", [$"{When} {whole}\n"]); }
         }
-        Verse.Log.ResetMessageCount(); // The game stops writing its log after a number of lines.
+        Log.ResetMessageCount(); // The game stops writing its log after a number of lines.
     }
 
     private static void SaveRun()

@@ -123,8 +123,7 @@ public static class CustomTest
             {
                 shown = true;
                 Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
-                AccessTools.Field(typeof(MainTabWindow_Story), "page").SetValue(null, Enum.ToObject(AccessTools.Field(typeof(MainTabWindow_Story), "page").FieldType, 2));
-                AccessTools.Field(typeof(MainTabWindow_Story), "spoilers").SetValue(null, true);
+                (MainTabWindow_Story.page, MainTabWindow_Story.spoilers) = (MainTabWindow_Story.Page.Plans, true);
                 foreach (int _ in Frames(40)) yield return 0;
                 ScreenshotTaker.TakeNonSteamShot("custom-rehearsal");
                 foreach (int _ in Frames(20)) yield return 0;
@@ -224,7 +223,7 @@ public static class CustomTest
         foreach (int _ in Ticks(120)) yield return 0;
         Check(asked && !Workshop.Running.Contains(endless) && Letter("Still there?") == null && Master.Decisions.Any(line => line.text.Contains("\"Still there?\" was withdrawn")), "an event that ends at its time limit takes its question with it");
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
-        AccessTools.Field(typeof(MainTabWindow_Story), "page").SetValue(null, Enum.ToObject(AccessTools.Field(typeof(MainTabWindow_Story), "page").FieldType, 0));
+        MainTabWindow_Story.page = MainTabWindow_Story.Page.Decisions;
         foreach (int _ in Frames(40)) yield return 0;
         ScreenshotTaker.TakeNonSteamShot("custom-decisions");
         foreach (int _ in Frames(20)) yield return 0;

@@ -124,7 +124,7 @@ public partial class SelfTest
             rich.health.RemoveHediff(persona);
             Check(new[] { without, changed }.All(each => each.Contains("Trait: Kind") && each.Contains("Wears: ") && !each.Contains("How they talk")), "without RimTalk, or with one that keeps something else there, only that line is missing");
         }
-        if (ModsConfig.BiotechActive) Check(file.Contains($"Pregnant: 50") && file.Contains("father " + Colony.Tag(brother)), "a child on its way is in it");
+        if (ModsConfig.BiotechActive) Check(file.Contains("Pregnant: 50") && file.Contains("father " + Colony.Tag(brother)), "a child on its way is in it");
         if (ModsConfig.RoyaltyActive) Check(Look($"#{rich.thingIDNumber} powers").Contains("Psylink level "), "and so are psychic powers");
         string narrow = Look($"#{rich.thingIDNumber} health"), two = Look($"#{rich.thingIDNumber} relationships, genes");
         Check(narrow.Contains("Missing: ") && !narrow.Contains("Childhood") && two.Contains("Wife: ") && two.Contains("Genes: ") && !two.Contains("Wears"), "one topic or two can be asked for alone: " + narrow + " / " + two);

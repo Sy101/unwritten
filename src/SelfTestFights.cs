@@ -78,10 +78,7 @@ public partial class SelfTest
         Build("Turret_Mortar");
         Build("TrapSpike");
         turrets[0].GetComp<CompPowerTrader>().PowerOn = true;
-        var shells = ThingMaker.MakeThing(ThingDefOf.Shell_HighExplosive);
-        shells.stackCount = 7;
-        GenPlace.TryPlaceThing(shells, center, Map, ThingPlaceMode.Near);
-        shells.SetForbidden(false, false);
+        PlaceNear(ThingDefOf.Shell_HighExplosive, 7, center, Map).SetForbidden(false, false);
         string defences = string.Join("\n", Defences.Report(Map));
         Check(defences.Contains(" can fight") && defences.Contains("2 assault rifles") && defences.Contains("1 longsword") && defences.Contains(" unarmed") && defences.Contains(Colony.Tag(guards[0]) + " shooting 20"), "the report knows who can fight, with what, and who is best");
         Check(defences.Contains("3 mini-turrets, 1 working (2 without power)") && defences.Contains("1 mortar") && defences.Contains("7 high-explosive shell") && defences.Contains("Traps: 1 ") && defences.Contains("For the wounded: "), "and the turrets, mortars, traps and medicine");
@@ -91,7 +88,7 @@ public partial class SelfTest
         Check((Fight.Judge(8, 0, 0, 8, 0), Fight.Judge(8, 0, 1, 7, 0), Fight.Judge(8, 1, 0, 7, 0), Fight.Judge(8, 0, 0, 8, 0.1f), Fight.Judge(8, 2, 0, 6, 0), Fight.Judge(8, 0, 6, 2, 0), Fight.Judge(8, 4, 0, 4, 0), Fight.Judge(1, 0, 1, 0, 0), Fight.Judge(3, 0, 0, 0, 0))
             == (Verdict.Easy, Verdict.Easy, Verdict.Costly, Verdict.Costly, Verdict.Narrow, Verdict.Narrow, Verdict.Lost, Verdict.Lost, Verdict.Easy), "easy, costly, narrow and lost fights are told apart");
 
-        var enemy = Find.FactionManager.AllFactionsVisible.First(faction => faction.def.permanentEnemy && faction.def.humanlikeFaction);
+        var enemy = PermanentEnemy();
         var parms = StorytellerUtility.DefaultParmsNow(IncidentCategoryDefOf.ThreatBig, Map);
         (parms.faction, parms.points, parms.raidStrategy, parms.raidArrivalMode, parms.forced) = (enemy, 500, RaidStrategyDefOf.ImmediateAttack, PawnsArrivalModeDefOf.EdgeWalkIn, true);
         bool came = IncidentDefOf.RaidEnemy.Worker.TryExecute(parms);
@@ -106,7 +103,7 @@ public partial class SelfTest
         GameDataSaveLoader.SaveGame("unwritten");
         foreach (int _ in Load("unwritten")) yield return 0;
         all = (List<Fight>)Master.Fights.All;
-        enemy = Find.FactionManager.AllFactionsVisible.First(faction => faction.def.permanentEnemy && faction.def.humanlikeFaction);
+        enemy = PermanentEnemy();
         fight = all.FirstOrDefault();
         Check(fight?.Line == before && !fight.over && before.Contains("1 killed"), $"a fight survives saving and loading in its middle: {fight?.Line}");
         guards = guards.Select(old => Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == old.thingIDNumber)).ToList();
