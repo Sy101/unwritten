@@ -209,6 +209,7 @@ public partial class SelfTest
             all.Clear();
         }
 
+        GameDataSaveLoader.SaveGame("before losses"); // Loaded at the end, so the next tests get the same people back.
         var hurt = Enumerable.Range(0, 4).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList();
         last = Attack(enemy, "Drifter", 1, Edge());
         foreach (int _ in Ticks(251)) yield return 0;
@@ -245,7 +246,7 @@ public partial class SelfTest
             Clear();
         }
 
-        var stays = New(PawnKindDefOf.Colonist, Faction.OfPlayer, center);
+        var stays = Enumerable.Range(0, 5).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList()[0];
         last = Attack(enemy, "Drifter", 1, Edge());
         foreach (int _ in Ticks(251)) yield return 0;
         var leaving = Map.mapPawns.FreeColonistsSpawned.Where(pawn => pawn != stays && Defences.WhyNot(pawn) == null).ToList();
@@ -260,20 +261,7 @@ public partial class SelfTest
         Slay(Map.mapPawns.AllPawnsSpawned.First(pawn => pawn.thingIDNumber == last[0].thingIDNumber));
         foreach (int _ in Ticks(1300)) yield return 0;
         Check(fight.over && leaving.Count > 3 && fight.had == leaving.Count + 1 && fight.least == leaving.Count && fight.Verdict == Verdict.Easy, $"who leaves unharmed with a caravan is no loss, {leaving.Count} left: {fight.Detail}");
-        foreach (var caravan in Find.WorldObjects.Caravans.Where(caravan => caravan.PawnsListForReading.Any(pawn => pawn.thingIDNumber == leaving[0].thingIDNumber)).ToList())
-        {
-            foreach (var pawn in caravan.PawnsListForReading.ToList())
-            {
-                caravan.RemovePawn(pawn);
-                GenSpawn.Spawn(pawn, CellFinder.RandomClosewalkCellNear(center, Map, 6), Map);
-                if (pawn.IsWorldPawn()) Find.WorldPawns.RemovePawn(pawn);
-            }
-            if (!caravan.Destroyed) caravan.Destroy();
-        }
-        Clear();
-        // The deaths ask for a new plan, which must not start in the next test.
-        Say(Answer());
-        foreach (int _ in PlanRound()) yield return 0;
+        foreach (int _ in Load("before losses")) yield return 0;
     }
 }
 #endif
