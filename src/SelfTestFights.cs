@@ -61,6 +61,8 @@ public partial class SelfTest
         }).ToList();
         guards[0].skills.GetSkill(SkillDefOf.Shooting).Level = 20;
         guards[0].apparel.Wear((Apparel)ThingMaker.MakeThing(ThingDef.Named("Apparel_FlakVest")), false);
+        // In a dense jungle no spot is free of trees.
+        foreach (var plant in Map.listerThings.ThingsInGroup(ThingRequestGroup.Plant).Where(plant => plant.Position.InHorDistOf(center, 40)).ToList()) plant.Destroy();
         Building Build(string name)
         {
             var def = ThingDef.Named(name);
