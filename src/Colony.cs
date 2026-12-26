@@ -74,6 +74,8 @@ public static class Colony
         return !people.Contains(pawn) ? match.Value : match.Value[0] == ' ' ? " " + name : name;
     });
 
+    public static string ForPlayer(Phrase phrase) => phrase.Saved == "" ? ForPlayer(phrase.English) : phrase.Shown;
+
     private static IEnumerable<Pawn> AllKnown => PawnsFinder.All_AliveOrDead
         .Concat(Find.Maps.SelectMany(map => map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse)).OfType<Corpse>().Select(corpse => corpse.InnerPawn));
 
@@ -108,19 +110,19 @@ public static class Colony
     public static Faction Faction(string name) => name == "" ? null :
         Factions.OrderByDescending(faction => Text.Likeness(faction.Name, name)).FirstOrDefault(faction => Text.Likeness(faction.Name, name) >= 0.8f);
 
-    public static Faction Faction(string name, out string problem)
+    public static Faction Faction(string name, out Phrase problem)
     {
         var found = Faction(name);
         problem = found != null ? null
             : Text.Likeness(RimWorld.Faction.OfPlayer.Name, name) >= 0.8f ? "that is the player's own faction. What others think of the player only changes with goodwill"
-            : $"no faction is called \"{Text.Clean(name, 40)}\".{Alike(name, Factions.Select(faction => faction.Name))}";
+            : Alike(new("Unwritten.NoSuchFaction", Text.Clean(name, 40)), name, Factions.Select(faction => faction.Name));
         return found;
     }
 
-    private static string Alike(string name, IEnumerable<string> names)
+    private static Phrase Alike(Phrase problem, string name, IEnumerable<string> names)
     {
         string found = string.Join(", ", names.OrderByDescending(each => Text.Likeness(each, name) is var like && like > 0.3f ? like : 0).Take(5).Select(each => Text.Clean(each, 40)));
-        return found == "" ? "" : $" Did you mean: {found}?";
+        return found == "" ? problem : new("Unwritten.NextSentence", problem, new Phrase("Unwritten.DidYouMean", found));
     }
 
     public const int NearTiles = 27; // As far as the game itself puts places for the player to visit.
@@ -137,13 +139,12 @@ public static class Colony
     public static List<Settlement> Settlements => Find.WorldObjects.Settlements
         .Where(place => place.Faction is { IsPlayer: false, Hidden: false, temporary: false, HasName: true } && place.HasName && place.Tile.Layer == Find.WorldGrid.Surface).ToList();
 
-    public static Settlement Settlement(string name, Map home, out string problem)
+    public static Settlement Settlement(string name, Map home, out Phrase problem)
     {
         var all = Settlements;
         float best = all.Select(place => Text.Likeness(place.Name, name)).Append(0.8f).Max();
         var found = all.Where(place => Text.Likeness(place.Name, name) >= best).ToList();
-        problem = found.Count == 1 ? null : $"{(found.Count > 1 ? "several settlements are" : "no other faction's settlement on the ground is")} called \"{Text.Clean(name, 40)}\"."
-            + Alike(name, Nearest(home, all).Select(near => near.place.Name));
+        problem = found.Count == 1 ? null : Alike(new(found.Count > 1 ? "Unwritten.SeveralSettlements" : "Unwritten.NoSuchSettlement", Text.Clean(name, 40)), name, Nearest(home, all).Select(near => near.place.Name));
         return found.Count == 1 ? found[0] : null;
     }
 

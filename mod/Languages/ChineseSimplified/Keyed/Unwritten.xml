@@ -1,0 +1,899 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- For translators: {0}, {1} and so on are filled in by the mod. Keep each of them, in any order. \n is a new line.
+       Put no letters or endings on them, because the mod can't change words: "Requests used: {0}" is easier to translate well than "{0} requests used".
+       Names in quotation marks are buttons and settings from this file. -->
+
+  <!-- Put together from the texts below: two sentences, a statement with its reason, an event with what it is for, a list -->
+  <!-- EN: {0} {1} -->
+  <Unwritten.NextSentence>{0}{1}</Unwritten.NextSentence>
+  <!-- EN: {0}. {1} -->
+  <Unwritten.WithReason>{0}。{1}</Unwritten.WithReason>
+  <!-- EN: {0}: {1} -->
+  <Unwritten.TitleAndWhy>{0}：{1}</Unwritten.TitleAndWhy>
+  <!-- EN: {0}, {1} -->
+  <Unwritten.List>{0}、{1}</Unwritten.List>
+  <!-- EN: {0} See the settings. -->
+  <Unwritten.SeeSettings>{0}请查看设置。</Unwritten.SeeSettings>
+
+  <!-- AI services. "Uses" is what the player pays with: "Claude Code (Claude plan)" -->
+  <!-- EN: {0} ({1}) -->
+  <Unwritten.ServiceLabel>{0}（{1}）</Unwritten.ServiceLabel>
+  <!-- EN: Local model -->
+  <Unwritten.LocalModel>本地模型</Unwritten.LocalModel>
+  <!-- EN: Claude plan -->
+  <Unwritten.Uses.ClaudePlan>Claude订阅</Unwritten.Uses.ClaudePlan>
+  <!-- EN: ChatGPT plan -->
+  <Unwritten.Uses.ChatGptPlan>ChatGPT订阅</Unwritten.Uses.ChatGptPlan>
+  <!-- EN: Google AI plan -->
+  <Unwritten.Uses.GooglePlan>Google AI订阅</Unwritten.Uses.GooglePlan>
+  <!-- EN: Ollama or LM Studio, free -->
+  <Unwritten.Uses.Local>Ollama或LM Studio，免费</Unwritten.Uses.Local>
+  <!-- EN: paid API key or cloud service -->
+  <Unwritten.Uses.PaidKey>付费API密钥或云服务</Unwritten.Uses.PaidKey>
+  <!-- EN: API key -->
+  <Unwritten.Uses.Key>API密钥</Unwritten.Uses.Key>
+  <!-- EN: API key, Singapore region -->
+  <Unwritten.Uses.KeySingapore>API密钥，新加坡区域</Unwritten.Uses.KeySingapore>
+  <!-- EN: API key, most models -->
+  <Unwritten.Uses.KeyMostModels>API密钥，模型最全</Unwritten.Uses.KeyMostModels>
+  <!-- {0} = the name of an AI model, for example "Newest Sonnet" -->
+  <!-- EN: Newest {0} -->
+  <Unwritten.NewestModel>最新{0}</Unwritten.NewestModel>
+  <!-- EN: The mod starts your own Claude Code and never sees your login. Anthropic has not approved it, and asks developers to use API keys instead. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
+  <Unwritten.Risk.claude>本Mod会启动你自己的Claude Code，绝不会接触你的登录信息。Anthropic并未批准本Mod，并要求开发者改用API密钥。目前没有听说有人因这样使用订阅而被确认封号，但无法排除这种可能。</Unwritten.Risk.claude>
+  <!-- EN: The mod starts your own Codex and never sees your login. OpenAI lets local and open-source apps use a plan, but says so clearly only for existing ones. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
+  <Unwritten.Risk.codex>本Mod会启动你自己的Codex，绝不会接触你的登录信息。OpenAI允许本地应用和开源应用使用订阅，但只对现有的一些应用作过明确说明。目前没有听说有人因这样使用订阅而被确认封号，但无法排除这种可能。</Unwritten.Risk.codex>
+  <!-- EN: The mod starts your own Antigravity and never sees your login. Google allows automated use, but not for apps that only pass requests on to its models, and this mod comes close to that. Some users of similar setups report that they were suspended from Antigravity, so this is the riskiest of the three plans. -->
+  <Unwritten.Risk.antigravity>本Mod会启动你自己的Antigravity，绝不会接触你的登录信息。Google允许自动化使用，但不允许应用仅仅把请求转发给它的模型，而本Mod的做法与此相近。有些采用类似方式的用户称自己被Antigravity停用了账号，因此这是三种订阅中风险最高的一种。</Unwritten.Risk.antigravity>
+
+  <!-- Settings: the AI page -->
+  <!-- EN: AI -->
+  <Unwritten.Page.AI>AI</Unwritten.Page.AI>
+  <!-- EN: Story -->
+  <Unwritten.Page.Story>故事</Unwritten.Page.Story>
+  <!-- EN: Advanced -->
+  <Unwritten.Page.Advanced>高级</Unwritten.Page.Advanced>
+  <!-- EN: Let the AI tell the story -->
+  <Unwritten.AiOn>让AI讲述故事</Unwritten.AiOn>
+  <!-- EN: When off, your backup storyteller runs the game and no AI is asked. What is already planned still happens. You choose the backup on the game's storyteller screen. -->
+  <Unwritten.AiOn.Tip>关闭后，游戏由备用叙事者主导，不会向AI发送请求。已经计划好的事件仍会发生。备用叙事者可在游戏的叙事者选择界面中设置。</Unwritten.AiOn.Tip>
+  <!-- EN: AI service -->
+  <Unwritten.AiService>AI服务</Unwritten.AiService>
+  <!-- EN: With a plan, the mod starts that company's own program on your computer, signed in as you. A local model is free, and nothing leaves your computer. With an API key, you pay the service for each request. -->
+  <Unwritten.AiService.Tip>使用订阅时，本Mod会在你的电脑上启动该公司自己的程序，并使用你的登录状态。本地模型免费，且任何数据都不会离开你的电脑。使用API密钥时，你需要为每次请求向服务商付费。</Unwritten.AiService.Tip>
+  <!-- EN: Choose -->
+  <Unwritten.Choose>选择</Unwritten.Choose>
+  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. -->
+  <Unwritten.LocalIsSafest>本地模型免费，也是最安全的选择：不涉及任何公司的账号。如果Ollama或LM Studio已经在运行并载入了模型，就会自动选用。</Unwritten.LocalIsSafest>
+  <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
+  <Unwritten.PlanOrKey>你也可以使用自己的Claude、ChatGPT或Google AI订阅。这些公司都没有批准本Mod，所以请先阅读相关风险说明。使用API密钥则按请求付费。</Unwritten.PlanOrKey>
+  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
+  <Unwritten.SendsOnClick>不会自动向AI发送任何内容：本Mod会等你点击「发送」后才发送（屏幕右侧显示事件的位置会出现通知）。可在「高级」中更改。</Unwritten.SendsOnClick>
+  <!-- EN: Requests are sent by themselves, because "Ask me before each request" is off under Advanced. -->
+  <Unwritten.SendsByItself>请求会自动发送，因为「高级」中的「每次请求前先询问我」已关闭。</Unwritten.SendsByItself>
+  <!-- EN: The safest choices are a local model or an API key. -->
+  <Unwritten.SafestChoices>最安全的选择是本地模型或API密钥。</Unwritten.SafestChoices>
+  <!-- EN: Use my plan -->
+  <Unwritten.UseMyPlan>使用我的订阅</Unwritten.UseMyPlan>
+  <!-- EN: Address -->
+  <Unwritten.Address>地址</Unwritten.Address>
+  <!-- EN: Model -->
+  <Unwritten.Model>模型</Unwritten.Model>
+  <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
+  <Unwritten.LocalModel.Tip>模型越大，故事越精彩；模型越小，出错越多。</Unwritten.LocalModel.Tip>
+  <!-- EN: Haiku is fastest and uses the least of your plan, then Sonnet, then Opus. Fable is the most capable and uses the most. "Newest" moves on by itself when a new version comes out. -->
+  <Unwritten.ClaudeModels.Tip>Haiku速度最快，消耗的订阅额度最少，其次是Sonnet，再次是Opus。Fable能力最强，消耗也最多。选择“最新”时，新版本推出后会自动更换。</Unwritten.ClaudeModels.Tip>
+  <!-- EN: From small to large. Small models are faster and use less, large ones tell better stories. You can enter any other model under Advanced. -->
+  <Unwritten.Models.Tip>从小到大排列。小模型更快、消耗更少，大模型讲的故事更精彩。其他模型可在「高级」中输入。</Unwritten.Models.Tip>
+  <!-- EN: Looking... -->
+  <Unwritten.Looking>正在查找...</Unwritten.Looking>
+  <!-- A button that opens a download page. {0} = Ollama or LM Studio -->
+  <!-- EN: Get {0} -->
+  <Unwritten.Get>获取{0}</Unwritten.Get>
+  <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
+  <Unwritten.InstallLocal>安装其中一个，并在里面下载一个模型。使用LM Studio时，还需在它的Developer页面启动服务器。</Unwritten.InstallLocal>
+  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>请在Ollama或LM Studio中将上下文长度设为32000个token或更多，否则AI会漏读部分报告。</Unwritten.ContextLength>
+  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>在此地址没有找到模型。请先启动Ollama或LM Studio，并在里面下载一个模型。如果需要API密钥，请在「高级」中输入。</Unwritten.NoModelsFound>
+  <!-- EN: Request limit -->
+  <Unwritten.RequestLimit>请求上限</Unwritten.RequestLimit>
+  <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
+  <Unwritten.RequestLimit.Tip>一次计划通常需要一到两次请求。达到上限后，由备用叙事者接手，直到又有可用的请求次数。</Unwritten.RequestLimit.Tip>
+  <!-- Shown after the number of requests. "Real" means not an hour in the game -->
+  <!-- EN: per real hour -->
+  <Unwritten.Per.Hour>每小时（现实）</Unwritten.Per.Hour>
+  <!-- EN: per real day -->
+  <Unwritten.Per.Day>每天（现实）</Unwritten.Per.Day>
+  <!-- EN: per real week -->
+  <Unwritten.Per.Week>每周（现实）</Unwritten.Per.Week>
+  <!-- EN: {0} of {1} requests used in the last hour. -->
+  <Unwritten.Used.Hour>过去一小时已用请求：{0}/{1}。</Unwritten.Used.Hour>
+  <!-- EN: {0} of {1} requests used in the last day. -->
+  <Unwritten.Used.Day>过去一天已用请求：{0}/{1}。</Unwritten.Used.Day>
+  <!-- EN: {0} of {1} requests used in the last week. -->
+  <Unwritten.Used.Week>过去一周已用请求：{0}/{1}。</Unwritten.Used.Week>
+  <!-- What the player has paid so far. {0} = a number of tokens, {1} = US dollars -->
+  <!-- EN: {0} tokens so far, about ${1} (estimate). -->
+  <Unwritten.Spent>目前已用{0}个token，约${1}（估算）。</Unwritten.Spent>
+  <!-- EN: {0} tokens so far, less than $0.01 (estimate). -->
+  <Unwritten.Spent.Little>目前已用{0}个token，不到$0.01（估算）。</Unwritten.Spent.Little>
+  <!-- EN: {0} tokens so far, price not known. -->
+  <Unwritten.Spent.NoPrice>目前已用{0}个token，价格未知。</Unwritten.Spent.NoPrice>
+  <!-- EN: The price of {0} of them is not known. -->
+  <Unwritten.Spent.PartlyNoPrice>其中{0}个的价格未知。</Unwritten.Spent.PartlyNoPrice>
+  <!-- {0} = a service, {1} = a date, {2} and {3} = numbers of tokens -->
+  <!-- EN: All requests to {0} since {1}, in all your colonies: {2} tokens sent and {3} written by the AI. -->
+  <Unwritten.SpentDetails>自{1}起，所有殖民地向{0}发送的全部请求：发送{2}个token，AI生成{3}个token。</Unwritten.SpentDetails>
+  <!-- EN: The amount is an estimate from the tokens in each answer. The prices come from {0}. -->
+  <Unwritten.PricesFromService>金额根据每次回复的token数估算，价格由{0}提供。</Unwritten.PricesFromService>
+  <!-- EN: The amount is an estimate from the tokens in each answer. The prices come from {0}'s website, on {1}. -->
+  <Unwritten.PricesFromWebsite>金额根据每次回复的token数估算，价格取自{0}网站（{1}）。</Unwritten.PricesFromWebsite>
+  <!-- EN: Requests that ended without an answer are missing, and discounts, free quotas, fees and taxes are not counted. Only your bill is exact. -->
+  <Unwritten.SpentGaps>没有得到回复的请求未计入，折扣、免费额度、手续费和税费也未计算在内。准确金额请以账单为准。</Unwritten.SpentGaps>
+
+  <!-- Settings: how much of the player's plan is used -->
+  <!-- EN: Five-hour limit -->
+  <Unwritten.FiveHourLimit>五小时限额</Unwritten.FiveHourLimit>
+  <!-- EN: Weekly limit -->
+  <Unwritten.WeeklyLimit>每周限额</Unwritten.WeeklyLimit>
+  <!-- {0} = the name of an AI model -->
+  <!-- EN: Weekly limit for {0} -->
+  <Unwritten.WeeklyLimitFor>{0}每周限额</Unwritten.WeeklyLimitFor>
+  <!-- EN: {0}-day limit -->
+  <Unwritten.DayLimit>{0}天限额</Unwritten.DayLimit>
+  <!-- EN: Plan limit -->
+  <Unwritten.PlanLimit>订阅限额</Unwritten.PlanLimit>
+  <!-- EN: {0}% used -->
+  <Unwritten.PlanUse>已用{0}%</Unwritten.PlanUse>
+  <!-- {1} = date and time -->
+  <!-- EN: {0}% used, resets {1} -->
+  <Unwritten.PlanUseResets>已用{0}%，重置时间：{1}</Unwritten.PlanUseResets>
+  <!-- {0} = for example "Claude plan" -->
+  <!-- EN: Everything you do with your {0} counts, not only this mod. -->
+  <Unwritten.PlanUse.Tip>你用{0}做的一切都会计入，不只是本Mod。</Unwritten.PlanUse.Tip>
+  <!-- EN: {0} did not say how much of your {1} is used. -->
+  <Unwritten.PlanUseUnknown>{0}没有告知你的{1}已用多少。</Unwritten.PlanUseUnknown>
+  <!-- EN: To see how much of your plan is used, run "agy usage" in a terminal. -->
+  <Unwritten.AgyUsage>要查看订阅额度已用多少，请在终端中运行“agy usage”。</Unwritten.AgyUsage>
+
+  <!-- Settings: the connection. {0} = the program or service, {1} = for example "Claude plan" -->
+  <!-- EN: Connection -->
+  <Unwritten.Connection>连接</Unwritten.Connection>
+  <!-- EN: Test the connection -->
+  <Unwritten.TestConnection>测试连接</Unwritten.TestConnection>
+  <!-- EN: Testing... -->
+  <Unwritten.Testing>正在测试...</Unwritten.Testing>
+  <!-- EN: Checks that {0} is signed in with your {1}. Uses no request. -->
+  <Unwritten.TestProgram.Tip>检查{0}是否已用你的{1}登录。不消耗请求次数。</Unwritten.TestProgram.Tip>
+  <!-- EN: Sends one very short request. It counts towards your request limit. -->
+  <Unwritten.TestWeb.Tip>发送一次极短的请求，会计入请求上限。</Unwritten.TestWeb.Tip>
+  <!-- EN: {0} was found. Test the connection to see if you are signed in. -->
+  <Unwritten.FoundNotTested>已找到{0}。测试连接以确认是否已登录。</Unwritten.FoundNotTested>
+  <!-- EN: Test the connection to see if it works. -->
+  <Unwritten.NotTested>测试连接以确认是否可用。</Unwritten.NotTested>
+  <!-- EN: {0} is signed in with your {1}. -->
+  <Unwritten.SignedIn>{0}已用你的{1}登录。</Unwritten.SignedIn>
+  <!-- EN: It works: {0} answered. -->
+  <Unwritten.ItWorks>连接正常：{0}已回复。</Unwritten.ItWorks>
+  <!-- EN: {0} is not signed in with a {1}. -->
+  <Unwritten.NotSignedIn>{0}尚未用{1}登录。</Unwritten.NotSignedIn>
+  <!-- EN: Open install page -->
+  <Unwritten.OpenInstallPage>打开安装页面</Unwritten.OpenInstallPage>
+  <!-- EN: Install it, then come back here: the mod notices by itself. If you already have it, enter where it is under Advanced. -->
+  <Unwritten.InstallProgram>安装后回到这里即可，本Mod会自动检测到。如果已经安装过，请在「高级」中输入它的位置。</Unwritten.InstallProgram>
+  <!-- EN: Copy command -->
+  <Unwritten.CopyCommand>复制命令</Unwritten.CopyCommand>
+  <!-- EN: The command is copied. -->
+  <Unwritten.CommandCopied>命令已复制。</Unwritten.CommandCopied>
+  <!-- EN: An API key or cloud service set up on this computer is not used, because it would cost extra. To pay with a key, choose a service with an API key. -->
+  <Unwritten.KeyNotUsed>这台电脑上设置的API密钥或云服务不会被使用，因为那会产生额外费用。如果想用密钥付费，请选择使用API密钥的服务。</Unwritten.KeyNotUsed>
+  <!-- EN: Press the Windows key, type "PowerShell", press Enter. Paste with Ctrl+V, press Enter, sign in, then test again. -->
+  <Unwritten.SignInWindows>按下Windows键，输入“PowerShell”，按回车。用Ctrl+V粘贴，按回车，登录，然后再次测试。</Unwritten.SignInWindows>
+  <!-- EN: Copy the command, paste it into a terminal, press Enter and sign in. Then test again. -->
+  <Unwritten.SignInTerminal>复制命令，粘贴到终端中，按回车并登录，然后再次测试。</Unwritten.SignInTerminal>
+  <!-- {0} = Claude Code (Claude plan) -->
+  <!-- EN: This can switch all of your Claude Code to paid use. To use your plan, choose "{0}" above. -->
+  <Unwritten.SwitchesToPaid>这可能会把你的整个Claude Code切换为付费使用。要使用订阅，请在上方选择「{0}」。</Unwritten.SwitchesToPaid>
+  <!-- EN: Kept as plain text in this mod's settings file on your computer, and only sent to this service. Don't share that file. -->
+  <Unwritten.ApiKey.Tip>以明文保存在你电脑上本Mod的设置文件中，只会发送给该服务。请勿分享该文件。</Unwritten.ApiKey.Tip>
+  <!-- EN: Get a key -->
+  <Unwritten.GetKey>获取密钥</Unwritten.GetKey>
+  <!-- EN: Create a key on that page and copy it. Then come back and click "Paste". -->
+  <Unwritten.CreateKey>在该页面创建密钥并复制，然后回到这里点击「粘贴」。</Unwritten.CreateKey>
+  <!-- EN: API key (usually not needed) -->
+  <Unwritten.KeyNotNeeded>API密钥（通常不需要）</Unwritten.KeyNotNeeded>
+  <!-- EN: API key: saved -->
+  <Unwritten.KeySaved>API密钥：已保存</Unwritten.KeySaved>
+  <!-- EN: API key: saved, ends in {0} -->
+  <Unwritten.KeySavedEnds>API密钥：已保存，结尾为{0}</Unwritten.KeySavedEnds>
+  <!-- EN: Paste from the clipboard -->
+  <Unwritten.PasteFromClipboard>从剪贴板粘贴</Unwritten.PasteFromClipboard>
+  <!-- EN: Change -->
+  <Unwritten.Change>更改</Unwritten.Change>
+  <!-- EN: Remove -->
+  <Unwritten.Remove>移除</Unwritten.Remove>
+  <!-- EN: There is no API key on the clipboard. Copy it first. -->
+  <Unwritten.NoKeyOnClipboard>剪贴板中没有API密钥，请先复制。</Unwritten.NoKeyOnClipboard>
+
+  <!-- Settings: the Story page -->
+  <!-- EN: In-game days between plans: {0} -->
+  <Unwritten.PlanDays>计划间隔（游戏内天数）：{0}</Unwritten.PlanDays>
+  <!-- EN: Shorter means a story that reacts faster, and more requests. -->
+  <Unwritten.PlanDays.Tip>间隔越短，故事反应越快，请求也越多。</Unwritten.PlanDays.Tip>
+  <!-- EN: The AI also decides -->
+  <Unwritten.AlsoDecides>AI还可决定</Unwritten.AlsoDecides>
+  <!-- EN: What you untick is left to the game's own dice. A mental break can be held back for two days at most. -->
+  <Unwritten.AlsoDecides.Hint>未勾选的项目由游戏自行随机决定。精神崩溃最多只能推迟两天。</Unwritten.AlsoDecides.Hint>
+  <!-- Three of these stand next to each other, so keep them short -->
+  <!-- EN: Mental breaks -->
+  <Unwritten.Kind.mental_break>精神崩溃</Unwritten.Kind.mental_break>
+  <!-- EN: Weather -->
+  <Unwritten.Kind.weather>天气</Unwritten.Kind.weather>
+  <!-- EN: Inspirations -->
+  <Unwritten.Kind.inspiration>灵感</Unwritten.Kind.inspiration>
+  <!-- EN: Parties -->
+  <Unwritten.Kind.party>聚会</Unwritten.Kind.party>
+  <!-- EN: Prison breaks -->
+  <Unwritten.Kind.prison_break>越狱</Unwritten.Kind.prison_break>
+  <!-- EN: Slave rebellions -->
+  <Unwritten.Kind.slave_rebellion>奴隶叛乱</Unwritten.Kind.slave_rebellion>
+  <!-- EN: Social fights -->
+  <Unwritten.Kind.social_fight>打架</Unwritten.Kind.social_fight>
+  <!-- EN: Random illness -->
+  <Unwritten.Kind.illness>随机疾病</Unwritten.Kind.illness>
+  <!-- EN: Machine breakdowns -->
+  <Unwritten.Kind.breakdown>机器故障</Unwritten.Kind.breakdown>
+  <!-- EN: Everyone can pray to the storyteller -->
+  <Unwritten.EveryonePrays>所有人都能向叙事者祈祷</Unwritten.EveryonePrays>
+  <!-- EN: Otherwise only the leader and the moral guides of your ideoligions can. Either way, one prayer a day is heard. -->
+  <Unwritten.EveryonePrays.Tip>否则只有领袖和各文化的传道者可以祈祷。无论哪种情况，每天只有一次祈祷会被听到。</Unwritten.EveryonePrays.Tip>
+  <!-- EN: Write to the storyteller directly -->
+  <Unwritten.TalkDirectly>直接给叙事者写信</Unwritten.TalkDirectly>
+  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
+  <Unwritten.TalkDirectly.Tip>在「故事」标签页中增加一页，让你以自己的身份与AI对话。这会稍微破坏沉浸感：在故事里，你的殖民者可以向叙事者祈祷。每条消息都是一次单独的请求，并附上殖民地的完整报告。</Unwritten.TalkDirectly.Tip>
+
+  <!-- Settings: the Advanced page -->
+  <!-- EN: Which model does what -->
+  <Unwritten.WhichModel>模型分工</Unwritten.WhichModel>
+  <!-- {0} = a number of seconds -->
+  <!-- EN: Next to each model is its reasoning level: how long it thinks before it answers. A plan may take up to {0} seconds. -->
+  <Unwritten.WhichModel.Hint>每个模型旁边是它的推理强度，也就是回答前思考多久。一次计划最多可用{0}秒。</Unwritten.WhichModel.Hint>
+  <!-- EN: Higher can give better results, but takes longer and costs more. A model that doesn't know the level uses the nearest one or its own. The colony lives on without new events meanwhile. -->
+  <Unwritten.WhichModel.Tip>强度越高，结果可能越好，但耗时更长、花费更多。如果模型不支持该强度，会使用最接近的或自身默认的强度。在此期间殖民地照常运转，只是没有新事件。</Unwritten.WhichModel.Tip>
+  <!-- EN: Plan the story -->
+  <Unwritten.PlanJob>规划故事</Unwritten.PlanJob>
+  <!-- EN: Decides what happens in your colony, and writes a chapter when you ask for one. This is the model from the AI page. -->
+  <Unwritten.PlanJob.Tip>决定殖民地会发生什么，并在你要求时撰写章节。这就是「AI」页面中选择的模型。</Unwritten.PlanJob.Tip>
+  <!-- EN: Correct a plan -->
+  <Unwritten.CorrectJob>修正计划</Unwritten.CorrectJob>
+  <!-- EN: When something in a plan is not possible, it goes back once, with the reasons. This model then writes the whole plan again. -->
+  <Unwritten.CorrectJob.Tip>如果计划中有无法实现的内容，会附上原因退回一次，由此模型重写整个计划。</Unwritten.CorrectJob.Tip>
+  <!-- EN: Same as planning -->
+  <Unwritten.SameAsPlanning>与规划相同</Unwritten.SameAsPlanning>
+  <!-- EN: Same -->
+  <Unwritten.Same>相同</Unwritten.Same>
+  <!-- EN: Type a name... -->
+  <Unwritten.TypeName>输入名称...</Unwritten.TypeName>
+  <!-- EN: That can't be a model name. -->
+  <Unwritten.NoModelName>这不是有效的模型名称。</Unwritten.NoModelName>
+  <!-- Reasoning levels, on small buttons -->
+  <!-- EN: Low -->
+  <Unwritten.Effort.low>低</Unwritten.Effort.low>
+  <!-- EN: Medium -->
+  <Unwritten.Effort.medium>中</Unwritten.Effort.medium>
+  <!-- EN: High -->
+  <Unwritten.Effort.high>高</Unwritten.Effort.high>
+  <!-- EN: Extra high -->
+  <Unwritten.Effort.xhigh>极高</Unwritten.Effort.xhigh>
+  <!-- EN: Max -->
+  <Unwritten.Effort.max>最高</Unwritten.Effort.max>
+  <!-- {0} = the name of a program -->
+  <!-- EN: {0} location -->
+  <Unwritten.ProgramLocation>{0}的位置</Unwritten.ProgramLocation>
+  <!-- EN: Leave this empty to let the mod find it. -->
+  <Unwritten.ProgramLocation.Tip>留空则由本Mod自动查找。</Unwritten.ProgramLocation.Tip>
+  <!-- EN: Ask me before each request -->
+  <Unwritten.AskFirst>每次请求前先询问我</Unwritten.AskFirst>
+  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
+  <Unwritten.AskFirst.Tip>使用订阅时默认开启。不会自动向AI发送任何内容：本Mod会等你在弹出的信件或「故事」标签页中点击「发送」，或点击屏幕右侧的警报。一次计划通常需要点击一到两次。撰写章节无需再次点击。如果你不点击，上一个计划用完后，就由备用叙事者接手。</Unwritten.AskFirst.Tip>
+  <!-- EN: The most the AI is told about your colony -->
+  <Unwritten.MostTold>AI最多能了解多少殖民地信息</Unwritten.MostTold>
+  <!-- EN: More detail gives it a better picture, but every plan costs more. -->
+  <Unwritten.MostTold.Tip>信息越详细，AI了解得越清楚，但每次计划的花费也越高。</Unwritten.MostTold.Tip>
+  <!-- EN: More detail gives it a better picture, but every plan costs more and needs a longer context length. -->
+  <Unwritten.MostToldLocal.Tip>信息越详细，AI了解得越清楚，但每次计划的花费也越高，并且需要更长的上下文长度。</Unwritten.MostToldLocal.Tip>
+  <!-- EN: People: {0} -->
+  <Unwritten.People>人物：{0}</Unwritten.People>
+  <!-- EN: Colonists come first, then prisoners. The AI can still look up someone who is left out. -->
+  <Unwritten.People.Tip>殖民者优先，其次是囚犯。未列入的人，AI仍可自行查询。</Unwritten.People.Tip>
+  <!-- EN: Factions: {0} -->
+  <Unwritten.Factions>派系：{0}</Unwritten.Factions>
+  <!-- EN: Settlements nearby: {0} -->
+  <Unwritten.Settlements>附近的定居点：{0}</Unwritten.Settlements>
+  <!-- EN: The nearest ones of other factions come first. -->
+  <Unwritten.Settlements.Tip>优先列出离你最近的其他派系定居点。</Unwritten.Settlements.Tip>
+  <!-- EN: Active quests: {0} -->
+  <Unwritten.ActiveQuests>进行中的任务：{0}</Unwritten.ActiveQuests>
+  <!-- EN: Days of recent events: {0} -->
+  <Unwritten.RecentDays>近期事件天数：{0}</Unwritten.RecentDays>
+  <!-- EN: The AI keeps only a short summary of what is older. -->
+  <Unwritten.RecentDays.Tip>更早的事情，AI只保留简短的摘要。</Unwritten.RecentDays.Tip>
+  <!-- EN: Events to choose from: {0} -->
+  <Unwritten.Events>可选事件：{0}</Unwritten.Events>
+  <!-- EN: Mostly matters with many event mods. When not all fit, every plan gets a different mix. -->
+  <Unwritten.Events.Tip>主要在装有许多事件类Mod时才有影响。放不下全部事件时，每次计划会得到不同的组合。</Unwritten.Events.Tip>
+  <!-- EN: New quests to choose from: {0} -->
+  <Unwritten.NewQuests>可选新任务：{0}</Unwritten.NewQuests>
+
+  <!-- The welcome window. {0} = a service with what it uses, or a storyteller -->
+  <!-- EN: Welcome to Unwritten -->
+  <Unwritten.Welcome>欢迎使用Unwritten</Unwritten.Welcome>
+  <!-- EN: Thank you for downloading this mod! An AI can now tell the story of your colony. -->
+  <Unwritten.ThankYou>感谢你下载本Mod！现在，AI可以讲述你殖民地的故事了。</Unwritten.ThankYou>
+  <!-- EN: Your AI -->
+  <Unwritten.YourAi>你的AI</Unwritten.YourAi>
+  <!-- EN: Connect your AI -->
+  <Unwritten.ConnectAi>连接你的AI</Unwritten.ConnectAi>
+  <!-- EN: AI settings -->
+  <Unwritten.AiSettings>AI设置</Unwritten.AiSettings>
+  <!-- EN: Looking for an AI on this computer... -->
+  <Unwritten.LookingForAi>正在这台电脑上查找AI...</Unwritten.LookingForAi>
+  <!-- EN: The test found a problem. The settings show what to do. -->
+  <Unwritten.TestFailed>测试发现了问题。设置中会说明该怎么做。</Unwritten.TestFailed>
+  <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
+  <Unwritten.WaysToConnect>可使用Claude、ChatGPT或Google AI订阅，\n自己电脑上的免费模型，或API密钥。</Unwritten.WaysToConnect>
+  <!-- EN: {0} is chosen, but not tested yet. -->
+  <Unwritten.ChosenNotTested>已选择{0}，但尚未测试。</Unwritten.ChosenNotTested>
+  <!-- EN: {0} was found, but not tested yet. -->
+  <Unwritten.ProgramNotTested>已找到{0}，但尚未测试。</Unwritten.ProgramNotTested>
+  <!-- EN: Using a plan is at your own risk. -->
+  <Unwritten.OwnRisk>使用订阅的风险由你自行承担。</Unwritten.OwnRisk>
+  <!-- EN: Your storyteller -->
+  <Unwritten.YourStoryteller>你的叙事者</Unwritten.YourStoryteller>
+  <!-- EN: {0} is played by the AI. -->
+  <Unwritten.PlayedByAi>{0}由AI扮演。</Unwritten.PlayedByAi>
+  <!-- EN: {0} is not played by the AI. Pick one that is. -->
+  <Unwritten.NotPlayedByAi>{0}不是由AI扮演的。请选择一位由AI扮演的叙事者。</Unwritten.NotPlayedByAi>
+  <!-- EN: Choose storyteller -->
+  <Unwritten.ChooseStoryteller>选择叙事者</Unwritten.ChooseStoryteller>
+  <!-- EN: Start playing -->
+  <Unwritten.StartPlaying>开始游戏</Unwritten.StartPlaying>
+  <!-- EN: You can change all of this later: the settings are under Options > Mod options > Unwritten. -->
+  <Unwritten.StartPlaying.Tip>这些以后都可以更改：设置位于 选项 &gt; Mod选项 &gt; Unwritten。</Unwritten.StartPlaying.Tip>
+
+  <!-- The game's storyteller screen -->
+  <!-- EN: Personality -->
+  <Unwritten.Personality>性格</Unwritten.Personality>
+  <!-- EN: Write who this storyteller is: what it wants, what it sends and how it sounds. You can change it at any time. -->
+  <Unwritten.Personality.Tip>写下这位叙事者是谁：想要什么、会送来什么、说话是什么腔调。可以随时更改。</Unwritten.Personality.Tip>
+  <!-- The storyteller's usual personality -->
+  <!-- EN: Balanced -->
+  <Unwritten.Balanced>均衡</Unwritten.Balanced>
+  <!-- A personality or a picture that the player made -->
+  <!-- EN: Your own -->
+  <Unwritten.YourOwn>自定义</Unwritten.YourOwn>
+  <!-- EN: Portrait -->
+  <Unwritten.Portrait>肖像</Unwritten.Portrait>
+  <!-- EN: Give this storyteller a picture of your own, as PNG or JPG. It is cut to 580 x 620 pixels, and see-through parts stay see-through. -->
+  <Unwritten.Portrait.Tip>为这位叙事者换上你自己的图片，支持PNG或JPG。图片会裁剪为580 x 620像素，透明部分保持透明。</Unwritten.Portrait.Tip>
+  <!-- EN: Choose another picture... -->
+  <Unwritten.OtherPicture>选择其他图片...</Unwritten.OtherPicture>
+  <!-- EN: Choose a portrait -->
+  <Unwritten.ChoosePortrait>选择肖像</Unwritten.ChoosePortrait>
+  <!-- EN: Pictures (PNG, JPG) -->
+  <Unwritten.Pictures>图片（PNG、JPG）</Unwritten.Pictures>
+  <!-- EN: This picture can't be used. Choose another PNG or JPG. -->
+  <Unwritten.BadPicture>无法使用这张图片。请另选一张PNG或JPG。</Unwritten.BadPicture>
+  <!-- EN: Backup storyteller -->
+  <Unwritten.Backup>备用叙事者</Unwritten.Backup>
+  <!-- EN: Stands in for the AI and sets its rhythm. -->
+  <Unwritten.Backup.Hint>在AI缺席时顶替，并为AI定下节奏。</Unwritten.Backup.Hint>
+  <!-- EN: It sends events while the AI is off or can't be reached. While the AI tells the story, this storyteller's rhythm is its reference: how often big threats come, from which day on, and how strong they may be. The AI may deviate when the story calls for it, but on easier difficulties it has to leave more days between big threats. If it comes from a mod, the special rules of that mod for it count too. You can change this at any time. -->
+  <Unwritten.Backup.Tip>AI关闭或无法连接时，由备用叙事者送来事件。AI讲述故事时，则以这位叙事者的节奏为参考：大型威胁多久来一次、从哪一天开始、最多能有多强。AI可以根据故事需要偏离这一节奏，但在较低难度下，两次大型威胁之间必须间隔更多天。如果这位叙事者来自某个Mod，该Mod为其设定的特殊规则同样有效。可以随时更改。</Unwritten.Backup.Tip>
+  <!-- EN: Your own personality -->
+  <Unwritten.OwnPersonality>自定义性格</Unwritten.OwnPersonality>
+  <!-- EN: Tell the AI who it is, in any language: what it wants, what it likes to send, how often big threats come compared to normal, what it does when the colony is struggling or thriving, and how it sounds. The limits of your difficulty and your backup storyteller still count. -->
+  <Unwritten.OwnPersonality.Help>告诉AI它是谁，用什么语言都可以：想要什么、喜欢送来什么、大型威胁比平常多还是少、殖民地陷入困境或蒸蒸日上时会怎么做、说话是什么腔调。难度和备用叙事者的限制仍然有效。</Unwritten.OwnPersonality.Help>
+  <!-- EN: {0} of {1} characters. It counts from the next plan on. -->
+  <Unwritten.Characters>字符数：{0}/{1}。从下次计划起生效。</Unwritten.Characters>
+  <!-- EN: Start from... -->
+  <Unwritten.StartFrom>以此为基础...</Unwritten.StartFrom>
+
+  <!-- The Story tab: its title, which says what the AI is doing -->
+  <!-- EN: The AI is off -->
+  <Unwritten.State.Off>AI已关闭</Unwritten.State.Off>
+  <!-- EN: The AI is waiting for you -->
+  <Unwritten.State.WaitingForYou>AI正在等你</Unwritten.State.WaitingForYou>
+  <!-- EN: The AI is planning... -->
+  <Unwritten.State.Planning>AI正在规划...</Unwritten.State.Planning>
+  <!-- EN: The AI is in charge -->
+  <Unwritten.State.InCharge>AI正在主导</Unwritten.State.InCharge>
+  <!-- EN: The AI is away -->
+  <Unwritten.State.Away>AI不在</Unwritten.State.Away>
+  <!-- EN: The AI is waiting -->
+  <Unwritten.State.Waiting>AI正在等待</Unwritten.State.Waiting>
+  <!-- The line below it. {0} = the backup storyteller -->
+  <!-- EN: {0}, your backup storyteller, runs the story. Turn the AI on in the settings. -->
+  <Unwritten.TurnAiOn>故事由备用叙事者{0}主导。可在设置中开启AI。</Unwritten.TurnAiOn>
+  <!-- EN: {0}, your backup storyteller, runs the story. Choose an AI in the settings. -->
+  <Unwritten.ChooseAi>故事由备用叙事者{0}主导。请在设置中选择AI。</Unwritten.ChooseAi>
+  <!-- EN: {0}, your backup storyteller, runs the story until then. -->
+  <Unwritten.BackupUntilThen>在此之前，故事由备用叙事者{0}主导。</Unwritten.BackupUntilThen>
+  <!-- EN: A request is ready. Click "Send" to send it. -->
+  <Unwritten.ClickSend>请求已准备好。点击「发送」即可发送。</Unwritten.ClickSend>
+  <!-- EN: Waiting for its answer. -->
+  <Unwritten.AwaitsAnswer>正在等待AI回复。</Unwritten.AwaitsAnswer>
+  <!-- EN: It plans as soon as time runs. -->
+  <Unwritten.PlansWhenTimeRuns>取消暂停后，AI就会开始规划。</Unwritten.PlansWhenTimeRuns>
+  <!-- {0} = a time such as "6 hours" -->
+  <!-- EN: Next plan in {0}. -->
+  <Unwritten.NextPlan>下次计划：{0}后。</Unwritten.NextPlan>
+  <!-- Its buttons -->
+  <!-- EN: Settings -->
+  <Unwritten.Settings>设置</Unwritten.Settings>
+  <!-- Sends a request or a message to the AI -->
+  <!-- EN: Send -->
+  <Unwritten.Send>发送</Unwritten.Send>
+  <!-- EN: Plan now -->
+  <Unwritten.PlanNow>立即规划</Unwritten.PlanNow>
+  <!-- EN: Let the AI plan again now, instead of waiting for the next time. -->
+  <Unwritten.PlanNow.Tip>让AI现在就重新规划，不必等到下一次。</Unwritten.PlanNow.Tip>
+  <!-- EN: The AI will make a new plan as soon as time runs. -->
+  <Unwritten.WillPlan>取消暂停后，AI会制定新的计划。</Unwritten.WillPlan>
+  <!-- EN: The AI is off. -->
+  <Unwritten.AiIsOff>AI已关闭。</Unwritten.AiIsOff>
+  <!-- EN: The AI is already planning. -->
+  <Unwritten.AlreadyPlanning>AI已经在规划了。</Unwritten.AlreadyPlanning>
+  <!-- EN: Copy problem report -->
+  <Unwritten.CopyReport>复制问题报告</Unwritten.CopyReport>
+  <!-- EN: Something went wrong, or the AI did something odd? This copies its last request and answer, to paste into a bug report. Nothing is sent.\n\nIt contains your colony and what the AI has planned for it, so there are spoilers in it. API keys and the user name of your computer are left out. Read it before you post it in public. -->
+  <Unwritten.CopyReport.Tip>出了问题，或者AI做了奇怪的事？这里会复制AI最近一次的请求和回复，供你粘贴到错误报告中。不会发送任何内容。\n\n报告包含你的殖民地信息和AI为它准备的计划，因此会有剧透。API密钥和电脑的用户名不会包含在内。公开发布前请先看一遍。</Unwritten.CopyReport.Tip>
+  <!-- EN: Problem report copied. It contains your colony and spoilers, but no API keys. Read it before you post it. -->
+  <Unwritten.ReportCopied>问题报告已复制。其中包含你的殖民地信息和剧透，但不含API密钥。发布前请先看一遍。</Unwritten.ReportCopied>
+  <!-- EN: How often the AI was asked, and how often it may be. Change it in the settings. -->
+  <Unwritten.Usage.Tip>已向AI发送请求的次数，以及允许的次数。可在设置中更改。</Unwritten.Usage.Tip>
+  <!-- Its pages -->
+  <!-- EN: AI decisions -->
+  <Unwritten.StoryPage.Decisions>AI的决定</Unwritten.StoryPage.Decisions>
+  <!-- EN: Colony history -->
+  <Unwritten.StoryPage.Chronicle>殖民地历史</Unwritten.StoryPage.Chronicle>
+  <!-- EN: Coming up -->
+  <Unwritten.StoryPage.Plans>即将发生</Unwritten.StoryPage.Plans>
+  <!-- EN: Talk -->
+  <Unwritten.StoryPage.Talk>对话</Unwritten.StoryPage.Talk>
+  <!-- EN: Nothing yet. What the AI decides, and why, appears here. -->
+  <Unwritten.NoDecisions>暂无内容。AI的决定及其理由会显示在这里。</Unwritten.NoDecisions>
+  <!-- EN: Nothing yet. The big moments of your colony appear here. -->
+  <Unwritten.NoHistory>暂无内容。殖民地的重大时刻会显示在这里。</Unwritten.NoHistory>
+  <!-- {0} = the storyteller -->
+  <!-- EN: Write to {0}. Each message is a request of its own, and may change the story. -->
+  <Unwritten.NoTalk>给{0}写信。每条消息都是一次单独的请求，并可能改变故事。</Unwritten.NoTalk>
+  <!-- EN: {0} has not answered yet. Time has to run for that. -->
+  <Unwritten.TimeHasToRun>{0}尚未回复。取消暂停后才会有回复。</Unwritten.TimeHasToRun>
+  <!-- EN: You -->
+  <Unwritten.You>你</Unwritten.You>
+  <!-- EN: (ignored you) -->
+  <Unwritten.IgnoredYou>（没有理会你）</Unwritten.IgnoredYou>
+  <!-- EN: Show spoilers -->
+  <Unwritten.ShowSpoilers>显示剧透</Unwritten.ShowSpoilers>
+  <!-- EN: Nothing is planned. -->
+  <Unwritten.NoPlans>没有任何计划。</Unwritten.NoPlans>
+  <!-- EN: No events are planned. -->
+  <Unwritten.NoEvents>没有计划中的事件。</Unwritten.NoEvents>
+  <!-- EN: 1 event is planned. -->
+  <Unwritten.OneEvent>有1个计划中的事件。</Unwritten.OneEvent>
+  <!-- EN: {0} events are planned. -->
+  <Unwritten.SomeEvents>有{0}个计划中的事件。</Unwritten.SomeEvents>
+  <!-- In a narrow column, in front of what is planned. {0} = a time such as "6 hours" -->
+  <!-- EN: in {0} -->
+  <Unwritten.In>{0}后</Unwritten.In>
+  <!-- EN: undecided -->
+  <Unwritten.Undecided>待定</Unwritten.Undecided>
+  <!-- EN: weather -->
+  <Unwritten.WeatherAhead>天气</Unwritten.WeatherAhead>
+  <!-- {0} = a kind of weather, {1} = a time such as "6 hours" -->
+  <!-- EN: {0} for {1} -->
+  <Unwritten.WeatherFor>{0}，持续{1}</Unwritten.WeatherFor>
+  <!-- EN: AI's notes -->
+  <Unwritten.Notes>AI的笔记</Unwritten.Notes>
+  <!-- EN: Write a chapter -->
+  <Unwritten.WriteChapter>撰写章节</Unwritten.WriteChapter>
+  <!-- EN: Writing... -->
+  <Unwritten.Writing>正在撰写...</Unwritten.Writing>
+  <!-- {0} = the storyteller, {1} = the AI service -->
+  <!-- EN: Let {0} write a short chapter about what happened since the last one. This sends one request to {1}. -->
+  <Unwritten.WriteChapter.Tip>让{0}写一个短章节，讲述上一章之后发生的事。这会向{1}发送一次请求。</Unwritten.WriteChapter.Tip>
+  <!-- EN: The chapter is being written. -->
+  <Unwritten.ChapterInWork>章节正在撰写中。</Unwritten.ChapterInWork>
+  <!-- EN: There is nothing new to tell yet. -->
+  <Unwritten.NothingNew>暂时没有新鲜事可讲。</Unwritten.NothingNew>
+  <!-- EN: No chapter was written. {0} -->
+  <Unwritten.NoChapterWritten>章节未能写成。{0}</Unwritten.NoChapterWritten>
+  <!-- EN: The AI's answer had no chapter in it. -->
+  <Unwritten.NoChapterInAnswer>AI的回复中没有章节。</Unwritten.NoChapterInAnswer>
+  <!-- {0} = the title of the chapter -->
+  <!-- EN: A new chapter is ready: "{0}". Read it in the Story tab, under Colony history. -->
+  <Unwritten.ChapterReady>新章节已写好：“{0}”。可在「故事」标签页的「殖民地历史」中阅读。</Unwritten.ChapterReady>
+  <!-- {0} = a number, {1} = the title -->
+  <!-- EN: Chapter {0}: {1} -->
+  <Unwritten.Chapter>第{0}章：{1}</Unwritten.Chapter>
+  <!-- EN: Click to read or copy this chapter. -->
+  <Unwritten.OpenChapter>点击以阅读或复制本章。</Unwritten.OpenChapter>
+  <!-- EN: The chapter is on your clipboard. -->
+  <Unwritten.ChapterCopied>章节已复制到剪贴板。</Unwritten.ChapterCopied>
+  <!-- EN: Copy history -->
+  <Unwritten.CopyHistory>复制历史</Unwritten.CopyHistory>
+  <!-- EN: Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it. -->
+  <Unwritten.CopyHistory.Tip>将第一天以来的历史复制为文本，以便保存或分享。要复制某一章，请先打开它。</Unwritten.CopyHistory.Tip>
+  <!-- {0} = the name of the colony -->
+  <!-- EN: {0}: colony history -->
+  <Unwritten.HistoryOf>{0}：殖民地历史</Unwritten.HistoryOf>
+  <!-- EN: The colony history is on your clipboard. -->
+  <Unwritten.HistoryCopied>殖民地历史已复制到剪贴板。</Unwritten.HistoryCopied>
+
+  <!-- The letter and the alerts on the right of the screen -->
+  <!-- EN: AI request ready -->
+  <Unwritten.RequestReady>AI请求已准备好</Unwritten.RequestReady>
+  <!-- EN: The mod wants to ask {0}. Nothing is sent until you click. -->
+  <Unwritten.WantsToAsk>本Mod想向{0}发送请求。在你点击之前，不会发送任何内容。</Unwritten.WantsToAsk>
+  <!-- EN: Send request to the AI -->
+  <Unwritten.SendRequest>向AI发送请求</Unwritten.SendRequest>
+  <!-- EN: Click to send this one request. You can switch this off in the mod's settings, under Advanced. -->
+  <Unwritten.SendRequest.Tip>点击以发送这一次请求。可在本Mod设置的「高级」中关闭此提示。</Unwritten.SendRequest.Tip>
+  <!-- EN: AI storyteller away -->
+  <Unwritten.TellerAway>AI叙事者不在</Unwritten.TellerAway>
+  <!-- {0} = the backup storyteller -->
+  <!-- EN: {0}, your backup storyteller, is standing in, so events are chosen the normal way. -->
+  <Unwritten.StandsIn>备用叙事者{0}正在顶替，因此事件按游戏的常规方式选取。</Unwritten.StandsIn>
+  <!-- EN: The AI tries again by itself. Click to see more, or to copy a problem report. -->
+  <Unwritten.TriesAgain>AI会自动重试。点击以查看详情或复制问题报告。</Unwritten.TriesAgain>
+
+  <!-- Prayers. {0} = the storyteller, unless it says otherwise -->
+  <!-- EN: Pray -->
+  <Unwritten.Pray>祈祷</Unwritten.Pray>
+  <!-- {0} = the one who prays, {1} = the storyteller, also in the next -->
+  <!-- EN: Let {0} pray to {1}, who decides what happens to all of you. -->
+  <Unwritten.Pray.Tip>让{0}向{1}祈祷，你们所有人的命运都由后者决定。</Unwritten.Pray.Tip>
+  <!-- EN: {0} prays to {1} -->
+  <Unwritten.PraysTo>{0}向{1}祈祷</Unwritten.PraysTo>
+  <!-- EN: Beg for help -->
+  <Unwritten.Tone.Beg>祈求帮助</Unwritten.Tone.Beg>
+  <!-- EN: Offer a deal -->
+  <Unwritten.Tone.Deal>提出交易</Unwritten.Tone.Deal>
+  <!-- EN: Give thanks -->
+  <Unwritten.Tone.Thank>表示感谢</Unwritten.Tone.Thank>
+  <!-- EN: Defy -->
+  <Unwritten.Tone.Defy>公然反抗</Unwritten.Tone.Defy>
+  <!-- EN: In your own words, if you like. -->
+  <Unwritten.OwnWords>也可以用你自己的话来说。</Unwritten.OwnWords>
+  <!-- EN: The answer comes within a few hours. -->
+  <Unwritten.AnswerSoon>几小时内会有回应。</Unwritten.AnswerSoon>
+  <!-- EN: The answer comes with the next plan. -->
+  <Unwritten.AnswerWithPlan>回应会随下次计划一起到来。</Unwritten.AnswerWithPlan>
+  <!-- A button: somebody speaks to the storyteller for the whole colony, after a ritual -->
+  <!-- EN: Speak -->
+  <Unwritten.Speak>进言</Unwritten.Speak>
+  <!-- EN: {0} is far away right now. -->
+  <Unwritten.FarAway>{0}此刻远在天边。</Unwritten.FarAway>
+  <!-- EN: {0} has not answered the last prayer yet. -->
+  <Unwritten.NotAnsweredYet>{0}尚未回应上一次祈祷。</Unwritten.NotAnsweredYet>
+  <!-- {0} = a colonist -->
+  <!-- EN: {0} is praying already. -->
+  <Unwritten.PraysAlready>{0}已经在祈祷了。</Unwritten.PraysAlready>
+  <!-- {1} = a time such as "6 hours" -->
+  <!-- EN: {0} listens once a day. Again in {1}. -->
+  <Unwritten.OnceADay>{0}每天只倾听一次。{1}后可再次祈祷。</Unwritten.OnceADay>
+  <!-- {0} = a colonist -->
+  <!-- EN: {0} was interrupted while praying. Nobody heard it. -->
+  <Unwritten.PrayerInterrupted>{0}的祈祷被打断了，没有谁听到。</Unwritten.PrayerInterrupted>
+  <!-- EN: {0} listens -->
+  <Unwritten.Listens>{0}正在倾听</Unwritten.Listens>
+  <!-- After a ritual. {0} = the ritual, {1} = how it went, for example "good", {2} = the storyteller -->
+  <!-- EN: {0} was {1}. For a moment, {2} is listening to all of you. -->
+  <Unwritten.ListensNow>{0}的结果：{1}。此刻，{2}正在倾听你们所有人的声音。</Unwritten.ListensNow>
+  <!-- EN: {0} answers -->
+  <Unwritten.Answers>{0}的回应</Unwritten.Answers>
+  <!-- EN: {0} ignored the colony -->
+  <Unwritten.IgnoredColony>{0}没有理会殖民地</Unwritten.IgnoredColony>
+  <!-- {1} = the one who prayed -->
+  <!-- EN: {0} ignored {1} -->
+  <Unwritten.Ignored>{0}没有理会{1}</Unwritten.Ignored>
+  <!-- EN: No answer came. {0} paid no attention. -->
+  <Unwritten.NoAnswerCame>没有回应。{0}毫不在意。</Unwritten.NoAnswerCame>
+
+  <!-- Letters of the story, and what the player pays in them. {0} = the choice, {1} = the price, for example "50 silver" -->
+  <!-- EN: {0} (costs {1}) -->
+  <Unwritten.Costs>{0}（花费{1}）</Unwritten.Costs>
+  <!-- EN: not enough -->
+  <Unwritten.NotEnough>不足</Unwritten.NotEnough>
+  <!-- {0} = an item, {1} = how many -->
+  <!-- EN: {0} x{1} arrived in drop pods. -->
+  <Unwritten.ArrivedInPods>{0} x{1}已由运输舱送达。</Unwritten.ArrivedInPods>
+  <!-- EN: Not everything that was agreed came. Something must have happened on the way, and nobody out there can say what. -->
+  <Unwritten.WhyNot>约定的东西没有全部送到。路上一定出了什么事，而外面没有人说得清究竟是什么。</Unwritten.WhyNot>
+
+  <!-- Why the AI could not be asked, or did not make a plan. {0} = the service or program, unless it says otherwise -->
+  <!-- EN: No AI is chosen yet. -->
+  <Unwritten.NoneChosen>尚未选择AI。</Unwritten.NoneChosen>
+  <!-- EN: {0} was not found on this computer. -->
+  <Unwritten.ProgramNotFound>在这台电脑上没有找到{0}。</Unwritten.ProgramNotFound>
+  <!-- EN: There is no API key for {0} yet. -->
+  <Unwritten.NoKey>尚未设置{0}的API密钥。</Unwritten.NoKey>
+  <!-- EN: The local model has no valid address yet. -->
+  <Unwritten.BadAddress>本地模型尚无有效地址。</Unwritten.BadAddress>
+  <!-- EN: No local model is chosen yet. -->
+  <Unwritten.NoLocalModel>尚未选择本地模型。</Unwritten.NoLocalModel>
+  <!-- EN: The request limit per hour is reached. -->
+  <Unwritten.LimitReached.Hour>已达到每小时请求上限。</Unwritten.LimitReached.Hour>
+  <!-- EN: The request limit per day is reached. -->
+  <Unwritten.LimitReached.Day>已达到每天请求上限。</Unwritten.LimitReached.Day>
+  <!-- EN: The request limit per week is reached. -->
+  <Unwritten.LimitReached.Week>已达到每周请求上限。</Unwritten.LimitReached.Week>
+  <!-- {0} = one of the reasons here, as a whole sentence -->
+  <!-- EN: No new plan. {0} -->
+  <Unwritten.NoNewPlan>没有新计划。{0}</Unwritten.NoNewPlan>
+  <!-- {1} = an error message -->
+  <!-- EN: Could not run {0}: {1} -->
+  <Unwritten.CouldNotRun>无法运行{0}：{1}</Unwritten.CouldNotRun>
+  <!-- EN: Could not reach {0}: {1} -->
+  <Unwritten.CouldNotReach>无法连接{0}：{1}</Unwritten.CouldNotReach>
+  <!-- EN: Cancelled. -->
+  <Unwritten.Cancelled>已取消。</Unwritten.Cancelled>
+  <!-- EN: {0} did not answer within {1} seconds. -->
+  <Unwritten.TimedOut>{0}没有在{1}秒内回复。</Unwritten.TimedOut>
+  <!-- EN: {0} gave no usable answer. -->
+  <Unwritten.NoUsableAnswer>{0}没有给出可用的回复。</Unwritten.NoUsableAnswer>
+  <!-- An error from the service itself. In the second, {1} = a number and {2} = the error -->
+  <!-- EN: {0} said: {1} -->
+  <Unwritten.ServiceSaid>{0}返回：{1}</Unwritten.ServiceSaid>
+  <!-- EN: {0} said ({1}): {2} -->
+  <Unwritten.WebServiceSaid>{0}返回（{1}）：{2}</Unwritten.WebServiceSaid>
+  <!-- {1} = a number, {2} = an error message -->
+  <!-- EN: {0} stopped with code {1}: {2} -->
+  <Unwritten.Stopped>{0}已停止，代码{1}：{2}</Unwritten.Stopped>
+  <!-- EN: {0} read only part of the report. -->
+  <Unwritten.ReadOnlyPart>{0}只读取了部分报告。</Unwritten.ReadOnlyPart>
+  <!-- EN: (Set its context length to 32,000 tokens or more.) -->
+  <Unwritten.SetContextLength>（请将其上下文长度设为32000个token或更多。）</Unwritten.SetContextLength>
+  <!-- EN: Another AI service was chosen. -->
+  <Unwritten.OtherService>已改选其他AI服务。</Unwritten.OtherService>
+  <!-- EN: The request was not sent in time. -->
+  <Unwritten.NotSentInTime>请求没有及时发送。</Unwritten.NotSentInTime>
+  <!-- EN: Planning took too long. -->
+  <Unwritten.TookTooLong>规划耗时过长。</Unwritten.TookTooLong>
+  <!-- EN: The AI kept asking for details instead of making a plan. -->
+  <Unwritten.KeptAsking>AI一直在询问细节，没有制定计划。</Unwritten.KeptAsking>
+  <!-- EN: The AI's plan was empty. -->
+  <Unwritten.EmptyPlan>AI的计划是空的。</Unwritten.EmptyPlan>
+  <!-- {0} = an error message -->
+  <!-- EN: The AI's answer could not be used: {0} -->
+  <Unwritten.AnswerUnusable>无法使用AI的回复：{0}</Unwritten.AnswerUnusable>
+  <!-- EN: The report for the AI could not be made: {0} -->
+  <Unwritten.ReportFailed>无法生成给AI的报告：{0}</Unwritten.ReportFailed>
+
+  <!-- Colony history. {0} and {1} = names. The mod doesn't know who is a man or a woman, so use words that fit both -->
+  <!-- EN: {0} and {1} got married -->
+  <Unwritten.Married>{0}和{1}结婚了</Unwritten.Married>
+  <!-- EN: {0} had a child -->
+  <Unwritten.HadChild>{0}有了孩子</Unwritten.HadChild>
+  <!-- EN: {0} was born in a growth vat -->
+  <Unwritten.BornInVat>{0}在培养舱中诞生</Unwritten.BornInVat>
+  <!-- EN: {0} died -->
+  <Unwritten.Died>{0}死亡</Unwritten.Died>
+  <!-- EN: {0} was kidnapped -->
+  <Unwritten.Kidnapped>{0}被绑架</Unwritten.Kidnapped>
+  <!-- EN: {0} was left behind -->
+  <Unwritten.LeftBehind>{0}被留下了</Unwritten.LeftBehind>
+
+  <!-- What the game wants to happen, and the AI allows, changes, delays or prevents. {0} = a name -->
+  <!-- {1} = the kind of mental break, {2} = how bad it is -->
+  <!-- EN: {0} is about to have a mental break: {1} ({2}) -->
+  <Unwritten.About.Break>{0}即将精神崩溃：{1}（{2}）</Unwritten.About.Break>
+  <!-- EN: minor -->
+  <Unwritten.Intensity.Minor>轻度</Unwritten.Intensity.Minor>
+  <!-- EN: major -->
+  <Unwritten.Intensity.Major>中度</Unwritten.Intensity.Major>
+  <!-- EN: extreme -->
+  <Unwritten.Intensity.Extreme>重度</Unwritten.Intensity.Extreme>
+  <!-- EN: {0} is about to get an inspiration: {1} -->
+  <Unwritten.About.Inspiration>{0}即将获得灵感：{1}</Unwritten.About.Inspiration>
+  <!-- EN: The colonists feel like having a party or another gathering -->
+  <Unwritten.About.Party>殖民者们想要举办聚会或其他集体活动</Unwritten.About.Party>
+  <!-- EN: The prisoner {0} is about to start a prison break -->
+  <Unwritten.About.PrisonBreak>囚犯{0}即将发起越狱</Unwritten.About.PrisonBreak>
+  <!-- EN: The slave {0} is about to start a rebellion -->
+  <Unwritten.About.Rebellion>奴隶{0}即将发起叛乱</Unwritten.About.Rebellion>
+  <!-- EN: {0} was insulted by {1} and is about to start a fist fight -->
+  <Unwritten.About.Fight>{0}受到{1}的侮辱，即将动手打架</Unwritten.About.Fight>
+  <!-- EN: {0} is about to get: {1} -->
+  <Unwritten.About.Illness>{0}即将患病：{1}</Unwritten.About.Illness>
+  <!-- {0} = a machine -->
+  <!-- EN: A machine is about to break down: {0} -->
+  <Unwritten.About.Breakdown>机器即将发生故障：{0}</Unwritten.About.Breakdown>
+  <!-- {0} = one of the texts above -->
+  <!-- EN: Allowed: {0} -->
+  <Unwritten.Allowed>已允许：{0}</Unwritten.Allowed>
+  <!-- EN: Prevented: {0} -->
+  <Unwritten.Prevented>已阻止：{0}</Unwritten.Prevented>
+  <!-- EN: Delayed: {0} -->
+  <Unwritten.Delayed>已推迟：{0}</Unwritten.Delayed>
+  <!-- {0} = another kind of mental break, {1} = one of the texts above -->
+  <!-- EN: Changed to {0}: {1} -->
+  <Unwritten.Changed>已改为{0}：{1}</Unwritten.Changed>
+  <!-- EN: something else -->
+  <Unwritten.SomethingElse>其他情况</Unwritten.SomethingElse>
+
+  <!-- What became of a planned event. {0} = its title -->
+  <!-- EN: Event -->
+  <Unwritten.Event>事件</Unwritten.Event>
+  <!-- EN: "{0}" was dropped: the right moment never came. -->
+  <Unwritten.Dropped>“{0}”已放弃：合适的时机一直没有到来。</Unwritten.Dropped>
+  <!-- EN: "{0}" was cancelled, because the mod it needs is missing. -->
+  <Unwritten.ModMissing>“{0}”已取消，因为缺少所需的Mod。</Unwritten.ModMissing>
+  <!-- {1} = somebody who died or left -->
+  <!-- EN: "{0}" was cancelled, because it was about {1}. -->
+  <Unwritten.CancelledAbout>“{0}”已取消，因为它与{1}有关。</Unwritten.CancelledAbout>
+  <!-- EN: The letter "{0}" was withdrawn, because it was about {1}. -->
+  <Unwritten.LetterWithdrawn>信件“{0}”已撤回，因为它与{1}有关。</Unwritten.LetterWithdrawn>
+  <!-- {1} = one of the reasons from here to the end of the file -->
+  <!-- EN: "{0}": {1} -->
+  <Unwritten.EventProblem>“{0}”：{1}</Unwritten.EventProblem>
+  <!-- {0} = the internal name of a step, for example "event RaidEnemy", also in the next two. {1} = an error message -->
+  <!-- EN: {0} broke and was skipped ({1}) -->
+  <Unwritten.StepBroke>{0}出错，已跳过（{1}）</Unwritten.StepBroke>
+  <!-- EN: the right moment for {0} never came, so it was skipped -->
+  <Unwritten.MomentNeverCame>{0}一直没有等到合适的时机，已跳过</Unwritten.MomentNeverCame>
+  <!-- {1} = one of the reasons below -->
+  <!-- EN: the right moment for {0} never came, so it was skipped: {1} -->
+  <Unwritten.MomentNeverCameBecause>{0}一直没有等到合适的时机，已跳过：{1}</Unwritten.MomentNeverCameBecause>
+  <!-- EN: it was too close to another big threat, or there was still danger -->
+  <Unwritten.TooCloseToThreat>距离另一次大型威胁太近，或者危险尚未解除</Unwritten.TooCloseToThreat>
+  <!-- {0} = an event of the game, for example "Raid" -->
+  <!-- EN: {0} no longer has a place to happen -->
+  <Unwritten.NoPlaceToHappen>{0}已经没有可以发生的地点</Unwritten.NoPlaceToHappen>
+  <!-- EN: {0} could not happen -->
+  <Unwritten.CouldNotHappen>{0}无法发生</Unwritten.CouldNotHappen>
+  <!-- EN: {0} could not happen, because of an error in it: {1} -->
+  <Unwritten.CouldNotHappenBecause>{0}因自身出错而无法发生：{1}</Unwritten.CouldNotHappenBecause>
+  <!-- EN: {0} was started, but nothing came of it so far -->
+  <Unwritten.NothingCameOfIt>{0}已经启动，但至今没有任何结果</Unwritten.NothingCameOfIt>
+  <!-- EN: the quest {0} could not be offered -->
+  <Unwritten.QuestNotOffered>无法提供任务“{0}”</Unwritten.QuestNotOffered>
+  <!-- EN: the quest {0} could not be offered, because of an error in it: {1} -->
+  <Unwritten.QuestNotOfferedBecause>任务“{0}”因自身出错而无法提供：{1}</Unwritten.QuestNotOfferedBecause>
+  <!-- EN: it brings somebody who doesn't exist -->
+  <Unwritten.BringsNobody>其中要登场的人物并不存在</Unwritten.BringsNobody>
+  <!-- {0} = an illness -->
+  <!-- EN: nobody could get {0} -->
+  <Unwritten.NobodyCouldGet>没有人会患上{0}</Unwritten.NobodyCouldGet>
+  <!-- {0} = a name, {1} = an illness -->
+  <!-- EN: {0} could not get {1} -->
+  <Unwritten.CouldNotGet>{0}无法患上{1}</Unwritten.CouldNotGet>
+  <!-- EN: the goodwill change was not possible -->
+  <Unwritten.NoGoodwillChange>无法改变好感度</Unwritten.NoGoodwillChange>
+  <!-- {0} = a faction, {1} = a number -->
+  <!-- EN: the goodwill of {0} stayed at {1} -->
+  <Unwritten.GoodwillStayed>{0}的好感度仍为{1}</Unwritten.GoodwillStayed>
+  <!-- EN: the weather did not turn -->
+  <Unwritten.WeatherStayed>天气没有变化</Unwritten.WeatherStayed>
+  <!-- EN: nobody could have a breakdown -->
+  <Unwritten.NobodyBreaks>没有人会精神崩溃</Unwritten.NobodyBreaks>
+  <!-- {0} = a name -->
+  <!-- EN: {0} feels better, so there is no breakdown. -->
+  <Unwritten.FeelsBetter>{0}心情好转，因此没有精神崩溃。</Unwritten.FeelsBetter>
+  <!-- EN: {0} did not have a breakdown after all -->
+  <Unwritten.NoBreakdown>{0}最终没有精神崩溃</Unwritten.NoBreakdown>
+  <!-- {0} = a kind of inspiration -->
+  <!-- EN: nobody could get the inspiration "{0}" -->
+  <Unwritten.NobodyInspired>没有人能获得灵感“{0}”</Unwritten.NobodyInspired>
+  <!-- EN: the place for it is gone -->
+  <Unwritten.PlaceGone>事件的地点已经不存在</Unwritten.PlaceGone>
+  <!-- EN: no prisoner was able to break out -->
+  <Unwritten.NoPrisonBreak>没有囚犯能够越狱</Unwritten.NoPrisonBreak>
+  <!-- {0} = a name -->
+  <!-- EN: {0} found no way to break out -->
+  <Unwritten.NoWayOut>{0}找不到越狱的办法</Unwritten.NoWayOut>
+  <!-- EN: no slave was able to rebel -->
+  <Unwritten.NoRebellion>没有奴隶能够叛乱</Unwritten.NoRebellion>
+  <!-- EN: the two could not fight -->
+  <Unwritten.NoFight>这两人无法打架</Unwritten.NoFight>
+  <!-- EN: no machine was able to break down -->
+  <Unwritten.NoMachineBroke>没有机器会发生故障</Unwritten.NoMachineBroke>
+  <!-- About factions. {0} and {1} = factions -->
+  <!-- EN: {0} is defeated -->
+  <Unwritten.Defeated>{0}已被击败</Unwritten.Defeated>
+  <!-- EN: {0} is not hostile to the player, so it does not raid (it turns hostile at goodwill -75) -->
+  <Unwritten.NotHostile>{0}未与玩家敌对，因此不会发动袭击（好感度降至-75时会变为敌对）</Unwritten.NotHostile>
+  <!-- EN: {0} is not an ally of the player, so it does not come to help -->
+  <Unwritten.NotAlly>{0}不是玩家的盟友，因此不会前来支援</Unwritten.NotAlly>
+  <!-- EN: {0} is hostile to the player, so it does not come in peace -->
+  <Unwritten.NotInPeace>{0}与玩家敌对，因此不会和平来访</Unwritten.NotInPeace>
+  <!-- EN: {0} can't come here now -->
+  <Unwritten.CantComeNow>{0}现在无法来到这里</Unwritten.CantComeNow>
+  <!-- EN: {0} can only come to a place with a map -->
+  <Unwritten.OnlyToMaps>{0}只能前往有地图的地点</Unwritten.OnlyToMaps>
+  <!-- EN: it is too hot or too cold here for {0} -->
+  <Unwritten.BadTemperature>这里的温度对{0}来说过高或过低</Unwritten.BadTemperature>
+  <!-- {1} = the number of a day -->
+  <!-- EN: {0} does not raid before day {1} -->
+  <Unwritten.NotBeforeDay>{0}在第{1}天之前不会发动袭击</Unwritten.NotBeforeDay>
+  <!-- {1} and {2} = the game's points for the strength of a raid -->
+  <!-- EN: {0} sends nobody for less than {1} points, and this colony gets {2} at most -->
+  <Unwritten.TooFewPoints>{0}至少需要{1}点才会派人袭击，而这个殖民地最多只有{2}点</Unwritten.TooFewPoints>
+  <!-- EN: {0} has no way to attack here now -->
+  <Unwritten.NoWayToAttack>{0}现在没有办法进攻这里</Unwritten.NoWayToAttack>
+  <!-- {1} = internal names of raid tactics -->
+  <!-- EN: {0} can't attack like that now. Possible: {1} -->
+  <Unwritten.NotLikeThat>{0}现在无法以这种方式进攻。可行的方式：{1}</Unwritten.NotLikeThat>
+  <!-- EN: no faction is called "{0}". -->
+  <Unwritten.NoSuchFaction>没有名为“{0}”的派系。</Unwritten.NoSuchFaction>
+  <!-- {0} = a list of names -->
+  <!-- EN: Did you mean: {0}? -->
+  <Unwritten.DidYouMean>你是不是要找：{0}？</Unwritten.DidYouMean>
+  <!-- EN: nothing can change how {0} and {1} stand with each other -->
+  <Unwritten.NothingChangesThem>{0}和{1}之间的关系无法改变</Unwritten.NothingChangesThem>
+  <!-- EN: {0} and {1} already are hostile -->
+  <Unwritten.Already.Hostile>{0}和{1}已经是敌对关系</Unwritten.Already.Hostile>
+  <!-- EN: {0} and {1} already are neutral -->
+  <Unwritten.Already.Neutral>{0}和{1}已经是中立关系</Unwritten.Already.Neutral>
+  <!-- EN: {0} and {1} already are allies -->
+  <Unwritten.Already.Ally>{0}和{1}已经是盟友</Unwritten.Already.Ally>
+  <!-- EN: {0} and {1} did not change how they stand with each other -->
+  <Unwritten.RelationStayed>{0}和{1}之间的关系没有变化</Unwritten.RelationStayed>
+  <!-- About settlements on the world map. {0} = a settlement -->
+  <!-- EN: several settlements are called "{0}". -->
+  <Unwritten.SeveralSettlements>有多个定居点名为“{0}”。</Unwritten.SeveralSettlements>
+  <!-- EN: no other faction's settlement on the ground is called "{0}". -->
+  <Unwritten.NoSuchSettlement>其他派系在地面上没有名为“{0}”的定居点。</Unwritten.NoSuchSettlement>
+  <!-- EN: there already is a settlement called "{0}" -->
+  <Unwritten.NameTaken>已经有名为“{0}”的定居点</Unwritten.NameTaken>
+  <!-- EN: {0} is no longer there -->
+  <Unwritten.NoLongerThere>{0}已经不在了</Unwritten.NoLongerThere>
+  <!-- {1} = a faction -->
+  <!-- EN: {0} already belongs to {1} -->
+  <Unwritten.AlreadyBelongs>{0}已经属于{1}</Unwritten.AlreadyBelongs>
+  <!-- {0} = a faction -->
+  <!-- EN: {0} has no settlements on the ground -->
+  <Unwritten.NotOnTheGround>{0}在地面上没有定居点</Unwritten.NotOnTheGround>
+  <!-- EN: there are enough settlements near the colony already -->
+  <Unwritten.EnoughSettlements>殖民地附近的定居点已经够多了</Unwritten.EnoughSettlements>
+  <!-- EN: there is no free place near the colony -->
+  <Unwritten.NoFreePlace>殖民地附近没有空地</Unwritten.NoFreePlace>
+  <!-- {1} = one of the six reasons below -->
+  <!-- EN: {0} has to stay as it is: {1} -->
+  <Unwritten.HasToStay>{0}必须保持原样：{1}</Unwritten.HasToStay>
+  <!-- EN: something is going on there right now -->
+  <Unwritten.Keep.Busy>那里现在正有事发生</Unwritten.Keep.Busy>
+  <!-- EN: it is waiting for goods it asked for -->
+  <Unwritten.Keep.Waiting>那里正在等待所请求的物资</Unwritten.Keep.Waiting>
+  <!-- EN: a quest needs it -->
+  <Unwritten.Keep.Quest>有任务需要它</Unwritten.Keep.Quest>
+  <!-- EN: transport pods are on their way there -->
+  <Unwritten.Keep.Pods>有运输舱正飞往那里</Unwritten.Keep.Pods>
+  <!-- EN: the player's caravan is on its way there -->
+  <Unwritten.Keep.Caravan>玩家的远行队正前往那里</Unwritten.Keep.Caravan>
+  <!-- EN: it is the last one its faction has -->
+  <Unwritten.Keep.Last>这是所属派系的最后一个定居点</Unwritten.Keep.Last>
+  <!-- About camps on the world map. {0} = a faction, {1} = a kind of camp, {2} = a list of other kinds -->
+  <!-- EN: bandit camp -->
+  <Unwritten.Camp.banditcamp>匪徒营地</Unwritten.Camp.banditcamp>
+  <!-- EN: outpost -->
+  <Unwritten.Camp.outpost>哨所</Unwritten.Camp.outpost>
+  <!-- EN: work site -->
+  <Unwritten.Camp.worksite>临时工作站</Unwritten.Camp.worksite>
+  <!-- EN: {0} can't have a {1} or any other camp -->
+  <Unwritten.NoCamps>{0}无法拥有{1}或任何其他营地</Unwritten.NoCamps>
+  <!-- EN: {0} can't have a {1}, only: {2} -->
+  <Unwritten.OtherCamps>{0}无法拥有{1}，只能拥有：{2}</Unwritten.OtherCamps>
+  <!-- {0} = a kind of camp -->
+  <!-- EN: This game has no {0}s at all -->
+  <Unwritten.NoSuchCamps>当前游戏中根本没有{0}</Unwritten.NoSuchCamps>
+  <!-- EN: the land near the colony does not suit a {0} -->
+  <Unwritten.LandUnsuited>殖民地附近的土地不适合建立{0}</Unwritten.LandUnsuited>
+  <!-- {0} = a number -->
+  <!-- EN: there are {0} camps near the colony already -->
+  <Unwritten.EnoughCamps>殖民地附近已有{0}个营地</Unwritten.EnoughCamps>
+</LanguageData>

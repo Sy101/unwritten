@@ -180,12 +180,12 @@ public partial class SelfTest
         int asked = Asked, used = Set.CallsUsed;
         Say(Answer("""[{"title":"Paid plan","in_hours":5,"steps":[{"do":"letter","title":"x","text":"y"}]}]"""));
         using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read)) foreach (int _ in PlanRound()) yield return 0;
-        Check(Asked == asked + 1 && Set.CallsUsed == used + 1 && Master.Problem == "" && Master.Plans.Any(item => item.title == "Paid plan"), $"while the settings file is in use, the request is sent and its paid answer used: {Asked - asked} sent, {Set.CallsUsed - used} counted, {Master.Problem}");
+        Check(Asked == asked + 1 && Set.CallsUsed == used + 1 && Master.Problem == null && Master.Plans.Any(item => item.title.English == "Paid plan"), $"while the settings file is in use, the request is sent and its paid answer used: {Asked - asked} sent, {Set.CallsUsed - used} counted, {Master.Problem}");
         Check(File.ReadAllText(file) == before, "and the file stays as it was");
         Check(Log.Messages.Any(message => message.text.Contains("could not be saved")) && !Log.Messages.Any(message => message.text.Contains("sk-test-0123456789wxyz") && message.text.Contains("saved")), "the log says so, without what is in the file");
         Set.Write();
         var loaded = LoadedModManager.ReadModSettings<Settings>(UnwrittenMod.Instance.Content.FolderName, nameof(UnwrittenMod));
-        Check(loaded.CallsUsed == Set.CallsUsed && loaded.Usage == Set.Usage && loaded.keys.Count == Set.keys.Count && Files().Length == 1, $"the next time it is saved whole, with nothing left beside it: {string.Join(", ", Files().Select(Path.GetFileName))}");
+        Check(loaded.CallsUsed == Set.CallsUsed && loaded.Usage.English == Set.Usage.English && loaded.keys.Count == Set.keys.Count && Files().Length == 1, $"the next time it is saved whole, with nothing left beside it: {string.Join(", ", Files().Select(Path.GetFileName))}");
 
         var harmony = new Harmony("Sy101.Unwritten.Saving");
         harmony.Patch(AccessTools.Method(typeof(ScribeSaver), nameof(ScribeSaver.FinalizeSaving)), prefix: new HarmonyMethod(typeof(SelfTest), nameof(SeeUnsaved)));

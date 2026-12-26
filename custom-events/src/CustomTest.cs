@@ -492,7 +492,7 @@ public static class CustomTest
         }
         int Asked() => Directory.GetFiles(Fake, "prompt-*.txt").Length;
         void Idea(string title) => Workshop.Add(new Draft { id = Master.NextId(), title = title, idea = "x", due = Find.TickManager.TicksGame + 9 * GenDate.TicksPerDay });
-        bool Planned(string title) => Master.Plans.Any(item => item.title == title && Workshop.IsCustom(item));
+        bool Planned(string title) => Master.Plans.Any(item => item.title.English == title && Workshop.IsCustom(item));
 
         using var web = UseLocal(got, () => null);
         Own.customEvents = true;

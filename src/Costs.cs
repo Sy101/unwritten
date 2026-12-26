@@ -9,7 +9,7 @@ public sealed record Used(long Read, long Written, double? Dollars);
 
 public static class Costs
 {
-    public const string PricesOf = "25 December 2026";
+    public const string PricesOf = "2026-12-25";
 
     // Dollars for a million tokens: read, read from the service's cache, and written, thinking included. Looked up on the day above:
     //   OpenAI    https://developers.openai.com/api/docs/pricing

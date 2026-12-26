@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: story -->
+  <Unwritten_Story.label>이야기</Unwritten_Story.label>
+  <!-- EN: See what the AI storyteller is doing and change its settings. -->
+  <Unwritten_Story.description>AI 이야기꾼이 무엇을 하는지 확인하고 설정을 바꿉니다.</Unwritten_Story.description>
+</LanguageData>

@@ -17,13 +17,14 @@ public static class WebAi
 {
     private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
 
-    public static async Task<AiReply> Ask(string name, string address, string key, string model, string effort, string rules, string schema, string message, TimeSpan timeout, CancellationToken cancel, Action<string> heard = null)
+    public static async Task<AiReply> Ask(Phrase name, string address, string key, string model, string effort, string rules, string schema, string message, TimeSpan timeout, CancellationToken cancel, Action<string> heard = null)
     {
         // Errors end up in the save file, so the key must never be in them.
         string WithoutKey(string text) => key == "" ? text : text.Replace(key, "(key)");
-        string Problem(string text) => Text.Clean(WithoutKey(text), 250);
+        string Clean(string text) => Text.Clean(WithoutKey(text), 200);
         // Ollama's default context is only 4,000 tokens on most computers, and what comes back then is often nonsense or an error.
-        string hint = Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.IsLoopback ? " (Set its context length to 32,000 tokens or more.)" : "";
+        bool local = Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.IsLoopback;
+        Phrase WithHint(Phrase problem) => local ? new("Unwritten.NextSentence", problem, new Phrase("Unwritten.SetContextLength")) : problem;
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(timeout);
         try
@@ -31,7 +32,7 @@ public static class WebAi
             // Not every model knows every reasoning level or JSON mode, and some refuse what they don't know. So ask again with less.
             var attempts = new List<(string effort, bool json)> { (effort, true), (null, true), (null, false) };
             if (effort is "xhigh" or "max") attempts.Insert(1, ("high", true));
-            string refused = "";
+            Phrase refused = null;
             foreach (var attempt in attempts)
             {
                 var body = new JsonObject
@@ -52,21 +53,23 @@ public static class WebAi
                 {
                     var used = UsedIn(text, model);
                     // Ollama silently drops the start of a report that is too long. A token is 3 to 5 characters, so with more than 7 something is missing.
-                    if (used?.Read > 0 && rules.Length + schema.Length + message.Length > 7 * used.Read) return new AiReply(null, $"{name} read only part of the report.{hint}", Used: used);
-                    return Read(text) is { } answer ? new AiReply(answer, null, Used: used) : new AiReply(null, Problem($"{name} gave no usable answer.{(ErrorIn(text) is { Length: > 0 } error ? " " + error : hint)}"), Used: used);
+                    if (used?.Read > 0 && rules.Length + schema.Length + message.Length > 7 * used.Read) return new AiReply(null, WithHint(new("Unwritten.ReadOnlyPart", name)), Used: used);
+                    var unusable = new Phrase("Unwritten.NoUsableAnswer", name);
+                    return Read(text) is { } answer ? new AiReply(answer, null, Used: used) : new AiReply(null, ErrorIn(text) is { Length: > 0 } error ? new("Unwritten.NextSentence", unusable, Clean(error)) : WithHint(unusable), Used: used);
                 }
-                refused = $"{name} said ({(int)response.StatusCode}): {(ErrorIn(text) is { Length: > 0 } why ? why : response.ReasonPhrase)}{(response.StatusCode == HttpStatusCode.InternalServerError ? hint : "")}";
+                refused = new("Unwritten.WebServiceSaid", name, $"{(int)response.StatusCode}", Clean(ErrorIn(text) is { Length: > 0 } why ? why : response.ReasonPhrase ?? ""));
+                if (response.StatusCode == HttpStatusCode.InternalServerError) refused = WithHint(refused);
                 if (response.StatusCode is not (HttpStatusCode.BadRequest or HttpStatusCode.UnprocessableEntity)) break;
             }
-            return new AiReply(null, Problem(refused));
+            return new AiReply(null, refused);
         }
         catch (OperationCanceledException)
         {
-            return new AiReply(null, cancel.IsCancellationRequested ? "Cancelled." : $"{name} did not answer within {timeout.TotalSeconds:0} seconds.");
+            return new AiReply(null, Programs.TimedOut(name, timeout, cancel));
         }
         catch (Exception e)
         {
-            return new AiReply(null, Problem($"Could not reach {name}: {e.Message}"));
+            return new AiReply(null, new("Unwritten.CouldNotReach", name, Clean(e.Message)));
         }
     }
 

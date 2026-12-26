@@ -7,6 +7,7 @@ using RimWorld;
 using RimWorld.Planet;
 using Verse;
 using Verse.Sound;
+using static Unwritten.Phrase;
 
 namespace Unwritten;
 
@@ -15,7 +16,7 @@ public class Planned : IExposable
     public int id;
     public int tick;
     public int giveUpTick;
-    public string title = "";
+    public Phrase title = "";
     public string steps = "[]";
     public string rollKey = "";
     public string why = "";
@@ -27,7 +28,7 @@ public class Planned : IExposable
         Scribe_Values.Look(ref id, "id");
         Scribe_Values.Look(ref tick, "tick");
         Scribe_Values.Look(ref giveUpTick, "giveUpTick");
-        Scribe_Values.Look(ref title, "title", "");
+        GameMaster.Look(ref title, "title");
         Scribe_Values.Look(ref steps, "steps", "[]");
         Scribe_Values.Look(ref rollKey, "rollKey", "");
         Scribe_Values.Look(ref why, "why", "");
@@ -42,7 +43,7 @@ public class HeldRoll : IExposable
     public string kind = "";
     public string key = "";
     public string step = "{}";
-    public string what = "";
+    public Phrase what = "";
     public int since;
 
     public void ExposeData()
@@ -51,7 +52,7 @@ public class HeldRoll : IExposable
         Scribe_Values.Look(ref kind, "kind", "");
         Scribe_Values.Look(ref key, "key", "");
         Scribe_Values.Look(ref step, "step", "{}");
-        Scribe_Values.Look(ref what, "what", "");
+        GameMaster.Look(ref what, "what");
         Scribe_Values.Look(ref since, "since");
     }
 }
@@ -73,15 +74,23 @@ public class SkyPlan : IExposable
 public class LogLine : IExposable
 {
     public int tick;
-    public string text = "";
+    public string text = ""; // As the AI reads it.
+    public Phrase phrase;
+    private string shown;
     public bool lasting;
     public bool problem;
     public bool told; // The player saw it happen, so a chapter may tell it. The rest is only for the AI.
+
+    // Kept, because a long list of these is drawn many times a second.
+    public string Shown => shown ??= phrase?.Shown ?? Text.ForPlayer(text);
 
     public void ExposeData()
     {
         Scribe_Values.Look(ref tick, "tick");
         Scribe_Values.Look(ref text, "text", "");
+        string saved = phrase?.Saved;
+        Scribe_Values.Look(ref saved, "phrase");
+        if (Scribe.mode == LoadSaveMode.LoadingVars && saved != null) phrase = Phrase.Load(saved, text);
         Scribe_Values.Look(ref lasting, "lasting");
         Scribe_Values.Look(ref problem, "problem");
         Scribe_Values.Look(ref told, "told");
@@ -112,7 +121,7 @@ public class GameMaster : GameComponent
     private List<LogLine> decisions = [];
     private Dictionary<int, int> breakHeldSince = [];
     private string notes = "";
-    private string problem = "";
+    private Phrase problem;
     private int nextId = 1;
     private int nextPlanTick;
     private int lastPlanTick = -GenDate.TicksPerDay;
@@ -202,7 +211,7 @@ public class GameMaster : GameComponent
 
     public bool Thinking => talk != null || scan != null;
     public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || addOn.AwaitsClick);
-    public string Problem => problem;
+    public Phrase Problem => problem;
     public string Notes => notes;
     public int NextPlanTick => nextPlanTick;
     public IReadOnlyList<Planned> Plans => plans;
@@ -249,7 +258,7 @@ public class GameMaster : GameComponent
         if (asks != null)
         {
             told = asks;
-            SendLetter = (ChoiceLetter_Send)LetterMaker.MakeLetter("AI request ready", Alert_Send.What, DefDatabase<LetterDef>.GetNamed("Unwritten_Send"));
+            SendLetter = (ChoiceLetter_Send)LetterMaker.MakeLetter(Say("Unwritten.RequestReady"), Alert_Send.What, DefDatabase<LetterDef>.GetNamed("Unwritten_Send"));
             // SendLetterHook shows it outside the letter stack, so what the game does when a letter comes is done here.
             SendLetter.arrivalTime = UnityEngine.Time.time;
             SendLetter.def.arriveSound.PlayOneShotOnCamera();
@@ -288,7 +297,7 @@ public class GameMaster : GameComponent
         }
         if (Thinking || !Settings.Current.aiOn || Now < nextPlanTick) return;
         readyToPlan = false;
-        if (Settings.Current.Missing is { } missing) { PlanningFailed(missing + " See the settings.", unsent: true); return; }
+        if (Settings.Current.Missing is { } missing) { PlanningFailed(new("Unwritten.SeeSettings", missing), unsent: true); return; }
         if (Settings.Current.AtLimit) { PlanningFailed(LimitText, limit: true); return; }
         if (Colony.Home == null) { nextPlanTick = Now + GenDate.TicksPerHour; return; }
         if (Settings.Current.AskFirst && !Clicked) { readyToPlan = true; return; }
@@ -317,10 +326,10 @@ public class GameMaster : GameComponent
     {
         Verse.Log.Warning("[Unwritten] Could not make the report for the AI. " + e);
         scan = null;
-        PlanningFailed("The report for the AI could not be made: " + Text.Clean(e.GetBaseException().Message, 120));
+        PlanningFailed(new("Unwritten.ReportFailed", Text.Clean(e.GetBaseException().Message, 120)));
     }
 
-    public static string LimitText => $"The request limit per {Settings.Current.callPeriod.ToString().ToLowerInvariant()} is reached.";
+    public static Phrase LimitText => new("Unwritten.LimitReached." + Settings.Current.callPeriod);
 
     public void PlanNow(bool byPlayer = false) => (nextPlanTick, Clicked) = (Now, Clicked || byPlayer);
 
@@ -339,7 +348,7 @@ public class GameMaster : GameComponent
 
     public void TryAgain()
     {
-        if (problem != "") PlanNow();
+        if (problem != null) PlanNow();
     }
 
     public void PlanSoon(int apart = MinTicksBetweenPlans)
@@ -349,15 +358,15 @@ public class GameMaster : GameComponent
         nextPlanTick = Math.Min(nextPlanTick, Math.Max(Now + GenDate.TicksPerHour, lastPlanTick + apart));
     }
 
-    private void PlanningFailed(string why, bool limit = false, bool unsent = false)
+    private void PlanningFailed(Phrase why, bool limit = false, bool unsent = false)
     {
         Clicked = false;
-        bool known = (limit || unsent) && why == problem;
+        bool known = (limit || unsent) && why.English == problem?.English;
         problem = why;
         if (unsent) failures = Math.Max(failures, 1);
         else if (!limit) failures++;
         nextPlanTick = Now + (limit ? GenDate.TicksPerHour : unsent ? 4 * GenDate.TicksPerHour : Math.Min(GenDate.TicksPerDay, 4 * GenDate.TicksPerHour << Math.Min(failures - 1, 3)));
-        if (!known) Decide(limit ? why : "No new plan. " + why, problem: true);
+        if (!known) Decide(limit ? why : new("Unwritten.NoNewPlan", why), problem: true);
     }
 
     public void WriteChapter()
@@ -369,21 +378,21 @@ public class GameMaster : GameComponent
     {
         var done = writer;
         writer = null;
-        if (done.Result == null) { Messages.Message("No chapter was written. " + done.Problem, MessageTypeDefOf.NegativeEvent, historical: false); return; }
+        if (done.Result == null) { Messages.Message(Say("Unwritten.NoChapterWritten", done.Problem), MessageTypeDefOf.NegativeEvent, historical: false); return; }
         chapters.Add(done.Result);
-        Messages.Message($"A new chapter is ready: \"{ChapterWriter.TitleOf(done.Result)}\". Read it in the Story tab, under Colony history.", MessageTypeDefOf.PositiveEvent, historical: false);
+        Messages.Message(Say("Unwritten.ChapterReady", ChapterWriter.TitleOf(done.Result)), MessageTypeDefOf.PositiveEvent, historical: false);
     }
 
     private void Accept(Plan plan)
     {
         failures = 0;
-        problem = "";
+        problem = null;
         lastPlanTick = Now;
         nextPlanTick = Now + (int)(Settings.Current.planDays * GenDate.TicksPerDay);
         coveredUntil = nextPlanTick + GraceTicks;
 
         if (plan.Reason != "") Decide(plan.Reason);
-        foreach (string title in plans.Where(item => plan.Cancel.Contains(item.id)).Select(item => item.title).ToList())
+        foreach (var title in plans.Where(item => plan.Cancel.Contains(item.id)).Select(item => item.title).ToList())
             Record($"You cancelled \"{title}\"");
         plans.RemoveAll(item => plan.Cancel.Contains(item.id));
         addOn.Cancel(plan.Cancel);
@@ -426,7 +435,7 @@ public class GameMaster : GameComponent
         while (ChronicleLength(lasting) > most) chronicle.Remove(chronicle.Find(line => line.lasting == lasting));
     }
 
-    public Planned Schedule(string title, JsonArray steps, int tick, int giveUpTick = 0, string rollKey = "", int mapId = -1)
+    public Planned Schedule(Phrase title, JsonArray steps, int tick, int giveUpTick = 0, string rollKey = "", int mapId = -1)
     {
         var item = new Planned
         {
@@ -457,7 +466,7 @@ public class GameMaster : GameComponent
         try { Steps.RunList(Json.Array(item.steps), new Scene(this, map, item)); }
         catch (Exception e) { Verse.Log.Warning($"[Unwritten] \"{item.title}\" was stopped. {e}"); }
         finally { Rolls.Releasing = false; }
-        if (item.why != "") Decide($"{item.title}: {item.why}");
+        if (item.why != "") Decide(new("Unwritten.TitleAndWhy", item.title, item.why));
     }
 
     public void PlanRest(Planned item, IEnumerable<JsonObject> left, int ticks, bool retry) =>
@@ -469,7 +478,7 @@ public class GameMaster : GameComponent
         if (retry) item.why = "";
         if (retry && Now + ticks > item.giveUpTick)
         {
-            Note($"\"{item.title}\" was dropped: the right moment never came.");
+            Note(new("Unwritten.Dropped", item.title));
             Steps.TellWhyNot(item.title, left.OfType<JsonObject>());
             return;
         }
@@ -489,20 +498,20 @@ public class GameMaster : GameComponent
             item.steps = steps.ToJsonString();
             if (!Steps.DoNothing(steps.OfType<JsonObject>())) continue;
             plans.Remove(item);
-            if (item.rollKey == "") Note($"\"{item.title}\" was cancelled, because it was about {Colony.Tag(gone)}.");
+            if (item.rollKey == "") Note(new("Unwritten.CancelledAbout", item.title, Colony.Tag(gone)));
         }
         foreach (var letter in Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().Where(letter => letter.choices != "[]").ToList())
-            if (letter.Forget(gone)) Note($"The letter \"{letter.title}\" was withdrawn, because it was about {Colony.Tag(gone)}.");
+            if (letter.Forget(gone)) Note(new("Unwritten.LetterWithdrawn", letter.Title, Colony.Tag(gone)));
     }
 
-    public void Answered(string title, string choice, JsonArray steps, int mapId = -1)
+    public void Answered(Phrase title, string choice, JsonArray steps, int mapId = -1)
     {
         Record($"The player answered \"{title}\" with: {choice}", told: true);
         if (steps is { Count: > 0 }) Schedule(title, steps, Now, mapId: mapId).promised = true;
         PlanSoon();
     }
 
-    public bool Hold(string kind, string key, JsonObject step, string what)
+    public bool Hold(string kind, string key, JsonObject step, Phrase what)
     {
         string rollKey = kind + ":" + key;
         int since = Now;
@@ -529,17 +538,18 @@ public class GameMaster : GameComponent
         var roll = held.Find(roll => roll.id == choice.Id);
         if (roll == null) return;
         held.Remove(roll);
-        string why = choice.Why == "" ? "" : ". " + choice.Why;
-        if (choice.Action == "drop") { Note("Prevented: " + roll.what + why); return; }
+        if (choice.Action == "drop") { NoteRoll(new("Unwritten.Prevented", roll.what)); return; }
         if (choice.Action == "change") roll.step = choice.Step.ToJsonString();
         int latest = roll.since + MaxHoldTicks;
         int when = choice.Action == "delay" ? Math.Min(Now + Steps.Hours(choice.Hours), Math.Max(Now, latest - GenDate.TicksPerHour)) : Now;
-        Note((choice.Action switch { "delay" => "Delayed: ", "change" => $"Changed to {NewBreak(choice)}: ", _ => "Allowed: " }) + roll.what + why);
+        NoteRoll(choice.Action switch { "delay" => new("Unwritten.Delayed", roll.what), "change" => new("Unwritten.Changed", NewBreak(choice), roll.what), _ => new("Unwritten.Allowed", roll.what) });
         Release(roll, when);
+
+        void NoteRoll(Phrase decision) => Note(choice.Why == "" ? decision : new("Unwritten.WithReason", decision, choice.Why));
     }
 
-    private static string NewBreak(RollChoice choice) =>
-        DefDatabase<MentalBreakDef>.GetNamedSilentFail(Json.Str(choice.Step, "name")) is { } def ? Colony.NameOf(def, def.mentalState) : "something else";
+    private static Phrase NewBreak(RollChoice choice) =>
+        DefDatabase<MentalBreakDef>.GetNamedSilentFail(Json.Str(choice.Step, "name")) is { } def ? Colony.NameOf(def, def.mentalState) : new Phrase("Unwritten.SomethingElse");
 
     private void Release(HeldRoll roll, int when) =>
         Schedule(roll.what, [JsonNode.Parse(roll.step)], when, Math.Max(roll.kind == "mental_break" ? when : when + GenDate.TicksPerDay / 2, roll.since + MaxHoldTicks), roll.kind + ":" + roll.key);
@@ -595,22 +605,31 @@ public class GameMaster : GameComponent
         if (log.Count > MaxLogLines) log.RemoveRange(0, log.Count - MaxLogLines);
     }
 
-    public void Milestone(string text)
+    public void Milestone(Phrase phrase)
     {
-        Record(text, told: true);
-        Chronicled(new LogLine { tick = Now, text = Text.Clean(text, 120), lasting = true });
+        Record(phrase.English, told: true);
+        Chronicled(new LogLine { tick = Now, text = Text.Clean(phrase.English, 120), phrase = phrase, lasting = true });
     }
 
-    public void Decide(string text, bool problem = false)
+    public void Decide(Phrase phrase, bool problem = false)
     {
-        decisions.Add(new LogLine { tick = Now, text = Text.ForPlayer(Text.Clean(text, 400)), problem = problem });
+        decisions.Add(new LogLine { tick = Now, text = Text.ForPlayer(Text.Clean(phrase.English, 400)), phrase = phrase.Saved == "" ? null : phrase, problem = problem });
         if (decisions.Count > 200) decisions.RemoveAt(0);
     }
 
-    public void Note(string text)
+    public void Note(Phrase phrase)
     {
-        Decide(text);
-        Record(text);
+        Decide(phrase);
+        Record(phrase.English);
+    }
+
+    // The English text is there for saves from before the translations, and for a phrase that no longer exists.
+    internal static void Look(ref Phrase phrase, string name)
+    {
+        string english = phrase?.English ?? "", saved = phrase?.Saved ?? "";
+        Scribe_Values.Look(ref english, name, "");
+        Scribe_Values.Look(ref saved, name + "Phrase", "");
+        if (Scribe.mode == LoadSaveMode.LoadingVars) phrase = Phrase.Load(saved, english);
     }
 
     private void WatchFight()
@@ -688,7 +707,7 @@ public class GameMaster : GameComponent
         Scribe_Collections.Look(ref decisions, "decisions", LookMode.Deep);
         Scribe_Collections.Look(ref breakHeldSince, "breakHeldSince", LookMode.Value, LookMode.Value);
         Scribe_Values.Look(ref notes, "notes", "");
-        Scribe_Values.Look(ref problem, "problem", "");
+        Look(ref problem, "problem");
         Scribe_Values.Look(ref nextId, "nextId", 1);
         Scribe_Values.Look(ref nextPlanTick, "nextPlanTick");
         Scribe_Values.Look(ref lastPlanTick, "lastPlanTick", -GenDate.TicksPerDay);
@@ -715,6 +734,7 @@ public class GameMaster : GameComponent
         decisions = Whole(decisions);
         threats = Whole(threats);
         breakHeldSince ??= [];
+        if (problem?.English == "") problem = null;
         fights ??= new Fights();
         prayers ??= new Prayers();
     }
@@ -724,7 +744,7 @@ public class GameMaster : GameComponent
         foreach (var item in plans.Where(item => !Steps.Known(item)).ToList())
         {
             plans.Remove(item);
-            Note($"\"{item.title}\" was cancelled, because the mod it needs is missing.");
+            Note(new("Unwritten.ModMissing", item.title));
         }
         addOn.Loaded();
     }

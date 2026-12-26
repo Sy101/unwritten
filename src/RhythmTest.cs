@@ -178,13 +178,13 @@ public partial class SelfTest
         void Run(Planned item) => Steps.RunList(Json.Array(item.steps), new Scene(Master, Map, item));
         IncidentWorker_Picky.Fired.Clear();
         Run(Due(false));
-        Check(IncidentWorker_Picky.Fired.Count == 0 && plans.RemoveAll(item => item.title == "Due") == 1, "a planned big threat that comes due right after another one waits");
+        Check(IncidentWorker_Picky.Fired.Count == 0 && plans.RemoveAll(item => item.title.English == "Due") == 1, "a planned big threat that comes due right after another one waits");
         Run(Due(true));
         Check(IncidentWorker_Picky.Fired.Count == 1 && past.Count == 2 && past[1] is { by: PastThreat.ByAi, place: "home" }, "what the player chose comes all the same");
         foreach (var threat in past) threat.tick -= GameMaster.Gap(Rare.BigThreat);
         LastBig.SetValue(Map.StoryState, -1);
         Run(Due(false));
-        Check(IncidentWorker_Picky.Fired.Count == 2 && !Master.Plans.Any(item => item.title == "Due"), "and once the gap is over, planned ones do too");
+        Check(IncidentWorker_Picky.Fired.Count == 2 && !Master.Plans.Any(item => item.title.English == "Due"), "and once the gap is over, planned ones do too");
 
         var eager = new StorytellerDef { defName = "UnwrittenTest_Eager", label = "eager", comps = [new StorytellerCompProperties_CategoryMTB { category = IncidentCategoryDefOf.ThreatBig, mtbDays = 0.0001f, allowedTargetTags = [IncidentTargetTagDefOf.Map_PlayerHome] }] };
         DefDatabase<StorytellerDef>.Add(eager);

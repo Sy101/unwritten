@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: Large Language Muffalo -->
+  <Unwritten_Muffalo.label>Большой Языковой Муффало</Unwritten_Muffalo.label>
+  <!-- EN: An AI that reads your colony's story and decides what happens next: raids, traders, quests, weather, breakdowns of all kinds, and events it makes up itself. Balanced, or with a personality you write yourself.\n\nChoose your AI in the mod settings: a plan, an API key or a model on your PC. -->
+  <Unwritten_Muffalo.description>ИИ, который читает историю вашего поселения и решает, что будет дальше: налёты, торговцы, задания, погода, всевозможные срывы и поломки, а также события, которые он выдумывает сам. Характер уравновешенный или такой, какой вы опишете.\n\nВыберите ИИ в настройках мода: подписку, ключ API или модель на вашем компьютере.</Unwritten_Muffalo.description>
+  <!-- EN: Martha Mercy -->
+  <Unwritten_Martha.label>Марта Милосердная</Unwritten_Martha.label>
+  <!-- EN: Martha wants your colony to feel at home. She sends guests, gifts and small worries, forgives every mistake, and helps when things go wrong. Big threats are rare and weak.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Martha.description>Марта хочет, чтобы в вашем поселении всем было как дома. Она посылает гостей, подарки и мелкие хлопоты, прощает любые ошибки и помогает, когда дела плохи. Серьёзные угрозы редки и слабы.\n\nЗа рассказчика играет ИИ, выбранный в настройках мода.</Unwritten_Martha.description>
+  <!-- EN: Selma Saga -->
+  <Unwritten_Selma.label>Сельма Сага</Unwritten_Selma.label>
+  <!-- EN: Selma wants a tale worth telling. Few events, but each belongs to a thread that builds up over days: a hint, a complication, a climax, and what is left after it. Old enemies come back.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Selma.description>Сельме нужна история, которую стоит рассказать. Событий мало, но каждое вплетено в нить, которая тянется день за днём: намёк, осложнение, кульминация и то, что остаётся после неё. Старые враги возвращаются.\n\nЗа рассказчика играет ИИ, выбранный в настройках мода.</Unwritten_Selma.description>
+  <!-- EN: Jasper Jest -->
+  <Unwritten_Jasper.label>Джаспер Джокер</Unwritten_Jasper.label>
+  <!-- EN: Jasper wants to laugh. Gifts with a catch, disasters that hit your enemies too, odd things at odd times. He can ruin your day or make it, and he finds both funny.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Jasper.description>Джаспер хочет посмеяться. Подарки с подвохом, бедствия, от которых достаётся и вашим врагам, странности в самое странное время. Он может испортить вам день, а может и спасти его, и то и другое кажется ему забавным.\n\nЗа рассказчика играет ИИ, выбранный в настройках мода.</Unwritten_Jasper.description>
+  <!-- EN: Viktor Valor -->
+  <Unwritten_Viktor.label>Виктор Витязь</Unwritten_Viktor.label>
+  <!-- EN: Viktor wants a worthy opponent. Expect many fights, most of them announced and each different from the last, with a reward for the winner. He sends no plagues, and never strikes those who are down.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Viktor.description>Виктор ищет достойного противника. Ждите множества боёв: почти все объявлены заранее, каждый не похож на предыдущий, а победителя ждёт награда. Он не насылает болезней и никогда не бьёт лежачих.\n\nЗа рассказчика играет ИИ, выбранный в настройках мода.</Unwritten_Viktor.description>
+  <!-- EN: Drusilla Dread -->
+  <Unwritten_Drusilla.label>Друзилла Дрожь</Unwritten_Drusilla.label>
+  <!-- EN: Drusilla wants you to suffer, and she is very polite about it. She finds what your colonists love most and goes for that, one misery on top of the other. She keeps you alive, because the dead are no fun.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Drusilla.description>Друзилла хочет, чтобы вы страдали, и ведёт себя при этом безупречно вежливо. Она выясняет, что ваши поселенцы любят больше всего, и бьёт именно туда, одна беда за другой. Умереть она вам не даст: с мёртвыми скучно.\n\nЗа рассказчика играет ИИ, выбранный в настройках мода.</Unwritten_Drusilla.description>
+</LanguageData>

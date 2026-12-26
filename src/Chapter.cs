@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using static Unwritten.Phrase;
 
 namespace Unwritten;
 
@@ -20,7 +21,7 @@ public sealed class ChapterWriter
     private readonly int tick = Find.TickManager.TicksGame;
 
     public LogLine Result { get; private set; }
-    public string Problem
+    public Phrase Problem
     {
         get;
         private set
@@ -31,15 +32,15 @@ public sealed class ChapterWriter
     }
 
     public static string WhyNot(GameMaster master) =>
-        !Settings.Current.aiOn ? "The AI is off." : Settings.Current.Untouched ? Settings.NoneChosen : Settings.Current.AtLimit ? GameMaster.LimitText
-        : !(master.Log.LastOrDefault(line => line.told)?.tick > Since(master)) ? "There is nothing new to tell yet." : null;
+        !Settings.Current.aiOn ? Say("Unwritten.AiIsOff") : Settings.Current.Untouched ? Settings.NoneChosen.Shown : Settings.Current.AtLimit ? GameMaster.LimitText.Shown
+        : !(master.Log.LastOrDefault(line => line.told)?.tick > Since(master)) ? Say("Unwritten.NothingNew") : null;
 
     private static int Since(GameMaster master) => master.Chapters.Count > 0 ? master.Chapters[^1].tick : -1;
 
     public ChapterWriter(GameMaster master)
     {
         var settings = Settings.Current;
-        if (settings.Missing is { } missing) { Problem = missing + " See the settings."; return; }
+        if (settings.Missing is { } missing) { Problem = new("Unwritten.SeeSettings", missing); return; }
         string message = Write(master), rules = Protocol.ChapterRules.Replace("[PERSONALITY]", master.Personality), program = settings.ProgramPath, address = settings.Address, key = settings.Key;
         var (model, effort, timeout) = settings.Planning;
         if (!settings.TryUseCall()) { Problem = GameMaster.LimitText; return; }
@@ -59,7 +60,7 @@ public sealed class ChapterWriter
         Settings.Current.Answered(service, reply);
         if (reply.Answer == null) { Problem = reply.Error; return true; }
         string title = Text.ForPlayer(Text.Clean(Json.Str(reply.Answer, "title"), 60)), text = Text.ForPlayer(Text.Clean(Json.Str(reply.Answer, "text"), 12_000, lines: true));
-        if (title == "" || text == "") Problem = "The AI's answer had no chapter in it.";
+        if (title == "" || text == "") Problem = new("Unwritten.NoChapterInAnswer");
         else Result = new LogLine { tick = tick, text = title + "\n" + text };
         return true;
     }
@@ -95,10 +96,10 @@ public sealed class ChapterWriter
     public static void Read(LogLine chapter)
     {
         string title = TitleOf(chapter), text = chapter.text[(chapter.text.IndexOf('\n') + 1)..].Replace("\r", ""); // Loading a save adds these.
-        Find.WindowStack.Add(new Dialog_MessageBox(text, "Close", null, "Copy", () =>
+        Find.WindowStack.Add(new Dialog_MessageBox(text, Say("Close"), null, Say("Copy"), () =>
         {
             GUIUtility.systemCopyBuffer = title + "\n\n" + text;
-            Messages.Message("The chapter is on your clipboard.", MessageTypeDefOf.NeutralEvent, historical: false);
+            Messages.Message(Say("Unwritten.ChapterCopied"), MessageTypeDefOf.NeutralEvent, historical: false);
         }, title, cancelAction: () => { }) { closeOnClickedOutside = true }); // Without a cancel action, Escape would not close it.
     }
 }

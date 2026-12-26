@@ -151,7 +151,7 @@ public partial class SelfTest
         Check(check.Errors.Count == 1 && check.Errors[0].Contains("only a letter"), "the AI hears why a step can't be about a guest: " + check.Errors.FirstOrDefault());
         Master.Schedule("Guest story", [new JsonObject { ["do"] = "letter", ["title"] = "Guest", ["text"] = $"{Colony.Tag(guest)} sings." }], Find.TickManager.TicksGame + 60_000);
         guest.Kill(null);
-        Check(Master.Plans.All(item => item.title != "Guest story") && Look("#" + guest.thingIDNumber).Contains("DEAD."), "what was planned about a guest who died is withdrawn, and the dead can still be looked up");
+        Check(Master.Plans.All(item => item.title.English != "Guest story") && Look("#" + guest.thingIDNumber).Contains("DEAD."), "what was planned about a guest who died is withdrawn, and the dead can still be looked up");
 
         int alreadyMade = made.Count;
         Pawn Young(DevelopmentalStage stage)

@@ -5,6 +5,7 @@ using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using static Unwritten.Phrase;
 
 namespace Unwritten;
 
@@ -19,6 +20,7 @@ public class MainTabWindow_Story : MainTabWindow
 
     internal static Page page = Page.Decisions;
     internal static bool spoilers;
+    internal const float TitleWidth = 760 - 2 * StandardMargin - 270;
     private readonly List<TabRecord> tabs = [];
     private Vector2 scroll;
     private float height;
@@ -35,7 +37,7 @@ public class MainTabWindow_Story : MainTabWindow
         tabs.Clear();
         if (page == Page.Talk && !Settings.Current.talk) page = Page.Decisions;
         foreach (var each in Enum.GetValues<Page>().Where(each => each != Page.Talk || Settings.Current.talk))
-            tabs.Add(new TabRecord(each switch { Page.Decisions => "AI decisions", Page.Chronicle => "Colony history", Page.Talk => "Talk", _ => "Coming up" }, () => { page = each; scroll = Vector2.zero; }, () => page == each));
+            tabs.Add(new TabRecord(Say("Unwritten.StoryPage." + each), () => { page = each; scroll = Vector2.zero; }, () => page == each));
         spoilers = false;
         history = [];
     }
@@ -45,23 +47,23 @@ public class MainTabWindow_Story : MainTabWindow
         preventCameraMotion = page == Page.Talk && GUI.GetNameOfFocusedControl() == "UnwrittenTalk"; // Or W, A, S and D would move the map too.
         if (GameMaster.Current is not { } master) return;
         var settings = Settings.Current;
-        bool away = settings.aiOn && !master.Thinking && !master.AiInCharge && master.Problem != "";
+        bool away = settings.aiOn && !master.Thinking && !master.AiInCharge && master.Problem != null;
         Verse.Text.Font = GameFont.Medium;
         GUI.color = away ? ColorLibrary.Yellow : Color.white;
-        Widgets.Label(new Rect(0, 0, inRect.width - 270, 34), !settings.aiOn ? "The AI is off" : master.AwaitsClick ? "The AI is waiting for you" : master.Thinking ? "The AI is planning..." : master.AiInCharge ? "The AI is in charge" : away ? "The AI is away" : "The AI is waiting");
+        Widgets.Label(new Rect(0, 0, TitleWidth, 34), Say("Unwritten.State." + (!settings.aiOn ? "Off" : master.AwaitsClick ? "WaitingForYou" : master.Thinking ? "Planning" : master.AiInCharge ? "InCharge" : away ? "Away" : "Waiting")));
         GUI.color = Color.white;
         Verse.Text.Font = GameFont.Small;
 
-        if (Widgets.ButtonText(new Rect(inRect.width - 125, 0, 125, 32), "Settings")) Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
+        if (Widgets.ButtonText(new Rect(inRect.width - 125, 0, 125, 32), Say("Unwritten.Settings"))) Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
         bool send = master.AwaitsClick;
-        string whyNot = send ? null : !settings.aiOn ? "The AI is off." : settings.Untouched ? Settings.NoneChosen : master.Thinking ? "The AI is already planning." : settings.AtLimit ? GameMaster.LimitText : null;
+        string whyNot = send ? null : !settings.aiOn ? Say("Unwritten.AiIsOff") : settings.Untouched ? Settings.NoneChosen.Shown : master.Thinking ? Say("Unwritten.AlreadyPlanning") : settings.AtLimit ? GameMaster.LimitText.Shown : null;
         var planNow = new Rect(inRect.width - 260, 0, 125, 32);
-        TooltipHandler.TipRegion(planNow, whyNot ?? (send ? Alert_Send.What : "Let the AI plan again now, instead of waiting for the next time."));
-        if (Widgets.ButtonText(planNow, send ? "Send" : "Plan now", active: whyNot == null) && !master.JustClicked)
+        TooltipHandler.TipRegion(planNow, whyNot ?? (send ? Alert_Send.What : Say("Unwritten.PlanNow.Tip")));
+        if (Widgets.ButtonText(planNow, send ? Say("Unwritten.Send") : Say("Unwritten.PlanNow"), active: whyNot == null) && !master.JustClicked)
         {
             if (send) { master.Click(); return; }
             master.PlanNow(byPlayer: true);
-            Messages.Message("The AI will make a new plan as soon as time runs.", MessageTypeDefOf.NeutralEvent, historical: false);
+            Messages.Message(Say("Unwritten.WillPlan"), MessageTypeDefOf.NeutralEvent, historical: false);
         }
 
         string details = Details(master);
@@ -69,13 +71,13 @@ public class MainTabWindow_Story : MainTabWindow
         Widgets.Label(new Rect(0, y, inRect.width, detailsHeight), details);
         y += detailsHeight;
         var report = new Rect(inRect.width - 170, y, 170, 28);
-        TooltipHandler.TipRegion(report, "Something went wrong, or the AI did something odd? This copies its last request and answer, to paste into a bug report. Nothing is sent.\n\n" + ProblemReport.Warning);
-        if (Widgets.ButtonText(report, "Copy problem report"))
+        TooltipHandler.TipRegion(report, Say("Unwritten.CopyReport.Tip"));
+        if (Widgets.ButtonText(report, Say("Unwritten.CopyReport")))
         {
             GUIUtility.systemCopyBuffer = ProblemReport.Write();
-            Messages.Message("Problem report copied. It contains your colony and spoilers, but no API keys. Read it before you post it.", MessageTypeDefOf.NeutralEvent, historical: false);
+            Messages.Message(Say("Unwritten.ReportCopied"), MessageTypeDefOf.NeutralEvent, historical: false);
         }
-        string used = settings.Usage;
+        string used = settings.Usage.Shown;
         float usedHeight = Mathf.Max(24, Verse.Text.CalcHeight(used, report.x - 10));
         if (settings.aiOn)
         {
@@ -83,7 +85,7 @@ public class MainTabWindow_Story : MainTabWindow
             GUI.color = ColoredText.SubtleGrayColor;
             Widgets.Label(usage, used);
             GUI.color = Color.white;
-            TooltipHandler.TipRegion(usage, "How often the AI was asked, and how often it may be. Change it in the settings." + (settings.UsageDetails is { } cost ? "\n\n" + cost : ""));
+            TooltipHandler.TipRegion(usage, Say("Unwritten.Usage.Tip") + (settings.UsageDetails is { } cost ? "\n\n" + cost : ""));
         }
         y += usedHeight + 8 + TabDrawer.TabHeight;
 
@@ -93,22 +95,25 @@ public class MainTabWindow_Story : MainTabWindow
         body = body.ContractedBy(12);
         if (page == Page.Plans)
         {
-            Widgets.CheckboxLabeled(new Rect(body.x, body.y, 150, 26), "Show spoilers", ref spoilers);
+            string label = Say("Unwritten.ShowSpoilers");
+            Widgets.CheckboxLabeled(new Rect(body.x, body.y, Wide(label, 150, 34), 26), label, ref spoilers);
             body.yMin += 34;
         }
         else if (page == Page.Chronicle)
         {
-            string noChapter = master.WritesChapter ? "The chapter is being written." : ChapterWriter.WhyNot(master);
-            var write = new Rect(body.xMax - 270, body.y, 135, 28);
-            TooltipHandler.TipRegion(write, noChapter ?? $"Let {Find.Storyteller.def.LabelCap} write a short chapter about what happened since the last one. This sends one request to {settings.Service.Label}.");
-            if (Button(write, master.WritesChapter ? "Writing..." : "Write a chapter", noChapter == null)) master.WriteChapter();
+            string noChapter = master.WritesChapter ? Say("Unwritten.ChapterInWork") : ChapterWriter.WhyNot(master);
+            string copyLabel = Say("Unwritten.CopyHistory"), writeLabel = Say(master.WritesChapter ? "Unwritten.Writing" : "Unwritten.WriteChapter");
+            float copyWidth = Wide(copyLabel, 125, 20), writeWidth = Wide(writeLabel, 135, 20);
+            var write = new Rect(body.xMax - copyWidth - 10 - writeWidth, body.y, writeWidth, 28);
+            TooltipHandler.TipRegion(write, noChapter ?? Say("Unwritten.WriteChapter.Tip", (string)Find.Storyteller.def.LabelCap, settings.Service.Label));
+            if (Button(write, writeLabel, noChapter == null)) master.WriteChapter();
 
-            var copy = new Rect(body.xMax - 125, body.y, 125, 28);
-            TooltipHandler.TipRegion(copy, "Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it.");
-            if (Button(copy, "Copy history", master.History.Count > 0))
+            var copy = new Rect(body.xMax - copyWidth, body.y, copyWidth, 28);
+            TooltipHandler.TipRegion(copy, Say("Unwritten.CopyHistory.Tip"));
+            if (Button(copy, copyLabel, master.History.Count > 0))
             {
                 GUIUtility.systemCopyBuffer = History(master);
-                Messages.Message("The colony history is on your clipboard.", MessageTypeDefOf.NeutralEvent, historical: false);
+                Messages.Message(Say("Unwritten.HistoryCopied"), MessageTypeDefOf.NeutralEvent, historical: false);
             }
             body.yMin += 34;
         }
@@ -121,17 +126,19 @@ public class MainTabWindow_Story : MainTabWindow
         if (page == Page.Chronicle && history.Count != master.History.Count + master.Chapters.Count) history = Lines(master).ToList();
         DrawLines(body, page == Page.Chronicle ? history : Lines(master).ToList(), page switch
         {
-            Page.Talk => $"Write to {Prayers.Name}. Each message is a request of its own, and may change the story.",
-            Page.Decisions => "Nothing yet. What the AI decides, and why, appears here.",
-            Page.Chronicle => "Nothing yet. The big moments of your colony appear here.",
-            _ when spoilers => "Nothing is planned.",
-            _ => master.Plans.Count switch { 0 => "No events are planned.", 1 => "1 event is planned.", var count => $"{count} events are planned." }
+            Page.Talk => Say("Unwritten.NoTalk", Prayers.Name),
+            Page.Decisions => Say("Unwritten.NoDecisions"),
+            Page.Chronicle => Say("Unwritten.NoHistory"),
+            _ when spoilers => Say("Unwritten.NoPlans"),
+            _ => (master.Plans.Count switch { 0 => Say("Unwritten.NoEvents"), 1 => Say("Unwritten.OneEvent"), var count => Say("Unwritten.SomeEvents", $"{count}") })
                 + master.AddOn.Progress,
         });
     }
 
     internal static string History(GameMaster master) =>
-        $"{Faction.OfPlayer.Name}: colony history\n\n" + string.Join("\n", master.History.Select(line => $"{When(line.tick)}: {Text.ForPlayer(line.text)}"));
+        Say("Unwritten.HistoryOf", Faction.OfPlayer.Name) + "\n\n" + string.Join("\n", master.History.Select(line => $"{When(line.tick)}: {line.Shown}"));
+
+    private static float Wide(string label, float least, float more) => Mathf.Max(least, Verse.Text.CalcSize(label).x + more);
 
     // The game's own button looks the same whether it can be clicked or not.
     private static bool Button(Rect rect, string label, bool active)
@@ -144,26 +151,27 @@ public class MainTabWindow_Story : MainTabWindow
 
     private void WriteMessage(Rect row, GameMaster master)
     {
-        string whyNot = !Settings.Current.aiOn ? "The AI is off." : Settings.Current.Untouched ? Settings.NoneChosen : master.Prayers.Waiting.Any(plea => plea.Direct) ? $"{Prayers.Name} has not answered yet. Time has to run for that." : Settings.Current.AtLimit ? GameMaster.LimitText : null;
+        string whyNot = !Settings.Current.aiOn ? Say("Unwritten.AiIsOff") : Settings.Current.Untouched ? Settings.NoneChosen.Shown : master.Prayers.Waiting.Any(plea => plea.Direct) ? Say("Unwritten.TimeHasToRun", Prayers.Name) : Settings.Current.AtLimit ? GameMaster.LimitText.Shown : null;
         bool enter = Event.current.type == EventType.KeyDown && Event.current.keyCode is KeyCode.Return or KeyCode.KeypadEnter && GUI.GetNameOfFocusedControl() == "UnwrittenTalk";
         if (enter) Event.current.Use();
         GUI.SetNextControlName("UnwrittenTalk");
         message = Widgets.TextField(row.LeftPartPixels(row.width - 110), message, Prayers.MaxWords);
         var send = row.RightPartPixels(100);
         if (whyNot != null) TooltipHandler.TipRegion(send, whyNot);
-        if (!(Widgets.ButtonText(send, "Send", active: whyNot == null) || enter) || whyNot != null || message.Trim() == "") return;
+        if (!(Widgets.ButtonText(send, Say("Unwritten.Send"), active: whyNot == null) || enter) || whyNot != null || message.Trim() == "") return;
         master.Prayers.Say(new Plea { way = Way.Direct, words = message });
         message = "";
     }
 
     private static string Details(GameMaster master)
     {
-        string standIn = $"{master.Backup.LabelCap}, your backup storyteller, runs the story";
-        if (!Settings.Current.aiOn) return $"{standIn}. Turn the AI on in the settings.";
-        if (Settings.Current.Untouched) return $"{standIn}. Choose an AI in the settings.";
+        string backup = master.Backup.LabelCap;
+        if (!Settings.Current.aiOn) return Say("Unwritten.TurnAiOn", backup);
+        if (Settings.Current.Untouched) return Say("Unwritten.ChooseAi", backup);
         int left = master.NextPlanTick - Find.TickManager.TicksGame;
-        string next = master.AwaitsClick ? "A request is ready. Click \"Send\" to send it." : master.Thinking ? "Waiting for its answer." : left <= 0 ? "It plans as soon as time runs." : $"Next plan in {left.ToStringTicksToPeriod()}.";
-        return string.Join(" ", new[] { master.Thinking ? "" : master.Problem, next, master.AiInCharge ? "" : standIn + " until then." }.Where(part => part != ""));
+        Phrase next = master.AwaitsClick ? new("Unwritten.ClickSend") : master.Thinking ? new("Unwritten.AwaitsAnswer") : left <= 0 ? new("Unwritten.PlansWhenTimeRuns") : new("Unwritten.NextPlan", left.ToStringTicksToPeriod());
+        return new[] { master.Thinking ? null : master.Problem, next, master.AiInCharge ? null : new("Unwritten.BackupUntilThen", backup) }.Where(part => part != null)
+            .Aggregate((some, more) => new("Unwritten.NextSentence", some, more)).Shown;
     }
 
     // Lines carry ticks, because turning one into a date is slow and only needed for those that are drawn.
@@ -172,26 +180,26 @@ public class MainTabWindow_Story : MainTabWindow
         switch (page)
         {
             case Page.Decisions:
-                foreach (var line in master.Decisions.Reverse()) yield return (line.tick, null, line.text, line.problem, null);
+                foreach (var line in master.Decisions.Reverse()) yield return (line.tick, null, line.Shown, line.problem, null);
                 break;
             case Page.Chronicle:
                 int number = master.Chapters.Count;
                 foreach (var line in master.History.Concat(master.Chapters).OrderBy(line => line.tick).Reverse())
-                    yield return master.Chapters.Contains(line) ? (line.tick, null, $"Chapter {number--}: {ChapterWriter.TitleOf(line)}", false, line) : (line.tick, null, Text.ForPlayer(line.text), false, null);
+                    yield return master.Chapters.Contains(line) ? (line.tick, null, Say("Unwritten.Chapter", $"{number--}", ChapterWriter.TitleOf(line)), false, line) : (line.tick, null, line.Shown, false, null);
                 break;
             case Page.Talk:
                 foreach (var plea in master.Prayers.All.Where(plea => plea.Direct).Reverse())
                 {
-                    yield return (0, Prayers.Name, plea.waiting ? "..." : plea.answer == "" ? "(ignored you)" : plea.answer, plea.waiting, null);
-                    yield return (0, "You", plea.words, false, null);
+                    yield return (0, Prayers.Name, plea.waiting ? "..." : plea.answer == "" ? Say("Unwritten.IgnoredYou") : plea.answer, plea.waiting, null);
+                    yield return (0, Say("Unwritten.You"), plea.words, false, null);
                 }
                 break;
             case Page.Plans when spoilers:
-                foreach (var item in master.Plans.OrderBy(item => item.tick)) yield return (0, "in " + Math.Max(0, item.tick - Find.TickManager.TicksGame).ToStringTicksToPeriod(), Text.ForPlayer(item.title), false, null);
+                foreach (var item in master.Plans.OrderBy(item => item.tick)) yield return (0, Say("Unwritten.In", Math.Max(0, item.tick - Find.TickManager.TicksGame).ToStringTicksToPeriod()), item.title.Shown, false, null);
                 foreach (var (when, text) in master.AddOn.Upcoming) yield return (0, when, text, false, null);
-                foreach (var roll in master.Held) yield return (0, "undecided", Text.ForPlayer(roll.what), false, null);
-                foreach (var entry in master.Sky) yield return (0, "weather", $"{DefDatabase<WeatherDef>.GetNamedSilentFail(entry.weather)?.LabelCap ?? entry.weather} for {entry.ticks.ToStringTicksToPeriod()}", false, null);
-                if (master.Notes != "") yield return (0, "AI's notes", Text.ForPlayer(master.Notes), false, null);
+                foreach (var roll in master.Held) yield return (0, Say("Unwritten.Undecided"), roll.what.Shown, false, null);
+                foreach (var entry in master.Sky) yield return (0, Say("Unwritten.WeatherAhead"), Say("Unwritten.WeatherFor", (string)DefDatabase<WeatherDef>.GetNamedSilentFail(entry.weather)?.LabelCap ?? entry.weather, entry.ticks.ToStringTicksToPeriod()), false, null);
+                if (master.Notes != "") yield return (0, Say("Unwritten.Notes"), Text.ForPlayer(master.Notes), false, null);
                 break;
         }
     }
@@ -200,7 +208,13 @@ public class MainTabWindow_Story : MainTabWindow
 
     private void DrawLines(Rect rect, List<(int tick, string when, string text, bool quiet, LogLine chapter)> lines, string none)
     {
-        if (lines.Count == 0) { Widgets.NoneLabel(rect.y + 10, rect.width, none); return; }
+        if (lines.Count == 0)
+        {
+            (GUI.color, Verse.Text.Anchor) = (Color.gray, TextAnchor.UpperCenter);
+            Widgets.Label(new Rect(rect.x, rect.y + 10, rect.width, rect.height - 10), none);
+            (GUI.color, Verse.Text.Anchor) = (Color.white, TextAnchor.UpperLeft);
+            return;
+        }
         const float WhenWidth = 110;
         var view = new Rect(0, 0, rect.width - 20, height);
         Widgets.BeginScrollView(rect, ref scroll, view);
@@ -221,7 +235,7 @@ public class MainTabWindow_Story : MainTabWindow
             if (lines[i].chapter is { } chapter)
             {
                 GUI.color = Mouse.IsOver(row) ? Widgets.MouseoverOptionColor : Widgets.NormalOptionColor;
-                TooltipHandler.TipRegion(row, "Click to read or copy this chapter.");
+                TooltipHandler.TipRegion(row, Say("Unwritten.OpenChapter"));
                 if (Widgets.ButtonInvisible(row)) ChapterWriter.Read(chapter);
             }
             Widgets.Label(new Rect(WhenWidth, row.y + 4, view.width - WhenWidth, rowHeight), lines[i].text);
@@ -236,15 +250,15 @@ public class MainTabWindow_Story : MainTabWindow
 
 public class Alert_Send : Alert
 {
-    public static string What => $"The mod wants to ask {Settings.Current.Service.Label}. Nothing is sent until you click.";
+    public static string What => Say("Unwritten.WantsToAsk", Settings.Current.Service.Label);
 
     public Alert_Send()
     {
-        defaultLabel = "Send request to the AI";
+        defaultLabel = Say("Unwritten.SendRequest");
         defaultPriority = AlertPriority.Medium;
     }
 
-    public override TaggedString GetExplanation() => $"{What}\n\nClick to send this one request. You can switch this off in the mod's settings, under Advanced.";
+    public override TaggedString GetExplanation() => $"{What}\n\n{Say("Unwritten.SendRequest.Tip")}";
 
     public override AlertReport GetReport() => GameMaster.Current is { AwaitsClick: true };
 
@@ -255,7 +269,7 @@ public class ChoiceLetter_Send : ChoiceLetter
 {
     public override IEnumerable<DiaOption> Choices =>
     [
-        new DiaOption("Send") { resolveTree = true, action = () => GameMaster.Current?.Click() },
+        new DiaOption(Say("Unwritten.Send")) { resolveTree = true, action = () => GameMaster.Current?.Click() },
         Option_Postpone,
     ];
 
@@ -282,14 +296,14 @@ public class Alert_StandIn : Alert
 {
     public Alert_StandIn()
     {
-        defaultLabel = "AI storyteller away";
+        defaultLabel = Say("Unwritten.TellerAway");
         defaultPriority = AlertPriority.Medium;
     }
 
     public override TaggedString GetExplanation() =>
-        $"{GameMaster.Current?.Backup.LabelCap}, your backup storyteller, is standing in, so events are chosen the normal way.\n\n{GameMaster.Current?.Problem}\n\nThe AI tries again by itself. Click to see more, or to copy a problem report.";
+        $"{Say("Unwritten.StandsIn", (string)GameMaster.Current?.Backup.LabelCap)}\n\n{GameMaster.Current?.Problem?.Shown}\n\n{Say("Unwritten.TriesAgain")}";
 
-    public override AlertReport GetReport() => GameMaster.Current is { Active: true, AiInCharge: false, Problem: not "" } && Settings.Current.aiOn;
+    public override AlertReport GetReport() => GameMaster.Current is { Active: true, AiInCharge: false, Problem: not null } && Settings.Current.aiOn;
 
     protected override void OnClick() => Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
 }

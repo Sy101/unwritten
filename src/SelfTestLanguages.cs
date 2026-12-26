@@ -1,0 +1,155 @@
+#if DEBUG
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using HarmonyLib;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace Unwritten;
+
+public partial class SelfTest
+{
+    private static readonly bool OnlyLanguages = Environment.GetEnvironmentVariable("UNWRITTEN_LANGUAGES") == "True";
+    private static readonly HashSet<string> said = [], cut = [];
+
+    private static void Fits(Rect rect, string label)
+    {
+        if (Event.current.type != EventType.Repaint || label.NullOrEmpty()) return;
+        bool shortened = label.EndsWith("...") && !said.Contains(label) && said.Any(whole => whole.Length >= label.Length && whole.StartsWith(label[..^3]));
+        if (!shortened && !said.Contains(label)) return;
+        bool line = !Verse.Text.WordWrap;
+        if (shortened || (line ? Verse.Text.CalcSize(label).x > rect.width : Verse.Text.CalcHeight(label, rect.width) > rect.height + 2)) cut.Add(label);
+    }
+
+    private static IEnumerable<int> See(string folder, string what) => OnlyLanguages ? Shot($"{folder}-{what}") : Frames(4);
+
+    private static void FillStory()
+    {
+        int now = Find.TickManager.TicksGame;
+        string rose = Colony.Tag(Map.mapPawns.FreeColonists.First()), osei = Colony.Tag(Map.mapPawns.FreeColonists.Last());
+        Phrase rage = new("Unwritten.About.Break", rose, Colony.NameOf(MentalBreakDefOf.Berserk, MentalStateDefOf.Berserk), new Phrase("Unwritten.Intensity.Extreme")), fight = new("Unwritten.About.Fight", rose, osei);
+        Fill(Master.Decisions, new("Unwritten.Allowed", fight), new("Unwritten.Changed", Colony.NameOf(MentalStateDefOf.Berserk), rage), new("Unwritten.Dropped", IncidentDefOf.TraderCaravanArrival.LabelCap.ToString()),
+            new("Unwritten.NoNewPlan", new Phrase("Unwritten.TimedOut", "Claude Code", "120")));
+        Fill(Master.History, new("Unwritten.Married", rose, osei), new("Unwritten.HadChild", rose), new("Unwritten.Kidnapped", osei));
+        var plans = (List<Planned>)Master.Plans;
+        plans.Clear();
+        plans.Add(new Planned { id = -1, title = IncidentDefOf.TraderCaravanArrival.LabelCap.ToString(), tick = now + 7 * GenDate.TicksPerHour, giveUpTick = int.MaxValue });
+        plans.Add(new Planned { id = -2, title = IncidentDefOf.RaidEnemy.LabelCap.ToString(), tick = now + 3 * GenDate.TicksPerDay, giveUpTick = int.MaxValue });
+        var held = (List<HeldRoll>)Master.Held;
+        held.Clear();
+        held.Add(new HeldRoll { id = -1, kind = "mental_break", what = rage, since = now });
+        Master.Sky.Clear();
+        Master.Sky.Add(new SkyPlan { weather = "Rain", ticks = 9 * GenDate.TicksPerHour });
+
+        void Fill(IReadOnlyList<LogLine> lines, params Phrase[] phrases)
+        {
+            ((List<LogLine>)lines).Clear();
+            ((List<LogLine>)lines).AddRange(phrases.Select((phrase, i) => new LogLine { tick = now - (phrases.Length - i) * GenDate.TicksPerDay, text = phrase.English, phrase = phrase }));
+        }
+    }
+
+    // The names of the game's own things stay English here, because they can't be changed while it runs.
+    private static IEnumerable<int> EveryLanguage()
+    {
+        var harmony = new Harmony("Sy101.Unwritten.Languages");
+        harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), [typeof(Rect), typeof(string)]), new HarmonyMethod(typeof(SelfTest), nameof(Fits)));
+        var (finish, active, before) = (Phrase.Finish, LanguageDatabase.activeLanguage, (Set.service, Set.model, Set.program, Set.serviceChosen, Set.talk, Set.effort));
+        Phrase.Finish = text => { string shown = finish(text); said.Add(shown); return shown; };
+        Set.talk = true;
+        var window = UnwrittenMod.Instance;
+        var tested = AccessTools.Field(typeof(UnwrittenMod), "tested");
+        AccessTools.Field(typeof(UnwrittenMod), "lookAgain").SetValue(window, float.MaxValue);
+        foreach (string folder in Directory.GetDirectories(Path.Combine(window.Content.RootDir, "Languages")).Select(Path.GetFileName))
+        {
+            var language = LanguageDatabase.AllLoadedLanguages.First(each => each.LegacyFolderName == folder || each.folderName == folder);
+            language.LoadMetadata();
+            language.LoadData();
+            LanguageDatabase.activeLanguage = language;
+            cut.Clear();
+            var tall = new List<string>();
+
+            var welcome = new Dialog_Welcome();
+            Find.WindowStack.Add(welcome);
+            foreach (bool works in new[] { false, true })
+                foreach (var service in Service.All)
+                {
+                    (Set.service, Set.model, Set.serviceChosen) = (service.Id, service.DefaultModel, service.Id != "local");
+                    window.test = works ? Task.FromResult<Phrase>(null) : null;
+                    tested.SetValue(window, AccessTools.Method(typeof(UnwrittenMod), "Tested").Invoke(null, [Set]));
+                    foreach (int _ in Frames(3)) yield return 0;
+                    if (welcome.height > welcome.Room) tall.Add($"welcome {service.Id} {welcome.height:0} of {welcome.Room:0}");
+                }
+            (Set.service, Set.model) = ("claude", "sonnet");
+            window.test = null;
+            foreach (int _ in See(folder, "welcome")) yield return 0;
+            welcome.Close(false);
+
+            Find.WindowStack.Add(new Dialog_ModSettings(window));
+            foreach (var service in Service.All)
+                foreach (string state in new[] { "", "nothing", "signed out", "works" })
+                {
+                    if (state == "nothing" && service.Program == null) continue;
+                    (Set.service, Set.model, Set.program) = (service.Id, service.DefaultModel, state == "nothing" ? @"C:\nowhere\x.exe" : before.program);
+                    if (state is "works" or "signed out")
+                    {
+                        window.test = Task.FromResult(state == "works" ? null : service.Program != null ? Programs.NotSignedIn(service) : new Phrase("Unwritten.TimedOut", service.Name, "120"));
+                        tested.SetValue(window, AccessTools.Method(typeof(UnwrittenMod), "Tested").Invoke(null, [Set]));
+                    }
+                    foreach (int _ in Frames(3)) yield return 0;
+                    if (window.height > 528) tall.Add($"AI settings {service.Id} {state} {window.height:0}");
+                }
+            (Set.service, Set.model, Set.program, window.test) = ("claude", "sonnet", before.program, null);
+            foreach (var page in Enum.GetValues<UnwrittenMod.Page>())
+            {
+                window.page = page;
+                foreach (int _ in See(folder, $"settings-{page}")) yield return 0;
+                if (window.height > 528) tall.Add($"{page} settings {window.height:0}");
+            }
+            foreach (var effort in Settings.Efforts)
+            {
+                Set.effort = effort.id;
+                foreach (int _ in Frames(2)) yield return 0;
+            }
+            window.page = UnwrittenMod.Page.AI;
+            window.PickService(Set, Service.Get("codex"));
+            foreach (int _ in See(folder, "risk")) yield return 0;
+            Find.WindowStack.TryRemove(typeof(Dialog_MessageBox), false);
+            Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false);
+
+            FillStory();
+            foreach (var page in Enum.GetValues<MainTabWindow_Story.Page>())
+            {
+                MainTabWindow_Story.page = page;
+                Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
+                MainTabWindow_Story.spoilers = true;
+                foreach (int _ in See(folder, $"story-{page}")) yield return 0;
+                Find.MainTabsRoot.EscapeCurrentTab(false);
+            }
+            Verse.Text.Font = GameFont.Medium;
+            foreach (string state in new[] { "Off", "WaitingForYou", "Planning", "InCharge", "Away", "Waiting" })
+                if (Phrase.Say("Unwritten.State." + state) is var title && Verse.Text.CalcSize(title).x > MainTabWindow_Story.TitleWidth) cut.Add(title);
+            Verse.Text.Font = GameFont.Small;
+
+            int what = 0;
+            foreach (var dialog in new Window[] { new Dialog_Personality(Master), new Dialog_Plea(Map.mapPawns.FreeColonists.First()), new Dialog_Plea(null, new Letter_Listening { what = Phrase.Say("Unwritten.ListensNow", "Funeral", "good", Prayers.Name) }), new Page_SelectStorytellerInGame() })
+            {
+                Find.WindowStack.Add(dialog);
+                foreach (int _ in See(folder, $"{dialog.GetType().Name}{(dialog is Dialog_Plea && what++ % 2 == 1 ? "-ritual" : "")}")) yield return 0;
+                dialog.Close(false);
+            }
+            Check(cut.Count == 0 && tall.Count == 0, $"in {folder} everything fits: {string.Join(" | ", tall.Concat(cut))}");
+        }
+        (Phrase.Finish, LanguageDatabase.activeLanguage) = (finish, active);
+        // Only with the game in another language, see -Language.
+        var wrong = active.defInjections.SelectMany(package => package.loadErrors).Concat(active.loadErrors).Where(error => error.Contains("Unwritten")).ToList();
+        Check(wrong.Count == 0, "the game knows what each translated name belongs to: " + string.Join(" | ", wrong));
+        (Set.service, Set.model, Set.program, Set.serviceChosen, Set.talk, Set.effort) = before;
+        MainTabWindow_Story.page = MainTabWindow_Story.Page.Decisions;
+        harmony.UnpatchAll(harmony.Id);
+    }
+}
+#endif

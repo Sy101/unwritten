@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: story -->
+  <Unwritten_Story.label>сюжет</Unwritten_Story.label>
+  <!-- EN: See what the AI storyteller is doing and change its settings. -->
+  <Unwritten_Story.description>Посмотреть, чем занят ИИ-рассказчик, и изменить его настройки.</Unwritten_Story.description>
+</LanguageData>
