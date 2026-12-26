@@ -1,6 +1,6 @@
 A real AI (an LLM such as Claude or ChatGPT) becomes your storyteller. It reads what is going on in your colony, remembers it, and decides what happens next: raids, traders, quests, weather, breakdowns, and small stories it writes itself.
 
-It runs on your own Claude or ChatGPT plan, a free model on your own PC, or an API key. There is no account with us, and nothing to pay us.
+It runs on your own Claude or ChatGPT plan, a free model on your own PC, or an API key. There is no account with us, and nothing to pay us. The mod is free and open source.
 
 [h2]What that looks like[/h2]
 From a 30-day test colony with Claude as the storyteller:
@@ -21,30 +21,35 @@ Nobody scripted this. The AI picked up what happened in the colony and built on 
 [/list]
 [table]
 [tr][th]AI[/th][th]What it costs[/th][th]What you need[/th][/tr]
+[tr][td]Model on your PC[/td][td]Free[/td][td]Ollama, or LM Studio (not tested yet), and a good graphics card[/td][/tr]
+[tr][td]API key[/td][td]Paid per request[/td][td]A key from OpenAI, Mistral, DeepSeek, Qwen or OpenRouter, or Claude Code set up with your own key. Not tested with a real key yet[/td][/tr]
 [tr][td]Claude plan[/td][td]Uses part of your plan[/td][td]Claude Code, signed in. Best tested[/td][/tr]
 [tr][td]ChatGPT plan[/td][td]Uses part of your plan[/td][td]Codex, signed in[/td][/tr]
-[tr][td]Model on your PC[/td][td]Free[/td][td]Ollama or LM Studio, and a good graphics card[/td][/tr]
-[tr][td]API key[/td][td]Paid per request[/td][td]A key from OpenAI, Google Gemini, Mistral, DeepSeek, Qwen or OpenRouter. Not tested in a real game yet[/td][/tr]
-[tr][td]Google AI plan[/td][td]Uses part of your plan[/td][td]Antigravity, signed in. Not recommended: Google may ban you from Antigravity for this[/td][/tr]
+[tr][td]Google AI plan[/td][td]Uses part of your plan[/td][td]Antigravity, signed in. The riskiest choice, and not tested yet[/td][/tr]
 [/table]
+[b]Using a plan is at your own risk.[/b] No AI company has approved this mod. More about that below.
+
 The AI plans about once per in-game day, and sooner after big moments. The 30 days above took 42 requests. You can set a limit, and with an API key the mod shows an estimate of what you have spent.
 
 [h2]Set it up[/h2]
 [olist]
-[*]Start a colony or load one. A small window opens: click [b]Connect your AI[/b]. Claude Code, Codex, Ollama and LM Studio are found by themselves if you have them.
+[*]Start a colony or load one. A small window opens: click [b]Connect your AI[/b].
+[*]Pick your AI. The button next to it leads to what you need for it. A model that is already running in Ollama or LM Studio is picked for you, a plan never is.
 [*]Click [b]Test the connection[/b].
 [*]Pick an AI storyteller. You can do that in a running colony too.
 [/olist]
+With a plan, the mod asks before each request: a letter comes up, and you click [b]Send[/b]. If you want it to ask by itself, switch off [b]Ask me before each request[/b] under Advanced.
+
 If the AI can't be reached, a normal storyteller of your choice stands in until it is back.
 
 [h2]Six storytellers[/h2]
 [list]
-[*][b]Large Language Muffalo[/b] is balanced. Or write your own personality for it, and give it your own picture.
-[*][b]Martha Mercy[/b] wants you to feel at home.
-[*][b]Selma Saga[/b] builds few events into one long tale.
-[*][b]Jasper Jest[/b] wants to laugh. His gifts have a catch.
-[*][b]Viktor Valor[/b] wants a worthy opponent, and announces most of his fights.
-[*][b]Drusilla Dread[/b] wants you to suffer, and is very polite about it.
+[*][b]Large Language Muffalo[/b], a muffalo with a quill, is balanced. Or write your own personality for it, and give it your own picture.
+[*][b]Martha Mercy[/b], an alpaca with a stew pot, wants you to feel at home.
+[*][b]Selma Saga[/b], a thrumbo, builds few events into one long tale.
+[*][b]Jasper Jest[/b], a boomalope with a lit fuse, wants to laugh. His gifts have a catch.
+[*][b]Viktor Valor[/b], a rhino with a crested helmet, wants a worthy opponent, and announces most of his fights.
+[*][b]Drusilla Dread[/b], a scimitar cat with a glass of wine, wants you to suffer, and is very polite about it.
 [/list]
 The game's difficulty still counts, and so do limits on how often and how hard big threats come. Not even Drusilla can send a raid every day on the game's own difficulties.
 
@@ -60,13 +65,13 @@ The game's difficulty still counts, and so do limits on how often and how hard b
 [h2]Good to know[/h2]
 [list]
 [*][b]This is an early version.[/b] The balance of very long games is not proven yet.
-[*][b]Using a plan is at your own risk.[/b] The mod starts the company's own program on your PC and never reads your login. It is probably fine, but no company has approved this mod, and a ban is possible. A local model or an API key is safer.
-[*][b]Privacy:[/b] the AI service you choose gets a report on your colony. With a local model, nothing leaves your PC. API keys are stored as plain text in the mod's settings file, so don't share that file.
+[*][b]Using a plan is at your own risk.[/b] The mod starts the company's own program on your PC and never reads your login. We know of no confirmed ban for using a Claude or ChatGPT plan like this, but can't rule it out: Anthropic asks developers to use API keys, and OpenAI doesn't clearly say if new apps may use a plan. Some users of similar setups report that Google suspended them from Antigravity. A local model or an API key is safer. Check your AI service's terms, also for its minimum age.
+[*][b]Privacy:[/b] the AI service you choose gets a report on your colony. Claude Code also sends the folder it runs in, which has your Windows user name in it. With a local model, nothing leaves your PC. API keys are stored as plain text in the mod's settings file, so don't share that file.
 [*][b]Removing it:[/b] you can do that at any time. Your colony goes on with the normal storyteller you chose. The game shows some red errors until you save again.
 [/list]
 
 [h2]Made with AI[/h2]
-The code was written with Claude Code. The storyteller portraits and the picture at the top were drawn with AI; the colony in that picture is a real screenshot. The screenshots on this page are from the game. All of the source code is on [url=https://github.com/Sy101/unwritten]GitHub[/url], so you can check what the mod does.
+The code was written with Claude Code. The storyteller portraits and the picture at the top were drawn with AI; the colony in that picture is a real screenshot. The screenshots on this page are from the game. All of the source code is on [url=https://github.com/Sy101/unwritten]GitHub[/url] under the MIT licence, so you can check what the mod does.
 
 [h2]Something wrong?[/h2]
 Click [b]Copy problem report[/b] in the Story tab, and post it in the comments or on [url=https://github.com/Sy101/unwritten/issues]GitHub[/url]. API keys and your user name are left out, but it contains your colony and spoilers, so read it first.
