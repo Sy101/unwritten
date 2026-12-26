@@ -266,6 +266,9 @@ public partial class SelfTest
         foreach (int _ in Ticks(1300)) yield return 0;
         Check(fight.over && leaving.Count > 3 && fight.had == leaving.Count + 1 && fight.least == leaving.Count && fight.Verdict == Verdict.Easy, $"who leaves unharmed with a caravan is no loss, {leaving.Count} left: {fight.Detail}");
         foreach (int _ in Load("before losses")) yield return 0;
+        // The end of a fight asks for a new plan, which must not start in the next tests.
+        Say(Answer());
+        foreach (int _ in PlanRound()) yield return 0;
     }
 }
 #endif
