@@ -18,6 +18,7 @@ Never write:
 - section banners, numbered steps, or labels above a group of lines
 - what changed, what the code used to do, or why you changed it: that belongs in the pull request
 - commented-out code, or notes to the user or the reviewer
+- why you could't achieve a certain optimization or implementation (unless you provided an actual proof)
 
 If code needs a comment to say what it does, use a better name instead. Keep a comment to one short line. When you change code, delete or correct the comments it makes wrong, and don't add comments to code you didn't change.
 

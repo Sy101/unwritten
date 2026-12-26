@@ -269,7 +269,8 @@ Each part has a size limit, so the briefing doesn't grow with the colony's age. 
 - **Its own plans:** what waits, with the steps still to come, and letters the player has not answered. What steps did without a letter (goodwill, mood, items, weather) goes into the log, and so do decisions about held rolls and cancelled plans.
 - **Fights** (`Fights.cs`): one record per fight and map, looked at every 250 ticks. The last 5 are in the report, 40 are kept, and older ones are only counted.
   - A fight begins when the game itself sees a danger on the map, or prisoners break out. It ends after 750 quiet ticks, or 2,000 while somebody is still running away. That is shorter than the wait before the next plan, so the plan knows how it ended.
-  - For another day it follows who is captured or dies of their wounds.
+  - For another day it follows who is captured or dies of their wounds. Whoever is only downed after the fight doesn't change it: that is mostly surgery.
+  - Who leaves the map unharmed still counts as able to fight, so a caravan that sets out is no loss. But if one of us is downed or killed there while nobody able is left on the map, the fight is lost. Slaves in revolt are enemies, also when they die.
   - The verdict comes from the numbers only (`Fight.Judge`). A single mad animal, or a breakdown that harms nobody, leaves no record.
   - A mechanoid cluster that only guards its place counts once it attacks. How closed the walls are is left out, because there is no cheap and reliable way to tell.
 - **Chapters:** short stories the player asks for, one request each. They are made from the full log, but only from the lines marked `told`: what the player saw too. The AI's decisions, cancelled plans and quiet events are in the log as well and must stay out, so a new kind of line is left out until it is marked.
