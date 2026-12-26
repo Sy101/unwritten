@@ -201,6 +201,76 @@ public partial class SelfTest
         string rest = Master.Fights.Report().Last();
         Check(all.Count == 40 && worst != null && rest.StartsWith($"{total + 1 - 5} fights before: ") && rest.Contains(" costly"), $"a long history stays short: {all.Count} kept, {rest}");
         Clear();
+
+        foreach (bool over in (bool[])[false, true])
+        {
+            all.Add(new Fight { over = over, attackers = new string('x', 420), own = [new Loss { name = "Ann", person = true, harm = Harm.Killed }] });
+            Check(Master.Fights.Report().First().Contains("Ours: Ann killed"), $"a long line keeps our own losses, over: {over}");
+            all.Clear();
+        }
+
+        var hurt = Enumerable.Range(0, 4).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList();
+        last = Attack(enemy, "Drifter", 1, Edge());
+        foreach (int _ in Ticks(251)) yield return 0;
+        foreach (var pawn in hurt) pawn.TakeDamage(new DamageInfo(DamageDefOf.Blunt, 2, hitPart: pawn.RaceProps.body.corePart));
+        foreach (int _ in Ticks(251)) yield return 0;
+        Slay(last[0]);
+        foreach (int _ in Ticks(2300)) yield return 0;
+        fight = all[0];
+        bool ended = fight.over;
+        HealthUtility.TryAnesthetize(hurt[0]);
+        HealthUtility.AdjustSeverity(hurt[1], HediffDefOf.Plague, 1);
+        Slay(hurt[2]);
+        HealthUtility.AdjustSeverity(hurt[3], HediffDefOf.BloodLoss, 1);
+        string later = string.Join(", ", hurt.Select(pawn => fight.own.Find(loss => loss.id == pawn.thingIDNumber)?.harm));
+        Check(ended && hurt[0].Downed && hurt.Skip(1).All(pawn => pawn.Dead) && later == "Hurt, Hurt, Hurt, Killed", $"after a fight, only a death that can come from it still counts, not anaesthesia, an illness or a later wound: {later}");
+        Clear();
+
+        if (ModsConfig.IdeologyActive)
+        {
+            var slaves = Enumerable.Range(0, 2).Select(_ => New(PawnKindDefOf.Pirate, enemy, Edge())).ToList();
+            foreach (var slave in slaves) slave.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Slave);
+            int loyal = Map.mapPawns.FreeColonistsSpawned.Count(pawn => !slaves.Contains(pawn) && Defences.WhyNot(pawn) == null);
+            foreach (var slave in slaves) if (!SlaveRebellionUtility.IsRebelling(slave)) SlaveRebellionUtility.StartSlaveRebellion(slave, true);
+            Freeze();
+            defences = string.Join("\n", Defences.Report(Map));
+            foreach (int _ in Ticks(251)) yield return 0;
+            HealthUtility.DamageLegsUntilIncapableOfMoving(slaves[0], allowBleedingWounds: false);
+            foreach (int _ in Ticks(251)) yield return 0;
+            foreach (var slave in slaves) Slay(slave);
+            foreach (int _ in Ticks(1300)) yield return 0;
+            fight = all.FirstOrDefault();
+            Check(defences.Contains("2 in revolt") && fight?.over == true && fight.Attackers.StartsWith("2 of our slaves in revolt") && fight.Fates == "2 killed" && fight.had == loyal && fight.Verdict == Verdict.Easy && !fight.own.Any(loss => slaves.Any(slave => slave.thingIDNumber == loss.id)),
+                $"slaves in revolt are enemies, not defenders or losses, {loyal} loyal: {fight?.Detail}");
+            Clear();
+        }
+
+        var stays = New(PawnKindDefOf.Colonist, Faction.OfPlayer, center);
+        last = Attack(enemy, "Drifter", 1, Edge());
+        foreach (int _ in Ticks(251)) yield return 0;
+        var leaving = Map.mapPawns.FreeColonistsSpawned.Where(pawn => pawn != stays && Defences.WhyNot(pawn) == null).ToList();
+        CaravanExitMapUtility.ExitMapAndCreateCaravan(leaving, Faction.OfPlayer, Map.Tile, Map.Tile, PlanetTile.Invalid, false);
+        foreach (int _ in Ticks(251)) yield return 0;
+        GameDataSaveLoader.SaveGame("unwritten");
+        foreach (int _ in Load("unwritten")) yield return 0;
+        all = (List<Fight>)Master.Fights.All;
+        fight = all[0];
+        Freeze();
+        HealthUtility.DamageLegsUntilIncapableOfMoving(Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == stays.thingIDNumber), allowBleedingWounds: false);
+        Slay(Map.mapPawns.AllPawnsSpawned.First(pawn => pawn.thingIDNumber == last[0].thingIDNumber));
+        foreach (int _ in Ticks(1300)) yield return 0;
+        Check(fight.over && leaving.Count > 3 && fight.had == leaving.Count + 1 && fight.least == leaving.Count && fight.Verdict == Verdict.Easy, $"who leaves unharmed with a caravan is no loss, {leaving.Count} left: {fight.Detail}");
+        foreach (var caravan in Find.WorldObjects.Caravans.Where(caravan => caravan.PawnsListForReading.Any(pawn => pawn.thingIDNumber == leaving[0].thingIDNumber)).ToList())
+        {
+            foreach (var pawn in caravan.PawnsListForReading.ToList())
+            {
+                caravan.RemovePawn(pawn);
+                GenSpawn.Spawn(pawn, CellFinder.RandomClosewalkCellNear(center, Map, 6), Map);
+                if (pawn.IsWorldPawn()) Find.WorldPawns.RemovePawn(pawn);
+            }
+            if (!caravan.Destroyed) caravan.Destroy();
+        }
+        Clear();
     }
 }
 #endif

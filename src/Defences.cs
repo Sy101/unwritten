@@ -13,6 +13,7 @@ public static class Defences
     // Null if they can fight, and also if a modded pawn can't be read.
     public static string WhyNot(Pawn pawn) => Briefing.Safely("who can fight", () =>
         pawn.Downed ? "downed"
+        : SlaveRebellionUtility.IsRebelling(pawn) ? "in revolt"
         : pawn.DevelopmentalStage.Juvenile() ? "a child"
         : pawn.WorkTagIsDisabled(WorkTags.Violent) ? "incapable of violence"
         : pawn.InMentalState ? "in a breakdown"

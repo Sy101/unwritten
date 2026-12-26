@@ -88,6 +88,7 @@ public class Fight : IExposable
     public List<Foe> foes = [];
     public List<Loss> own = [];
     public string attackers = "", kinds = "", fates = "";
+    public HashSet<int> able = []; // Who leaves the map unharmed stays in it.
     public int had, least = int.MaxValue;
     public int buildings, turrets;
     public float worth, wealth;
@@ -107,6 +108,7 @@ public class Fight : IExposable
         Scribe_Values.Look(ref attackers, "attackers", "");
         Scribe_Values.Look(ref kinds, "kinds", "");
         Scribe_Values.Look(ref fates, "fates", "");
+        Scribe_Collections.Look(ref able, "able", LookMode.Value);
         Scribe_Values.Look(ref had, "had");
         Scribe_Values.Look(ref least, "least", int.MaxValue);
         Scribe_Values.Look(ref buildings, "buildings");
@@ -115,6 +117,7 @@ public class Fight : IExposable
         Scribe_Values.Look(ref wealth, "wealth");
         if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
         arrivals ??= [];
+        able ??= [];
         own = own?.Where(loss => loss != null).ToList() ?? [];
         foes?.RemoveAll(foe => foe == null);
         if (foes == null && attackers == "") foes = [];
@@ -164,12 +167,12 @@ public class Fight : IExposable
     private string How => arrivals.Count == 0 ? "" : $" Came by {string.Join("; then ", arrivals.Take(3))}{(arrivals.Count > 3 ? $"; then {arrivals.Count - 3} more" : "")}{(points > 0 ? $"; {points:0} points" : "")}.";
     private string Lasted => (lastDanger - start) / (float)GenDate.TicksPerHour is var hours && hours < 1 ? "under an hour" : $"{hours:0} hours";
 
-    // The log keeps only the first part of an old line, so what counts most comes first.
+    // The log and the report keep only the first part of a long line, so what counts most comes first.
     public string Summary => $"Fight {place}, {Verdict.ToString().ToLowerInvariant()}. Ours: {Ours(false)}. Against {Attackers}. {Fates}.";
 
     public string Line => over
-        ? $"{Briefing.Day(start)}, {place}, {Verdict.ToString().ToLowerInvariant()}: {Attackers}.{How} Enemies: {Fates}. Ours: {Ours(false)}.{Buildings} Lasted {Lasted}."
-        : $"GOING ON NOW {place}, for {Lasted}: {Attackers}.{How} Enemies so far: {Fates}. Ours: {Ours(false)}.{Buildings}";
+        ? $"{Briefing.Day(start)}, {place}, {Verdict.ToString().ToLowerInvariant()}. Ours: {Ours(false)}.{Buildings} Lasted {Lasted}. Against {Attackers}. Enemies: {Fates}.{How}"
+        : $"GOING ON NOW {place}, for {Lasted}. Ours: {Ours(false)}.{Buildings} Against {Attackers}. Enemies so far: {Fates}.{How}";
 
     public string Detail => $"{(over ? Briefing.Day(start) : "GOING ON NOW")}, {place}, {Verdict.ToString().ToLowerInvariant()}{(over ? "" : " so far")}: {Attackers}. Kinds: {Kinds}.{How} Enemies: {Fates}. Ours: {Ours(true)}. "
         + $"Able to fight: {had} at most, {Math.Min(had, least)} at the worst moment.{Buildings} Lasted {Lasted}.";
@@ -185,6 +188,7 @@ public class Fights : IExposable
 {
     private const int QuietTicks = 750;
     private const int LongestWait = 2000; // Shorter than the wait before the next plan, so that plan knows how it ended.
+    private const string Rebels = "of our slaves in revolt";
     private const int Kept = 40, Listed = 5, MostFoes = 400;
 
     private List<Fight> fights = [];
@@ -281,7 +285,7 @@ public class Fights : IExposable
     private static (string group, bool minor, bool armed) Kind(Pawn pawn)
     {
         if (PrisonBreakUtility.IsPrisonBreaking(pawn)) return ("of our prisoners breaking out", false, true);
-        if (pawn.Faction == Faction.OfPlayer) return SlaveRebellionUtility.IsRebelling(pawn) ? ("of our slaves in revolt", false, true) : pawn.RaceProps.Humanlike ? ("of our own in a breakdown", true, true) : ("of our animals or mechs gone wild", true, false);
+        if (pawn.Faction == Faction.OfPlayer) return SlaveRebellionUtility.IsRebelling(pawn) ? (Rebels, false, true) : pawn.RaceProps.Humanlike ? ("of our own in a breakdown", true, true) : ("of our animals or mechs gone wild", true, false);
         if (pawn.RaceProps.IsMechanoid) return ("mechanoid", false, false);
         if (pawn.RaceProps.Insect) return ("insect", pawn.Faction == null, false);
         if (pawn.IsEntity || pawn.IsMutant) return ("inhuman creature", false, false);
@@ -300,7 +304,7 @@ public class Fights : IExposable
         if (fight.over || map == null) return;
         foreach (var pawn in map.mapPawns.FreeColonistsSpawned)
             if (pawn.mindState?.lastHarmTick >= fight.start && !fight.foes.Any(foe => foe.id == pawn.thingIDNumber)) Hit(fight, pawn, Harm.Hurt);
-        Count(fight, map, null);
+        Count(fight, map);
     }
 
     private static bool Undecided(Foe foe) => foe.fate is Fate.Fighting or Fate.Downed or Fate.Calmed;
@@ -321,16 +325,20 @@ public class Fights : IExposable
         return pawn.HostileTo(Faction.OfPlayer) ? Fate.Fighting : Fate.Calmed;
     }
 
-    private static void Count(Fight fight, Map map, Pawn except)
+    private static void Count(Fight fight, Map map)
     {
-        int standing = 0;
-        foreach (var pawn in map.mapPawns.FreeColonistsSpawned) if (pawn != except && Defences.WhyNot(pawn) == null) standing++;
-        (fight.had, fight.least) = (Math.Max(fight.had, standing), Math.Min(fight.least, standing));
+        foreach (var pawn in map.mapPawns.FreeColonistsSpawned)
+        {
+            if (Defences.WhyNot(pawn) == null) fight.able.Add(pawn.thingIDNumber);
+            else fight.able.Remove(pawn.thingIDNumber);
+        }
+        (fight.had, fight.least) = (Math.Max(fight.had, fight.able.Count), Math.Min(fight.least, fight.able.Count));
     }
 
     private void End(GameMaster master, Fight fight, Map map)
     {
         fight.over = true;
+        fight.able.Clear();
         if (fight.Small) { fights.Remove(fight); return; }
         if (fight.worth > 0 && map != null) fight.wealth = map.wealthWatcher.WealthTotal;
         master.Record(fight.Summary, told: true);
@@ -357,8 +365,9 @@ public class Fights : IExposable
     public void PawnEvent(Pawn pawn, AdaptationEvent what)
     {
         if (fights.Count == 0) return;
-        bool ours = pawn.Faction == Faction.OfPlayer;
         var foe = fights.Where(fight => fight.foes != null).SelectMany(fight => fight.foes).FirstOrDefault(foe => foe.id == pawn.thingIDNumber && Undecided(foe));
+        // A rebel who is downed no longer rebels for the game.
+        bool ours = pawn.Faction == Faction.OfPlayer && !SlaveRebellionUtility.IsRebelling(pawn) && !(what == AdaptationEvent.Died && foe is { group: Rebels, fate: Fate.Downed });
         if (foe != null)
         {
             foe.fell |= what == AdaptationEvent.Downed;
@@ -368,16 +377,25 @@ public class Fights : IExposable
         var fight = map == null ? null : Open(map);
         if (!ours)
         {
+            fight?.able.Remove(pawn.thingIDNumber);
             if (foe == null && fight != null && (what == AdaptationEvent.Downed || what == AdaptationEvent.Died && !pawn.Downed) && pawn.HostileTo(Faction.OfPlayer))
                 Add(fight, pawn).fate = what == AdaptationEvent.Died ? Fate.Killed : Fate.Downed;
             return;
         }
         if (what == AdaptationEvent.Downed && (foe != null || !pawn.RaceProps.Humanlike)) return;
         if (fight != null && what is AdaptationEvent.Died or AdaptationEvent.Downed && !HarmedSince(pawn, fight.start)) fight = null;
-        fight ??= fights.FindLast(fight => Now - fight.lastDanger < GenDate.TicksPerDay && fight.own.Any(loss => loss.id == pawn.thingIDNumber && loss.harm < Harm.Killed));
+        if (fight == null && what == AdaptationEvent.Downed) return;
+        fight ??= fights.FindLast(fight => Now - fight.lastDanger < GenDate.TicksPerDay && fight.own.Any(loss => loss.id == pawn.thingIDNumber && loss.harm < Harm.Killed) && (what != AdaptationEvent.Died || CanDieOf(fight, pawn)));
         if (fight == null) return;
         Hit(fight, pawn, what switch { AdaptationEvent.Downed => Harm.Downed, AdaptationEvent.Died => Harm.Killed, AdaptationEvent.Kidnapped => Harm.Kidnapped, _ => Harm.LeftBehind });
-        if (map != null && !fight.over) Count(fight, map, pawn);
+        if (fight.able.Remove(pawn.thingIDNumber)) fight.least = Math.Min(fight.least, fight.able.Count);
+    }
+
+    private static bool CanDieOf(Fight fight, Pawn pawn)
+    {
+        int end = fight.lastDanger + LongestWait;
+        return !HarmedSince(pawn, end) && pawn.health.hediffSet.hediffs.All(hediff => !hediff.CauseDeathNow()
+            || hediff.def == HediffDefOf.BloodLoss || hediff.tickAdded >= fight.start && (hediff.def == HediffDefOf.WoundInfection || hediff.tickAdded < end));
     }
 
     // The game notes lastHarmTick only after this, but the wound is already there.

@@ -80,7 +80,7 @@ public partial class SelfTest(Game game) : GameComponent
         while (count > 0)
         {
             var clock = Stopwatch.StartNew();
-            while (count-- > 0 && clock.ElapsedMilliseconds < 60) Find.TickManager.DoSingleTick();
+            for (; count > 0 && clock.ElapsedMilliseconds < 60; count--) Find.TickManager.DoSingleTick();
             yield return 0;
         }
     }
