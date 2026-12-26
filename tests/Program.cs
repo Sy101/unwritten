@@ -45,7 +45,7 @@ static string[] TalkIn(string text) => Regex.Split(text, @"(?=\n\n=== (?:YOU ASK
 static Dictionary<string, string> Personalities()
 {
     var defs = new XmlDocument();
-    defs.Load(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "mod", "Defs", "Storyteller.xml"));
+    defs.Load(Path.Combine(Mod, "Defs", "Storyteller.xml"));
     return defs.SelectNodes("//StorytellerDef[modExtensions/li/text]").Cast<XmlNode>().ToDictionary(def => def["defName"].InnerText, def => def.SelectSingleNode("modExtensions/li/text").InnerText.Trim());
 }
 
@@ -123,6 +123,13 @@ static async Task<int> Checks()
         Console.WriteLine((ok ? "ok   " : "FAIL ") + what);
         if (!ok) failed++;
     }
+
+    Translations(Check);
+    var english = Entries(Path.Combine(Mod, "Languages", "English", "Keyed", "Unwritten.xml"));
+    Phrase.EnglishOf = key => english.TryGetValue(key, out var entry) ? entry.text.Replace("\\n", "\n") : key;
+    Check(new Phrase("Unwritten.TimedOut", "Testco", "9").English == "Testco did not answer within 9 seconds." && new Phrase("Unwritten.List", "a {1} $1", null).English == "a {1} $1, ", "words are filled in as they are");
+    Phrase nested = new("Unwritten.NoNewPlan", new Phrase("Unwritten.ServiceSaid", "Testco", "\"no\""));
+    Check(Phrase.Load(nested.Saved, "").English == nested.English && ((Phrase)"plain").Saved == "" && Phrase.Load("", "plain").English == "plain" && Phrase.Load("""["Unwritten.NoNewPlan",["Unwritten.Gone"]]""", "old").English == "old" && Phrase.Load("[[", null).English == "", "a saved text can still be translated, and a damaged one doesn't matter");
 
     Check(Text.Clean("<color=red>Bob</color> {0} (*Name)x(/Name)\0\u0007\uFFFF", 100) == "Bob (0) x", "tags, braces and control characters are removed");
     Check(Text.Clean("HP <50 and mood >20, <min and mood > max", 100) is var compared && compared.Contains("50 and mood") && compared.Contains("min and mood"), "text between < and > stays: " + compared);
@@ -212,21 +219,21 @@ static async Task<int> Checks()
     Check(sent.Contains("--model\nclaude-haiku-5-5\n--effort\nmax\n"), "the model and reasoning level are passed on");
     Check(sent.Contains("--tools\n\n") && sent.Contains(Protocol.Schema.ReplaceLineEndings("\n")), "tools are off and the schema survives quoting");
     Next("crash");
-    Check((await Ask()).Error is { } crash && crash.Contains("code 3") && crash.Contains("Fake crash"), "a crash is reported");
+    Check((await Ask()).Error?.English is { } crash && crash.Contains("code 3") && crash.Contains("Fake crash"), "a crash is reported");
     Next("garbage");
-    Check((await Ask()).Error is { } garbage && !garbage.Contains('<') && !garbage.Contains('{'), "garbage is reported, cleaned");
+    Check((await Ask()).Error?.English is { } garbage && !garbage.Contains('<') && !garbage.Contains('{'), "garbage is reported, cleaned");
     Check(heard.Contains("Here is <b>your</b> plan: {\"events\": [oops"), "and kept word for word for a problem report");
     Next("limit");
-    Check((await Ask()).Error == "Claude Code said: Usage limit reached", "Claude's own error is passed on");
+    Check((await Ask()).Error?.English == "Claude Code said: Usage limit reached", "Claude's own error is passed on");
     Next("hang");
     var clock = Stopwatch.StartNew();
-    Check((await Ask(2)).Error.Contains("did not answer") && clock.Elapsed.TotalSeconds < 6, "a hang ends at the time limit");
+    Check((await Ask(2)).Error.English.Contains("did not answer") && clock.Elapsed.TotalSeconds < 6, "a hang ends at the time limit");
     Next("hang");
     using var stop = new CancellationTokenSource(500);
-    Check((await Ask(20, stop.Token)).Error == "Cancelled.", "a talk can be cancelled");
+    Check((await Ask(20, stop.Token)).Error?.English == "Cancelled.", "a talk can be cancelled");
     await Task.Delay(300);
     Check(Running() <= 1, "no process is left running");
-    Check((await Programs.Ask(Service.All[0], Path.Combine(folder, "nothing.exe"), "haiku", "low", "", "", [], TimeSpan.FromSeconds(2), default)).Error.StartsWith("Could not run"), "a missing program is reported");
+    Check((await Programs.Ask(Service.All[0], Path.Combine(folder, "nothing.exe"), "haiku", "low", "", "", [], TimeSpan.FromSeconds(2), default)).Error.English.StartsWith("Could not run"), "a missing program is reported");
     Check(Programs.Find("claude", @"C:\Windows\System32\cmd.exe") != null && Programs.Find("claude", Path.Combine(folder, "x.cmd")) == null, "scripts are refused");
 
     string Sent(string what) => File.ReadAllText(Directory.GetFiles(folder, what + "-*.txt").Order().Last());
@@ -248,9 +255,9 @@ static async Task<int> Checks()
     Next("quote", """{"reason":"x"}""");
     Check((await AskAs("codex", "x", "low")).Error == null && Directory.GetFiles(folder, "prompt-*.txt").Length == requests + 1, "Codex: a request that worked is never sent twice");
     Next("refuse");
-    Check((await AskAs("codex", "x", "low")).Error == "Codex said: No such model.", "Codex: its own error is passed on");
+    Check((await AskAs("codex", "x", "low")).Error?.English == "Codex said: No such model.", "Codex: its own error is passed on");
     Next("crash");
-    Check((await AskAs("codex", "x", "low")).Error is { } stopped && stopped.Contains("code 3") && stopped.Contains("Fake crash"), "Codex: a crash is reported");
+    Check((await AskAs("codex", "x", "low")).Error?.English is { } stopped && stopped.Contains("code 3") && stopped.Contains("Fake crash"), "Codex: a crash is reported");
     Next("answer", """{"reason":"é😀"}""");
     reply = await AskAs("antigravity", "gemini-helium", "max");
     Check((string)reply.Answer?["reason"] == "é😀" && Sent("args").Contains("gemini-helium-high"), "Antigravity: the answer arrives, and the level goes into the model name " + reply.Error);
@@ -258,7 +265,7 @@ static async Task<int> Checks()
     Next("answer", """{"reason":"x"}""");
     Check((await AskAs("antigravity", "gemini-4-neon-low", "low")).Error == null && Sent("args").ReplaceLineEndings("\n").Contains("\ngemini-4-neon-low\n"), "Antigravity: an exact model name stays as it is");
     Next("failed");
-    Check((await AskAs("antigravity", "x", "low")).Error == "Antigravity said: Quota used up", "Antigravity: its own error is passed on");
+    Check((await AskAs("antigravity", "x", "low")).Error?.English == "Antigravity said: Quota used up", "Antigravity: its own error is passed on");
 
     string[] costly = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CODEX_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL"], plan = ["CLAUDE_CODE_OAUTH_TOKEN", "CODEX_ACCESS_TOKEN"];
     foreach (string name in (string[])[.. costly, .. plan]) Environment.SetEnvironmentVariable(name, "x");
@@ -277,14 +284,14 @@ static async Task<int> Checks()
     Check(reply.Error == null && costly.All(Sent("env").ReplaceLineEndings("\n").Split('\n').Contains) && !Sent("args").Contains("--setting-sources"), "Claude Code with a key: keys, cloud services and its settings files count " + reply.Error);
     File.WriteAllText(Path.Combine(folder, $"answer-{++count:00}.json"), """{"answer":{"reason":"x"},"modelUsage":{"claude-sonnet-5-6":{"inputTokens":10,"outputTokens":7,"costUSD":0.02,"costBasis":"list"}}}""");
     Check((await AskAs("claude-key", "sonnet", "low")).Used is { Read: 10, Written: 7, Dollars: > 0.0199 and < 0.0201 }, "Claude Code with a key: what a request cost arrives");
-    Check(Programs.ReadClaude("x", """{"is_error":true,"result":"no","modelUsage":{"a":{"inputTokens":10,"outputTokens":7,"costUSD":0.5,"costBasis":"list"}}}""", "", 1) is { Error: "x said: no", Used.Dollars: 0.5 }, "and also when the answer is an error");
+    Check(Programs.ReadClaude("x", """{"is_error":true,"result":"no","modelUsage":{"a":{"inputTokens":10,"outputTokens":7,"costUSD":0.5,"costBasis":"list"}}}""", "", 1) is { Error.English: "x said: no", Used.Dollars: 0.5 }, "and also when the answer is an error");
     async Task<bool> Refused(string id, string login, string because = "is not signed in with a ")
     {
         int prompts = Directory.GetFiles(folder, "prompt-*.txt").Length;
         Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", login);
         var refusal = await AskAs(id, "x", "low");
         Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", null);
-        return refusal.Unsent && refusal.Error.Contains(because) && Directory.GetFiles(folder, "prompt-*.txt").Length == prompts;
+        return refusal.Unsent && refusal.Error.English.Contains(because) && Directory.GetFiles(folder, "prompt-*.txt").Length == prompts;
     }
     foreach (string login in (string[])["none", "api_key", "api_key_helper", "third_party", "something_new"]) Check(await Refused("claude", login), $"Claude Code: with the login \"{login}\" nothing is asked and the player is told");
     Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", "oauth_token");
@@ -300,7 +307,7 @@ static async Task<int> Checks()
     Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", null);
     Check(await Refused("codex", "none") && await Refused("codex", "api_key") && await Refused("antigravity", "none"), "Codex and Antigravity: signed out or with a key, nothing is asked");
     Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", "none");
-    Check(Service.All.Where(each => each.Program != null).All(each => Programs.SignInProblem(each, me, default).Result == Programs.NotSignedIn(each)), "signed out is told apart from every other problem, so the settings can show how to sign in");
+    Check(Service.All.Where(each => each.Program != null).All(each => Programs.SignInProblem(each, me, default).Result?.English == Programs.NotSignedIn(each).English), "signed out is told apart from every other problem, so the settings can show how to sign in");
     Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", null);
     if (OperatingSystem.IsWindows())
     {
@@ -315,9 +322,9 @@ static async Task<int> Checks()
 
     int before = Directory.GetFiles(folder, "prompt-*.txt").Length;
     var limits = await Programs.PlanLimits(Service.Get("claude"), me);
-    Check(limits is [{ Name: Programs.FiveHours, Percent: 42, Model: null, Resets: { } reset }, { Name: Programs.Weekly, Percent: 87 }, { Percent: 12, Model: "Fable", Resets: null }] && reset.ToUnixTimeSeconds() == 1798211400, "Claude Code: the limits of the plan are read");
+    Check(limits is [{ Name.English: "Five-hour limit", Percent: 42, Model: null, Resets: { } reset }, { Name.English: "Weekly limit", Percent: 87 }, { Percent: 12, Model: "Fable", Resets: null }] && reset.ToUnixTimeSeconds() == 1798211400, "Claude Code: the limits of the plan are read");
     limits = await Programs.PlanLimits(Service.Get("codex"), me);
-    Check(limits is [{ Name: Programs.FiveHours, Percent: 0, Resets: { } next }, { Name: Programs.Weekly, Percent: 100, Resets: null }] && next.ToUnixTimeSeconds() == 1798223397, "Codex: the limits of the plan are read");
+    Check(limits is [{ Name.English: "Five-hour limit", Percent: 0, Resets: { } next }, { Name.English: "Weekly limit", Percent: 100, Resets: null }] && next.ToUnixTimeSeconds() == 1798223397, "Codex: the limits of the plan are read");
     Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", "none");
     clock.Restart();
     Check(await Programs.PlanLimits(Service.Get("claude"), me) == null && await Programs.PlanLimits(Service.Get("codex"), me) == null && await Programs.PlanLimits(Service.Get("claude"), Path.Combine(folder, "nothing.exe")) == null && clock.Elapsed.TotalSeconds < 15, "signed out or missing, there are none, and that is known at once");
@@ -359,17 +366,17 @@ static async Task<int> Checks()
     web = await Web("low", Key, 20, (200, Says(JsonNode.Parse("""[{"type":"thinking","thinking":[{"type":"text","text":"{no}"}]},{"type":"text","text":"{\"reason\":\"parts\"}"}]"""))));
     Check((string)web.reply.Answer?["reason"] == "parts", "an answer in parts is put together, without the thoughts");
     web = await Web("low", Key, 20, (401, """{"error":{"message":"Wrong \"key\" KEY","code":1}}""".Replace("KEY", Key)));
-    Check(web.reply.Error == "Testco said (401): Wrong \"key\" (key)", "an error is passed on once, without the key: " + web.reply.Error);
+    Check(web.reply.Error?.English == "Testco said (401): Wrong \"key\" (key)", "an error is passed on once, without the key: " + web.reply.Error);
     Check(heard.StartsWith("(401) {") && heard.Contains("(key)") && !heard.Contains(Key), "what the service sent is kept for a problem report, without the key: " + heard);
     string[] shapes = ["""[{"error":{"code":400,"message":"why"}}]""", """{"detail":"why"}""", """{"code":"x","error":"why"}"""];
-    foreach (string shape in shapes) Check((await Web("low", Key, 20, (429, shape))).reply.Error == "Testco said (429): why", "error text is found in " + shape);
+    foreach (string shape in shapes) Check((await Web("low", Key, 20, (429, shape))).reply.Error?.English == "Testco said (429): why", "error text is found in " + shape);
     foreach (string bad in (string[])["<html>", "[]", "{}", Says("no plan today"), Says("{oops}"), Says(null), Says("[1]"), Says("""{"a":1,"a":2}""")])
-        Check((await Web("low", Key, 20, (200, bad))).reply is { Answer: null, Error: { } none } && none.StartsWith("Testco gave no usable answer.") && none.Contains("context length"), "no usable answer: " + bad);
-    Check((await Web("low", Key, 20, (404, "404 page not found"))).reply.Error == "Testco said (404): Not Found", "an error without a text still says something");
-    Check((await Web("low", Key, 20, (200, """{"error":"Unexpected endpoint"}"""))).reply.Error == "Testco gave no usable answer. Unexpected endpoint", "the context length is not blamed for other errors");
-    Check((await Web("low", Key, 1, (0, ""))).reply.Error == "Testco did not answer within 1 seconds.", "a silent service ends at the time limit");
+        Check((await Web("low", Key, 20, (200, bad))).reply is { Answer: null, Error.English: { } none } && none.StartsWith("Testco gave no usable answer.") && none.Contains("context length"), "no usable answer: " + bad);
+    Check((await Web("low", Key, 20, (404, "404 page not found"))).reply.Error?.English == "Testco said (404): Not Found", "an error without a text still says something");
+    Check((await Web("low", Key, 20, (200, """{"error":"Unexpected endpoint"}"""))).reply.Error?.English == "Testco gave no usable answer. Unexpected endpoint", "the context length is not blamed for other errors");
+    Check((await Web("low", Key, 1, (0, ""))).reply.Error?.English == "Testco did not answer within 1 seconds.", "a silent service ends at the time limit");
     web = await Web("low", Key, 20, (200, """{"usage":{"prompt_tokens":3},"choices":[{"message":{"content":"{}"}}]}"""));
-    Check(web.reply.Error.Contains("only part of the report"), "a report that was cut off is noticed");
+    Check(web.reply.Error.English.Contains("only part of the report"), "a report that was cut off is noticed");
     Check(web.reply.Used is { Read: 3, Dollars: null }, "and it still counts");
     web = await Web("low", Key, 20, (400, Refusal), (200, """{"usage":{"prompt_tokens":30,"completion_tokens":4,"cost":0.5},"choices":[]}"""));
     Check(web.reply is { Answer: null, Used: { Read: 30, Written: 4, Dollars: 0.5 } }, "an answer that is no good still costs, one that was refused doesn't");
@@ -390,7 +397,7 @@ static async Task<int> Checks()
     server.Stop();
     Check((await WebAi.Models(address, "")).Count == 0, "no server, no models");
     Check(Service.All.All(each => Uri.TryCreate(each.Page, UriKind.Absolute, out var page) && page.Scheme == "https"), "every service has a page to get it from");
-    Check((await Web("low", Key, 20)).reply.Error.StartsWith("Could not reach Testco"), "a service that is not there is reported");
+    Check((await Web("low", Key, 20)).reply.Error.English.StartsWith("Could not reach Testco"), "a service that is not there is reported");
     Check(Service.All.All(each => each.Models.Length == 0 || each.Models.Any(model => model.id == each.DefaultModel)) && Service.All.Select(each => each.Id).Distinct().Count() == Service.All.Length, "every default model is in its list");
 
     string Licence(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", file)).ReplaceLineEndings("\n");
@@ -579,6 +586,46 @@ static void NothingInTheBase(Action<bool, string> check)
     check(File.Exists(Path.Combine(compiler, "Roslyn-ThirdPartyNotices.rtf")) && File.ReadAllText(Path.Combine(compiler, "Roslyn-LICENSE.txt")).Contains("Permission is hereby granted"), "the compiler comes with its licence texts");
 }
 
+static Dictionary<string, (string text, string comment)> Entries(string file)
+{
+    var xml = new XmlDocument();
+    xml.Load(file);
+    return xml.DocumentElement.ChildNodes.OfType<XmlElement>().ToDictionary(entry => entry.Name, entry => (entry.InnerText, (entry.PreviousSibling as XmlComment)?.Value.Trim()));
+}
+
+static void Translations(Action<bool, string> check)
+{
+    string languages = Path.Combine(Mod, "Languages");
+    var english = Entries(Path.Combine(languages, "English", "Keyed", "Unwritten.xml")).ToDictionary(entry => entry.Key, entry => entry.Value.text);
+    var used = Directory.GetFiles(Path.Combine(Mod, "..", "src"), "*.cs").SelectMany(file => Regex.Matches(File.ReadAllText(file), @"""(Unwritten\.[\w.]+)[""{]")).Select(match => match.Groups[1].Value).Where(key => key != "Unwritten.ChoiceLetter_Custom").ToHashSet();
+    // A key that ends in a dot is completed while the game runs.
+    string[] wrong = [.. used.Where(key => key.EndsWith('.') ? !english.Keys.Any(whole => whole.StartsWith(key)) : !english.ContainsKey(key)), .. english.Keys.Where(key => !used.Contains(key) && !used.Any(start => start.EndsWith('.') && key.StartsWith(start)))];
+    check(wrong.Length == 0, "the English texts are those the mod uses: " + string.Join(", ", wrong));
+
+    var defs = new Dictionary<string, string>();
+    foreach (string file in Directory.GetFiles(Path.Combine(Mod, "Defs"), "*.xml"))
+    {
+        var xml = new XmlDocument();
+        xml.Load(file);
+        foreach (XmlNode text in xml.SelectNodes("/Defs/*/label | /Defs/*/description | /Defs/*/reportString")) defs[$"{text.ParentNode.Name}/{text.ParentNode["defName"].InnerText}.{text.Name}"] = text.InnerText;
+        foreach (XmlNode text in xml.SelectNodes("/Defs/*/stages/li/label | /Defs/*/stages/li/description")) defs[$"{text.SelectSingleNode("../../..").Name}/{text.SelectSingleNode("../../../defName").InnerText}.stages.{text.ParentNode["label"].InnerText.Replace(' ', '_')}.{text.Name}"] = text.InnerText;
+    }
+    foreach (string folder in Directory.GetDirectories(languages).Where(folder => Path.GetFileName(folder) != "English"))
+    {
+        var problems = Compare(english, Entries(Path.Combine(folder, "Keyed", "Unwritten.xml")));
+        problems.AddRange(Compare(defs, Directory.GetDirectories(Path.Combine(folder, "DefInjected")).SelectMany(type => Directory.GetFiles(type).SelectMany(Entries).Select(entry => (key: Path.GetFileName(type) + "/" + entry.Key, entry.Value))).ToDictionary(entry => entry.key, entry => entry.Value)));
+        check(problems.Count == 0, $"{Path.GetFileName(folder)} is complete and up to date: {string.Join("; ", problems)}");
+    }
+
+    static List<string> Compare(Dictionary<string, string> english, Dictionary<string, (string text, string comment)> translated)
+    {
+        string[] Places(string text) => [.. Regex.Matches(text, @"\{.*?\}|\\n|\$").Select(match => match.Value).Order()];
+        return [.. english.Keys.Except(translated.Keys).Select(key => key + " is missing"), .. translated.Keys.Except(english.Keys).Select(key => key + " is not used"),
+            .. translated.Where(entry => english.TryGetValue(entry.Key, out string from) && (entry.Value.text.Trim() == "" || !Places(from).SequenceEqual(Places(entry.Value.text)))).Select(entry => entry.Key + " has other placeholders or line breaks than the English text"),
+            .. translated.Where(entry => english.TryGetValue(entry.Key, out string from) && entry.Value.comment != "EN: " + from.Trim()).Select(entry => entry.Key + " was translated from another English text than the present one")];
+    }
+}
+
 static void NoPrivatePaths(Action<bool, string> check)
 {
     string root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..")).TrimEnd('\\', '/');
@@ -607,4 +654,9 @@ static void NoPrivatePaths(Action<bool, string> check)
         int lines = reader.MethodDebugInformation.Sum(handle => reader.GetMethodDebugInformation(handle).GetSequencePoints().Count());
         check(found.Count == 0 && documents.Count > 0 && lines > 0, $"no private paths in {Path.GetFileName(file)}, but {lines} line numbers in {documents.Count} files like {documents.FirstOrDefault()}: {string.Join(", ", found)}");
     }
+}
+
+partial class Program
+{
+    static readonly string Mod = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "mod"));
 }

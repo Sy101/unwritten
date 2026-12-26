@@ -194,7 +194,7 @@ public class Workshop : AddOn
         if (built == null) return scene.Fail("this computer has not tested it, so it is not started");
         built.Wait();
         if (built.Result.Type == null || EventBuilder.Missing(built.Result).Count > 0) return scene.Fail("it no longer fits this game");
-        string title = scene.Item.title;
+        string title = scene.Item.title.English;
         int mapId = scene.Map.uniqueID;
         string why = scene.Item.why;
         scene.Item.why = "";

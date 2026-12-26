@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: Large Language Muffalo -->
+  <Unwritten_Muffalo.label>Grande Múfalo de Linguagem</Unwritten_Muffalo.label>
+  <!-- EN: An AI that reads your colony's story and decides what happens next: raids, traders, quests, weather, breakdowns of all kinds, and events it makes up itself. Balanced, or with a personality you write yourself.\n\nChoose your AI in the mod settings: a plan, an API key or a model on your PC. -->
+  <Unwritten_Muffalo.description>Uma IA que lê a história da sua colônia e decide o que acontece a seguir: invasões, comerciantes, missões, clima, colapsos de todo tipo e eventos que ela mesma inventa. Equilibrada, ou com uma personalidade escrita por você.\n\nEscolha a sua IA nas opções do mod: uma assinatura, uma chave de API ou um modelo no seu PC.</Unwritten_Muffalo.description>
+  <!-- EN: Martha Mercy -->
+  <Unwritten_Martha.label>Martha Mimo</Unwritten_Martha.label>
+  <!-- EN: Martha wants your colony to feel at home. She sends guests, gifts and small worries, forgives every mistake, and helps when things go wrong. Big threats are rare and weak.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Martha.description>A Martha quer que a sua colônia se sinta em casa. Ela manda visitas, presentes e pequenas preocupações, perdoa todos os erros e ajuda quando as coisas dão errado. Grandes ameaças são raras e fracas.\n\nInterpretada pela IA das opções do mod.</Unwritten_Martha.description>
+  <!-- EN: Selma Saga -->
+  <Unwritten_Selma.label>Selma Saga</Unwritten_Selma.label>
+  <!-- EN: Selma wants a tale worth telling. Few events, but each belongs to a thread that builds up over days: a hint, a complication, a climax, and what is left after it. Old enemies come back.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Selma.description>A Selma quer uma história que valha a pena contar. Poucos eventos, mas cada um faz parte de uma trama que cresce ao longo dos dias: um indício, uma complicação, um clímax e o que sobra depois. Velhos inimigos voltam.\n\nInterpretada pela IA das opções do mod.</Unwritten_Selma.description>
+  <!-- EN: Jasper Jest -->
+  <Unwritten_Jasper.label>Jasper Jocoso</Unwritten_Jasper.label>
+  <!-- EN: Jasper wants to laugh. Gifts with a catch, disasters that hit your enemies too, odd things at odd times. He can ruin your day or make it, and he finds both funny.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Jasper.description>O Jasper quer rir. Presentes com pegadinha, desastres que também atingem os seus inimigos, coisas estranhas em horas estranhas. Ele pode estragar o seu dia ou salvá-lo, e acha graça nos dois casos.\n\nInterpretado pela IA das opções do mod.</Unwritten_Jasper.description>
+  <!-- EN: Viktor Valor -->
+  <Unwritten_Viktor.label>Viktor Valente</Unwritten_Viktor.label>
+  <!-- EN: Viktor wants a worthy opponent. Expect many fights, most of them announced and each different from the last, with a reward for the winner. He sends no plagues, and never strikes those who are down.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Viktor.description>O Viktor quer um adversário à altura. Espere muitas lutas, quase todas anunciadas e cada uma diferente da anterior, com uma recompensa para quem vencer. Ele não manda pragas e nunca bate em quem já está no chão.\n\nInterpretado pela IA das opções do mod.</Unwritten_Viktor.description>
+  <!-- EN: Drusilla Dread -->
+  <Unwritten_Drusilla.label>Drusilla Desgraça</Unwritten_Drusilla.label>
+  <!-- EN: Drusilla wants you to suffer, and she is very polite about it. She finds what your colonists love most and goes for that, one misery on top of the other. She keeps you alive, because the dead are no fun.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Drusilla.description>A Drusilla quer que você sofra, e é muito educada quanto a isso. Ela descobre o que os seus colonos mais amam e vai direto nisso, uma desgraça em cima da outra. Ela mantém você vivo, porque os mortos não têm graça.\n\nInterpretada pela IA das opções do mod.</Unwritten_Drusilla.description>
+</LanguageData>

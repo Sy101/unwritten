@@ -15,7 +15,7 @@ public sealed class Exchange(string about, string program, string request)
 {
     public readonly string About = about, Program = program, Request = request;
     public Task<AiReply> Reply;
-    public string Problem
+    public Phrase Problem
     {
         get;
         set
@@ -33,7 +33,6 @@ public sealed class Exchange(string about, string program, string request)
 public static class ProblemReport
 {
     private const int Max = 60_000; // GitHub takes 65,536 characters in one issue.
-    public const string Warning = "It contains your colony and what the AI has planned for it, so there are spoilers in it. API keys and the user name of your computer are left out. Read it before you post it in public.";
 
     private static readonly JsonSerializerOptions Indented = new(Json.Readable) { WriteIndented = true };
     private static Exchange last;
@@ -72,7 +71,7 @@ public static class ProblemReport
             Unwritten {typeof(ProblemReport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion}, RimWorld {VersionControl.CurrentVersionStringWithRev}, {RuntimeInformation.OSDescription}
             Storyteller {Find.Storyteller.def.LabelCap}, backup {master.Backup.LabelCap}, difficulty {Find.Storyteller.difficultyDef.LabelCap}, {Briefing.Day(Find.TickManager.TicksGame)}
             AI {(settings.aiOn ? "on" : "off")}, {(master.AiInCharge ? "in charge" : "not in charge")}. {settings.Service.Label}, model {settings.Model}. {settings.Usage}
-            Problem: {(settings.Missing ?? master.Problem) switch { "" => "none", var problem => problem }}
+            Problem: {settings.Missing ?? master.Problem ?? "none"}
             """;
     }
 

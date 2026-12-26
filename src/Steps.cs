@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using HarmonyLib;
 using RimWorld;
 using Verse;
+using static Unwritten.Phrase;
 
 namespace Unwritten;
 
@@ -43,18 +44,18 @@ public sealed class Scene(GameMaster master, Map map, Planned item)
     public readonly GameMaster Master = master;
     public readonly Map Map = map;
     public readonly Planned Item = item;
-    public string WaitsFor = "";
+    public Phrase WaitsFor;
 
     public bool NoBigThreatNow(IIncidentTarget target)
     {
         if (!Catalog.NoBigThreatNow(target) && (Item.promised || !Master.TooSoon(Map))) return false;
-        WaitsFor = "it was too close to another big threat, or there was still danger";
+        WaitsFor = new("Unwritten.TooCloseToThreat");
         return true;
     }
 
-    public Outcome Fail(string why)
+    public Outcome Fail(Phrase why)
     {
-        Master.Note($"\"{Item.title}\": {why}");
+        Master.Note(new("Unwritten.EventProblem", Item.title, why));
         return Outcome.Failed;
     }
 }
@@ -166,7 +167,7 @@ public static partial class Steps
                 continue;
             }
             Outcome outcome;
-            scene.WaitsFor = "";
+            scene.WaitsFor = null;
             try
             {
                 outcome = Blocks.TryGetValue(kind, out var block) ? block.Run(step, scene) : Outcome.Failed;
@@ -174,7 +175,7 @@ public static partial class Steps
             catch (Exception e)
             {
                 Log.Warning($"[Unwritten] The step \"{kind} {Json.Str(step, "name")}\" failed and was skipped. {e}");
-                outcome = scene.Fail($"{kind} {Json.Str(step, "name")} broke and was skipped ({Text.Clean(e.GetBaseException().Message, 100)})");
+                outcome = scene.Fail(new("Unwritten.StepBroke", $"{kind} {Json.Str(step, "name")}", Text.Clean(e.GetBaseException().Message, 100)));
             }
             if (outcome == Outcome.Later)
             {
@@ -185,7 +186,7 @@ public static partial class Steps
                     return;
                 }
                 string what = Label(kind) ?? $"{kind.Replace('_', ' ')} {Json.Str(step, "name")}".Trim();
-                outcome = scene.Fail($"the right moment for {what} never came, so it was skipped{(scene.WaitsFor == "" ? "" : ": " + scene.WaitsFor)}");
+                outcome = scene.Fail(scene.WaitsFor == null ? new("Unwritten.MomentNeverCame", what) : new("Unwritten.MomentNeverCameBecause", what, scene.WaitsFor));
                 scene.Item.giveUpTick = Find.TickManager.TicksGame + GenDate.TicksPerDay / 2;
                 if (left.Count == 0) scene.Item.why = "";
             }
@@ -202,24 +203,26 @@ public static partial class Steps
     }
 
     // The reason covers all events of the choice, so the next one keeps it as long as another may still come.
-    private static void Excuse(string title, string whyNot, List<JsonObject> left)
+    private static void Excuse(Phrase title, string whyNot, List<JsonObject> left)
     {
         if (whyNot == "") return;
         if (left.Find(MayStillCome) is { } next) next["if_not"] = whyNot;
         else
         {
             ForgetWhyNot(left);
-            SendLetter(title, whyNot, LetterDefOf.NegativeEvent);
+            SendWhyNot(title, whyNot);
         }
     }
 
+    private static void SendWhyNot(Phrase title, string whyNot) => SendLetter(title, whyNot == WhyNot ? new Phrase("Unwritten.WhyNot") : whyNot, LetterDefOf.NegativeEvent);
+
     private static bool MayStillCome(JsonObject step) => (Json.Str(step, "if_not") != "" && Json.Str(step, "do") != "goodwill") || Branches(step).Any(MayStillCome);
 
-    private const string WhyNot = "Not everything that was agreed came. Something must have happened on the way, and nobody out there can say what.";
+    private const string WhyNot = "Not everything that was agreed came. Something must have happened on the way, and nobody out there can say what."; // Saved with the steps, so it stays English there.
 
-    public static void TellWhyNot(string title, IEnumerable<JsonObject> steps)
+    public static void TellWhyNot(Phrase title, IEnumerable<JsonObject> steps)
     {
-        if (WhyNotOf(steps) is { } text) SendLetter(title, text, LetterDefOf.NegativeEvent);
+        if (WhyNotOf(steps) is { } text) SendWhyNot(title, text);
     }
 
     private static string Label(string kind) => Blocks.TryGetValue(kind, out var block) ? block.Label : null;
@@ -460,19 +463,19 @@ public static partial class Steps
     {
         var incident = Def<IncidentDef>(step);
         var target = Colony.Place(Json.Str(step, "target"), scene.Map);
-        if (target == null) return scene.Fail($"{incident.LabelCap} no longer has a place to happen");
+        if (target == null) return scene.Fail(new("Unwritten.NoPlaceToHappen", (string)incident.LabelCap));
         if (Catalog.NobodyThere(incident, target) || (Catalog.IsBigThreat(incident) && scene.NoBigThreatNow(target))) return Outcome.Later;
 
         var parms = ParmsFor(incident, target, step, out float normal);
         if (Json.Str(step, "faction") is { Length: > 0 } who && Catalog.TakesFaction(incident))
         {
-            parms.faction = Comer(incident, who, out string gone);
+            parms.faction = Comer(incident, who, out var gone);
             if (parms.faction == null) return scene.Fail(gone);
             if (WrongFaction(incident.Worker, parms.faction) is { } wrong) return scene.Fail(wrong);
-            scene.WaitsFor = Hindrance(incident.Worker, parms, step, MostPoints(normal)) ?? "";
+            scene.WaitsFor = Hindrance(incident.Worker, parms, step, MostPoints(normal));
             // Coming in another way than planned is better than not at all.
-            if (scene.WaitsFor != "") scene.WaitsFor = Hindrance(incident.Worker, parms, new JsonObject(), MostPoints(normal)) ?? "";
-            if (scene.WaitsFor != "") return Outcome.Later;
+            if (scene.WaitsFor != null) scene.WaitsFor = Hindrance(incident.Worker, parms, new JsonObject(), MostPoints(normal));
+            if (scene.WaitsFor != null) return Outcome.Later;
         }
         string title = Json.Str(step, "title"), text = Json.Str(step, "text");
         if (!CanFire(incident.Worker, parms))
@@ -489,12 +492,13 @@ public static partial class Steps
         using (Recorder.Watch("AI", title, text))
         using (OtherMods.Strength(parms, share))
         {
-            if (!Recorder.Fire(new FiringIncident(incident, null, parms), out string broken))
+            if (!Recorder.Fire(new FiringIncident(incident, null, parms), out var broken))
                 // Some say no although their letter is out, for example because they come later.
-                return broken == "" && title + text != "" && !Recorder.TakeWords() ? Outcome.Done : scene.Fail($"{incident.LabelCap} could not happen{broken}");
+                return broken == null && title + text != "" && !Recorder.TakeWords() ? Outcome.Done
+                    : scene.Fail(broken == null ? new("Unwritten.CouldNotHappen", (string)incident.LabelCap) : new("Unwritten.CouldNotHappenBecause", (string)incident.LabelCap, broken));
             if (Recorder.NothingCame)
             {
-                if (Find.WindowStack.Windows.FirstOrDefault(window => window.forcePause && !windows.Contains(window)) is not { } question) return scene.Fail($"{incident.LabelCap} was started, but nothing came of it so far");
+                if (Find.WindowStack.Windows.FirstOrDefault(window => window.forcePause && !windows.Contains(window)) is not { } question) return scene.Fail(new("Unwritten.NothingCameOfIt", (string)incident.LabelCap));
                 Recorder.AwaitAnswer(question, scene.Master);
                 return Outcome.Done;
             }
@@ -518,7 +522,8 @@ public static partial class Steps
         var giver = IncidentDefOf.GiveQuest_Random;
         if (!CanFire(giver.Worker, parms)) return Outcome.Later;
         using (Recorder.Watch("AI"))
-            return Recorder.Fire(new FiringIncident(giver, null, parms), out string broken) ? Outcome.Done : scene.Fail($"the quest {parms.questScriptDef.defName} could not be offered{broken}");
+            return Recorder.Fire(new FiringIncident(giver, null, parms), out var broken) ? Outcome.Done
+                : scene.Fail(broken == null ? new("Unwritten.QuestNotOffered", parms.questScriptDef.defName) : new("Unwritten.QuestNotOfferedBecause", parms.questScriptDef.defName, broken));
     }
 
     private static void CheckLetter(JsonObject step, Check check)
@@ -557,8 +562,11 @@ public static partial class Steps
         "good" => LetterDefOf.PositiveEvent, "bad" => LetterDefOf.NegativeEvent, "threat" => LetterDefOf.ThreatSmall, _ => LetterDefOf.NeutralEvent,
     };
 
-    private static void SendLetter(string title, string text, LetterDef def, LookTargets where = null, Faction about = null) =>
+    private static void SendLetter(Phrase title, Phrase text, LetterDef def, LookTargets where = null, Faction about = null)
+    {
+        Recorder.NextInEnglish(title.English, text.English);
         Find.LetterStack.ReceiveLetter(Colony.ForPlayer(title), Colony.ForPlayer(text), def, where, about);
+    }
 
     private static void CheckChance(JsonObject step, Check check)
     {
@@ -608,7 +616,7 @@ public static partial class Steps
         var spot = DropCellFinder.TradeDropSpot(scene.Map);
         DropPodUtility.DropThingsNear(spot, scene.Map, things, forbid: false);
         scene.Master.Record($"{things.Sum(thing => thing.stackCount)} {def.label} fell from the sky for the colony", told: true);
-        Messages.Message($"{def.LabelCap} x{Json.Num(step, "amount"):0} arrived in drop pods.", new TargetInfo(spot, scene.Map), MessageTypeDefOf.PositiveEvent);
+        Messages.Message(Say("Unwritten.ArrivedInPods", (string)def.LabelCap, $"{Json.Num(step, "amount"):0}"), new TargetInfo(spot, scene.Map), MessageTypeDefOf.PositiveEvent);
         return Outcome.Done;
     }
 
@@ -678,8 +686,8 @@ public static partial class Steps
         var illness = Def<HediffDef>(step);
         bool random = Json.Str(step, "who") == "random";
         var pawn = random ? Colony.People().Where(pawn => pawn.Spawned && CanFallIll(pawn)).InRandomOrder().FirstOrDefault(pawn => MakeIll(pawn, illness)) : Someone(step, CanFallIll);
-        if (pawn == null) return scene.Fail($"nobody could get {illness.label}");
-        if (!random && !MakeIll(pawn, illness)) return scene.Fail($"{pawn.LabelShort} could not get {illness.label}");
+        if (pawn == null) return scene.Fail(new("Unwritten.NobodyCouldGet", illness.label));
+        if (!random && !MakeIll(pawn, illness)) return scene.Fail(new("Unwritten.CouldNotGet", pawn.LabelShort, illness.label));
         Find.LetterStack.ReceiveLetter("LetterHediffFromRandomHediffGiverLabel".Translate(pawn.LabelShortCap, illness.LabelCap, pawn.Named("PAWN")).CapitalizeFirst(),
             "LetterHediffFromRandomHediffGiver".Translate(pawn.LabelShortCap, illness.LabelCap, pawn.Named("PAWN")).CapitalizeFirst(), LetterDefOf.NegativeEvent, pawn);
         return Outcome.Done;
@@ -688,8 +696,8 @@ public static partial class Steps
     private static void CheckGoodwill(JsonObject step, Check check)
     {
         Range(step, check, "amount", -25, 25, 5);
-        var faction = Colony.Faction(Json.Str(step, "name"), out string problem);
-        if (faction == null) check.Fail(problem);
+        var faction = Colony.Faction(Json.Str(step, "name"), out var problem);
+        if (faction == null) check.Fail(problem.English);
         else if (!faction.CanEverGiveGoodwillRewards) check.Fail($"{Text.Clean(faction.Name, 40)} never changes its mind about anyone");
         else
         {
@@ -713,8 +721,8 @@ public static partial class Steps
     {
         var faction = Colony.Faction(Json.Str(step, "name"));
         int before = faction?.PlayerGoodwill ?? 0;
-        if (faction?.TryAffectGoodwillWith(Faction.OfPlayer, (int)(Json.Num(step, "amount") ?? 0)) != true) return scene.Fail("the goodwill change was not possible");
-        if (faction.PlayerGoodwill == before) return scene.Fail($"the goodwill of {Text.Clean(faction.Name, 40)} stayed at {before}");
+        if (faction?.TryAffectGoodwillWith(Faction.OfPlayer, (int)(Json.Num(step, "amount") ?? 0)) != true) return scene.Fail(new("Unwritten.NoGoodwillChange"));
+        if (faction.PlayerGoodwill == before) return scene.Fail(new("Unwritten.GoodwillStayed", Text.Clean(faction.Name, 40), $"{before}"));
         scene.Master.Record($"Goodwill of {Text.Clean(faction.Name, 40)} went from {before} to {faction.PlayerGoodwill}", told: true);
         return Outcome.Done;
     }
@@ -755,7 +763,7 @@ public static partial class Steps
     }
 
     private static Outcome RunWeather(JsonObject step, Scene scene) =>
-        Rolls.StartWeather(scene.Map, Def<WeatherDef>(step), Hours(Json.Num(step, "hours") ?? 12)) ? Outcome.Done : scene.Fail("the weather did not turn");
+        Rolls.StartWeather(scene.Map, Def<WeatherDef>(step), Hours(Json.Num(step, "hours") ?? 12)) ? Outcome.Done : scene.Fail(new("Unwritten.WeatherStayed"));
 
     private static void CheckBreak(JsonObject step, Check check)
     {
@@ -782,11 +790,11 @@ public static partial class Steps
         bool random = Json.Str(step, "who") == "random";
         bool Unhappy(Pawn pawn) => Colony.MoodAllows(pawn) != MentalBreakIntensity.None;
         var pawn = Someone(step, pawn => !random || (Unhappy(pawn) && Rolls.CanBreak(pawn)));
-        if (pawn == null && random) return Someone(step, pawn => Unhappy(pawn) && Busy(pawn)) != null ? Outcome.Later : scene.Fail("nobody could have a breakdown");
+        if (pawn == null && random) return Someone(step, pawn => Unhappy(pawn) && Busy(pawn)) != null ? Outcome.Later : scene.Fail(new("Unwritten.NobodyBreaks"));
         if (pawn == null) return Outcome.Failed;
         if (!Unhappy(pawn))
         {
-            scene.Master.Note($"{pawn.LabelShort} feels better, so there is no breakdown.");
+            scene.Master.Note(new("Unwritten.FeelsBetter", pawn.LabelShort));
             scene.Master.ForgetHold(pawn.thingIDNumber);
             return Outcome.Done;
         }
@@ -795,7 +803,7 @@ public static partial class Steps
             def = DefDatabase<MentalBreakDef>.AllDefs.Where(other => BreakFits(pawn, other)).OrderBy(other => Math.Abs(other.intensity - def.intensity))
                 .ThenByDescending(other => Rand.Value * other.Worker.CommonalityFor(pawn, moodCaused: true)).FirstOrDefault();
         if (def == null || !pawn.mindState.mentalBreaker.TryDoMentalBreak("MentalStateReason_Mood".Translate(), def))
-            return scene.Fail($"{pawn.LabelShort} did not have a breakdown after all");
+            return scene.Fail(new("Unwritten.NoBreakdown", pawn.LabelShort));
         scene.Master.ForgetHold(pawn.thingIDNumber);
         return Outcome.Done;
     }
@@ -811,13 +819,13 @@ public static partial class Steps
         var def = Def<InspirationDef>(step);
         var pawn = Someone(step, pawn => pawn.IsFreeColonist && !pawn.Inspired && def.Worker.InspirationCanOccur(pawn));
         return pawn != null && pawn.mindState.inspirationHandler.TryStartInspiration(def, "LetterInspirationBeginThanksToHighMoodPart".Translate())
-            ? Outcome.Done : scene.Fail($"nobody could get the inspiration \"{def.label}\"");
+            ? Outcome.Done : scene.Fail(new("Unwritten.NobodyInspired", def.label));
     }
 
     private static Outcome RunParty(JsonObject step, Scene scene)
     {
         var map = scene.Item.rollKey == "" ? scene.Map : Find.Maps.Find(map => scene.Item.rollKey == "party:map" + map.uniqueID);
-        if (map == null) return scene.Fail("the place for it is gone");
+        if (map == null) return scene.Fail(new("Unwritten.PlaceGone"));
         return map.lordsStarter.TryStartRandomGathering() ? Outcome.Done : Outcome.Later;
     }
 
@@ -828,10 +836,10 @@ public static partial class Steps
     private static Outcome RunPrisonBreak(JsonObject step, Scene scene)
     {
         var pawn = Someone(step, pawn => pawn.Spawned && PrisonBreakUtility.CanParticipateInPrisonBreak(pawn));
-        if (pawn == null) return scene.Fail("no prisoner was able to break out");
+        if (pawn == null) return scene.Fail(new("Unwritten.NoPrisonBreak"));
         if (!pawn.Awake()) return Outcome.Later;
         PrisonBreakUtility.StartPrisonBreak(pawn);
-        return PrisonBreakUtility.IsPrisonBreaking(pawn) ? Outcome.Done : scene.Fail($"{pawn.LabelShort} found no way to break out");
+        return PrisonBreakUtility.IsPrisonBreaking(pawn) ? Outcome.Done : scene.Fail(new("Unwritten.NoWayOut", pawn.LabelShort));
     }
 
     private static bool CanRebel(Pawn pawn) => Busy(pawn) || SlaveRebellionUtility.CanParticipateInSlaveRebellion(pawn);
@@ -840,7 +848,7 @@ public static partial class Steps
     {
         var pawn = Someone(step, pawn => pawn.Spawned && SlaveRebellionUtility.CanParticipateInSlaveRebellion(pawn));
         if (pawn == null && Someone(step, pawn => pawn.Spawned && pawn.IsSlaveOfColony && !pawn.Awake()) != null) return Outcome.Later;
-        return pawn != null && SlaveRebellionUtility.StartSlaveRebellion(pawn) ? Outcome.Done : scene.Fail("no slave was able to rebel");
+        return pawn != null && SlaveRebellionUtility.StartSlaveRebellion(pawn) ? Outcome.Done : scene.Fail(new("Unwritten.NoRebellion"));
     }
 
     private static void CheckFight(JsonObject step, Check check)
@@ -856,9 +864,9 @@ public static partial class Steps
     {
         var first = Someone(step, _ => true);
         var second = Someone(step, _ => true, "with");
-        if (first == null || second == null || !first.Spawned || !second.Spawned || first.Map != second.Map) return scene.Fail("the two could not fight");
+        if (first == null || second == null || !first.Spawned || !second.Spawned || first.Map != second.Map) return scene.Fail(new("Unwritten.NoFight"));
         if (!first.Awake() || !second.Awake() || first.InMentalState || second.InMentalState) return Outcome.Later;
-        if (!first.interactions.SocialFightPossible(second)) return scene.Fail("the two could not fight");
+        if (!first.interactions.SocialFightPossible(second)) return scene.Fail(new("Unwritten.NoFight"));
         first.interactions.StartSocialFight(second);
         scene.Master.Record($"{Colony.Tag(first)} and {Colony.Tag(second)} came to blows", told: true);
         return Outcome.Done;
@@ -870,7 +878,7 @@ public static partial class Steps
         string wanted = Json.Str(step, "name");
         var machine = (wanted == "" ? [scene.Map] : Find.Maps).SelectMany(map => map.listerBuildings.allBuildingsColonist).Select(building => building.GetComp<CompBreakdownable>())
             .Where(comp => comp is { BrokenDown: false } && (wanted == "" || comp.parent.ThingID == wanted)).RandomElementWithFallback();
-        if (machine == null) return scene.Fail("no machine was able to break down");
+        if (machine == null) return scene.Fail(new("Unwritten.NoMachineBroke"));
         machine.DoBreakdown();
         scene.Master.Record($"The {Text.Clean(machine.parent.def.label, 40)} broke down", told: true);
         return Outcome.Done;
@@ -883,6 +891,8 @@ public class ChoiceLetter_Story : ChoiceLetter
     public string about = ""; // As the AI wrote it, with the #numbers of the people.
     public int mapId = -1;
     protected bool answered;
+
+    public virtual Phrase Title => title;
 
     public override bool CanDismissWithRightClick => false;
 
@@ -897,8 +907,8 @@ public class ChoiceLetter_Story : ChoiceLetter
                 string label = Json.Str(choice, "label");
                 var (cost, canPay) = Steps.Price(choice, Colony.HomeOf(mapId));
                 string shown = Colony.ForPlayer(label);
-                var option = new DiaOption(cost == "" ? shown : $"{shown} (costs {cost})") { resolveTree = true, action = () => Pick(label, choice) };
-                if (!canPay) option.Disable("not enough");
+                var option = new DiaOption(cost == "" ? shown : Say("Unwritten.Costs", shown, cost)) { resolveTree = true, action = () => Pick(label, choice) };
+                if (!canPay) option.Disable(Say("Unwritten.NotEnough"));
                 options.Add(option);
             }
             options.Add(Option_Postpone);
@@ -911,10 +921,10 @@ public class ChoiceLetter_Story : ChoiceLetter
     public void Pick(string label, JsonObject choice)
     {
         var map = Colony.HomeOf(mapId);
-        if (!Steps.Pay(choice, new Scene(GameMaster.Current, map, new Planned { title = title }))) { OpenLetter(); return; }
+        if (!Steps.Pay(choice, new Scene(GameMaster.Current, map, new Planned { title = Title }))) { OpenLetter(); return; }
         answered = true;
         Find.LetterStack.RemoveLetter(this);
-        GameMaster.Current?.Answered(title, label, choice["steps"] as JsonArray, map?.uniqueID ?? mapId);
+        GameMaster.Current?.Answered(Title, label, choice["steps"] as JsonArray, map?.uniqueID ?? mapId);
     }
 
     public bool Forget(Pawn gone)
@@ -935,7 +945,7 @@ public class ChoiceLetter_Story : ChoiceLetter
     public override void Removed()
     {
         base.Removed();
-        if (!answered) GameMaster.Current?.Answered(title, "no answer", null);
+        if (!answered) GameMaster.Current?.Answered(Title, "no answer", null);
         answered = true;
     }
 

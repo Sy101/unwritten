@@ -12,25 +12,14 @@ namespace Unwritten;
 
 public static class Rolls
 {
-    public static readonly (string kind, string label)[] Kinds =
-    [
-        ("mental_break", "Mental breaks"),
-        ("weather", "Weather"),
-        ("inspiration", "Inspirations"),
-        ("party", "Parties"),
-        ("prison_break", "Prison breaks"),
-        ("slave_rebellion", "Slave rebellions"),
-        ("social_fight", "Social fights"),
-        ("illness", "Random illness"),
-        ("breakdown", "Machine breakdowns"),
-    ];
+    public static readonly string[] Kinds = ["mental_break", "weather", "inspiration", "party", "prison_break", "slave_rebellion", "social_fight", "illness", "breakdown"];
 
     public static bool Releasing;
 
     private static bool Taking(string kind) =>
         !Releasing && GameMaster.Current is { AiInCharge: true } && !Settings.Current.leftToGame.Contains(kind);
 
-    public static bool Hold(string kind, string key, Func<(JsonObject step, string what)?> describe)
+    public static bool Hold(string kind, string key, Func<(JsonObject step, Phrase what)?> describe)
     {
         try
         {
@@ -45,7 +34,7 @@ public static class Rolls
         }
     }
 
-    private static bool HoldPerson(string kind, Pawn pawn, Func<(JsonObject, string)?> describe) =>
+    private static bool HoldPerson(string kind, Pawn pawn, Func<(JsonObject, Phrase)?> describe) =>
         Colony.IsOurs(pawn) && Hold(kind, pawn.thingIDNumber.ToString(), describe);
 
     private static JsonObject Who(Pawn pawn) => new() { ["who"] = "#" + pawn.thingIDNumber };
@@ -123,7 +112,7 @@ public static class Rolls
                 if (!__instance.TryGetRandomMentalBreak((MentalBreakIntensity)Intensity.Invoke(__instance, null), out var def)) return null;
                 var step = Who(___pawn);
                 step["name"] = def.defName;
-                return (step, $"{Colony.Tag(___pawn)} is about to have a mental break: {Colony.NameOf(def, def.mentalState)} ({def.intensity.ToString().ToLowerInvariant()})");
+                return (step, new("Unwritten.About.Break", Colony.Tag(___pawn), Colony.NameOf(def, def.mentalState), new Phrase($"Unwritten.Intensity.{def.intensity}")));
             });
             if (!held) return true;
             __result = false;
@@ -153,7 +142,7 @@ public static class Rolls
             {
                 var step = Who(__instance.pawn);
                 step["name"] = def.defName;
-                return (step, $"{Colony.Tag(__instance.pawn)} is about to get an inspiration: {Colony.NameOf(def)}");
+                return (step, new("Unwritten.About.Inspiration", Colony.Tag(__instance.pawn), Colony.NameOf(def)));
             })) return true;
             __result = false;
             return false;
@@ -165,7 +154,7 @@ public static class Rolls
     {
         private static bool Prefix(Map ___map, bool forceStart, ref bool ___startRandomGatheringASAP, ref bool __result)
         {
-            if (forceStart || !Hold("party", "map" + ___map.uniqueID, () => ([], "The colonists feel like having a party or another gathering"))) return true;
+            if (forceStart || !Hold("party", "map" + ___map.uniqueID, () => ([], new("Unwritten.About.Party")))) return true;
             ___startRandomGatheringASAP = false; // Otherwise the game would ask again every two hours.
             __result = false;
             return false;
@@ -176,7 +165,7 @@ public static class Rolls
     private static class PrisonBreakHook
     {
         private static bool Prefix(Pawn initiator) =>
-            !HoldPerson("prison_break", initiator, () => (Who(initiator), $"The prisoner {Colony.Tag(initiator)} is about to start a prison break"));
+            !HoldPerson("prison_break", initiator, () => (Who(initiator), new("Unwritten.About.PrisonBreak", Colony.Tag(initiator))));
     }
 
     [HarmonyPatch(typeof(SlaveRebellionUtility), nameof(SlaveRebellionUtility.StartSlaveRebellion), typeof(Pawn), typeof(bool))]
@@ -184,7 +173,7 @@ public static class Rolls
     {
         private static bool Prefix(Pawn initiator, bool forceAggressive, ref bool __result)
         {
-            if (forceAggressive || !HoldPerson("slave_rebellion", initiator, () => (Who(initiator), $"The slave {Colony.Tag(initiator)} is about to start a rebellion"))) return true;
+            if (forceAggressive || !HoldPerson("slave_rebellion", initiator, () => (Who(initiator), new("Unwritten.About.Rebellion", Colony.Tag(initiator))))) return true;
             __result = false;
             return false;
         }
@@ -212,7 +201,7 @@ public static class Rolls
             {
                 var step = Who(___pawn);
                 step["with"] = "#" + otherPawn.thingIDNumber;
-                return (step, $"{Colony.Tag(___pawn)} was insulted by {Colony.Tag(otherPawn)} and is about to start a fist fight");
+                return (step, new("Unwritten.About.Fight", Colony.Tag(___pawn), Colony.Tag(otherPawn)));
             })) return true;
             SocialFightRoll.Held = true;
             return false;
@@ -240,7 +229,7 @@ public static class Rolls
             {
                 var step = Who(pawn);
                 step["name"] = hediff.defName;
-                return (step, $"{Colony.Tag(pawn)} is about to get: {Colony.NameOf(hediff)}");
+                return (step, new("Unwritten.About.Illness", Colony.Tag(pawn), Colony.NameOf(hediff)));
             })) return true;
             __result = false;
             return false;
@@ -260,6 +249,6 @@ public static class Rolls
     {
         private static bool Prefix(CompBreakdownable __instance) =>
             !BreakdownRoll.Rolling || __instance.parent.Faction != Faction.OfPlayer || !Hold("breakdown", __instance.parent.ThingID,
-                () => (new JsonObject { ["name"] = __instance.parent.ThingID }, $"A machine is about to break down: {Text.Clean(__instance.parent.LabelNoCount, 40)}"));
+                () => (new JsonObject { ["name"] = __instance.parent.ThingID }, new("Unwritten.About.Breakdown", Text.Clean(__instance.parent.LabelNoCount, 40))));
     }
 }

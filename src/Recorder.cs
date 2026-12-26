@@ -16,7 +16,8 @@ public static class Recorder
     private static string source;
     private static string title, text;
 
-    private static string error, seen;
+    private static Phrase error;
+    private static string seen;
     private static readonly HashSet<Quest> halfBuilt = [];
 
     private static bool WordsLeft => title != null;
@@ -42,7 +43,7 @@ public static class Recorder
         public void Dispose() => (source, title, text, error) = (null, null, null, null);
     }
 
-    public static bool Fire(FiringIncident incident, out string broken)
+    public static bool Fire(FiringIncident incident, out Phrase broken)
     {
         var (def, parms) = (incident.def, incident.parms);
         bool happened, threw = false;
@@ -59,9 +60,9 @@ public static class Recorder
                 Happened(def, parms);
             }
         }
-        broken = "";
+        broken = null;
         if (!Broke()) return happened;
-        broken = $", because of an error in it: {error}";
+        broken = error;
         // An event that only logged an error dealt with it, and may work the next time.
         if (!threw && halfBuilt.Count == 0) return false;
         foreach (var each in (Def[])[def, parms.questScriptDef]) if (each != null && !Catalog.FromTheGame(each)) Catalog.Broken.Add(each);
@@ -114,6 +115,11 @@ public static class Recorder
         if (Traces() == asked.traces) asked.master.Record($"The player was asked, and nothing came of {(asked.title.NullOrEmpty() ? "it" : $"\"{asked.title}\"")} so far");
         else TellAlone(asked.title, asked.text);
     }
+
+    private static (string label, string text)? english;
+
+    // For a letter with words of our own: the player gets them in another language than the AI, which reads every letter.
+    public static void NextInEnglish(string label, string text) => english = (Colony.ForPlayer(label), Colony.ForPlayer(text));
 
     private static void TellAlone(string title, string text)
     {
@@ -201,7 +207,7 @@ public static class Recorder
             PopulationHook.Failed = null;
             if (!quest.IncreasesPopulation && PopulationHook.Failed == quest)
             {
-                error ??= "it brings somebody who doesn't exist";
+                error ??= new("Unwritten.BringsNobody");
                 halfBuilt.Add(quest);
             }
             return !halfBuilt.Contains(quest);
@@ -266,11 +272,12 @@ public static class Recorder
 
         private static void Postfix(Letter let, int delayTicks)
         {
+            var own = english;
+            english = null;
             if (delayTicks > 0 || IsOfHalfBuilt(let)) return;
             Safely(master =>
             {
-                string label = let.Label.Resolve();
-                string text = let is ChoiceLetter choice ? choice.Text.Resolve() : "";
+                var (label, text) = own ?? (let is Letter_Listening ? Prayers.Listens.English : let.Label.Resolve(), let is ChoiceLetter choice ? choice.Text.Resolve() : "");
                 master.Record($"{Text.Clean(label, 80)}: {Text.Clean(text, 170)}", told: let.CanShowInLetterStack && let is not ChoiceLetter_Answer);
             });
         }
@@ -292,7 +299,8 @@ public static class Recorder
                 var pawns = (args ?? []).OfType<Pawn>().ToList();
                 if (def == TaleDefOf.GaveBirth && (pawns.FirstOrDefault() is not { RaceProps.Humanlike: true, Faction.IsPlayer: true } mother || Unheard(mother))) return;
                 var people = pawns.Select(Colony.Tag).ToList();
-                if (people.Count > 0) master.Milestone(def == TaleDefOf.Marriage ? string.Join(" and ", people) + " got married" : people[0] + " had a child");
+                if (def == TaleDefOf.GaveBirth) master.Milestone(new("Unwritten.HadChild", people[0]));
+                else if (people is [var one, var other, ..]) master.Milestone(new("Unwritten.Married", one, other));
             });
         }
     }
@@ -372,7 +380,7 @@ public static class Recorder
     {
         private static void Postfix(Thing birtherThing, Thing __result) => Safely(master =>
         {
-            if (birtherThing is Building_GrowthVat { Faction.IsPlayer: true } && __result is Pawn child) master.Milestone(Colony.Tag(child) + " was born in a growth vat");
+            if (birtherThing is Building_GrowthVat { Faction.IsPlayer: true } && __result is Pawn child) master.Milestone(new("Unwritten.BornInVat", Colony.Tag(child)));
         });
     }
 
@@ -400,7 +408,7 @@ public static class Recorder
             if (Colony.WhyDown(pawn) == Colony.Downed) master.Record(Colony.Tag(pawn) + " went down", told: true);
             return;
         }
-        master.Milestone(Colony.Tag(pawn) + (what == AdaptationEvent.Died ? " died" : what == AdaptationEvent.Kidnapped ? " was kidnapped" : " was left behind"));
+        master.Milestone(new(what == AdaptationEvent.Died ? "Unwritten.Died" : what == AdaptationEvent.Kidnapped ? "Unwritten.Kidnapped" : "Unwritten.LeftBehind", Colony.Tag(pawn)));
         master.Forget(pawn);
         master.PlanSoon();
     });

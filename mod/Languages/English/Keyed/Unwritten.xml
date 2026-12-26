@@ -1,0 +1,504 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- For translators: {0}, {1} and so on are filled in by the mod. Keep each of them, in any order. \n is a new line.
+       Put no letters or endings on them, because the mod can't change words: "Requests used: {0}" is easier to translate well than "{0} requests used".
+       Names in quotation marks are buttons and settings from this file. -->
+
+  <!-- Put together from the texts below: two sentences, a statement with its reason, an event with what it is for, a list -->
+  <Unwritten.NextSentence>{0} {1}</Unwritten.NextSentence>
+  <Unwritten.WithReason>{0}. {1}</Unwritten.WithReason>
+  <Unwritten.TitleAndWhy>{0}: {1}</Unwritten.TitleAndWhy>
+  <Unwritten.List>{0}, {1}</Unwritten.List>
+  <Unwritten.SeeSettings>{0} See the settings.</Unwritten.SeeSettings>
+
+  <!-- AI services. "Uses" is what the player pays with: "Claude Code (Claude plan)" -->
+  <Unwritten.ServiceLabel>{0} ({1})</Unwritten.ServiceLabel>
+  <Unwritten.LocalModel>Local model</Unwritten.LocalModel>
+  <Unwritten.Uses.ClaudePlan>Claude plan</Unwritten.Uses.ClaudePlan>
+  <Unwritten.Uses.ChatGptPlan>ChatGPT plan</Unwritten.Uses.ChatGptPlan>
+  <Unwritten.Uses.GooglePlan>Google AI plan</Unwritten.Uses.GooglePlan>
+  <Unwritten.Uses.Local>Ollama or LM Studio, free</Unwritten.Uses.Local>
+  <Unwritten.Uses.PaidKey>paid API key or cloud service</Unwritten.Uses.PaidKey>
+  <Unwritten.Uses.Key>API key</Unwritten.Uses.Key>
+  <Unwritten.Uses.KeySingapore>API key, Singapore region</Unwritten.Uses.KeySingapore>
+  <Unwritten.Uses.KeyMostModels>API key, most models</Unwritten.Uses.KeyMostModels>
+  <!-- {0} = the name of an AI model, for example "Newest Sonnet" -->
+  <Unwritten.NewestModel>Newest {0}</Unwritten.NewestModel>
+  <Unwritten.Risk.claude>The mod starts your own Claude Code and never sees your login. Anthropic has not approved it, and asks developers to use API keys instead. We know of no confirmed ban for using a plan like this, but can't rule it out.</Unwritten.Risk.claude>
+  <Unwritten.Risk.codex>The mod starts your own Codex and never sees your login. OpenAI lets local and open-source apps use a plan, but says so clearly only for existing ones. We know of no confirmed ban for using a plan like this, but can't rule it out.</Unwritten.Risk.codex>
+  <Unwritten.Risk.antigravity>The mod starts your own Antigravity and never sees your login. Google allows automated use, but not for apps that only pass requests on to its models, and this mod comes close to that. Some users of similar setups report that they were suspended from Antigravity, so this is the riskiest of the three plans.</Unwritten.Risk.antigravity>
+
+  <!-- Settings: the AI page -->
+  <Unwritten.Page.AI>AI</Unwritten.Page.AI>
+  <Unwritten.Page.Story>Story</Unwritten.Page.Story>
+  <Unwritten.Page.Advanced>Advanced</Unwritten.Page.Advanced>
+  <Unwritten.AiOn>Let the AI tell the story</Unwritten.AiOn>
+  <Unwritten.AiOn.Tip>When off, your backup storyteller runs the game and no AI is asked. What is already planned still happens. You choose the backup on the game's storyteller screen.</Unwritten.AiOn.Tip>
+  <Unwritten.AiService>AI service</Unwritten.AiService>
+  <Unwritten.AiService.Tip>With a plan, the mod starts that company's own program on your computer, signed in as you. A local model is free, and nothing leaves your computer. With an API key, you pay the service for each request.</Unwritten.AiService.Tip>
+  <Unwritten.Choose>Choose</Unwritten.Choose>
+  <Unwritten.LocalIsSafest>A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you.</Unwritten.LocalIsSafest>
+  <Unwritten.PlanOrKey>You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request.</Unwritten.PlanOrKey>
+  <Unwritten.SendsOnClick>Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced.</Unwritten.SendsOnClick>
+  <Unwritten.SendsByItself>Requests are sent by themselves, because "Ask me before each request" is off under Advanced.</Unwritten.SendsByItself>
+  <Unwritten.SafestChoices>The safest choices are a local model or an API key.</Unwritten.SafestChoices>
+  <Unwritten.UseMyPlan>Use my plan</Unwritten.UseMyPlan>
+  <Unwritten.Address>Address</Unwritten.Address>
+  <Unwritten.Model>Model</Unwritten.Model>
+  <Unwritten.LocalModel.Tip>Bigger models tell better stories, small ones make more mistakes.</Unwritten.LocalModel.Tip>
+  <Unwritten.ClaudeModels.Tip>Haiku is fastest and uses the least of your plan, then Sonnet, then Opus. Fable is the most capable and uses the most. "Newest" moves on by itself when a new version comes out.</Unwritten.ClaudeModels.Tip>
+  <Unwritten.Models.Tip>From small to large. Small models are faster and use less, large ones tell better stories. You can enter any other model under Advanced.</Unwritten.Models.Tip>
+  <Unwritten.Looking>Looking...</Unwritten.Looking>
+  <!-- A button that opens a download page. {0} = Ollama or LM Studio -->
+  <Unwritten.Get>Get {0}</Unwritten.Get>
+  <Unwritten.InstallLocal>Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page.</Unwritten.InstallLocal>
+  <Unwritten.ContextLength>In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report.</Unwritten.ContextLength>
+  <Unwritten.NoModelsFound>No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced.</Unwritten.NoModelsFound>
+  <Unwritten.RequestLimit>Request limit</Unwritten.RequestLimit>
+  <Unwritten.RequestLimit.Tip>A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again.</Unwritten.RequestLimit.Tip>
+  <!-- Shown after the number of requests. "Real" means not an hour in the game -->
+  <Unwritten.Per.Hour>per real hour</Unwritten.Per.Hour>
+  <Unwritten.Per.Day>per real day</Unwritten.Per.Day>
+  <Unwritten.Per.Week>per real week</Unwritten.Per.Week>
+  <Unwritten.Used.Hour>{0} of {1} requests used in the last hour.</Unwritten.Used.Hour>
+  <Unwritten.Used.Day>{0} of {1} requests used in the last day.</Unwritten.Used.Day>
+  <Unwritten.Used.Week>{0} of {1} requests used in the last week.</Unwritten.Used.Week>
+  <!-- What the player has paid so far. {0} = a number of tokens, {1} = US dollars -->
+  <Unwritten.Spent>{0} tokens so far, about ${1} (estimate).</Unwritten.Spent>
+  <Unwritten.Spent.Little>{0} tokens so far, less than $0.01 (estimate).</Unwritten.Spent.Little>
+  <Unwritten.Spent.NoPrice>{0} tokens so far, price not known.</Unwritten.Spent.NoPrice>
+  <Unwritten.Spent.PartlyNoPrice>The price of {0} of them is not known.</Unwritten.Spent.PartlyNoPrice>
+  <!-- {0} = a service, {1} = a date, {2} and {3} = numbers of tokens -->
+  <Unwritten.SpentDetails>All requests to {0} since {1}, in all your colonies: {2} tokens sent and {3} written by the AI.</Unwritten.SpentDetails>
+  <Unwritten.PricesFromService>The amount is an estimate from the tokens in each answer. The prices come from {0}.</Unwritten.PricesFromService>
+  <Unwritten.PricesFromWebsite>The amount is an estimate from the tokens in each answer. The prices come from {0}'s website, on {1}.</Unwritten.PricesFromWebsite>
+  <Unwritten.SpentGaps>Requests that ended without an answer are missing, and discounts, free quotas, fees and taxes are not counted. Only your bill is exact.</Unwritten.SpentGaps>
+
+  <!-- Settings: how much of the player's plan is used -->
+  <Unwritten.FiveHourLimit>Five-hour limit</Unwritten.FiveHourLimit>
+  <Unwritten.WeeklyLimit>Weekly limit</Unwritten.WeeklyLimit>
+  <!-- {0} = the name of an AI model -->
+  <Unwritten.WeeklyLimitFor>Weekly limit for {0}</Unwritten.WeeklyLimitFor>
+  <Unwritten.DayLimit>{0}-day limit</Unwritten.DayLimit>
+  <Unwritten.PlanLimit>Plan limit</Unwritten.PlanLimit>
+  <Unwritten.PlanUse>{0}% used</Unwritten.PlanUse>
+  <!-- {1} = date and time -->
+  <Unwritten.PlanUseResets>{0}% used, resets {1}</Unwritten.PlanUseResets>
+  <!-- {0} = for example "Claude plan" -->
+  <Unwritten.PlanUse.Tip>Everything you do with your {0} counts, not only this mod.</Unwritten.PlanUse.Tip>
+  <Unwritten.PlanUseUnknown>{0} did not say how much of your {1} is used.</Unwritten.PlanUseUnknown>
+  <Unwritten.AgyUsage>To see how much of your plan is used, run "agy usage" in a terminal.</Unwritten.AgyUsage>
+
+  <!-- Settings: the connection. {0} = the program or service, {1} = for example "Claude plan" -->
+  <Unwritten.Connection>Connection</Unwritten.Connection>
+  <Unwritten.TestConnection>Test the connection</Unwritten.TestConnection>
+  <Unwritten.Testing>Testing...</Unwritten.Testing>
+  <Unwritten.TestProgram.Tip>Checks that {0} is signed in with your {1}. Uses no request.</Unwritten.TestProgram.Tip>
+  <Unwritten.TestWeb.Tip>Sends one very short request. It counts towards your request limit.</Unwritten.TestWeb.Tip>
+  <Unwritten.FoundNotTested>{0} was found. Test the connection to see if you are signed in.</Unwritten.FoundNotTested>
+  <Unwritten.NotTested>Test the connection to see if it works.</Unwritten.NotTested>
+  <Unwritten.SignedIn>{0} is signed in with your {1}.</Unwritten.SignedIn>
+  <Unwritten.ItWorks>It works: {0} answered.</Unwritten.ItWorks>
+  <Unwritten.NotSignedIn>{0} is not signed in with a {1}.</Unwritten.NotSignedIn>
+  <Unwritten.OpenInstallPage>Open install page</Unwritten.OpenInstallPage>
+  <Unwritten.InstallProgram>Install it, then come back here: the mod notices by itself. If you already have it, enter where it is under Advanced.</Unwritten.InstallProgram>
+  <Unwritten.CopyCommand>Copy command</Unwritten.CopyCommand>
+  <Unwritten.CommandCopied>The command is copied.</Unwritten.CommandCopied>
+  <Unwritten.KeyNotUsed>An API key or cloud service set up on this computer is not used, because it would cost extra. To pay with a key, choose a service with an API key.</Unwritten.KeyNotUsed>
+  <Unwritten.SignInWindows>Press the Windows key, type "PowerShell", press Enter. Paste with Ctrl+V, press Enter, sign in, then test again.</Unwritten.SignInWindows>
+  <Unwritten.SignInTerminal>Copy the command, paste it into a terminal, press Enter and sign in. Then test again.</Unwritten.SignInTerminal>
+  <!-- {0} = Claude Code (Claude plan) -->
+  <Unwritten.SwitchesToPaid>This can switch all of your Claude Code to paid use. To use your plan, choose "{0}" above.</Unwritten.SwitchesToPaid>
+  <Unwritten.ApiKey.Tip>Kept as plain text in this mod's settings file on your computer, and only sent to this service. Don't share that file.</Unwritten.ApiKey.Tip>
+  <Unwritten.GetKey>Get a key</Unwritten.GetKey>
+  <Unwritten.CreateKey>Create a key on that page and copy it. Then come back and click "Paste".</Unwritten.CreateKey>
+  <Unwritten.KeyNotNeeded>API key (usually not needed)</Unwritten.KeyNotNeeded>
+  <Unwritten.KeySaved>API key: saved</Unwritten.KeySaved>
+  <Unwritten.KeySavedEnds>API key: saved, ends in {0}</Unwritten.KeySavedEnds>
+  <Unwritten.PasteFromClipboard>Paste from the clipboard</Unwritten.PasteFromClipboard>
+  <Unwritten.Change>Change</Unwritten.Change>
+  <Unwritten.Remove>Remove</Unwritten.Remove>
+  <Unwritten.NoKeyOnClipboard>There is no API key on the clipboard. Copy it first.</Unwritten.NoKeyOnClipboard>
+
+  <!-- Settings: the Story page -->
+  <Unwritten.PlanDays>In-game days between plans: {0}</Unwritten.PlanDays>
+  <Unwritten.PlanDays.Tip>Shorter means a story that reacts faster, and more requests.</Unwritten.PlanDays.Tip>
+  <Unwritten.AlsoDecides>The AI also decides</Unwritten.AlsoDecides>
+  <Unwritten.AlsoDecides.Hint>What you untick is left to the game's own dice. A mental break can be held back for two days at most.</Unwritten.AlsoDecides.Hint>
+  <!-- Three of these stand next to each other, so keep them short -->
+  <Unwritten.Kind.mental_break>Mental breaks</Unwritten.Kind.mental_break>
+  <Unwritten.Kind.weather>Weather</Unwritten.Kind.weather>
+  <Unwritten.Kind.inspiration>Inspirations</Unwritten.Kind.inspiration>
+  <Unwritten.Kind.party>Parties</Unwritten.Kind.party>
+  <Unwritten.Kind.prison_break>Prison breaks</Unwritten.Kind.prison_break>
+  <Unwritten.Kind.slave_rebellion>Slave rebellions</Unwritten.Kind.slave_rebellion>
+  <Unwritten.Kind.social_fight>Social fights</Unwritten.Kind.social_fight>
+  <Unwritten.Kind.illness>Random illness</Unwritten.Kind.illness>
+  <Unwritten.Kind.breakdown>Machine breakdowns</Unwritten.Kind.breakdown>
+  <Unwritten.EveryonePrays>Everyone can pray to the storyteller</Unwritten.EveryonePrays>
+  <Unwritten.EveryonePrays.Tip>Otherwise only the leader and the moral guides of your ideoligions can. Either way, one prayer a day is heard.</Unwritten.EveryonePrays.Tip>
+  <Unwritten.TalkDirectly>Write to the storyteller directly</Unwritten.TalkDirectly>
+  <Unwritten.TalkDirectly.Tip>Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony.</Unwritten.TalkDirectly.Tip>
+
+  <!-- Settings: the Advanced page -->
+  <Unwritten.WhichModel>Which model does what</Unwritten.WhichModel>
+  <!-- {0} = a number of seconds -->
+  <Unwritten.WhichModel.Hint>Next to each model is its reasoning level: how long it thinks before it answers. A plan may take up to {0} seconds.</Unwritten.WhichModel.Hint>
+  <Unwritten.WhichModel.Tip>Higher can give better results, but takes longer and costs more. A model that doesn't know the level uses the nearest one or its own. The colony lives on without new events meanwhile.</Unwritten.WhichModel.Tip>
+  <Unwritten.PlanJob>Plan the story</Unwritten.PlanJob>
+  <Unwritten.PlanJob.Tip>Decides what happens in your colony, and writes a chapter when you ask for one. This is the model from the AI page.</Unwritten.PlanJob.Tip>
+  <Unwritten.CorrectJob>Correct a plan</Unwritten.CorrectJob>
+  <Unwritten.CorrectJob.Tip>When something in a plan is not possible, it goes back once, with the reasons. This model then writes the whole plan again.</Unwritten.CorrectJob.Tip>
+  <Unwritten.SameAsPlanning>Same as planning</Unwritten.SameAsPlanning>
+  <Unwritten.Same>Same</Unwritten.Same>
+  <Unwritten.TypeName>Type a name...</Unwritten.TypeName>
+  <Unwritten.NoModelName>That can't be a model name.</Unwritten.NoModelName>
+  <!-- Reasoning levels, on small buttons -->
+  <Unwritten.Effort.low>Low</Unwritten.Effort.low>
+  <Unwritten.Effort.medium>Medium</Unwritten.Effort.medium>
+  <Unwritten.Effort.high>High</Unwritten.Effort.high>
+  <Unwritten.Effort.xhigh>Extra high</Unwritten.Effort.xhigh>
+  <Unwritten.Effort.max>Max</Unwritten.Effort.max>
+  <!-- {0} = the name of a program -->
+  <Unwritten.ProgramLocation>{0} location</Unwritten.ProgramLocation>
+  <Unwritten.ProgramLocation.Tip>Leave this empty to let the mod find it.</Unwritten.ProgramLocation.Tip>
+  <Unwritten.AskFirst>Ask me before each request</Unwritten.AskFirst>
+  <Unwritten.AskFirst.Tip>On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out.</Unwritten.AskFirst.Tip>
+  <Unwritten.MostTold>The most the AI is told about your colony</Unwritten.MostTold>
+  <Unwritten.MostTold.Tip>More detail gives it a better picture, but every plan costs more.</Unwritten.MostTold.Tip>
+  <Unwritten.MostToldLocal.Tip>More detail gives it a better picture, but every plan costs more and needs a longer context length.</Unwritten.MostToldLocal.Tip>
+  <Unwritten.People>People: {0}</Unwritten.People>
+  <Unwritten.People.Tip>Colonists come first, then prisoners. The AI can still look up someone who is left out.</Unwritten.People.Tip>
+  <Unwritten.Factions>Factions: {0}</Unwritten.Factions>
+  <Unwritten.Settlements>Settlements nearby: {0}</Unwritten.Settlements>
+  <Unwritten.Settlements.Tip>The nearest ones of other factions come first.</Unwritten.Settlements.Tip>
+  <Unwritten.ActiveQuests>Active quests: {0}</Unwritten.ActiveQuests>
+  <Unwritten.RecentDays>Days of recent events: {0}</Unwritten.RecentDays>
+  <Unwritten.RecentDays.Tip>The AI keeps only a short summary of what is older.</Unwritten.RecentDays.Tip>
+  <Unwritten.Events>Events to choose from: {0}</Unwritten.Events>
+  <Unwritten.Events.Tip>Mostly matters with many event mods. When not all fit, every plan gets a different mix.</Unwritten.Events.Tip>
+  <Unwritten.NewQuests>New quests to choose from: {0}</Unwritten.NewQuests>
+
+  <!-- The welcome window. {0} = a service with what it uses, or a storyteller -->
+  <Unwritten.Welcome>Welcome to Unwritten</Unwritten.Welcome>
+  <Unwritten.ThankYou>Thank you for downloading this mod! An AI can now tell the story of your colony.</Unwritten.ThankYou>
+  <Unwritten.YourAi>Your AI</Unwritten.YourAi>
+  <Unwritten.ConnectAi>Connect your AI</Unwritten.ConnectAi>
+  <Unwritten.AiSettings>AI settings</Unwritten.AiSettings>
+  <Unwritten.LookingForAi>Looking for an AI on this computer...</Unwritten.LookingForAi>
+  <Unwritten.TestFailed>The test found a problem. The settings show what to do.</Unwritten.TestFailed>
+  <Unwritten.WaysToConnect>With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key.</Unwritten.WaysToConnect>
+  <Unwritten.ChosenNotTested>{0} is chosen, but not tested yet.</Unwritten.ChosenNotTested>
+  <Unwritten.ProgramNotTested>{0} was found, but not tested yet.</Unwritten.ProgramNotTested>
+  <Unwritten.OwnRisk>Using a plan is at your own risk.</Unwritten.OwnRisk>
+  <Unwritten.YourStoryteller>Your storyteller</Unwritten.YourStoryteller>
+  <Unwritten.PlayedByAi>{0} is played by the AI.</Unwritten.PlayedByAi>
+  <Unwritten.NotPlayedByAi>{0} is not played by the AI. Pick one that is.</Unwritten.NotPlayedByAi>
+  <Unwritten.ChooseStoryteller>Choose storyteller</Unwritten.ChooseStoryteller>
+  <Unwritten.StartPlaying>Start playing</Unwritten.StartPlaying>
+  <Unwritten.StartPlaying.Tip>You can change all of this later: the settings are under Options > Mod options > Unwritten.</Unwritten.StartPlaying.Tip>
+
+  <!-- The game's storyteller screen -->
+  <Unwritten.Personality>Personality</Unwritten.Personality>
+  <Unwritten.Personality.Tip>Write who this storyteller is: what it wants, what it sends and how it sounds. You can change it at any time.</Unwritten.Personality.Tip>
+  <!-- The storyteller's usual personality -->
+  <Unwritten.Balanced>Balanced</Unwritten.Balanced>
+  <!-- A personality or a picture that the player made -->
+  <Unwritten.YourOwn>Your own</Unwritten.YourOwn>
+  <Unwritten.Portrait>Portrait</Unwritten.Portrait>
+  <Unwritten.Portrait.Tip>Give this storyteller a picture of your own, as PNG or JPG. It is cut to 580 x 620 pixels, and see-through parts stay see-through.</Unwritten.Portrait.Tip>
+  <Unwritten.OtherPicture>Choose another picture...</Unwritten.OtherPicture>
+  <Unwritten.ChoosePortrait>Choose a portrait</Unwritten.ChoosePortrait>
+  <Unwritten.Pictures>Pictures (PNG, JPG)</Unwritten.Pictures>
+  <Unwritten.BadPicture>This picture can't be used. Choose another PNG or JPG.</Unwritten.BadPicture>
+  <Unwritten.Backup>Backup storyteller</Unwritten.Backup>
+  <Unwritten.Backup.Hint>Stands in for the AI and sets its rhythm.</Unwritten.Backup.Hint>
+  <Unwritten.Backup.Tip>It sends events while the AI is off or can't be reached. While the AI tells the story, this storyteller's rhythm is its reference: how often big threats come, from which day on, and how strong they may be. The AI may deviate when the story calls for it, but on easier difficulties it has to leave more days between big threats. If it comes from a mod, the special rules of that mod for it count too. You can change this at any time.</Unwritten.Backup.Tip>
+  <Unwritten.OwnPersonality>Your own personality</Unwritten.OwnPersonality>
+  <Unwritten.OwnPersonality.Help>Tell the AI who it is, in any language: what it wants, what it likes to send, how often big threats come compared to normal, what it does when the colony is struggling or thriving, and how it sounds. The limits of your difficulty and your backup storyteller still count.</Unwritten.OwnPersonality.Help>
+  <Unwritten.Characters>{0} of {1} characters. It counts from the next plan on.</Unwritten.Characters>
+  <Unwritten.StartFrom>Start from...</Unwritten.StartFrom>
+
+  <!-- The Story tab: its title, which says what the AI is doing -->
+  <Unwritten.State.Off>The AI is off</Unwritten.State.Off>
+  <Unwritten.State.WaitingForYou>The AI is waiting for you</Unwritten.State.WaitingForYou>
+  <Unwritten.State.Planning>The AI is planning...</Unwritten.State.Planning>
+  <Unwritten.State.InCharge>The AI is in charge</Unwritten.State.InCharge>
+  <Unwritten.State.Away>The AI is away</Unwritten.State.Away>
+  <Unwritten.State.Waiting>The AI is waiting</Unwritten.State.Waiting>
+  <!-- The line below it. {0} = the backup storyteller -->
+  <Unwritten.TurnAiOn>{0}, your backup storyteller, runs the story. Turn the AI on in the settings.</Unwritten.TurnAiOn>
+  <Unwritten.ChooseAi>{0}, your backup storyteller, runs the story. Choose an AI in the settings.</Unwritten.ChooseAi>
+  <Unwritten.BackupUntilThen>{0}, your backup storyteller, runs the story until then.</Unwritten.BackupUntilThen>
+  <Unwritten.ClickSend>A request is ready. Click "Send" to send it.</Unwritten.ClickSend>
+  <Unwritten.AwaitsAnswer>Waiting for its answer.</Unwritten.AwaitsAnswer>
+  <Unwritten.PlansWhenTimeRuns>It plans as soon as time runs.</Unwritten.PlansWhenTimeRuns>
+  <!-- {0} = a time such as "6 hours" -->
+  <Unwritten.NextPlan>Next plan in {0}.</Unwritten.NextPlan>
+  <!-- Its buttons -->
+  <Unwritten.Settings>Settings</Unwritten.Settings>
+  <!-- Sends a request or a message to the AI -->
+  <Unwritten.Send>Send</Unwritten.Send>
+  <Unwritten.PlanNow>Plan now</Unwritten.PlanNow>
+  <Unwritten.PlanNow.Tip>Let the AI plan again now, instead of waiting for the next time.</Unwritten.PlanNow.Tip>
+  <Unwritten.WillPlan>The AI will make a new plan as soon as time runs.</Unwritten.WillPlan>
+  <Unwritten.AiIsOff>The AI is off.</Unwritten.AiIsOff>
+  <Unwritten.AlreadyPlanning>The AI is already planning.</Unwritten.AlreadyPlanning>
+  <Unwritten.CopyReport>Copy problem report</Unwritten.CopyReport>
+  <Unwritten.CopyReport.Tip>Something went wrong, or the AI did something odd? This copies its last request and answer, to paste into a bug report. Nothing is sent.\n\nIt contains your colony and what the AI has planned for it, so there are spoilers in it. API keys and the user name of your computer are left out. Read it before you post it in public.</Unwritten.CopyReport.Tip>
+  <Unwritten.ReportCopied>Problem report copied. It contains your colony and spoilers, but no API keys. Read it before you post it.</Unwritten.ReportCopied>
+  <Unwritten.Usage.Tip>How often the AI was asked, and how often it may be. Change it in the settings.</Unwritten.Usage.Tip>
+  <!-- Its pages -->
+  <Unwritten.StoryPage.Decisions>AI decisions</Unwritten.StoryPage.Decisions>
+  <Unwritten.StoryPage.Chronicle>Colony history</Unwritten.StoryPage.Chronicle>
+  <Unwritten.StoryPage.Plans>Coming up</Unwritten.StoryPage.Plans>
+  <Unwritten.StoryPage.Talk>Talk</Unwritten.StoryPage.Talk>
+  <Unwritten.NoDecisions>Nothing yet. What the AI decides, and why, appears here.</Unwritten.NoDecisions>
+  <Unwritten.NoHistory>Nothing yet. The big moments of your colony appear here.</Unwritten.NoHistory>
+  <!-- {0} = the storyteller -->
+  <Unwritten.NoTalk>Write to {0}. Each message is a request of its own, and may change the story.</Unwritten.NoTalk>
+  <Unwritten.TimeHasToRun>{0} has not answered yet. Time has to run for that.</Unwritten.TimeHasToRun>
+  <Unwritten.You>You</Unwritten.You>
+  <Unwritten.IgnoredYou>(ignored you)</Unwritten.IgnoredYou>
+  <Unwritten.ShowSpoilers>Show spoilers</Unwritten.ShowSpoilers>
+  <Unwritten.NoPlans>Nothing is planned.</Unwritten.NoPlans>
+  <Unwritten.NoEvents>No events are planned.</Unwritten.NoEvents>
+  <Unwritten.OneEvent>1 event is planned.</Unwritten.OneEvent>
+  <Unwritten.SomeEvents>{0} events are planned.</Unwritten.SomeEvents>
+  <!-- In a narrow column, in front of what is planned. {0} = a time such as "6 hours" -->
+  <Unwritten.In>in {0}</Unwritten.In>
+  <Unwritten.Undecided>undecided</Unwritten.Undecided>
+  <Unwritten.WeatherAhead>weather</Unwritten.WeatherAhead>
+  <!-- {0} = a kind of weather, {1} = a time such as "6 hours" -->
+  <Unwritten.WeatherFor>{0} for {1}</Unwritten.WeatherFor>
+  <Unwritten.Notes>AI's notes</Unwritten.Notes>
+  <Unwritten.WriteChapter>Write a chapter</Unwritten.WriteChapter>
+  <Unwritten.Writing>Writing...</Unwritten.Writing>
+  <!-- {0} = the storyteller, {1} = the AI service -->
+  <Unwritten.WriteChapter.Tip>Let {0} write a short chapter about what happened since the last one. This sends one request to {1}.</Unwritten.WriteChapter.Tip>
+  <Unwritten.ChapterInWork>The chapter is being written.</Unwritten.ChapterInWork>
+  <Unwritten.NothingNew>There is nothing new to tell yet.</Unwritten.NothingNew>
+  <Unwritten.NoChapterWritten>No chapter was written. {0}</Unwritten.NoChapterWritten>
+  <Unwritten.NoChapterInAnswer>The AI's answer had no chapter in it.</Unwritten.NoChapterInAnswer>
+  <!-- {0} = the title of the chapter -->
+  <Unwritten.ChapterReady>A new chapter is ready: "{0}". Read it in the Story tab, under Colony history.</Unwritten.ChapterReady>
+  <!-- {0} = a number, {1} = the title -->
+  <Unwritten.Chapter>Chapter {0}: {1}</Unwritten.Chapter>
+  <Unwritten.OpenChapter>Click to read or copy this chapter.</Unwritten.OpenChapter>
+  <Unwritten.ChapterCopied>The chapter is on your clipboard.</Unwritten.ChapterCopied>
+  <Unwritten.CopyHistory>Copy history</Unwritten.CopyHistory>
+  <Unwritten.CopyHistory.Tip>Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it.</Unwritten.CopyHistory.Tip>
+  <!-- {0} = the name of the colony -->
+  <Unwritten.HistoryOf>{0}: colony history</Unwritten.HistoryOf>
+  <Unwritten.HistoryCopied>The colony history is on your clipboard.</Unwritten.HistoryCopied>
+
+  <!-- The letter and the alerts on the right of the screen -->
+  <Unwritten.RequestReady>AI request ready</Unwritten.RequestReady>
+  <Unwritten.WantsToAsk>The mod wants to ask {0}. Nothing is sent until you click.</Unwritten.WantsToAsk>
+  <Unwritten.SendRequest>Send request to the AI</Unwritten.SendRequest>
+  <Unwritten.SendRequest.Tip>Click to send this one request. You can switch this off in the mod's settings, under Advanced.</Unwritten.SendRequest.Tip>
+  <Unwritten.TellerAway>AI storyteller away</Unwritten.TellerAway>
+  <!-- {0} = the backup storyteller -->
+  <Unwritten.StandsIn>{0}, your backup storyteller, is standing in, so events are chosen the normal way.</Unwritten.StandsIn>
+  <Unwritten.TriesAgain>The AI tries again by itself. Click to see more, or to copy a problem report.</Unwritten.TriesAgain>
+
+  <!-- Prayers. {0} = the storyteller, unless it says otherwise -->
+  <Unwritten.Pray>Pray</Unwritten.Pray>
+  <!-- {0} = the one who prays, {1} = the storyteller, also in the next -->
+  <Unwritten.Pray.Tip>Let {0} pray to {1}, who decides what happens to all of you.</Unwritten.Pray.Tip>
+  <Unwritten.PraysTo>{0} prays to {1}</Unwritten.PraysTo>
+  <Unwritten.Tone.Beg>Beg for help</Unwritten.Tone.Beg>
+  <Unwritten.Tone.Deal>Offer a deal</Unwritten.Tone.Deal>
+  <Unwritten.Tone.Thank>Give thanks</Unwritten.Tone.Thank>
+  <Unwritten.Tone.Defy>Defy</Unwritten.Tone.Defy>
+  <Unwritten.OwnWords>In your own words, if you like.</Unwritten.OwnWords>
+  <Unwritten.AnswerSoon>The answer comes within a few hours.</Unwritten.AnswerSoon>
+  <Unwritten.AnswerWithPlan>The answer comes with the next plan.</Unwritten.AnswerWithPlan>
+  <!-- A button: somebody speaks to the storyteller for the whole colony, after a ritual -->
+  <Unwritten.Speak>Speak</Unwritten.Speak>
+  <Unwritten.FarAway>{0} is far away right now.</Unwritten.FarAway>
+  <Unwritten.NotAnsweredYet>{0} has not answered the last prayer yet.</Unwritten.NotAnsweredYet>
+  <!-- {0} = a colonist -->
+  <Unwritten.PraysAlready>{0} is praying already.</Unwritten.PraysAlready>
+  <!-- {1} = a time such as "6 hours" -->
+  <Unwritten.OnceADay>{0} listens once a day. Again in {1}.</Unwritten.OnceADay>
+  <!-- {0} = a colonist -->
+  <Unwritten.PrayerInterrupted>{0} was interrupted while praying. Nobody heard it.</Unwritten.PrayerInterrupted>
+  <Unwritten.Listens>{0} listens</Unwritten.Listens>
+  <!-- After a ritual. {0} = the ritual, {1} = how it went, for example "good", {2} = the storyteller -->
+  <Unwritten.ListensNow>{0} was {1}. For a moment, {2} is listening to all of you.</Unwritten.ListensNow>
+  <Unwritten.Answers>{0} answers</Unwritten.Answers>
+  <Unwritten.IgnoredColony>{0} ignored the colony</Unwritten.IgnoredColony>
+  <!-- {1} = the one who prayed -->
+  <Unwritten.Ignored>{0} ignored {1}</Unwritten.Ignored>
+  <Unwritten.NoAnswerCame>No answer came. {0} paid no attention.</Unwritten.NoAnswerCame>
+
+  <!-- Letters of the story, and what the player pays in them. {0} = the choice, {1} = the price, for example "50 silver" -->
+  <Unwritten.Costs>{0} (costs {1})</Unwritten.Costs>
+  <Unwritten.NotEnough>not enough</Unwritten.NotEnough>
+  <!-- {0} = an item, {1} = how many -->
+  <Unwritten.ArrivedInPods>{0} x{1} arrived in drop pods.</Unwritten.ArrivedInPods>
+  <Unwritten.WhyNot>Not everything that was agreed came. Something must have happened on the way, and nobody out there can say what.</Unwritten.WhyNot>
+
+  <!-- Why the AI could not be asked, or did not make a plan. {0} = the service or program, unless it says otherwise -->
+  <Unwritten.NoneChosen>No AI is chosen yet.</Unwritten.NoneChosen>
+  <Unwritten.ProgramNotFound>{0} was not found on this computer.</Unwritten.ProgramNotFound>
+  <Unwritten.NoKey>There is no API key for {0} yet.</Unwritten.NoKey>
+  <Unwritten.BadAddress>The local model has no valid address yet.</Unwritten.BadAddress>
+  <Unwritten.NoLocalModel>No local model is chosen yet.</Unwritten.NoLocalModel>
+  <Unwritten.LimitReached.Hour>The request limit per hour is reached.</Unwritten.LimitReached.Hour>
+  <Unwritten.LimitReached.Day>The request limit per day is reached.</Unwritten.LimitReached.Day>
+  <Unwritten.LimitReached.Week>The request limit per week is reached.</Unwritten.LimitReached.Week>
+  <!-- {0} = one of the reasons here, as a whole sentence -->
+  <Unwritten.NoNewPlan>No new plan. {0}</Unwritten.NoNewPlan>
+  <!-- {1} = an error message -->
+  <Unwritten.CouldNotRun>Could not run {0}: {1}</Unwritten.CouldNotRun>
+  <Unwritten.CouldNotReach>Could not reach {0}: {1}</Unwritten.CouldNotReach>
+  <Unwritten.Cancelled>Cancelled.</Unwritten.Cancelled>
+  <Unwritten.TimedOut>{0} did not answer within {1} seconds.</Unwritten.TimedOut>
+  <Unwritten.NoUsableAnswer>{0} gave no usable answer.</Unwritten.NoUsableAnswer>
+  <!-- An error from the service itself. In the second, {1} = a number and {2} = the error -->
+  <Unwritten.ServiceSaid>{0} said: {1}</Unwritten.ServiceSaid>
+  <Unwritten.WebServiceSaid>{0} said ({1}): {2}</Unwritten.WebServiceSaid>
+  <!-- {1} = a number, {2} = an error message -->
+  <Unwritten.Stopped>{0} stopped with code {1}: {2}</Unwritten.Stopped>
+  <Unwritten.ReadOnlyPart>{0} read only part of the report.</Unwritten.ReadOnlyPart>
+  <Unwritten.SetContextLength>(Set its context length to 32,000 tokens or more.)</Unwritten.SetContextLength>
+  <Unwritten.OtherService>Another AI service was chosen.</Unwritten.OtherService>
+  <Unwritten.NotSentInTime>The request was not sent in time.</Unwritten.NotSentInTime>
+  <Unwritten.TookTooLong>Planning took too long.</Unwritten.TookTooLong>
+  <Unwritten.KeptAsking>The AI kept asking for details instead of making a plan.</Unwritten.KeptAsking>
+  <Unwritten.EmptyPlan>The AI's plan was empty.</Unwritten.EmptyPlan>
+  <!-- {0} = an error message -->
+  <Unwritten.AnswerUnusable>The AI's answer could not be used: {0}</Unwritten.AnswerUnusable>
+  <Unwritten.ReportFailed>The report for the AI could not be made: {0}</Unwritten.ReportFailed>
+
+  <!-- Colony history. {0} and {1} = names. The mod doesn't know who is a man or a woman, so use words that fit both -->
+  <Unwritten.Married>{0} and {1} got married</Unwritten.Married>
+  <Unwritten.HadChild>{0} had a child</Unwritten.HadChild>
+  <Unwritten.BornInVat>{0} was born in a growth vat</Unwritten.BornInVat>
+  <Unwritten.Died>{0} died</Unwritten.Died>
+  <Unwritten.Kidnapped>{0} was kidnapped</Unwritten.Kidnapped>
+  <Unwritten.LeftBehind>{0} was left behind</Unwritten.LeftBehind>
+
+  <!-- What the game wants to happen, and the AI allows, changes, delays or prevents. {0} = a name -->
+  <!-- {1} = the kind of mental break, {2} = how bad it is -->
+  <Unwritten.About.Break>{0} is about to have a mental break: {1} ({2})</Unwritten.About.Break>
+  <Unwritten.Intensity.Minor>minor</Unwritten.Intensity.Minor>
+  <Unwritten.Intensity.Major>major</Unwritten.Intensity.Major>
+  <Unwritten.Intensity.Extreme>extreme</Unwritten.Intensity.Extreme>
+  <Unwritten.About.Inspiration>{0} is about to get an inspiration: {1}</Unwritten.About.Inspiration>
+  <Unwritten.About.Party>The colonists feel like having a party or another gathering</Unwritten.About.Party>
+  <Unwritten.About.PrisonBreak>The prisoner {0} is about to start a prison break</Unwritten.About.PrisonBreak>
+  <Unwritten.About.Rebellion>The slave {0} is about to start a rebellion</Unwritten.About.Rebellion>
+  <Unwritten.About.Fight>{0} was insulted by {1} and is about to start a fist fight</Unwritten.About.Fight>
+  <Unwritten.About.Illness>{0} is about to get: {1}</Unwritten.About.Illness>
+  <!-- {0} = a machine -->
+  <Unwritten.About.Breakdown>A machine is about to break down: {0}</Unwritten.About.Breakdown>
+  <!-- {0} = one of the texts above -->
+  <Unwritten.Allowed>Allowed: {0}</Unwritten.Allowed>
+  <Unwritten.Prevented>Prevented: {0}</Unwritten.Prevented>
+  <Unwritten.Delayed>Delayed: {0}</Unwritten.Delayed>
+  <!-- {0} = another kind of mental break, {1} = one of the texts above -->
+  <Unwritten.Changed>Changed to {0}: {1}</Unwritten.Changed>
+  <Unwritten.SomethingElse>something else</Unwritten.SomethingElse>
+
+  <!-- What became of a planned event. {0} = its title -->
+  <Unwritten.Event>Event</Unwritten.Event>
+  <Unwritten.Dropped>"{0}" was dropped: the right moment never came.</Unwritten.Dropped>
+  <Unwritten.ModMissing>"{0}" was cancelled, because the mod it needs is missing.</Unwritten.ModMissing>
+  <!-- {1} = somebody who died or left -->
+  <Unwritten.CancelledAbout>"{0}" was cancelled, because it was about {1}.</Unwritten.CancelledAbout>
+  <Unwritten.LetterWithdrawn>The letter "{0}" was withdrawn, because it was about {1}.</Unwritten.LetterWithdrawn>
+  <!-- {1} = one of the reasons from here to the end of the file -->
+  <Unwritten.EventProblem>"{0}": {1}</Unwritten.EventProblem>
+  <!-- {0} = the internal name of a step, for example "event RaidEnemy", also in the next two. {1} = an error message -->
+  <Unwritten.StepBroke>{0} broke and was skipped ({1})</Unwritten.StepBroke>
+  <Unwritten.MomentNeverCame>the right moment for {0} never came, so it was skipped</Unwritten.MomentNeverCame>
+  <!-- {1} = one of the reasons below -->
+  <Unwritten.MomentNeverCameBecause>the right moment for {0} never came, so it was skipped: {1}</Unwritten.MomentNeverCameBecause>
+  <Unwritten.TooCloseToThreat>it was too close to another big threat, or there was still danger</Unwritten.TooCloseToThreat>
+  <!-- {0} = an event of the game, for example "Raid" -->
+  <Unwritten.NoPlaceToHappen>{0} no longer has a place to happen</Unwritten.NoPlaceToHappen>
+  <Unwritten.CouldNotHappen>{0} could not happen</Unwritten.CouldNotHappen>
+  <Unwritten.CouldNotHappenBecause>{0} could not happen, because of an error in it: {1}</Unwritten.CouldNotHappenBecause>
+  <Unwritten.NothingCameOfIt>{0} was started, but nothing came of it so far</Unwritten.NothingCameOfIt>
+  <Unwritten.QuestNotOffered>the quest {0} could not be offered</Unwritten.QuestNotOffered>
+  <Unwritten.QuestNotOfferedBecause>the quest {0} could not be offered, because of an error in it: {1}</Unwritten.QuestNotOfferedBecause>
+  <Unwritten.BringsNobody>it brings somebody who doesn't exist</Unwritten.BringsNobody>
+  <!-- {0} = an illness -->
+  <Unwritten.NobodyCouldGet>nobody could get {0}</Unwritten.NobodyCouldGet>
+  <!-- {0} = a name, {1} = an illness -->
+  <Unwritten.CouldNotGet>{0} could not get {1}</Unwritten.CouldNotGet>
+  <Unwritten.NoGoodwillChange>the goodwill change was not possible</Unwritten.NoGoodwillChange>
+  <!-- {0} = a faction, {1} = a number -->
+  <Unwritten.GoodwillStayed>the goodwill of {0} stayed at {1}</Unwritten.GoodwillStayed>
+  <Unwritten.WeatherStayed>the weather did not turn</Unwritten.WeatherStayed>
+  <Unwritten.NobodyBreaks>nobody could have a breakdown</Unwritten.NobodyBreaks>
+  <!-- {0} = a name -->
+  <Unwritten.FeelsBetter>{0} feels better, so there is no breakdown.</Unwritten.FeelsBetter>
+  <Unwritten.NoBreakdown>{0} did not have a breakdown after all</Unwritten.NoBreakdown>
+  <!-- {0} = a kind of inspiration -->
+  <Unwritten.NobodyInspired>nobody could get the inspiration "{0}"</Unwritten.NobodyInspired>
+  <Unwritten.PlaceGone>the place for it is gone</Unwritten.PlaceGone>
+  <Unwritten.NoPrisonBreak>no prisoner was able to break out</Unwritten.NoPrisonBreak>
+  <!-- {0} = a name -->
+  <Unwritten.NoWayOut>{0} found no way to break out</Unwritten.NoWayOut>
+  <Unwritten.NoRebellion>no slave was able to rebel</Unwritten.NoRebellion>
+  <Unwritten.NoFight>the two could not fight</Unwritten.NoFight>
+  <Unwritten.NoMachineBroke>no machine was able to break down</Unwritten.NoMachineBroke>
+  <!-- About factions. {0} and {1} = factions -->
+  <Unwritten.Defeated>{0} is defeated</Unwritten.Defeated>
+  <Unwritten.NotHostile>{0} is not hostile to the player, so it does not raid (it turns hostile at goodwill -75)</Unwritten.NotHostile>
+  <Unwritten.NotAlly>{0} is not an ally of the player, so it does not come to help</Unwritten.NotAlly>
+  <Unwritten.NotInPeace>{0} is hostile to the player, so it does not come in peace</Unwritten.NotInPeace>
+  <Unwritten.CantComeNow>{0} can't come here now</Unwritten.CantComeNow>
+  <Unwritten.OnlyToMaps>{0} can only come to a place with a map</Unwritten.OnlyToMaps>
+  <Unwritten.BadTemperature>it is too hot or too cold here for {0}</Unwritten.BadTemperature>
+  <!-- {1} = the number of a day -->
+  <Unwritten.NotBeforeDay>{0} does not raid before day {1}</Unwritten.NotBeforeDay>
+  <!-- {1} and {2} = the game's points for the strength of a raid -->
+  <Unwritten.TooFewPoints>{0} sends nobody for less than {1} points, and this colony gets {2} at most</Unwritten.TooFewPoints>
+  <Unwritten.NoWayToAttack>{0} has no way to attack here now</Unwritten.NoWayToAttack>
+  <!-- {1} = internal names of raid tactics -->
+  <Unwritten.NotLikeThat>{0} can't attack like that now. Possible: {1}</Unwritten.NotLikeThat>
+  <Unwritten.NoSuchFaction>no faction is called "{0}".</Unwritten.NoSuchFaction>
+  <!-- {0} = a list of names -->
+  <Unwritten.DidYouMean>Did you mean: {0}?</Unwritten.DidYouMean>
+  <Unwritten.NothingChangesThem>nothing can change how {0} and {1} stand with each other</Unwritten.NothingChangesThem>
+  <Unwritten.Already.Hostile>{0} and {1} already are hostile</Unwritten.Already.Hostile>
+  <Unwritten.Already.Neutral>{0} and {1} already are neutral</Unwritten.Already.Neutral>
+  <Unwritten.Already.Ally>{0} and {1} already are allies</Unwritten.Already.Ally>
+  <Unwritten.RelationStayed>{0} and {1} did not change how they stand with each other</Unwritten.RelationStayed>
+  <!-- About settlements on the world map. {0} = a settlement -->
+  <Unwritten.SeveralSettlements>several settlements are called "{0}".</Unwritten.SeveralSettlements>
+  <Unwritten.NoSuchSettlement>no other faction's settlement on the ground is called "{0}".</Unwritten.NoSuchSettlement>
+  <Unwritten.NameTaken>there already is a settlement called "{0}"</Unwritten.NameTaken>
+  <Unwritten.NoLongerThere>{0} is no longer there</Unwritten.NoLongerThere>
+  <!-- {1} = a faction -->
+  <Unwritten.AlreadyBelongs>{0} already belongs to {1}</Unwritten.AlreadyBelongs>
+  <!-- {0} = a faction -->
+  <Unwritten.NotOnTheGround>{0} has no settlements on the ground</Unwritten.NotOnTheGround>
+  <Unwritten.EnoughSettlements>there are enough settlements near the colony already</Unwritten.EnoughSettlements>
+  <Unwritten.NoFreePlace>there is no free place near the colony</Unwritten.NoFreePlace>
+  <!-- {1} = one of the six reasons below -->
+  <Unwritten.HasToStay>{0} has to stay as it is: {1}</Unwritten.HasToStay>
+  <Unwritten.Keep.Busy>something is going on there right now</Unwritten.Keep.Busy>
+  <Unwritten.Keep.Waiting>it is waiting for goods it asked for</Unwritten.Keep.Waiting>
+  <Unwritten.Keep.Quest>a quest needs it</Unwritten.Keep.Quest>
+  <Unwritten.Keep.Pods>transport pods are on their way there</Unwritten.Keep.Pods>
+  <Unwritten.Keep.Caravan>the player's caravan is on its way there</Unwritten.Keep.Caravan>
+  <Unwritten.Keep.Last>it is the last one its faction has</Unwritten.Keep.Last>
+  <!-- About camps on the world map. {0} = a faction, {1} = a kind of camp, {2} = a list of other kinds -->
+  <Unwritten.Camp.banditcamp>bandit camp</Unwritten.Camp.banditcamp>
+  <Unwritten.Camp.outpost>outpost</Unwritten.Camp.outpost>
+  <Unwritten.Camp.worksite>work site</Unwritten.Camp.worksite>
+  <Unwritten.NoCamps>{0} can't have a {1} or any other camp</Unwritten.NoCamps>
+  <Unwritten.OtherCamps>{0} can't have a {1}, only: {2}</Unwritten.OtherCamps>
+  <!-- {0} = a kind of camp -->
+  <Unwritten.NoSuchCamps>This game has no {0}s at all</Unwritten.NoSuchCamps>
+  <Unwritten.LandUnsuited>the land near the colony does not suit a {0}</Unwritten.LandUnsuited>
+  <!-- {0} = a number -->
+  <Unwritten.EnoughCamps>there are {0} camps near the colony already</Unwritten.EnoughCamps>
+</LanguageData>

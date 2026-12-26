@@ -129,8 +129,8 @@ public sealed class EventWriter
             asking = null;
             Settings.Current.Answered(used.service, reply);
             if (reply.Answer != null) { failures = 0; Handle(reply.Answer); }
-            else if (!reply.Unsent && used == Chosen && ++failures > 2) Problem = reply.Error;
-            else Wait(reply.Error, Send);
+            else if (!reply.Unsent && used == Chosen && ++failures > 2) Problem = reply.Error.English;
+            else Wait(reply.Error.English, Send);
         }
         else if (building is { IsCompleted: true })
         {
@@ -160,7 +160,7 @@ public sealed class EventWriter
     private void Send()
     {
         AwaitsClick = false;
-        if (Settings.Current.Missing is { } missing) { clicked = false; Wait(missing.TrimEnd('.'), Send); return; }
+        if (Settings.Current.Missing is { } missing) { clicked = false; Wait(missing.English.TrimEnd('.'), Send); return; }
         // The other half is for planning the days, which can't wait.
         bool room = Settings.Current.CallsUsed * 2 < Settings.Current.callLimit;
         if (room && !clicked && Settings.Current.AskFirst) { AwaitsClick = true; return; }

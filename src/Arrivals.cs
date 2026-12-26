@@ -18,52 +18,52 @@ public static partial class Steps
         _ => !faction.HostileTo(Faction.OfPlayer),
     };
 
-    private static string WrongFaction(IncidentWorker worker, Faction faction)
+    private static Phrase WrongFaction(IncidentWorker worker, Faction faction)
     {
         string name = Text.Clean(faction.Name, 40);
-        return faction.defeated ? $"{name} is defeated"
+        return faction.defeated ? new("Unwritten.Defeated", name)
             : OnRightSide(worker, faction) ? null
-            : worker is IncidentWorker_RaidEnemy ? $"{name} is not hostile to the player, so it does not raid (it turns hostile at goodwill -75)"
-            : worker is IncidentWorker_RaidFriendly ? $"{name} is not an ally of the player, so it does not come to help"
-            : $"{name} is hostile to the player, so it does not come in peace";
+            : worker is IncidentWorker_RaidEnemy ? new("Unwritten.NotHostile", name)
+            : worker is IncidentWorker_RaidFriendly ? new("Unwritten.NotAlly", name)
+            : new("Unwritten.NotInPeace", name);
     }
 
-    private static string Hindrance(IncidentWorker worker, IncidentParms parms, JsonObject step, float mostPoints)
+    private static Phrase Hindrance(IncidentWorker worker, IncidentParms parms, JsonObject step, float mostPoints)
     {
         // This asks the code of other mods, and one of them must not cost the AI its whole plan.
         try { return FindHindrance(worker, parms, step, mostPoints); }
         catch (Exception e)
         {
             Log.WarningOnce($"[Unwritten] {worker.def.defName} failed while checking who can come. {e}", worker.def.shortHash ^ 0x51A4);
-            return $"{Text.Clean(parms.faction.Name, 40)} can't come here now";
+            return new("Unwritten.CantComeNow", Text.Clean(parms.faction.Name, 40));
         }
     }
 
-    private static string FindHindrance(IncidentWorker worker, IncidentParms parms, JsonObject step, float mostPoints)
+    private static Phrase FindHindrance(IncidentWorker worker, IncidentParms parms, JsonObject step, float mostPoints)
     {
         var faction = parms.faction;
         string name = Text.Clean(faction.Name, 40);
-        if (parms.target is not Map map) return $"{name} can only come to a place with a map";
+        if (parms.target is not Map map) return new("Unwritten.OnlyToMaps", name);
         if (!((IncidentWorker_PawnsArrive)worker).FactionCanBeGroupSource(faction, parms))
         {
             var bearable = faction.def.allowedArrivalTemperatureRange;
-            return !bearable.Includes(map.mapTemperature.OutdoorTemp) || !bearable.Includes(map.mapTemperature.SeasonalTemp) ? $"it is too hot or too cold here for {name}"
-                : worker is IncidentWorker_RaidEnemy && GenDate.DaysPassedSinceSettle < faction.def.earliestRaidDays ? $"{name} does not raid before day {faction.def.earliestRaidDays:0}"
-                : $"{name} can't come here now";
+            return !bearable.Includes(map.mapTemperature.OutdoorTemp) || !bearable.Includes(map.mapTemperature.SeasonalTemp) ? new("Unwritten.BadTemperature", name)
+                : worker is IncidentWorker_RaidEnemy && GenDate.DaysPassedSinceSettle < faction.def.earliestRaidDays ? new("Unwritten.NotBeforeDay", name, $"{faction.def.earliestRaidDays:0}")
+                : new("Unwritten.CantComeNow", name);
         }
         if (worker is not IncidentWorker_RaidEnemy || parms.points <= 0) return null;
         float least = faction.def.MinPointsToGeneratePawnGroup(PawnGroupKindDefOf.Combat);
-        if (least > mostPoints) return $"{name} sends nobody for less than {least:0} points, and this colony gets {mostPoints:0} at most";
+        if (least > mostPoints) return new("Unwritten.TooFewPoints", name, $"{least:0}", $"{mostPoints:0}");
         parms.points = Math.Max(parms.points, least);
 
         var ways = DefDatabase<RaidStrategyDef>.AllDefs.Where(tactic => tactic.Worker.CanUseWith(parms, PawnGroupKindDefOf.Combat))
             .SelectMany(tactic => (tactic.arriveModes ?? []).Where(arrival => arrival.Worker.CanUseWith(parms)).Select(arrival => (tactic, arrival))).ToList();
-        if (ways.Count == 0) return $"{name} has no way to attack here now";
+        if (ways.Count == 0) return new("Unwritten.NoWayToAttack", name);
         string wantedTactic = Json.Str(step, "tactic"), wantedArrival = Json.Str(step, "arrival");
         if (wantedTactic == "" && wantedArrival == "") return null;
         var fitting = ways.Where(way => (wantedTactic == "" || way.tactic.defName == wantedTactic) && (wantedArrival == "" || way.arrival.defName == wantedArrival)).ToList();
         if (fitting.Count == 0)
-            return $"{name} can't attack like that now. Possible: {string.Join("; ", ways.GroupBy(way => way.tactic).Select(group => $"{group.Key.defName} with {string.Join(", ", group.Select(way => way.arrival.defName))}"))}";
+            return new("Unwritten.NotLikeThat", name, string.Join("; ", ways.GroupBy(way => way.tactic).Select(group => $"{group.Key.defName} with {string.Join(", ", group.Select(way => way.arrival.defName))}")));
         // Some never come by themselves with this few points, but the AI asked for it.
         (parms.raidStrategy, parms.raidArrivalMode) = fitting.RandomElementByWeight(way =>
             Mathf.Max(way.tactic.Worker.SelectionWeightForFaction(map, faction, parms.points) * way.arrival.Worker.GetSelectionWeight(parms), 0.001f));
@@ -73,7 +73,7 @@ public static partial class Steps
     // The game hides the mechanoids from the player's list of factions, but they raid like the others.
     public static Faction Mechanoids => Faction.OfMechanoids is { HasName: true } mechs ? mechs : null;
 
-    private static Faction Comer(IncidentDef incident, string name, out string problem)
+    private static Faction Comer(IncidentDef incident, string name, out Phrase problem)
     {
         problem = null;
         return incident.Worker is IncidentWorker_RaidEnemy && Mechanoids is { } mechs && ((string[])[mechs.Name, mechs.def.label, mechs.def.pawnsPlural]).Any(each => Text.Likeness(each, name) >= 0.8f)
@@ -101,8 +101,8 @@ public static partial class Steps
             check.Fail($"{incident.defName} never lets anyone choose who comes, so leave faction out. Events with a faction: {string.Join(", ", Catalog.Events.Where(Catalog.TakesFaction).Take(12).Select(def => def.defName))}");
             return;
         }
-        var faction = Comer(incident, wanted, out string problem);
-        if (faction == null) { check.Fail(problem); return; }
+        var faction = Comer(incident, wanted, out var problem);
+        if (faction == null) { check.Fail(problem.English); return; }
         step["faction"] = faction.Name;
         WayTo<RaidStrategyDef>(step, "tactic", check);
         WayTo<PawnsArrivalModeDef>(step, "arrival", check);

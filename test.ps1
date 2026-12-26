@@ -1,10 +1,11 @@
 # Builds the mod, runs it in a small muted RimWorld window with its own save folder, and checks the result.
 # Your normal saves, settings and mod list are not used.
-# Several can run at once, also from different checkouts: just start them. Results are in %TEMP%\unwritten-test\<checkout>\<test, custom, live or bench>.
+# Several can run at once, also from different checkouts: just start them. Results are in %TEMP%\unwritten-test\<checkout>\<test, custom, live, bench or languages>.
 #   ./test.ps1          Unwritten alone, without the add-on for custom events. Uses a fake Claude with fixed answers
 #   ./test.ps1 -Live    plays a few days with the real Claude Code (uses your plan)
 #   ./test.ps1 -Custom  only the add-on: writing a custom event, rehearsal in a second hidden copy of the game, and the event itself.
 #                       Then loads that colony without the add-on, and once more with it (a few minutes)
+#   ./test.ps1 -Languages  opens every window in every language the mod has, with screenshots, and lists what is cut off. Also a part of the first one, without the screenshots
 #   ./test.ps1 -Bench   measures how long each part of the mod keeps the game waiting, with a fake Claude
 #   ./test.ps1 -Mods -WorkshopMods 2009463077,<id>,...   tries every event, item and storyteller of these mods. Harmony first, then in load order. Details in mods.txt and report.txt
 #   ./test.ps1 -Long    plays a developed colony for 30 days with the real Claude Code (uses your plan), and writes down how the story went
@@ -17,10 +18,10 @@ param(
     [string]$WorkshopDir = "$RimWorldDir\..\..\workshop\content\294100",
     [string[]]$WorkshopMods = @('2009463077', '3730168769'), # Harmony, and Events Expanded: a mod with many events, to check that they are picked up.
     [switch]$Live, [ValidateSet('claude', 'codex', 'antigravity', IgnoreCase = $false)][string]$Service = 'claude', [string]$Model = 'sonnet', [string]$Effort = 'low', [int]$Plans = 3, [int]$MaxCalls = 6,
-    [switch]$Custom, [string]$Idea = '', [switch]$Bench, [switch]$Mods, [string]$Name = 'mods',
+    [switch]$Custom, [string]$Idea = '', [switch]$Bench, [switch]$Languages, [switch]$Mods, [string]$Name = 'mods',
     [switch]$Long, [switch]$Fake, [switch]$Continue, [int]$Days = 30, [int]$Seed = 1, [ValidateSet('Cassandra', 'Phoebe', 'Randy')][string]$Backup = 'Cassandra',
     [ValidateSet('Peaceful', 'Easy', 'Medium', 'Rough', 'Hard', 'Extreme')][string]$Difficulty = 'Rough',
-    [string]$Language = 'English' # As its folder is called, for example 'German (Deutsch)'. Only for -Live and -Long: the other tests look for English words.
+    [string]$Language = 'English' # As its folder is called, for example 'German (Deutsch)'. Only for -Live, -Long and -Languages: the other tests look for English words.
 )
 $ErrorActionPreference = 'Stop'
 if ($Service -ne 'claude' -and ($Idea -or -not $PSBoundParameters.ContainsKey('Model'))) { throw '-Service needs a -Model of that service, and does not work with -Idea.' }
@@ -36,7 +37,7 @@ function Wait-Lock($lock) { try { [void]$lock.WaitOne() } catch [System.Threadin
 
 $env:TEMP = [IO.Path]::GetFullPath($env:TEMP) # Without short names like JOHNSM~1: the game doesn't find its own textures and sounds in such a folder.
 $checkout = Split-Path $PSScriptRoot -Leaf
-$data = Join-Path $env:TEMP "unwritten-test\$checkout\$(if ($addOn) { 'custom' } elseif ($Bench) { 'bench' } elseif ($Live) { 'live' } elseif ($Mods) { $Name } else { 'test' })"
+$data = Join-Path $env:TEMP "unwritten-test\$checkout\$(if ($addOn) { 'custom' } elseif ($Bench) { 'bench' } elseif ($Live) { 'live' } elseif ($Languages) { 'languages' } elseif ($Mods) { $Name } else { 'test' })"
 if ($Long) {
     $data = Join-Path $env:TEMP "unwritten-long\$(Get-Date -Format 'yyyy-MM-dd_HH-mm-ss')"
     if ($Continue) {
@@ -153,6 +154,7 @@ finally { $build.ReleaseMutex() }
 
 $env:UNWRITTEN_FAKE = $fakeFolder
 $env:UNWRITTEN_PROGRAM = "$gameFolder\FakeClaude\FakeClaude.exe"
+$env:UNWRITTEN_LANGUAGES = [bool]$Languages
 $env:UNWRITTEN_LIVE_SERVICE = $Service
 $env:UNWRITTEN_LIVE_MODEL = $Model
 $env:UNWRITTEN_LIVE_EFFORT = $Effort

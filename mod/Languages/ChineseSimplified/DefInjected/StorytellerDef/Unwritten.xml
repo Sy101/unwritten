@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: Large Language Muffalo -->
+  <Unwritten_Muffalo.label>大语言雪牛</Unwritten_Muffalo.label>
+  <!-- EN: An AI that reads your colony's story and decides what happens next: raids, traders, quests, weather, breakdowns of all kinds, and events it makes up itself. Balanced, or with a personality you write yourself.\n\nChoose your AI in the mod settings: a plan, an API key or a model on your PC. -->
+  <Unwritten_Muffalo.description>一个会阅读你殖民地的故事，并决定接下来发生什么的AI：袭击、商队、任务、天气、各种各样的崩溃与故障，还有它自己编出来的事件。性格均衡，也可以由你亲自撰写性格。\n\n请在Mod设置中选择你的AI：订阅、API密钥或你电脑上的模型。</Unwritten_Muffalo.description>
+  <!-- EN: Martha Mercy -->
+  <Unwritten_Martha.label>「仁慈」玛莎</Unwritten_Martha.label>
+  <!-- EN: Martha wants your colony to feel at home. She sends guests, gifts and small worries, forgives every mistake, and helps when things go wrong. Big threats are rare and weak.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Martha.description>玛莎希望你的殖民地有家的感觉。她会送来客人、礼物和小小的烦恼，原谅每一个错误，并在事情不妙时伸出援手。大型威胁既少又弱。\n\n由Mod设置中选择的AI扮演。</Unwritten_Martha.description>
+  <!-- EN: Selma Saga -->
+  <Unwritten_Selma.label>「传奇」塞尔玛</Unwritten_Selma.label>
+  <!-- EN: Selma wants a tale worth telling. Few events, but each belongs to a thread that builds up over days: a hint, a complication, a climax, and what is left after it. Old enemies come back.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Selma.description>塞尔玛想要一个值得讲述的故事。事件不多，但每一件都属于一条历经数日逐渐展开的线索：一点征兆，一番波折，一场高潮，以及曲终人散后留下的一切。昔日的敌人会卷土重来。\n\n由Mod设置中选择的AI扮演。</Unwritten_Selma.description>
+  <!-- EN: Jasper Jest -->
+  <Unwritten_Jasper.label>「戏谑」贾斯珀</Unwritten_Jasper.label>
+  <!-- EN: Jasper wants to laugh. Gifts with a catch, disasters that hit your enemies too, odd things at odd times. He can ruin your day or make it, and he finds both funny.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Jasper.description>贾斯珀只想找乐子。暗藏玄机的礼物，连你的敌人也一起遭殃的灾难，在莫名其妙的时候发生的莫名其妙的事。他能毁掉你的一天，也能让你开心一整天，而这两样他都觉得很好笑。\n\n由Mod设置中选择的AI扮演。</Unwritten_Jasper.description>
+  <!-- EN: Viktor Valor -->
+  <Unwritten_Viktor.label>「勇武」维克托</Unwritten_Viktor.label>
+  <!-- EN: Viktor wants a worthy opponent. Expect many fights, most of them announced and each different from the last, with a reward for the winner. He sends no plagues, and never strikes those who are down.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Viktor.description>维克托想要一个配得上他的对手。准备好迎接许多战斗吧：大多会事先宣战，每一场都与上一场不同，胜者自有奖赏。他不会降下瘟疫，也绝不对倒下的人出手。\n\n由Mod设置中选择的AI扮演。</Unwritten_Viktor.description>
+  <!-- EN: Drusilla Dread -->
+  <Unwritten_Drusilla.label>「梦魇」德鲁西拉</Unwritten_Drusilla.label>
+  <!-- EN: Drusilla wants you to suffer, and she is very polite about it. She finds what your colonists love most and goes for that, one misery on top of the other. She keeps you alive, because the dead are no fun.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Drusilla.description>德鲁西拉想让你受苦，而且态度非常客气。她会找出你的殖民者最珍爱的东西，然后专挑那里下手，让苦难一桩接着一桩。她会让你活着，因为死人就没意思了。\n\n由Mod设置中选择的AI扮演。</Unwritten_Drusilla.description>
+</LanguageData>
