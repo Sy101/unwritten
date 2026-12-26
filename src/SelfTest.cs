@@ -1242,7 +1242,7 @@ public partial class SelfTest(Game game) : GameComponent
         Pawn[] fresh = [New(PawnKindDefOf.Colonist, Faction.OfPlayer), New(PawnKindDefOf.Colonist, Faction.OfPlayer), New(PawnKindDefOf.Colonist, Faction.OfPlayer)];
         var slave = New(PawnKindDefOf.Pirate, Find.FactionManager.RandomEnemyFaction());
         slave.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Slave);
-        CellFinder.TryFindRandomCellNear(fresh[0].Position, Map, 40, cell => CellRect.CenteredOn(cell, 3).Cells.All(near => near.InBounds(Map) && near.Standable(Map) && !near.Fogged(Map) && near.GetFirstPawn(Map) == null), out var middle);
+        CellFinder.TryFindRandomCellNear(fresh[0].Position, Map, 40, cell => !CellRect.CenteredOn(cell, 3).Contains(Map.Center) && CellRect.CenteredOn(cell, 3).Cells.All(near => near.InBounds(Map) && near.Standable(Map) && !near.Fogged(Map) && near.GetFirstPawn(Map) == null), out var middle);
         foreach (var cell in CellRect.CenteredOn(middle, 2).EdgeCells)
         {
             var part = ThingMaker.MakeThing(cell == middle + new IntVec3(0, 0, 2) ? ThingDefOf.Door : ThingDefOf.Wall, ThingDefOf.Steel);
