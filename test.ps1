@@ -16,13 +16,14 @@ param(
     [int]$TimeoutSeconds = 420,
     [string]$WorkshopDir = "$RimWorldDir\..\..\workshop\content\294100",
     [string[]]$WorkshopMods = @('2009463077', '3730168769'), # Harmony, and Events Expanded: a mod with many events, to check that they are picked up.
-    [switch]$Live, [string]$Service = 'claude', [string]$Model = 'sonnet', [string]$Effort = 'low', [int]$Plans = 3, [int]$MaxCalls = 6,
+    [switch]$Live, [ValidateSet('claude', 'codex', 'antigravity', IgnoreCase = $false)][string]$Service = 'claude', [string]$Model = 'sonnet', [string]$Effort = 'low', [int]$Plans = 3, [int]$MaxCalls = 6,
     [switch]$Custom, [string]$Idea = '', [switch]$Bench, [switch]$Mods, [string]$Name = 'mods',
     [switch]$Long, [switch]$Fake, [switch]$Continue, [int]$Days = 30, [int]$Seed = 1, [ValidateSet('Cassandra', 'Phoebe', 'Randy')][string]$Backup = 'Cassandra',
     [ValidateSet('Peaceful', 'Easy', 'Medium', 'Rough', 'Hard', 'Extreme')][string]$Difficulty = 'Rough',
     [string]$Language = 'English' # As its folder is called, for example 'German (Deutsch)'. Only for -Live and -Long: the other tests look for English words.
 )
 $ErrorActionPreference = 'Stop'
+if ($Service -ne 'claude' -and ($Idea -or -not $PSBoundParameters.ContainsKey('Model'))) { throw '-Service needs a -Model of that service, and does not work with -Idea.' }
 $addOn = [bool]($Custom -or $Idea)
 if ($addOn -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) { $TimeoutSeconds = 3000 }
 if ($Long) {
