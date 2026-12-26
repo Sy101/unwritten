@@ -201,12 +201,12 @@ static async Task<int> Checks()
     void Next(string mode, string answer = "null") => File.WriteAllText(Path.Combine(folder, $"answer-{++count:00}.json"), $$"""{"mode":"{{mode}}","answer":{{answer}}}""");
     string heard = null;
     Task<AiReply> Ask(double seconds = 20, CancellationToken cancel = default) => AskAs("claude", "claude-haiku-5-5", "max", seconds, cancel);
-    Task<AiReply> AskAs(string id, string model, string effort, double seconds = 20, CancellationToken cancel = default) => Programs.Ask(Service.Get(id), me, model, effort, Protocol.Rules, Protocol.Schema, ["Héllo \"wörld\" ", "\ud83d\ude00\nline 2"], TimeSpan.FromSeconds(seconds), cancel, text => heard = text);
+    Task<AiReply> AskAs(string id, string model, string effort, double seconds = 20, CancellationToken cancel = default) => Programs.Ask(Service.Get(id), me, model, effort, Protocol.Rules, Protocol.Schema, ["Héllo \"wörld\"\n", "\n\ud83d\ude00\nline 2"], TimeSpan.FromSeconds(seconds), cancel, text => heard = text);
 
     Next("answer", """{"reason":"é😀"}""");
     var reply = await Ask();
     Check(reply.Error == null && (string)reply.Answer["reason"] == "é😀", "an answer arrives, accents and emoji intact");
-    Check(File.ReadAllText(Path.Combine(folder, "prompt-01.txt")) == "Héllo \"wörld\" \ud83d\ude00\nline 2", "the report arrives intact");
+    Check(File.ReadAllText(Path.Combine(folder, "prompt-01.txt")) == "Héllo \"wörld\"\n\ud83d\ude00\nline 2", "the report arrives, without the line break at the end of a part");
     Check(File.ReadAllText(Path.Combine(folder, "parts-01.txt")) == "2", "what was added to it later is a part of its own, so that Claude reads the rest from its cache");
     string sent = File.ReadAllText(Path.Combine(folder, "args-01.txt")).ReplaceLineEndings("\n");
     Check(sent.Contains("--model\nclaude-haiku-5-5\n--effort\nmax\n"), "the model and reasoning level are passed on");
@@ -233,7 +233,7 @@ static async Task<int> Checks()
     Next("answer", """{"reason":"é😀"}""");
     reply = await AskAs("codex", "gpt-6.2-sol", "max");
     sent = Sent("args").ReplaceLineEndings("\n");
-    Check((string)reply.Answer?["reason"] == "é😀" && Sent("prompt") == "Héllo \"wörld\" \ud83d\ude00\nline 2", "Codex: report and answer arrive intact " + reply.Error);
+    Check((string)reply.Answer?["reason"] == "é😀" && Sent("prompt") == "Héllo \"wörld\"\n\n\ud83d\ude00\nline 2", "Codex: report and answer arrive intact " + reply.Error);
     Check(sent.Contains("--model\ngpt-6.2-sol\n") && sent.Contains("model_reasoning_effort=\"max\"") && sent.Contains("features.shell_tool=false") && sent.EndsWith("-\n"), "Codex: model, reasoning level and no tools");
     Check(File.ReadAllText(JsonSerializer.Deserialize<string>(Regex.Match(sent, "model_instructions_file=(\".*\")").Groups[1].Value)) is { } file && file.Contains(Protocol.Rules) && file.Contains(Protocol.Schema) && file.Contains("AGENTS.md"), "Codex: rules and schema are in the file it is told to read");
     string[] nameless = ["skills.include_instructions", "include_environment_context"];
@@ -254,7 +254,7 @@ static async Task<int> Checks()
     Next("answer", """{"reason":"é😀"}""");
     reply = await AskAs("antigravity", "gemini-helium", "max");
     Check((string)reply.Answer?["reason"] == "é😀" && Sent("args").Contains("gemini-helium-high"), "Antigravity: the answer arrives, and the level goes into the model name " + reply.Error);
-    Check(Sent("prompt").TrimEnd() is { } line && !line.Contains('\n') && (string)JsonNode.Parse(line)["message"]["content"] is { } told && told.StartsWith(Protocol.Rules) && told.EndsWith("Héllo \"wörld\" \ud83d\ude00\nline 2"), "Antigravity: rules and report are one line");
+    Check(Sent("prompt").TrimEnd() is { } line && !line.Contains('\n') && (string)JsonNode.Parse(line)["message"]["content"] is { } told && told.StartsWith(Protocol.Rules) && told.EndsWith("Héllo \"wörld\"\n\n\ud83d\ude00\nline 2"), "Antigravity: rules and report are one line");
     Next("answer", """{"reason":"x"}""");
     Check((await AskAs("antigravity", "gemini-4-neon-low", "low")).Error == null && Sent("args").ReplaceLineEndings("\n").Contains("\ngemini-4-neon-low\n"), "Antigravity: an exact model name stays as it is");
     Next("failed");

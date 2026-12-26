@@ -55,7 +55,6 @@ public static class Programs
     private static bool IsScript(string path) =>
         Path.GetExtension(path).ToLowerInvariant() is ".cmd" or ".bat" or ".ps1" or ".js";
 
-    // Claude's cache matches whole parts, so each part of the talk has to stay as it was sent before.
     public static async Task<AiReply> Ask(Service service, string program, string model, string effort, string rules, string schema, IReadOnlyList<string> talk, TimeSpan timeout, CancellationToken cancel, Action<string> heard = null)
     {
         try
@@ -76,8 +75,9 @@ public static class Programs
             // Antigravity has no place for rules, and reads one JSON message per line.
             if (service.Id == "antigravity")
                 message = new JsonObject { ["event"] = "user", ["message"] = new JsonObject { ["content"] = $"{Protocol.InText(rules, schema)}\n\n=== THE REPORT ===\n{message}" } }.ToJsonString() + "\n";
+            // Claude's cache matches whole parts. A line break at the end of one melts into those at the start of the next, and then it is no longer found.
             else if (service.Program == "claude")
-                message = new JsonObject { ["type"] = "user", ["message"] = new JsonObject { ["role"] = "user", ["content"] = new JsonArray([.. talk.Select(part => new JsonObject { ["type"] = "text", ["text"] = part })]) } }.ToJsonString() + "\n";
+                message = new JsonObject { ["type"] = "user", ["message"] = new JsonObject { ["role"] = "user", ["content"] = new JsonArray([.. talk.Select(part => new JsonObject { ["type"] = "text", ["text"] = part.TrimEnd('\n') })]) } }.ToJsonString() + "\n";
 
             var (output, errors, exitCode) = await Run(service, program, arguments, message, timeout, cancel);
             // A Codex that doesn't know one of these settings names it and stops before it asks anything.
