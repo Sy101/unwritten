@@ -9,13 +9,14 @@
 #   ./test.ps1 -Mods -WorkshopMods 2009463077,<id>,...   tries every event, item and storyteller of these mods. Harmony first, then in load order. Details in mods.txt and report.txt
 #   ./test.ps1 -Long    plays a developed colony for 30 days with the real Claude Code (uses your plan), and writes down how the story went
 #                       -Fake (free) -Days 30 -MaxCalls 90 -Difficulty Rough -Backup Cassandra -Seed 1 -Model sonnet -Effort low -Continue (goes on from the last save)
+#                       -Service codex -Model gpt-6.2-sol, also with -Live: another plan (codex or antigravity)
 #   ./test.ps1 -Live -Idea "..." -Model opus    the real Claude Code writes one custom event from this idea
 param(
     [string]$RimWorldDir = 'C:\Program Files (x86)\Steam\steamapps\common\RimWorld',
     [int]$TimeoutSeconds = 420,
     [string]$WorkshopDir = "$RimWorldDir\..\..\workshop\content\294100",
     [string[]]$WorkshopMods = @('2009463077', '3730168769'), # Harmony, and Events Expanded: a mod with many events, to check that they are picked up.
-    [switch]$Live, [string]$Model = 'sonnet', [string]$Effort = 'low', [int]$Plans = 3, [int]$MaxCalls = 6,
+    [switch]$Live, [string]$Service = 'claude', [string]$Model = 'sonnet', [string]$Effort = 'low', [int]$Plans = 3, [int]$MaxCalls = 6,
     [switch]$Custom, [string]$Idea = '', [switch]$Bench, [switch]$Mods, [string]$Name = 'mods',
     [switch]$Long, [switch]$Fake, [switch]$Continue, [int]$Days = 30, [int]$Seed = 1, [ValidateSet('Cassandra', 'Phoebe', 'Randy')][string]$Backup = 'Cassandra',
     [ValidateSet('Peaceful', 'Easy', 'Medium', 'Rough', 'Hard', 'Extreme')][string]$Difficulty = 'Rough',
@@ -151,12 +152,13 @@ finally { $build.ReleaseMutex() }
 
 $env:UNWRITTEN_FAKE = $fakeFolder
 $env:UNWRITTEN_PROGRAM = "$gameFolder\FakeClaude\FakeClaude.exe"
+$env:UNWRITTEN_LIVE_SERVICE = $Service
 $env:UNWRITTEN_LIVE_MODEL = $Model
 $env:UNWRITTEN_LIVE_EFFORT = $Effort
 $env:UNWRITTEN_LIVE_PLANS = $Plans
 $env:UNWRITTEN_LIVE_CALLS = $MaxCalls
 $env:UNWRITTEN_LIVE_IDEA = $Idea
-$env:UNWRITTEN_LONG = @{ days = $Days; seed = $Seed; backup = $Backup; difficulty = $Difficulty; model = $Model; effort = $Effort; maxCalls = $MaxCalls; fake = [bool]$Fake; continue = [bool]$Continue } | ConvertTo-Json -Compress
+$env:UNWRITTEN_LONG = @{ days = $Days; seed = $Seed; backup = $Backup; difficulty = $Difficulty; service = $Service; model = $Model; effort = $Effort; maxCalls = $MaxCalls; fake = [bool]$Fake; continue = [bool]$Continue } | ConvertTo-Json -Compress
 # Started from inside a Claude Code session, the game would pass these on to the player's Claude Code.
 Get-ChildItem env: | Where-Object Name -Match '^CLAUDE' | ForEach-Object { Remove-Item "env:$($_.Name)" }
 
