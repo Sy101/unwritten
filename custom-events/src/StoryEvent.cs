@@ -62,7 +62,7 @@ public abstract class StoryEvent
     protected bool Take(ThingDef def, int amount)
     {
         if (amount <= 0 || InStock(def) < amount) return false;
-        foreach (var thing in Colony.Stock(Map, def).ToList())
+        foreach (var thing in Colony.Stock(Map, def).OrderBy(thing => thing.MarketValue).ToList())
         {
             if (amount <= 0) break;
             int part = Math.Min(amount, thing.stackCount);

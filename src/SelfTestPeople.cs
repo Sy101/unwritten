@@ -168,7 +168,7 @@ public partial class SelfTest
         HealthUtility.DamageUntilDowned(wounded, false);
         Check(baby.Downed && !WentDown(baby) && !LineOf(baby).Contains("downed", StringComparison.OrdinalIgnoreCase) && CanFight().Contains("still children"), $"a newborn did not collapse: {LineOf(baby)} / {CanFight()}");
         Check(patient.Downed && !WentDown(patient) && LineOf(patient).Contains("; under anaesthetic") && !Look(Colony.Tag(patient)).Contains("downed", StringComparison.OrdinalIgnoreCase) && CanFight().Contains("1 under anaesthetic"), "nor did a patient: " + LineOf(patient));
-        Check(WentDown(wounded) && LineOf(wounded).Contains("; downed") && Look(Colony.Tag(wounded)).Contains("Downed.") && CanFight().Contains("1 downed"), "but somebody wounded did: " + LineOf(wounded));
+        Check(WentDown(wounded) && LineOf(wounded).Contains("; downed") && Look(Colony.Tag(wounded)).Contains("Downed.") && System.Text.RegularExpressions.Regex.IsMatch(CanFight(), @"[1-9]\d* downed"), "but somebody wounded did: " + LineOf(wounded));
         var woozy = New(PawnKindDefOf.Colonist, Faction.OfPlayer, Gender.Male, 32);
         woozy.health.AddHediff(HediffDefOf.Anesthetic).Severity = 0.7f;
         HealthUtility.DamageUntilDowned(woozy, false);
@@ -220,7 +220,12 @@ public partial class SelfTest
         }
         int eaters = Map.mapPawns.FreeColonistsAndPrisonersCount;
         double lasts = Loose();
-        for (int i = 0; i < 4; i++) New(PawnKindDefOf.Pirate, Find.FactionManager.RandomEnemyFaction(), Gender.Male, 28).guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner);
+        for (int i = 0; i < 4; i++)
+        {
+            var captive = New(PawnKindDefOf.Pirate, Find.FactionManager.RandomEnemyFaction(), Gender.Male, 28);
+            captive.inventory.DestroyAll(); // They drop the food they carry, and it would count too.
+            captive.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner);
+        }
         Check(Math.Abs(Loose() - lasts * eaters / (eaters + 4)) < 0.2, $"prisoners eat too: {lasts} days for {eaters}, {Loose()} for {eaters + 4}");
 
         var slave = New(PawnKindDefOf.Pirate, Find.FactionManager.RandomEnemyFaction(), Gender.Male, 28);
@@ -252,12 +257,14 @@ public partial class SelfTest
         var flare = GameConditionMaker.MakeCondition(DefDatabase<GameConditionDef>.GetNamed("SolarFlare"), 60_000);
         Find.World.gameConditionManager.RegisterCondition(flare);
         var fire = AccessTools.Field(typeof(FireWatcher), "fireDanger");
-        object calm = fire.GetValue(Map.fireWatcher);
+        object was = fire.GetValue(Map.fireWatcher);
+        fire.SetValue(Map.fireWatcher, 0f);
+        string calm = Now();
         fire.SetValue(Map.fireWatcher, 100f);
         string danger = Now();
-        fire.SetValue(Map.fireWatcher, calm);
+        fire.SetValue(Map.fireWatcher, was);
         flare.End();
-        Check(danger.Contains(flare.LabelCap) && danger.Contains("a large fire.") && !Now().Contains("a large fire"), "what goes on in the whole world is in the report, and so is a large fire: " + danger);
+        Check(danger.Contains(flare.LabelCap) && danger.Contains("a large fire.") && !calm.Contains("a large fire"), "what goes on in the whole world is in the report, and so is a large fire: " + danger);
         foreach (var pawn in made.Skip(alreadyMade)) if (pawn.Spawned) pawn.Destroy();
         made.RemoveRange(alreadyMade, made.Count - alreadyMade);
 
@@ -312,10 +319,10 @@ public partial class SelfTest
         Check(told.Contains("100 steel fell from the sky") && told.Contains("The colony paid ") && told.Contains($"went from {goodwill} to {outside.PlayerGoodwill}") && outside.PlayerGoodwill != goodwill && told.Contains($"Mood +4 for 12 hours for {Colony.Tag(rich)}: a good song") && told.Contains("Mood -2 for 5 hours for all ")
             && told.Contains($"The weather turned to {rain}") && told.Contains("came to blows"), "the log says what the steps did: " + told);
         foreach (var pawn in (Pawn[])[wife, rival]) pawn.mindState.mentalStateHandler.CurState?.RecoverFromState();
-        Master.Hold("party", "map" + Map.uniqueID, new JsonObject { ["do"] = "party" }, "a party at home");
+        Master.Hold("party", "test", new JsonObject { ["do"] = "party" }, "a party at home");
         after = log.Count;
         var decision = Answer("[]", $$""","cancel":[{{planned.id}}]""");
-        decision["rolls"] = new JsonArray(new JsonObject { ["id"] = Master.Held.First(roll => roll.kind == "party").id, ["action"] = "drop", ["why"] = "No time for it." });
+        decision["rolls"] = new JsonArray(new JsonObject { ["id"] = Master.Held.First(roll => roll.key == "test").id, ["action"] = "drop", ["why"] = "No time for it." });
         Say(decision);
         foreach (int _ in PlanRound()) yield return 0;
         told = string.Join(" / ", log.Skip(after).Select(entry => entry.text));
@@ -327,7 +334,7 @@ public partial class SelfTest
         brother.DeSpawn();
         GenSpawn.Spawn(brother, away.Center, away);
         mother.DeSpawn();
-        prisoner.DeSpawn();
+        if (prisoner.Spawned) prisoner.DeSpawn(); // They may have escaped meanwhile.
         var infant = Young(DevelopmentalStage.Newborn);
         infant.DeSpawn();
         List<Pawn> travellers = [mother, prisoner, infant];

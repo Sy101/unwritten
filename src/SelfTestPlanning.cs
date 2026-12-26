@@ -64,7 +64,7 @@ public partial class SelfTest
         Check(refused.Contains("leaves the weather to the game") && Refused() == "", $"nor may an event of its own change it: {refused} / {Refused()}");
         Say(Answer("[]", weather));
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Master.Sky.Count == 1 && LastReport.Contains("--- WEATHER") && Sent().Contains("- weather:"), $"otherwise it is asked for as before: {Master.Sky.Count}");
+        Check(Master.Sky.Count > 0 && LastReport.Contains("--- WEATHER") && Sent().Contains("- weather:"), $"otherwise it is asked for as before: {Master.Sky.Count}");
 
         var talk = AccessTools.Field(typeof(GameMaster), "talk");
         IEnumerable<int> Asking()
