@@ -844,6 +844,7 @@ public partial class SelfTest(Game game) : GameComponent
 
         foreach (int _ in FightRecords()) yield return 0;
         three = Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == three.thingIDNumber);
+        three.health.RemoveAllHediffs(); // On a cold map they can be down by now.
 
         Find.Storyteller.def = StorytellerDefOf.Cassandra;
         three.mindState.mentalStateHandler.CurState?.RecoverFromState();
