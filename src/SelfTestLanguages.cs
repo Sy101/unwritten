@@ -66,6 +66,7 @@ public partial class SelfTest
         foreach (string folder in Directory.GetDirectories(Path.Combine(window.Content.RootDir, "Languages")).Select(Path.GetFileName))
         {
             var language = LanguageDatabase.AllLoadedLanguages.First(each => each.LegacyFolderName == folder || each.folderName == folder);
+            language.LoadMetadata();
             language.LoadData();
             LanguageDatabase.activeLanguage = language;
             cut.Clear();
