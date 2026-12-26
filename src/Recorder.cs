@@ -328,6 +328,26 @@ public static class Recorder
         });
     }
 
+    // These change sides first and are told to leave after that, or never, so the hooks for leaving come too late.
+    [HarmonyPatch]
+    private static class TurningAwayHook
+    {
+        private static IEnumerable<MethodBase> TargetMethods() =>
+        [
+            AccessTools.Method(typeof(QuestPart_RefugeeInteractions), "LeavePlayer"),
+            AccessTools.Method(typeof(QuestPart_RefugeeInteractions), "AssaultColony"),
+            AccessTools.Method(typeof(Pawn_CreepJoinerTracker), nameof(Pawn_CreepJoinerTracker.DoLeave)),
+        ];
+
+        private static void Prefix(object __instance, out List<Pawn> __state) =>
+            __state = (__instance is QuestPart_RefugeeInteractions refugees ? refugees.pawns : [((Pawn_CreepJoinerTracker)__instance).Pawn]).Where(pawn => IsWithUs(pawn) && pawn.Faction == Faction.OfPlayer).ToList();
+
+        private static void Postfix(List<Pawn> __state, MethodBase __originalMethod) => Safely(master =>
+        {
+            foreach (var pawn in __state.Where(pawn => pawn.Faction != Faction.OfPlayer)) Gone(master, pawn, __originalMethod.Name == "AssaultColony" ? "turned on the colony" : "left");
+        });
+    }
+
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.ExitMap))]
     private static class ExitHook
     {

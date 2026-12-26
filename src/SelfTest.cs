@@ -1783,6 +1783,64 @@ public partial class SelfTest(Game game) : GameComponent
         }
         Find.QuestManager.Remove(favour);
 
+        foreach (string loss in (string[])["Arrested", "Destroyed"])
+        foreach (var (response, way) in ((string, string)[])[("Leave", "left"), ("AssaultColony", "turned on the colony")])
+        {
+            var family = FactionGenerator.NewGeneratedFactionWithRelations(FactionDefOf.OutlanderRefugee, Find.FactionManager.AllFactionsListForReading.Where(other => !other.def.PermanentlyHostileTo(FactionDefOf.OutlanderRefugee))
+                .Select(other => new FactionRelation { other = other, kind = FactionRelationKind.Neutral }).ToList(), true);
+            family.temporary = true;
+            Find.FactionManager.Add(family);
+            var stay = Quest.MakeRaw();
+            var refugees = new QuestPart_RefugeeInteractions { faction = family, mapParent = Map.Parent, inSignalEnable = stay.InitiateSignal };
+            foreach (var signal in typeof(QuestPart_RefugeeInteractions).GetFields().Where(field => field.Name.StartsWith("outSignal") && field.FieldType == typeof(string))) signal.SetValue(refugees, $"Quest{stay.id}.{signal.Name}");
+            (refugees.inSignalArrested, refugees.inSignalDestroyed) = ($"Quest{stay.id}.Arrested", $"Quest{stay.id}.Destroyed");
+            foreach (string name in (string[])["Violet", "Primrose", "Juniper"])
+            {
+                var refugee = New(PawnKindDefOf.Refugee, Faction.OfPlayer);
+                refugee.Name = new NameTriple(name, name, "Smith");
+                refugees.pawns.Add(refugee);
+                ((List<Planned>)Master.Plans).Add(new Planned { id = -9, title = "About " + name, tick = far, giveUpTick = far, steps = $$"""[{"do":"letter","title":"{{name}}","text":"{{name}} sings."}]""" });
+            }
+            var all = refugees.pawns.ToList();
+            stay.AddPart(refugees);
+            stay.SetInitiallyAccepted();
+            Find.QuestManager.Add(stay);
+            stay.Initiate();
+
+            if (loss == "Destroyed")
+            {
+                all[0].Kill(null);
+                all[0].SetFaction(family); // The quest would do it, but that uses up random numbers before the one below.
+            }
+            // The game rolls how the others take it.
+            var responses = AccessTools.Inner(typeof(QuestPart_RefugeeInteractions), "InteractionResponseType");
+            int seed = Enumerable.Range(1, 100).First(number =>
+            {
+                Rand.PushState(number);
+                int roll = Rand.Range(0, Enum.GetValues(responses).Length);
+                Rand.PopState();
+                return Enum.GetName(responses, roll) == response;
+            });
+            Rand.PushState(seed);
+            Find.SignalManager.SendSignal(new Signal($"Quest{stay.id}.{loss}", all[0].Named("SUBJECT")));
+            Rand.PopState();
+            if (loss == "Arrested")
+            {
+                all[0].SetFaction(family);
+                all[0].guest.CapturedBy(Faction.OfPlayer);
+            }
+
+            List<string> ToldAbout(Pawn pawn) => Master.Log.Where(line => line.text.StartsWith(Colony.Tag(pawn) + " ")).Select(line => line.text.Substring(Colony.Tag(pawn).Length + 1)).ToList();
+            var left = ((List<Planned>)Master.Plans).Where(item => item.id == -9).Select(item => item.title).ToList();
+            ((List<Planned>)Master.Plans).RemoveAll(item => item.id == -9);
+            Check(all.Skip(1).All(pawn => pawn.Faction == family && ToldAbout(pawn).SequenceEqual([way]) && !left.Contains("About " + pawn.LabelShort)),
+                $"refugees, after one was {loss.ToLower()}, {way}: what was planned about them is withdrawn, and the AI is told once ({string.Join(", ", all.Skip(1).SelectMany(ToldAbout))})");
+            Check(loss == "Arrested" ? left.Contains("About Violet") && ToldAbout(all[0]).Count == 0 && Colony.People().Contains(all[0]) : !left.Contains("About Violet") && ToldAbout(all[0]).SequenceEqual(["died"]),
+                $"the refugee who was {loss.ToLower()} before the others {way} is {(loss == "Arrested" ? "still here" : "told about once")} ({string.Join(", ", ToldAbout(all[0]))})");
+            Find.QuestManager.Remove(stay);
+            foreach (var pawn in all) { pawn.Corpse?.Destroy(); if (!pawn.Destroyed) pawn.Destroy(); }
+        }
+
         foreach (string name in (string[])["Will", "Red", "Hunter"])
         {
             Pawn gone = New(PawnKindDefOf.Colonist, Faction.OfPlayer), namesake = New(PawnKindDefOf.Colonist, Faction.OfPlayer);
