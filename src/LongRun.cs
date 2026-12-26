@@ -73,7 +73,7 @@ public partial class SelfTest
         Prefs.AutosaveIntervalDays = 1000;
         Directory.CreateDirectory(Path.Combine(LongFolder, "plans"));
 
-        Set.service = "claude";
+        Set.service = Json.Str(LongOptions, "service");
         if (fake) Set.program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM");
         Set.model = Json.Str(LongOptions, "model");
         Set.effort = Json.Str(LongOptions, "effort");
@@ -94,7 +94,7 @@ public partial class SelfTest
             (Find.Storyteller.difficultyDef, Find.Storyteller.difficulty) = (difficulty, new Difficulty(difficulty));
             BuildColony(Map);
             run.startTick = Find.TickManager.TicksGame;
-            run.setup = $"{(fake ? "Fake AI" : $"Claude, {Set.model}, {Set.effort}")}. Difficulty {difficulty.defName}, backup {Json.Str(LongOptions, "backup")}, seed {run.seed}. Starts on {When}, {Map.Biome.label}.";
+            run.setup = $"{(fake ? "Fake AI" : $"{Set.Service.Name}, {Set.model}, {Set.effort}")}. Difficulty {difficulty.defName}, backup {Json.Str(LongOptions, "backup")}, seed {run.seed}. Starts on {When}, {Map.Biome.label}.";
         }
         float until = DayNow + days;
         int nextDay = (int)Math.Floor(DayNow + 0.001f) + 1;

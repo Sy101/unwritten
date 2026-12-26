@@ -44,7 +44,7 @@ You find the same page later under **Options > Mod options > Unwritten**. What y
 | Claude Code with an API key or cloud service, paid per request | [Claude Code](https://code.claude.com/docs), set up with your key. The mod never sees it |
 | API key, paid per request | A key from OpenAI, Qwen, Mistral, DeepSeek or OpenRouter. Click **Get a key**, copy it there, then click **Paste** |
 
-The Claude plan is the best tested. The Google AI plan, LM Studio and the API keys have not yet made a real plan in our tests.
+The Claude plan is the best tested. All ChatGPT and Gemini models in the list have run a colony for a few days in our tests. LM Studio and the API keys have not yet made a real plan.
 
 Using a plan starts that company's own program on your computer. The mod never reads your login, and tells Claude Code and Codex that it is the one asking. The Claude and ChatGPT plan services use only the plan: an API key or cloud service set up on your computer is ignored, because it would cost extra.
 
@@ -327,7 +327,7 @@ Leave out both options if you use Steam's default folder. `HarmonyDir` is only n
 | `./test.ps1` | About a minute, in the real game with a fake AI and its own save folder. Unwritten alone, without the add-on |
 | `./test.ps1 -Custom` | About five minutes: a custom event from idea to event, with real rehearsals. Then the same colony without the add-on, and with it again |
 | `./test.ps1 -Languages` | About a minute: every window in every language, with screenshots, and which texts don't fit. The first one does it too, without the screenshots |
-| `./test.ps1 -Live` | A few days with the real Claude Code. Uses your plan |
+| `./test.ps1 -Live` | A few days with the real Claude Code. Uses your plan. Add `-Service codex -Model gpt-6.2-sol` for another plan (`codex` or `antigravity`), also with `-Long` |
 | `./test.ps1 -Long` | A developed colony plays 30 days by itself with the real Claude Code. Uses your plan. Add `-Fake` for a free run with a fake AI |
 | `dotnet run --project tests -- ask claude haiku low report.txt` | Sends one saved report to a real service and prints the answer. Set `UNWRITTEN_PERSONALITY` to a name such as `Unwritten_Martha` to ask as that storyteller. `./test.ps1` leaves reports in `%TEMP%\unwritten-test\<your checkout>\test\fake\prompt-*.txt`. An API key goes in `UNWRITTEN_KEY` |
 

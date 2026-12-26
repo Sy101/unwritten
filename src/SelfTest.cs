@@ -2160,6 +2160,7 @@ public partial class SelfTest(Game game) : GameComponent
     private static IEnumerable<int> LiveScript()
     {
         Set.callLimit = int.Parse(Environment.GetEnvironmentVariable("UNWRITTEN_LIVE_CALLS") ?? "6");
+        Set.service = Environment.GetEnvironmentVariable("UNWRITTEN_LIVE_SERVICE") ?? "claude";
         Set.model = Environment.GetEnvironmentVariable("UNWRITTEN_LIVE_MODEL") ?? "sonnet";
         Set.effort = Environment.GetEnvironmentVariable("UNWRITTEN_LIVE_EFFORT") ?? "low";
         Set.timeoutSeconds = Settings.Seconds(Set.effort);

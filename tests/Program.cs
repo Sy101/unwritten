@@ -572,6 +572,8 @@ static void NothingInTheBase(Action<bool, string> check)
     if (!File.Exists(Path.Combine(mod, "Assemblies", "Unwritten.dll"))) { check(false, "the base: build the mod first"); return; }
     var libraries = Directory.GetFiles(mod, "*.dll", SearchOption.AllDirectories).Select(file => Path.GetRelativePath(mod, file)).ToList();
     check(libraries is [var only] && only == Path.Combine("Assemblies", "Unwritten.dll"), "the base has one library, its own. A mod/Compiler from before the add-on can be deleted: " + string.Join(", ", libraries));
+    string[] versions = [.. new[] { mod, Path.Combine(root, "custom-events", "mod") }.Select(folder => Regex.Match(File.ReadAllText(Path.Combine(folder, "About", "About.xml")), "<modVersion>(.+?)</modVersion>").Groups[1].Value)];
+    check(versions[0] != "" && versions[0] == versions[1], "both mods have the same version number: " + string.Join(", ", versions));
     byte[] image = File.ReadAllBytes(Path.Combine(mod, "Assemblies", "Unwritten.dll"));
     using var library = new PEReader(new MemoryStream(image));
     var reader = library.GetMetadataReader();
