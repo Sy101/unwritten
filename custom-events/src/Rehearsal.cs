@@ -465,11 +465,17 @@ public static class Rehearsal
         limit = Math.Max(limit, run.Points);
         float items = Items(map), buildings = map.wealthWatcher.WealthBuildings;
         int first = NextThing;
-        var calm = map.mapPawns.AllPawnsSpawned.Where(pawn => !IsEnemy(pawn)).ToList();
+        // By people and not by new numbers: a leader, or somebody the game takes from an earlier raid, has an old one.
+        var before = map.mapPawns.AllPawns.Select(pawn => (pawn.thingIDNumber, enemy: IsEnemy(pawn))).ToHashSet();
+        void Compare()
+        {
+            own.UnionWith(map.mapPawns.AllPawns.Where(pawn => !before.Contains((pawn.thingIDNumber, true)) && !before.Contains((pawn.thingIDNumber, IsEnemy(pawn)))).Select(pawn => pawn.thingIDNumber));
+            Claim(first);
+            CountEnemies();
+        }
         string problem = run.Call(part);
-        own.UnionWith(calm.Where(IsEnemy).Select(pawn => pawn.thingIDNumber));
-        Claim(first);
-        CountEnemies();
+        Compare();
+        if (LongEventHandler.AnyEventNowOrWaiting) LongEventHandler.QueueLongEvent(Compare, null, doAsynchronously: false, null); // Another mod's event may bring its people only then.
         gifts += Items(map) - items;
         memories[run.id] = run.memory;
         if (problem != null) Problems.Add($"{stage}: {problem}");

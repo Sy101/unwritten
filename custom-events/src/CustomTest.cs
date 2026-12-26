@@ -52,16 +52,31 @@ public static class CustomTest
             return;
         }
         var map = Find.Maps.Find(each => each.uniqueID == int.Parse(Noise[2]));
+        if (Noise[0] == "queue")
+        {
+            if (DefDatabase<IncidentDef>.GetNamedSilentFail("UnwrittenTest_Queue") == null) DefDatabase<IncidentDef>.Add(new IncidentDef { defName = "UnwrittenTest_Queue", label = "queue", category = IncidentCategoryDefOf.Misc, workerClass = typeof(IncidentWorker_Picky), targetTags = [IncidentTargetTagDefOf.Map_PlayerHome] });
+            IncidentWorker_Picky.Then = () =>
+            {
+                var late = Leaders().ElementAt(2);
+                LongEventHandler.QueueLongEvent(() => GenSpawn.Spawn(late, map.Center, map), null, doAsynchronously: false, null);
+            };
+            return;
+        }
         if (passed == 600) foreach (var pawn in map.mapPawns.AllPawnsSpawned.Where(pawn => pawn.HostileTo(Faction.OfPlayer)).ToList()) pawn.Kill(null);
         if (passed == 5000) Log.ErrorOnce("[Some Other Mod] Could not find a stall for a cow.", 0x51A2);
-        if (passed == 6000)
+        if (passed == 7400) // In the air during the event's next call, and with somebody from the world.
         {
-            var foes = Find.FactionManager.RandomEnemyFaction(allowNonHumanlike: false);
-            var raid = Enumerable.Range(0, 12).Select(_ => (Pawn)GenSpawn.Spawn(PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Pirate, foes)), CellFinder.RandomEdgeCell(map), map)).ToList();
-            LordMaker.MakeNewLord(foes, new LordJob_DefendPoint(raid[0].Position), map, raid); // Without one they leave at once.
+            var foes = Leaders().First().Faction;
+            var raid = Enumerable.Range(0, 12).Select(_ => PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Pirate, foes))).Append(foes.leader).ToList();
+            var spot = CellFinder.RandomEdgeCell(map);
+            DropPodUtility.DropThingsNear(spot, map, raid);
+            LordMaker.MakeNewLord(foes, new LordJob_DefendPoint(spot), map, raid); // Without one they leave at once.
         }
+        if (passed == 7000) GenSpawn.Spawn(Leaders().ElementAt(1), CellFinder.RandomEdgeCell(map), map);
         if (passed == 8000) GenPlace.TryPlaceThing(Gold(300), map.Center, map, ThingPlaceMode.Near);
     }
+
+    private static IEnumerable<Pawn> Leaders() => Find.FactionManager.AllFactionsVisible.Where(faction => faction.HostileTo(Faction.OfPlayer) && faction.def.humanlikeFaction && faction.leader is { Spawned: false }).Select(faction => faction.leader);
 
     private static Thing Gold(int count)
     {
@@ -375,6 +390,23 @@ public static class CustomTest
             }
             """, null)) yield return 0;
         Check(run.Problems.Any(problem => problem.Contains("too generous")) && run.Problems.Any(problem => problem.Contains("too strong") && problem.Contains("Megaspider")) && run.Problems.Any(problem => problem.Contains("reported an error")), "gifts in drop pods, enemies out of its hives and its own errors are found: " + Found());
+
+        var names = Leaders().Take(3).Select(leader => leader.Faction.Name).ToList();
+        foreach (int _ in Rehearse("""
+            public class Event : StoryEvent
+            {
+                public override void Start()
+                {
+                    List<Pawn> leaders = Find.FactionManager.AllFactionsVisible.Where(faction => faction.HostileTo(Faction.OfPlayer) && faction.def.humanlikeFaction && faction.leader != null).Select(faction => faction.leader).ToList();
+                    IncidentDef queue = Def<IncidentDef>("UnwrittenTest_Queue");
+                    queue.Worker.TryExecute(StorytellerUtility.DefaultParmsNow(queue.category, Map));
+                    GenSpawn.Spawn(leaders[0], CellFinder.RandomClosewalkCellNear(Map.Center, Map, 20), Map);
+                    LordMaker.MakeNewLord(leaders[0].Faction, new LordJob_AssaultColony(leaders[0].Faction), Map, new List<Pawn> { leaders[0] });
+                    DropPodUtility.DropThingsNear(Map.Center, Map, new List<Thing> { leaders[1] });
+                }
+            }
+            """, "queue")) yield return 0;
+        Check(names.Count == 3 && names.All(name => run.Problems.Any(problem => problem.Contains("too strong") && problem.Contains(name))), $"enemies the event brings in from the world count, on foot, in a pod or a moment later, those of {string.Join(", ", names)}: {Found()}");
 
         foreach (int _ in Rehearse("""
             public class Event : StoryEvent
