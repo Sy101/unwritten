@@ -255,30 +255,57 @@ public partial class SelfTest
         }
 
         var team = Enumerable.Range(0, 9).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList();
-        void Down(Pawn pawn) => HealthUtility.DamageLegsUntilIncapableOfMoving(Map.mapPawns.FreeColonistsSpawned.Find(own => own.thingIDNumber == pawn.thingIDNumber), allowBleedingWounds: false);
-        last = Attack(enemy, "Drifter", 1, Edge());
+        var pacifists = Enumerable.Range(0, 2).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList();
+        foreach (var pawn in pacifists)
+        {
+            pawn.story.Adulthood = DefDatabase<BackstoryDef>.AllDefs.First(story => story.slot == BackstorySlot.Adulthood && story.workDisables.HasFlag(WorkTags.Violent));
+            pawn.Notify_DisabledWorkTypesChanged();
+        }
+        var child = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, forceGenerateNewPawn: true, fixedBiologicalAge: 8, canGeneratePawnRelations: false, developmentalStages: DevelopmentalStage.Child));
+        GenSpawn.Spawn(child, CellFinder.RandomClosewalkCellNear(center, Map, 6), Map);
+        Attack(enemy, "Drifter", 1, Edge());
         foreach (int _ in Ticks(Look)) yield return 0;
-        fight = all[0];
-        var leaving = Map.mapPawns.FreeColonistsSpawned.Where(pawn => !team.Take(3).Contains(pawn) && Defences.WhyNot(pawn) == null).ToList();
-        CaravanExitMapUtility.ExitMapAndCreateCaravan(leaving, Faction.OfPlayer, Map.Tile, Map.Tile, PlanetTile.Invalid, false);
-        (var able, fight.able) = (fight.able, []); // As in a save from before this list.
-        Down(team[0]);
-        Check(fight.own.Any(loss => loss.id == team[0].thingIDNumber && loss.harm == Harm.Downed) && fight.Verdict == Verdict.Easy, $"a fight from an old save isn't lost with the first who is downed: {fight.Detail}");
-        fight.able = able;
-        foreach (int _ in Ticks(Look)) yield return 0;
-        GameDataSaveLoader.SaveGame("unwritten");
-        foreach (int _ in Load("unwritten")) yield return 0;
-        all = (List<Fight>)Master.Fights.All;
-        fight = all[0];
-        Freeze();
-        Down(team[1]);
-        Check(fight.had == leaving.Count + 3 && fight.least == leaving.Count + 1 && fight.Verdict == Verdict.Easy, $"who leaves unharmed with a caravan is no loss, {leaving.Count} left: {fight.Detail}");
-        var alone = Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == team[2].thingIDNumber);
-        alone.mindState.mentalStateHandler.TryStartMentalState(DefDatabase<MentalStateDef>.GetNamed("Wander_Sad"), forced: true, forceWake: true);
-        foreach (int _ in Ticks(Look)) yield return 0;
-        alone.mindState.mentalStateHandler.CurState?.RecoverFromState();
-        Down(alone);
-        Check(!fight.over && fight.own.Count(loss => loss.harm == Harm.Downed) == 3 && fight.least == 0 && fight.Verdict == Verdict.Lost, $"but when the last who stayed is downed, the fight is lost, also if they dropped out before: {fight.Detail}");
+        GameDataSaveLoader.SaveGame("fight going on");
+        Pawn Now(Pawn old) => Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == old.thingIDNumber);
+        void Down(Pawn old) => HealthUtility.DamageLegsUntilIncapableOfMoving(Now(old), allowBleedingWounds: false);
+        void LoseHands(Pawn old) { foreach (var hand in old.RaceProps.body.AllParts.Where(part => part.def.defName == "Hand")) Now(old).health.AddHediff(HediffDefOf.MissingBodyPart, hand); }
+        void Hide(Pawn old)
+        {
+            var casket = (Building_Casket)GenSpawn.Spawn(ThingMaker.MakeThing(ThingDef.Named("CryptosleepCasket")), center, Map);
+            var pawn = Now(old);
+            pawn.DeSpawn();
+            casket.TryAcceptThing(pawn);
+        }
+        foreach (var (what, stay, first, then, verdict) in new (string, Pawn[], Action, Action, Verdict)[]
+        {
+            ("an old save has no list yet, and one of all is downed", null, null, () => { fight.able = []; Down(team[0]); }, Verdict.Easy),
+            ("a child is downed and everybody able is at home", null, null, () => Down(child), Verdict.Easy),
+            ("two of three who stayed are downed", [team[0], team[1], team[2]], null, () => { Down(team[0]); Down(team[1]); }, Verdict.Easy),
+            ("one is downed, then all others leave", [team[0]], () => Down(team[0]), null, Verdict.Easy),
+            ("one of two who stayed is downed, the other has a breakdown", [team[0], team[1]], null, () => { Down(team[0]); Now(team[1]).mindState.mentalStateHandler.TryStartMentalState(DefDatabase<MentalStateDef>.GetNamed("Wander_Sad"), forced: true, forceWake: true); }, Verdict.Easy),
+            ("the only one who stayed is downed", [team[0]], null, () => Down(team[0]), Verdict.Lost),
+            ("the only one who stayed was too hurt to fight before, and is downed", [team[0]], () => LoseHands(team[0]), () => Down(team[0]), Verdict.Lost),
+            ("two pacifists stayed and are downed", [.. pacifists], null, () => { Down(pacifists[0]); Down(pacifists[1]); }, Verdict.Lost),
+            ("one of two who stayed is downed, the other hides in a casket", [team[0], team[1]], null, () => { Hide(team[1]); Down(team[0]); }, Verdict.Lost),
+        })
+        {
+            foreach (int _ in Load("fight going on")) yield return 0;
+            Freeze();
+            first?.Invoke();
+            foreach (int _ in Ticks(Look)) yield return 0;
+            if (stay != null)
+            {
+                CaravanExitMapUtility.ExitMapAndCreateCaravan(Map.mapPawns.FreeColonistsSpawned.Where(pawn => !stay.Any(old => old.thingIDNumber == pawn.thingIDNumber)).ToList(), Faction.OfPlayer, Map.Tile, Map.Tile, PlanetTile.Invalid, false);
+                foreach (int _ in Ticks(Look)) yield return 0;
+                GameDataSaveLoader.SaveGame("unwritten");
+                foreach (int _ in Load("unwritten")) yield return 0;
+                Freeze();
+            }
+            fight = Master.Fights.All[0];
+            then?.Invoke();
+            foreach (int _ in Ticks(Look)) yield return 0;
+            Check(!fight.over && fight.own.Any(loss => loss.harm == Harm.Downed) && fight.Verdict == verdict, $"{what}: {fight.Detail}");
+        }
         foreach (int _ in Load("before losses")) yield return 0;
         // The end of a fight asks for a new plan, which must not start in the next tests.
         Say(Answer());
