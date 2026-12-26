@@ -34,14 +34,14 @@ claude -p --model haiku --effort low --safe-mode --tools "" --strict-mcp-config 
 The report goes in as one JSON line on the input. The answer is in the `structured_output` field of the line with `"type":"result"`.
 
 ### Other AI services
-Checked on 24 December 2026. The list is in `Service.cs`.
+Checked on 24 December 2026, the ChatGPT and Google plans again on 26 December. The list is in `Service.cs`.
 
 | Route | How | Tested |
 |---|---|---|
 | Claude plan | Claude Code | Real plans in the game |
 | Claude Code with a key or cloud service | Claude Code | Only the sign-in check. No real plan yet, because that needs a key |
-| ChatGPT plan | Codex (`codex exec`), 0.180 | Real plans from a real report, outside the game: 6 to 10 s |
-| Google AI plan | Antigravity (`agy`), 1.6.4 | Only until the sign-in. No real plan yet |
+| ChatGPT plan | Codex (`codex exec`), 0.180 | Real plans in the game with all four models at low effort (`-Long -Seed 7`, 3 to 6 days, and a new colony with `gpt-6.2-sol`): 23 plans in 23 requests, 5 to 10 s each |
+| Google AI plan | Antigravity (`agy`), 1.6.4 | Real plans in the game with all four models at low effort (`-Long -Seed 7`, 1.5 to 4 days): 14 plans in 16 requests, two of them lookups, 8 to 20 s each |
 | Open model on this computer | Ollama or LM Studio, over their OpenAI-style web API | Real plans with Ollama and `qwen3:8b`, outside the game: 16 s on an RTX 5070 Ti. LM Studio not tested |
 | API key: OpenAI, Qwen, Mistral, DeepSeek, OpenRouter | The same web API | Addresses and error messages only. No real plan yet, because that needs keys |
 
@@ -287,7 +287,7 @@ Keep the full log in the save, but never send all of it. The game's own archive 
 - `./test.ps1 -Mods -WorkshopMods 2009463077,<id>,...`: about a minute. Tries every event, item, faction and storyteller of these mods, Harmony first and then in load order. What came of each is in `%TEMP%\unwritten-test\<checkout>\mods\mods.txt`, the AI's report in `report.txt`. `-Name` gives another folder, so several can run at once. `-WorkshopDir` takes mods from another folder than Steam's. Events that behave as those of awkward mods do are also in the normal test (`OddEvents`).
 - `./test.ps1 -Bench`: about half a minute. Measures how long each part of the mod keeps the game waiting, in a colony with a full history. Compare it before and after a change.
 - `./test.ps1 -Live -Idea "..." -Model opus -MaxCalls 12`: the real Claude Code writes one custom event. The talk and the code end up in `%TEMP%\unwritten-test\<checkout>\custom\live`. Uses the plan.
-- `./test.ps1 -Live -Model sonnet -Effort low`: a few days with the real Claude Code. Uses the plan.
+- `./test.ps1 -Live -Model sonnet -Effort low`: a few days with the real Claude Code. Uses the plan. `-Service codex` or `-Service antigravity` with one of their models takes another plan, also for `-Long`.
 - `./test.ps1 -Long`: a colony of seven plays 30 days without a person, to see how the story, the pacing and the difficulty hold up. `-Fake` does it for free, `-Continue` goes on from the last save. Other switches: `-Language 'German (Deutsch)'` (also for `-Live`), `-Days`, `-MaxCalls` (a hard stop for the whole run, by default three a day), `-Difficulty`, `-Backup`, `-Seed`, `-Model`, `-Effort`.
   - Everything ends up in `%TEMP%\unwritten-long\<date-time>`, which no other test touches. Start with `summary.md`. `plans\` has every request, answer and accepted plan.
   - The colony is built by code (`Autopilot.cs`) and starts on day 60, only the clock is moved. The automatic player fights from behind sandbags, attacks sieges, fetches the downed, answers letters and accepts about half of the quests. It doesn't trade, travel, hunt or build more, and food, medicine and repair material are topped up when they run out. The summary lists each time.
@@ -296,6 +296,7 @@ Keep the full log in the save, but never send all of it. The game's own archive 
   - The game draws people where they were while time is paused, and the tests always move time themselves. So a test has to reset `pawn.Drawer.tweener` before a screenshot.
 
 ## Before publishing
+- **Version:** `modVersion` in both `About.xml` files, always the same number (the offline tests check it). The game shows it in the mod list, and the build puts it with the commit into `Unwritten.dll`, where the problem report reads it. Raise it before each upload.
 - **Names:** until 25 December 2026 the mod and its repo were called Rim Slop. Old links to the repo lead to the new one, as long as nobody makes a new repo with the old name. Colonies and settings from before are not carried over, because nobody else had the mod. From the first upload on, `packageId`, namespace, def names, `UnwrittenMod` (part of the settings file's name) and the folders for portraits and events have to stay, or players lose their colonies, settings or files. A checkout from before needs its `Assemblies` and `Compiler` folders deleted once, or the old DLLs load too.
 - **Private paths:** the debug data inside our DLLs (it gives error logs their line numbers) held the builder's folder and user name. `PathMap` in all project files removes it, and Source Link is off because its data held the path too. `DeterministicSourcePaths` is no alternative: without `.git` it leaves the path in. After changing such a property on the command line only, build with `--no-incremental`, otherwise the old DLL stays. The tests check the built DLLs, so build before testing and publishing.
 - **Two mods:** publish `mod` and `custom-events/mod` from the same build, and Unwritten first. Always both, even when only one changed: the add-on stays off with any other build of Unwritten. The add-on then needs the Workshop address of Unwritten in its `About.xml`. The offline tests check that Unwritten can't load code and has nothing of custom events in it. A `mod/Compiler` from before the split has to go.
