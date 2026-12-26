@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -52,6 +53,7 @@ public partial class SelfTest
     }
 
     private static RunState run = new();
+    private static string plansFolder;
     private static readonly Queue<(string name, IntVec3 at, float size)> Shots = new();
     private static readonly Dictionary<string, int> InCharge = [];
     private static readonly AccessTools.FieldRef<GameMaster, Conversation> Talk = AccessTools.FieldRefAccess<GameMaster, Conversation>("talk");
@@ -71,9 +73,10 @@ public partial class SelfTest
         int days = Option("days", 30);
         run.seed = Option("seed", 1);
         Prefs.AutosaveIntervalDays = 1000;
-        Directory.CreateDirectory(Path.Combine(LongFolder, "plans"));
+        Directory.CreateDirectory(plansFolder = Path.Combine(LongFolder, "plans"));
 
-        Set.service = "claude";
+        (Set.service, Set.address) = (Json.Str(LongOptions, "service"), Json.Str(LongOptions, "address"));
+        if (Environment.GetEnvironmentVariable("UNWRITTEN_KEY") is { Length: > 0 } key) Set.Key = key;
         if (fake) Set.program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM");
         Set.model = Json.Str(LongOptions, "model");
         Set.effort = Json.Str(LongOptions, "effort");
@@ -94,7 +97,12 @@ public partial class SelfTest
             (Find.Storyteller.difficultyDef, Find.Storyteller.difficulty) = (difficulty, new Difficulty(difficulty));
             BuildColony(Map);
             run.startTick = Find.TickManager.TicksGame;
-            run.setup = $"{(fake ? "Fake AI" : $"Claude, {Set.model}, {Set.effort}")}. Difficulty {difficulty.defName}, backup {Json.Str(LongOptions, "backup")}, seed {run.seed}. Starts on {When}, {Map.Biome.label}.";
+            run.setup = $"{(fake ? "Fake AI" : $"{Set.Service.Name}, {Set.model}, {Set.effort}")}. Difficulty {difficulty.defName}, backup {Json.Str(LongOptions, "backup")}, seed {run.seed}. Starts on {When}, {Map.Biome.label}.";
+        }
+        if (LongOptions["compare"] is JsonArray { Count: > 0 } models)
+        {
+            foreach (int _ in Compare(models.Select(each => (string)each).ToList(), Option("repeat", 3))) yield return 0;
+            yield break;
         }
         float until = DayNow + days;
         int nextDay = (int)Math.Floor(DayNow + 0.001f) + 1;
@@ -147,6 +155,49 @@ public partial class SelfTest
         Check(run.trouble.Count == 0, "the autopilot had no errors: " + string.Join(" | ", run.trouble.Take(5)));
         Check(run.errors.Count == 0, "no errors that mention the mod: " + string.Join(" | ", run.errors.Take(5)));
         Results.Add("\n" + summary);
+    }
+
+    // -Compare: every model plans for the same moment of the same colony, with a mental break to decide and a prayer to answer. The plans are checked, but never happen.
+    private static IEnumerable<int> Compare(List<string> models, int repeat)
+    {
+        plansFolder = Path.Combine(LongFolder, $"compare-{DateTime.Now:yyyy-MM-dd_HH-mm-ss}");
+        Directory.CreateDirectory(plansFolder);
+        (Set.callLimit, run.requests) = (Settings.MaxCallLimit, 0);
+        var sad = Ours.First(pawn => pawn.Spawned && !pawn.Downed);
+        Set.aiOn = false; // Or the colony's own planning starts while time passes, and answers first.
+        var scan = new Scan();
+        while (!scan.Tick()) foreach (int _ in Ticks(1)) yield return 0;
+        Set.aiOn = true;
+        WakeAll();
+        Mood(sad, 0.01f);
+        RollBreak(sad);
+        Check(Master.Held.Count > 0, "a mental break waits for a decision");
+        Master.Prayers.Say(new Plea { way = Way.Prayer, who = Colony.Tag(Ours.Last()), tone = "begs for help", words = Json.Str(LongOptions, "prayer") });
+
+        foreach (string entry in models)
+        {
+            string[] parts = entry.Split('|'); // service|model|effort
+            (Set.service, Set.model, Set.effort) = (parts[0], parts[1], parts[2]);
+            if (Environment.GetEnvironmentVariable("UNWRITTEN_KEY") is { Length: > 0 } key) Set.Key = key;
+            Set.timeoutSeconds = Settings.Seconds(Set.effort);
+            for (int i = 1; i <= repeat; i++)
+            {
+                foreach (var old in Verse.Log.Messages) Seen.Add(old);
+                int before = run.requests;
+                var clock = Stopwatch.StartNew();
+                var talk = new Conversation(Master, scan, scan.Map);
+                while (!talk.Poll()) yield return 0;
+                var plan = talk.Result;
+                File.AppendAllText(Path.Combine(plansFolder, "results.jsonl"), new JsonObject
+                {
+                    ["model"] = parts[1], ["effort"] = parts[2], ["round"] = i, ["seconds"] = Math.Round(clock.Elapsed.TotalSeconds, 1), ["from"] = before + 1, ["to"] = run.requests, ["problem"] = talk.Problem,
+                    ["leftOut"] = new JsonArray([.. Verse.Log.Messages.Where(message => Seen.Add(message) && message.text.StartsWith("[Unwritten]")).Select(message => (JsonNode)message.text)]),
+                    ["events"] = plan == null ? null : new JsonArray([.. plan.Events.Select(item => new JsonObject { ["title"] = item.Title, ["hours"] = item.InHours, ["why"] = item.Why, ["steps"] = item.Steps.DeepClone() })]),
+                    ["rolls"] = plan?.Rolls.Count, ["weather"] = plan?.Weather.Count, ["answer"] = plan?.Answer?.DeepClone(), ["reason"] = plan?.Reason, ["notes"] = plan?.Notes,
+                }.ToJsonString() + "\n");
+            }
+        }
+        Check(true, "compared in " + plansFolder);
     }
 
     private static void Safely(Action what)
@@ -296,17 +347,18 @@ public partial class SelfTest
         }
     }
 
-    [HarmonyPatch(typeof(Programs), nameof(Programs.Ask))]
+    [HarmonyPatch]
     private static class RequestRecord
     {
         private static bool Prepare() => Long;
+        private static IEnumerable<MethodBase> TargetMethods() => [AccessTools.Method(typeof(Programs), nameof(Programs.Ask)), AccessTools.Method(typeof(WebAi), nameof(WebAi.Ask))];
 
         private static void Postfix(string rules, string schema, IReadOnlyList<string> talk, ref Task<AiReply> __result)
         {
             int number;
             string message = string.Concat(talk);
             lock (Shots) { number = ++run.requests; run.sent += rules.Length + schema.Length + message.Length; }
-            string plans = Path.Combine(LongFolder, "plans");
+            string plans = plansFolder;
             File.WriteAllText(Path.Combine(plans, "rules.txt"), rules + "\n\n" + schema);
             File.WriteAllText(Path.Combine(plans, $"{number:000}-request.txt"), message);
             __result = Keep(__result, Path.Combine(plans, $"{number:000}-answer.json"));
@@ -317,7 +369,7 @@ public partial class SelfTest
             var clock = Stopwatch.StartNew();
             var reply = await asked;
             File.WriteAllText(file, reply.Answer?.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) ?? $"No answer: {reply.Error}");
-            File.AppendAllText(Path.Combine(Path.GetDirectoryName(file), "times.txt"), $"{Path.GetFileName(file)} {clock.Elapsed.TotalSeconds:0.0} s\n");
+            File.AppendAllText(Path.Combine(Path.GetDirectoryName(file), "times.txt"), $"{Path.GetFileName(file)} {clock.Elapsed.TotalSeconds:0.0} s, {reply.Used?.Read} tokens read, {reply.Used?.Written} written\n");
             return reply;
         }
     }
