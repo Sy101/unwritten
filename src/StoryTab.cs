@@ -13,7 +13,6 @@ public class MainButtonWorker_Story : MainButtonWorker_ToggleTab
     public override bool Visible => base.Visible && GameMaster.Current is { Active: true };
 }
 
-// Shows who is in charge, and what the AI did, wrote down and has in store.
 public class MainTabWindow_Story : MainTabWindow
 {
     internal enum Page { Decisions, Chronicle, Plans, Talk }
@@ -23,11 +22,12 @@ public class MainTabWindow_Story : MainTabWindow
     private readonly List<TabRecord> tabs = [];
     private Vector2 scroll;
     private float height;
+    private List<(int tick, string when, string text, bool quiet, LogLine chapter)> history = [];
     internal string message = "";
 
     public override Vector2 RequestedTabSize => new(760, 560);
 
-    public MainTabWindow_Story() => closeOnAccept = false; // Enter sends the message.
+    public MainTabWindow_Story() => closeOnAccept = false;
 
     public override void PreOpen()
     {
@@ -37,6 +37,7 @@ public class MainTabWindow_Story : MainTabWindow
         foreach (var each in Enum.GetValues<Page>().Where(each => each != Page.Talk || Settings.Current.talk))
             tabs.Add(new TabRecord(each switch { Page.Decisions => "AI decisions", Page.Chronicle => "Colony history", Page.Talk => "Talk", _ => "Coming up" }, () => { page = each; scroll = Vector2.zero; }, () => page == each));
         spoilers = false;
+        history = [];
     }
 
     public override void DoWindowContents(Rect inRect)
@@ -53,7 +54,7 @@ public class MainTabWindow_Story : MainTabWindow
 
         if (Widgets.ButtonText(new Rect(inRect.width - 125, 0, 125, 32), "Settings")) Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
         bool send = master.AwaitsClick;
-        string whyNot = send ? null : !settings.aiOn ? "The AI is off." : master.Thinking ? "The AI is already planning." : settings.AtLimit ? GameMaster.LimitText : null;
+        string whyNot = send ? null : !settings.aiOn ? "The AI is off." : settings.Untouched ? Settings.NoneChosen : master.Thinking ? "The AI is already planning." : settings.AtLimit ? GameMaster.LimitText : null;
         var planNow = new Rect(inRect.width - 260, 0, 125, 32);
         TooltipHandler.TipRegion(planNow, whyNot ?? (send ? Alert_Send.What : "Let the AI plan again now, instead of waiting for the next time."));
         if (Widgets.ButtonText(planNow, send ? "Send" : "Plan now", active: whyNot == null) && !master.JustClicked)
@@ -104,7 +105,7 @@ public class MainTabWindow_Story : MainTabWindow
 
             var copy = new Rect(body.xMax - 125, body.y, 125, 28);
             TooltipHandler.TipRegion(copy, "Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it.");
-            if (Button(copy, "Copy history", master.Chronicle.Count > 0))
+            if (Button(copy, "Copy history", master.History.Count > 0))
             {
                 GUIUtility.systemCopyBuffer = History(master);
                 Messages.Message("The colony history is on your clipboard.", MessageTypeDefOf.NeutralEvent, historical: false);
@@ -116,7 +117,9 @@ public class MainTabWindow_Story : MainTabWindow
             WriteMessage(new Rect(body.x, body.y, body.width, 30), master);
             body.yMin += 40;
         }
-        DrawLines(body, Lines(master).ToList(), page switch
+        // A long history takes too much time to put together every frame, because of the names in it.
+        if (page == Page.Chronicle && history.Count != master.History.Count + master.Chapters.Count) history = Lines(master).ToList();
+        DrawLines(body, page == Page.Chronicle ? history : Lines(master).ToList(), page switch
         {
             Page.Talk => $"Write to {Prayers.Name}. Each message is a request of its own, and may change the story.",
             Page.Decisions => "Nothing yet. What the AI decides, and why, appears here.",
@@ -127,11 +130,10 @@ public class MainTabWindow_Story : MainTabWindow
         });
     }
 
-    // The same as the page shows, but without the chapters, and the oldest first, so that it reads as a story.
     internal static string History(GameMaster master) =>
-        $"{Faction.OfPlayer.Name}: colony history\n\n" + string.Join("\n", master.Chronicle.Select(line => $"{When(line.tick)}: {Text.ForPlayer(line.text)}"));
+        $"{Faction.OfPlayer.Name}: colony history\n\n" + string.Join("\n", master.History.Select(line => $"{When(line.tick)}: {Text.ForPlayer(line.text)}"));
 
-    // The game's own looks the same whether it can be clicked or not.
+    // The game's own button looks the same whether it can be clicked or not.
     private static bool Button(Rect rect, string label, bool active)
     {
         GUI.color = active ? Color.white : Color.gray;
@@ -142,7 +144,7 @@ public class MainTabWindow_Story : MainTabWindow
 
     private void WriteMessage(Rect row, GameMaster master)
     {
-        string whyNot = !Settings.Current.aiOn ? "The AI is off." : master.Prayers.Waiting.Any(plea => plea.Direct) ? $"{Prayers.Name} has not answered yet. Time has to run for that." : Settings.Current.AtLimit ? GameMaster.LimitText : null;
+        string whyNot = !Settings.Current.aiOn ? "The AI is off." : Settings.Current.Untouched ? Settings.NoneChosen : master.Prayers.Waiting.Any(plea => plea.Direct) ? $"{Prayers.Name} has not answered yet. Time has to run for that." : Settings.Current.AtLimit ? GameMaster.LimitText : null;
         bool enter = Event.current.type == EventType.KeyDown && Event.current.keyCode is KeyCode.Return or KeyCode.KeypadEnter && GUI.GetNameOfFocusedControl() == "UnwrittenTalk";
         if (enter) Event.current.Use();
         GUI.SetNextControlName("UnwrittenTalk");
@@ -158,12 +160,13 @@ public class MainTabWindow_Story : MainTabWindow
     {
         string standIn = $"{master.Backup.LabelCap}, your backup storyteller, runs the story";
         if (!Settings.Current.aiOn) return $"{standIn}. Turn the AI on in the settings.";
+        if (Settings.Current.Untouched) return $"{standIn}. Choose an AI in the settings.";
         int left = master.NextPlanTick - Find.TickManager.TicksGame;
         string next = master.AwaitsClick ? "A request is ready. Click \"Send\" to send it." : master.Thinking ? "Waiting for its answer." : left <= 0 ? "It plans as soon as time runs." : $"Next plan in {left.ToStringTicksToPeriod()}.";
         return string.Join(" ", new[] { master.Thinking ? "" : master.Problem, next, master.AiInCharge ? "" : standIn + " until then." }.Where(part => part != ""));
     }
 
-    // A line has the tick it is from, or in words when it is. Turning a tick into a date takes long, so that is left until the line is drawn.
+    // Lines carry ticks, because turning one into a date is slow and only needed for those that are drawn.
     private static IEnumerable<(int tick, string when, string text, bool quiet, LogLine chapter)> Lines(GameMaster master)
     {
         switch (page)
@@ -173,7 +176,7 @@ public class MainTabWindow_Story : MainTabWindow
                 break;
             case Page.Chronicle:
                 int number = master.Chapters.Count;
-                foreach (var line in master.Chronicle.Concat(master.Chapters).OrderBy(line => line.tick).Reverse())
+                foreach (var line in master.History.Concat(master.Chapters).OrderBy(line => line.tick).Reverse())
                     yield return master.Chapters.Contains(line) ? (line.tick, null, $"Chapter {number--}: {ChapterWriter.TitleOf(line)}", false, line) : (line.tick, null, Text.ForPlayer(line.text), false, null);
                 break;
             case Page.Talk:
@@ -205,10 +208,10 @@ public class MainTabWindow_Story : MainTabWindow
         for (int i = 0; i < lines.Count; i++)
         {
             float rowHeight = Mathf.Max(28, Verse.Text.CalcHeight(lines[i].text, view.width - WhenWidth) + 8);
-            if (lines[i].when is { } who) rowHeight = Mathf.Max(rowHeight, Verse.Text.CalcHeight(who, WhenWidth - 8) + 8); // A storyteller's name can need several lines.
+            if (lines[i].when is { } who) rowHeight = Mathf.Max(rowHeight, Verse.Text.CalcHeight(who, WhenWidth - 8) + 8);
             var row = new Rect(0, y, view.width, rowHeight);
             y += rowHeight;
-            // Out of view. Not to the pixel, because a long date can be taller than its row.
+            // Not to the pixel, because a long date can be taller than its row.
             if (row.yMax < scroll.y - 100 || row.y > scroll.y + rect.height) continue;
             if (i % 2 == 1) Widgets.DrawLightHighlight(row);
             GUI.color = ColoredText.SubtleGrayColor;
@@ -231,7 +234,6 @@ public class MainTabWindow_Story : MainTabWindow
     }
 }
 
-// Only when the player sends every request: the next one is ready.
 public class Alert_Send : Alert
 {
     public static string What => $"The mod wants to ask {Settings.Current.Service.Label}. Nothing is sent until you click.";
@@ -249,7 +251,6 @@ public class Alert_Send : Alert
     protected override void OnClick() => GameMaster.Current?.Click();
 }
 
-// The same as a letter, which is harder to miss. The alert stays if the player dismisses it.
 public class ChoiceLetter_Send : ChoiceLetter
 {
     public override IEnumerable<DiaOption> Choices =>
@@ -264,7 +265,7 @@ public class ChoiceLetter_Send : ChoiceLetter
     }
 }
 
-// It is only among the game's letters while they are drawn. The game's archive and other mods take what is there for something that happened in the colony.
+// Only there while the letters are drawn, because the archive and other mods take what is in the list for something that happened in the colony.
 [HarmonyPatch(typeof(LetterStack), nameof(LetterStack.LettersOnGUI))]
 public static class SendLetterHook
 {
@@ -277,7 +278,6 @@ public static class SendLetterHook
     private static void Finalizer(List<Letter> ___letters, Letter __state) => ___letters.Remove(__state);
 }
 
-// Tells the player when the AI is not the one telling the story.
 public class Alert_StandIn : Alert
 {
     public Alert_StandIn()

@@ -2,7 +2,7 @@
 
 **Goal:** a RimWorld 1.7 mod where an LLM is the storyteller (game master), running on the player's own AI subscription, or on an open model on their own computer.
 
-**Status (24 December 2026):** The AI runs the whole story in the game (build order steps 1 to 6), and the player chooses which AI. Three separate attempts were built and compared (pull requests 4, 5 and 6). This is the combined version: attempt A with the best parts of B and C. Not proven yet: long games and balance.
+**Status (24 December 2026):** The AI runs the whole story in the game, and the player chooses which AI. Three separate attempts were built and compared (pull requests 4, 5 and 6). This is the combined version: attempt A with the best parts of B and C. Not proven yet: long games and balance.
 
 ## What we found
 
@@ -43,24 +43,26 @@ Checked on 24 December 2026. The list is in `Service.cs`.
 | ChatGPT plan | Codex (`codex exec`), 0.180 | Real plans from a real report, outside the game: 6 to 10 s |
 | Google AI plan | Antigravity (`agy`), 1.6.4 | Only until the sign-in. No real plan yet |
 | Open model on this computer | Ollama or LM Studio, over their OpenAI-style web API | Real plans with Ollama and `qwen3:8b`, outside the game: 16 s on an RTX 5070 Ti. LM Studio not tested |
-| API key: OpenAI, Gemini, Qwen, Mistral, DeepSeek, OpenRouter | The same web API | Addresses and error messages only. No real plan yet, because that needs keys |
+| API key: OpenAI, Qwen, Mistral, DeepSeek, OpenRouter | The same web API | Addresses and error messages only. No real plan yet, because that needs keys |
 
 - **Only the plan:** a key in the environment comes before the plan's login, without a word. For Claude Code that is everything named `ANTHROPIC_...` or `CLAUDE_CODE_USE_...`, for Codex `CODEX_API_KEY` and the `OPENAI_...` workload identity (0.180 ignores `OPENAI_API_KEY` and `OPENAI_BASE_URL`). `Programs.Run` removes them. `CLAUDE_CODE_OAUTH_TOKEN` and `CODEX_ACCESS_TOKEN` are plan logins and stay.
 - **Claude Code with a key** (`claude-key`) is a service of its own. Anthropic doesn't want products that run Claude Code to restrict its sign-in methods, and nobody with a plan should pay for a key by accident. There nothing is removed, the settings files count, and a plan login is refused.
-- **Risk warning:** every plan service shows one in the settings, Google's is stronger. No warning for keys and local models.
-- **Ask me before each request** (`askFirst`, off): the player sends each request with a click, so that it is not automated. That this makes it allowed is hearsay, not something a company wrote, so the texts don't claim it. The click for a new plan comes before the report is written, so the report is fresh. Lookups, corrections and custom events need one each. A lookup or correction waits half a day of the game at most, and what waits is dropped when the player chooses another service, so a click never reaches the old one. A talk that waits for a click doesn't count as the AI being in charge.
+- **Risk warning:** every plan has one (`Service.Risk`), based on the company's terms on 26 December 2026. The player reads it before the plan is chosen (`UnwrittenMod.PickService`), and it stays in the settings. How sending works comes first, and the text says no more than what we found, without the age limits (decided on 26 December 2026). No warning for keys and local models.
+- **Ask me before each request** (`askFirst`): on with a plan, otherwise off, until the player decides (`Settings.AskFirst`). The player sends each request with a click, so that it is not automated. That this makes it allowed is hearsay, not something a company wrote, so the texts don't claim it. The click for a new plan comes before the report is written, so the report is fresh. Lookups, corrections and custom events need one each. A lookup or correction waits half a day of the game at most, and what waits is dropped when the player chooses another service, so a click never reaches the old one. A talk that waits for a click doesn't count as the AI being in charge.
   Its letter is only among the game's letters while they are drawn (`SendLetterHook`), never in the archive or the save. Other mods read both for what happened in the colony, and RimTalk's colonists would talk about it.
 - **Who is asking:** `CLAUDE_CODE_ENTRYPOINT` and `CODEX_INTERNAL_ORIGINATOR_OVERRIDE` name the mod, as T3 Code does with its own name. Both are undocumented.
 - **Claude Code's settings files** can hold a key or another address too, and `claude auth status` doesn't show the address, so on the plan both calls get `--setting-sources ""`. A proxy that is set only in those files is then ignored as well. An administrator's settings still count.
 - **Sign-in check:** before each request and for the connection test, `claude auth status` (JSON), `codex login status` (on the error output) or `agy login --status`. It costs no request. `codex login status` never mentions `CODEX_API_KEY`.
-- **Setting up:** the welcome window and the **AI** page lead there. Until the player chooses something (`Settings.Untouched`), the mod takes what is on the computer (`Service.OnThisComputer`): Claude Code, Codex, a local model at the usual address of Ollama or LM Studio, and last Antigravity, because a ban is likeliest there. It looks for programs and local servers only, not whether they are signed in.
+- **Setting up:** the welcome window and the **AI** page lead there. Until the player chooses something (`Settings.Untouched`), no AI is asked. Only a local model at the usual address of Ollama or LM Studio is chosen for them (`Service.OnThisComputer`), never a plan or a key (decided on 26 December 2026).
 - **Signing in** is a command the player pastes into a terminal (`Programs.SignInCommand`), never a button of ours, because Anthropic doesn't let others offer Claude login. It has the whole path, because Claude Code's installer doesn't always put its folder on the PATH.
 - **Pages to get a program or a key** are in `Service.Page`, checked on 25 December 2026. The key pages are behind a login, so we only know them from each service's documentation.
 - **Trying again:** what cost no request (no program, no key, signed out) is tried again every 4 hours of the game, real failures wait longer each time. Closing the settings tries at once, because the game then calls `Mod.WriteSettings`.
-- **Codex** has no single switch for "no tools", so we turn off each one. It stops at a switch it doesn't know, so a very old Codex has to be updated.
-- **Antigravity** has no place for rules, so they go in front of the report. The reasoning level is part of the model name. Signed out, it opens the browser at every try, so the sign-in check matters most there. Whether a key can replace its plan is not known. Google's [terms](https://antigravity.google/terms/) allow headless use of the unmodified program, but not as a "raw model proxy", and what we do is close to that. Users [report suspensions](https://discuss.ai.google.dev/t/212134) after similar use, but it stays, with a warning (decided on 25 December 2026). T3 Code uses `agy acp` instead, which Google's forum support [called permitted](https://discuss.ai.google.dev/t/192027). The older Gemini CLI is left out: its terms call this a violation.
+- **Codex** has no single switch for "no tools", so we turn off each one. It stops at a switch it doesn't know, so a very old Codex has to be updated. There is no safe switch for `exec` (JavaScript without disk or network), `wait` and two tools for messages to the user (0.180), nor for the player's own `AGENTS.md`, so the rules tell it to ignore that file.
+- **The computer's user name** is in the path of the folder the programs run in. Codex is told not to send that. Claude Code (2.1.358) sends it with every request, and only the undocumented `CLAUDE_CODE_DISABLE_ENVIRONMENT_INFO=1` stops it, so we don't use that.
+- **Antigravity** has no place for rules, so they go in front of the report. The reasoning level is part of the model name. Signed out, it opens the browser at every try, so the sign-in check matters most there. Whether a key can replace its plan is not known. Google's [terms](https://antigravity.google/terms/) allow headless use of the unmodified program, but not as a "raw model proxy", and what we do is close to that. Users [report suspensions](https://discuss.ai.google.dev/t/212134) after similar use, but it stays, with a warning (decided on 25 December 2026). Google says a suspension is for Antigravity only, not the whole account. T3 Code uses `agy acp` instead, which Google's forum support [called permitted](https://discuss.ai.google.dev/t/192027). The older Gemini CLI is left out: its terms call this a violation.
 - **Local models:** Ollama lets a model read only 4,000 tokens on graphics cards under 24 GB, and silently drops the rest, rules included. The mod notices and says so. `qwen3:8b` makes more mistakes than the big models, such as an event without a name.
 - **Web API:** models differ in which reasoning levels they accept. If one refuses, the mod asks again without the extras.
+- **No Gemini key** (removed on 26 December 2026): Google's [terms](https://ai.google.dev/gemini-api/terms) say the API is not for consumer use, not for apps that people under 18 are likely to use, and only for paid keys in the EEA, Switzerland and the UK. OpenRouter still has Google's models, under its own terms, which we have not checked for this.
 - **Alibaba's Coding Plan** forbids use outside coding tools, so it is not offered.
 - **API keys** are kept as plain text in the mod's settings file, never in a save or a log.
 
@@ -71,12 +73,12 @@ We write our own mod from scratch. RimAgent is only a source of ideas: we don't 
 ### What the game already gives us
 Checked in the 1.7.5041 game code.
 
-- **The AI can be in charge.** The usual raids, diseases and traders only run if a storyteller lists them, so ours doesn't. We still inherit `BaseStoryteller`, which adds the game endings, DLC quests and a few special events such as infestations from deep drilling. `<comps Inherit="False">` would remove those too, including the endings. Active quests can also trigger their own events.
+- **The AI can be in charge.** The usual raids, diseases and traders only run if a storyteller lists them, so ours doesn't. We inherit `BaseStoryteller`, but `<comps Inherit="False">` replaces its components, so what we want to keep of them is listed again ([below](#who-controls-what)). Active quests can also trigger their own events.
 - **Regular checks.** The game calls each component every 1,000 ticks, 60 times per in-game day.
-- **Don't use the game's event queue.** If an event in `Find.Storyteller.incidentQueue` throws, it is never removed: it throws again every tick and stops the rest of `StorytellerTick`. We need our own small scheduler that runs each event in its own try/catch.
+- **Don't use the game's event queue.** If an event in `Find.Storyteller.incidentQueue` throws, it is never removed: it throws again every tick and stops the rest of `StorytellerTick`. So `GameMaster` has a small scheduler of its own, which runs each event in its own try/catch.
 - **`CanFireNow` is cached per tick.** It ignores the parameters on a second call in the same tick, so checking one event for two targets can give a wrong answer. Spread checks over ticks and catch errors from modded events.
 - **Events that say yes and do nothing.** `IncidentWorker.TryExecute` returns true without running if the event has `requireColonistsPresent` (traders, visitors, refugee pods and more) and no free colonist is on the map. We ask that ourselves first (`Catalog.NobodyThere`), so such an event waits, and is not written down as if it had happened.
-- **AI-written letters.** `IncidentParms.customLetterText` only works on some events, and others show its `{BASETEXT}` mark to the player. So we put the AI's words on the first letter that arrives while the event runs (`Recorder.cs`).
+- **AI-written letters.** `IncidentParms.customLetterText` only works on some events, and others show its `{BASETEXT}` mark to the player. So we put the AI's words on the first letter that arrives while the event runs (`Recorder.cs`). An ambush on a caravan goes on in a later step (`LongEventHandler`), so its words and the rest of its steps wait for that.
 - **Other mods are never named in the code.** `OtherMods.cs` and `Recorder.cs` go by what a mod's content and code do:
   - An event is in the AI's list as long as its mod gives it a chance, asked at every plan. One that would bring just any quest is left out, because the AI picks quests by name.
   - An event counts as happened only if something is new: the game numbers all things, letters, conditions and quests, and `Traces` compares the numbers. If all it did is open a window that stops the game, the AI's words, the rest of its steps and other plans wait for the player's answer.
@@ -90,30 +92,22 @@ Checked in the 1.7.5041 game code.
 - **A faction that is set is not checked.** With `IncidentParms.faction` filled in, `CanFireNow` skips the game's own test of who can come. A raid by someone who isn't hostile then silently becomes somebody else's, and one with fewer points than the faction needs logs an error. So we ask `FactionCanBeGroupSource`, the least points and the raid strategies ourselves (`Arrivals.cs`).
 - **Many events ignore the faction:** orbital traders, everything that meets caravans, the tribute collector, shamblers and the ritual siege. There is no flag for it. `Catalog.TakesFaction` reads the worker's code: it must build on the game's raids or neutral groups, and no class on top of them may write `parms.faction`.
 - **Reacting to disasters.** Components receive `Notify_PawnEvent`, for example when a colonist is hurt or lost.
-- **Fallback.** `Storyteller.MakeIncidentsForInterval(comp, targets)` is public, so we should be able to run a normal storyteller's components when the AI is unavailable. Not tested.
+- **Fallback.** `Storyteller.MakeIncidentsForInterval(comp, targets)` is public, so `StandIn` in `GameMaster.cs` runs the backup storyteller's components with it when the AI is unavailable.
 
 Components don't save their own data, so our memory of the story belongs in a `GameComponent`.
 
 ### Structure
-All C#, inside the mod, with no helper program:
-
-- `Recorder.cs` notes what happens, `Briefing.cs` turns it into a size-limited report, `Protocol.cs` holds the rules and the answer format. `Character.cs` writes what the AI reads about people.
-- `Defences.cs` describes how strong the colony is, `Fights.cs` writes down how each fight went.
-- `Conversation.cs` runs one planning talk. `Service.cs` lists the AI services, `Programs.cs` starts Claude Code, Codex or Antigravity in the background, `WebAi.cs` asks local models and API services.
-- `Steps.cs` checks and runs the building blocks, `World.cs` those for the world map, `Arrivals.cs` who comes with an event. `Catalog.cs` finds every event and quest, also from other mods.
-- `GameMaster.cs` decides when to plan, runs what is due, holds dice rolls, remembers past threats and brings in the backup storyteller.
-- `Rhythm.cs` reads the backup storyteller's pace, `StorytellerScreen.cs` adds its choice to the game's own screen.
-- `Prayers.cs` is how the player turns to the storyteller, and how it answers.
-- `Rolls.cs` catches the game's own dice. `Settings.cs` and `StoryTab.cs` are what the player sees.
+All C#, inside the mod, with no helper program. The [README](README.md#how-it-works) says what each file does.
 
 ### Rules the checker enforces
-- What comes within a day must be possible now. Later steps and consequences of a choice only need to exist.
+- What comes within a day must be possible now. Later steps and consequences of a choice only need to exist. Only what lasts counts: somebody who is asleep or downed may be up again by then.
+- Goodwill is the exception: within a day it must be able to change, also inside a choice, because the player may pay for it.
 - Big threats keep their distance, delays counted. What the player chooses themselves is exempt. This is asked again when a planned one is due, because the backup storyteller, a quest or a mod may have sent one since. It then waits up to half a day (a custom event two days) and is dropped after that.
 - Settlement changes do the same: 3 days apart. A settlement stays if it is its faction's last one, if a quest, a trade request, pods or a player's caravan on their way need it, or if it has a map open. No new one closer than 7 tiles, or with 12 already within 27 tiles. At most 3 camps within 27 tiles. This holds for later steps too, and is asked again when the step runs.
 - A faction the AI names for an event must be able to come: checked for what comes within a day, and again when it runs. A later one, or one whose goodwill an earlier step changes, may still change sides. If it can't come in the end, nobody comes in its place, because the letter names it. A raid gets the least points the faction needs, up to the strongest event allowed.
 - How a raid attacks (`tactic`, `arrival`) can be chosen only together with a faction, from what the game would allow that faction with those points.
 - The last choice of a letter is always free. Its window can't be put off forever, so a colony with nothing would be stuck.
-- When someone dies, is taken, sold, released, banished or sent to another faction in a pod, plans and open letters about them are withdrawn. Parts that don't name them stay, but a choice that names them or has no effect left goes, and so does a letter left with fewer than two choices or no free last one.
+- When someone dies, is taken, sold, released, banished or sent to another faction in a pod, runs wild, turns on the colony, escapes or leaves for good, plans and open letters about them are withdrawn. A caravan, a pod in flight or a loan to a faction is not for good. A number decides who a text is about. Without one the name is enough, unless it is also a word of the game's own interface, such as Will. Parts that don't name them stay, but a choice that names them or has no effect left goes, and so does a letter left with fewer than two choices or no free last one.
 
 ### Difficulty and rhythm
 Decided: no difficulty setting of our own. There was one (Harshness), and it counted on top of the game's. A personality ([below](#personalities)) leans within these limits and never moves them.
@@ -123,7 +117,7 @@ Decided: no difficulty setting of our own. There was one (Harshness), and it cou
 - **Hard limits** are few: the first big threat (`minDaysPassed`), the least gap (`minSpacingDays`, or `offDays` if there is at most one per cycle, never under a day) and the strongest event (1.3, or the top of `randomPointsFactorRange`). The rest is a reference that the AI may leave for the story.
 - **The gap also depends on the difficulty:** 3 days divided by `threatScale`, between 1 and 6, or the backup storyteller's own if that is longer. With Randy's single day, a fake AI that always attacked nearly wiped out a colony in 12 days.
 - **Randy's average** is one big threat every 7.1 days. His weights alone would give 8.9, but after 13 days without one (`maxThreatBigIntervalDays`) his next event is always a big threat. A simulation gave the same.
-- **The choice** is on the game's storyteller screen, below our description. The game creates the colony's `Game`, with its components, before that screen opens, so the choice goes straight into `GameMaster` and is saved with the colony. The last one is kept in the mod settings as the default. Colonies from before take over the old setting. A mod that replaces that screen hides the choice, and the default counts.
+- **The choice** is on the game's storyteller screen, below our description. The game creates the colony's `Game`, with its components, before that screen opens, so the choice goes straight into `GameMaster` and is saved with the colony. The last one is kept in the mod settings as the default. A mod that replaces that screen hides the choice, and the default counts.
 - **Without the mod** the colony goes on with it: the save names the backup storyteller as the game's own, and ours in a node beside it (`SavedStoryteller` in `GameMaster.cs`), which only the mod reads. Tried on 25 December 2026 with saves full of our letters, plans and moods: without the mod they load, play 3 days with events, and after saving again nothing of ours is left. Before this, the storyteller was empty and every tick gave errors.
 - **Past threats:** the game keeps only the last big threat of each map, and none for caravans. `GameMaster` keeps the last 50, whoever sent them and wherever they were, and all of them count for the gap.
 - **No stacking:** after a big threat of the AI, the backup storyteller's are skipped until the gap is over. Its own may come as close to each other as it likes.
@@ -132,7 +126,7 @@ Decided: no difficulty setting of our own. There was one (Harshness), and it cou
 Decided: each personality is a storyteller of its own on the game's screen. The game then shows, chooses and saves it, and another mod can add one in XML alone.
 
 - **What makes one of ours** is the extension `Personality` on the `StorytellerDef` (`Catalog.IsOurs`). All share the parent `UnwrittenStoryteller` with its components. `Catalog.Ours` is only the plain one, whose personality the player can write. That text is saved with the colony, and the last one is the default for the next.
-- **Its portrait** can be the player's too (`Portrait.cs`). The file window is the engine's own (`Waylith.Windowing`), so it works on every system. A copy cut to 580 x 620 goes to `UnwrittenPortraits` in the save data folder, named after its content. The colony saves that name, and without a file, a storyteller the player wrote gets the plain hooded figure (`Placeholder.png`), and the balanced one keeps the portraits of the muffalo. The left edge of the large one is faded out, because the game writes its text over it. The engine reads only PNG and JPG, and ignores the rotation a phone notes in a photo.
+- **Its portrait** can be the player's too (`Portrait.cs`). The file window is the engine's own (`Waylith.Windowing`), so it works on every system. A copy cut to 580 x 620 goes to `UnwrittenPortraits` in the save data folder, named after its content. The colony saves that name, and without a file, it is the muffalo. The left edge of the large one is faded out, because the game writes its text over it. The engine reads only PNG and JPG, and ignores the rotation a phone notes in a photo.
 - **Only text for the AI,** under "WHO YOU ARE" in the rules (`Protocol.RulesFor`). What holds for everybody stays in the rules: a way out, never destroying the colony, the limits. What was a matter of taste there ("fair, not kind", the dry narrator) is now the balanced personality (`Protocol.Balanced`).
 - **They want different things** instead of being five steps of difficulty: feel at home, a tale, a laugh, a worthy opponent, suffering. Each text says the same things: what it sends, how it leans on threats in numbers, a struggling and a thriving colony, held rolls, voice.
 - **Letters** take on the voice but never say "I", because the storyteller isn't part of the world. The one exception is its answer to somebody who [spoke to it](#speaking-to-the-storyteller). In the reasons under **Story** it speaks for itself. The writer of custom events gets the personality only for the voice of the letters.
@@ -160,7 +154,8 @@ Three pages: **AI** (which one, how often), **Story** (what the AI decides) and 
 
 - **AI service and model:** a list of models for each service. Under Advanced any other name can be typed. All ten of Claude Code were tried on 24 December 2026 (Claude Code 2.1.358).
 - **Plan limits:** bars below the model, asked once each time the settings open. The programs say it themselves, without a request (`Programs.PlanLimits`): Claude Code through the control request `get_usage` (experimental, tried with 2.1.358), Codex through `codex app-server` (tried with 0.180.0), with the provider and addresses fixed because it reads the player's settings file. A limit for one model only shows while that model is used for something. Antigravity has `agy usage --json`, but its fields are not documented and we could not try it.
-- **Request limit:** a number per real hour, day or week, counted back from now.
+- **Request limit:** a number per real hour, day or week, counted back from now. What is typed counts once the player clicks elsewhere, presses Enter or closes the settings, not at every key.
+- **Saving:** `Settings.Write` hides the game's own, which empties the file first. It writes a new file next to the old one and then swaps them. If that fails, a line in the log says so and the game goes on.
 - **Which model does what (advanced):** every request belongs to a job: planning (with its lookups, and the chapters) or correcting a plan, and with the add-on also writing a custom event or fixing one. Each has a model and a reasoning level (`Settings.Planning`, `Correcting`, `CustomEventsSettings.Writing`, `Repairing`). Left alone, correcting follows planning and fixing follows writing. All use the same service. Changing the service clears the models.
 - **Reasoning level (advanced):** `--effort`. Each level has its own time limit, and code gets at least 400 seconds. One plan took 8 s (Sonnet, low), 22 s (Sonnet, high), 64 s (Sonnet, max) and 203 s (Opus, max). At full game speed that can be more than a day, so events are timed from when the answer arrives.
 - **Report size (advanced):** the most people, factions, settlements nearby, active quests, days of recent events, events and new quests the report lists. The size limit of each part grows with its setting. With everything at the maximum the report stays under about 100,000 characters.
@@ -177,7 +172,7 @@ The button **Copy problem report** in the Story tab (`ProblemReport.cs`). It is 
 ### Who controls what
 Decided: the AI controls everything that can happen, unless a mod or quest forces an event at that moment.
 
-- **Storyteller events and new quests:** only the AI starts them. Our storyteller inherits `BaseStoryteller`, but has its own list of components (`Storyteller.xml`): the game endings, one-time story quests and direct consequences such as drilling infestations. Its randomly timed components (work sites, epic quests, beggars, pilgrims, Gauranlen pods, Polux trees, noxious haze) are left out, so the AI decides those too.
+- **Storyteller events and new quests:** only the AI starts them. Our storyteller inherits `BaseStoryteller`, but has its own list of components (`Storyteller.xml`): the game endings, one-time story quests and direct consequences: drilling infestations, wastepack infestations and noxious haze from pollution. Its randomly timed components (work sites, epic quests, beggars, pilgrims, Gauranlen pods, Polux trees) are left out, so the AI decides those too.
 - **Exceptions that come by themselves,** as with every storyteller of the game, also while the AI is in charge. The backup storyteller skips them, so nothing comes twice:
   - the raids while the ship starts up. The AI can plan no big threat for that time, as the game's storytellers send no others either. One that was planned before is skipped. These raids count as past threats, so the AI knows of them,
   - the man in black, when no colonist is left standing. The AI can't send him, because he comes at most every 60 days,
@@ -188,6 +183,8 @@ Decided: the AI controls everything that can happen, unless a mod or quest force
 - **Forced events:** anything a mod, scenario or accepted quest starts directly goes ahead. One hook on `IncidentWorker.TryExecute` records most of them, and the AI plans around them. We can't tell a mod's scripted event from its private random timer, so both count as forced.
 - **Direct consequences** such as wounds, starvation and fire spreading stay with the game.
 - **AI unavailable:** the backup storyteller and the game's own rolls take over.
+- **Another storyteller chosen:** only what the player was promised in a letter still comes. Held rolls go back to the game's dice. The choice counts once the game's storyteller page is closed.
+- **Weather left to the game:** the AI is neither told nor asked about it, and can't change it with a step either.
 
 ### Other mods' events
 Read every `IncidentDef` and `QuestScriptDef` when the game loads and hard-code none. In a library of 1,416 installed mods, 64 add about 278 events on top of the 91 in the base game and DLCs. Almost none have a description, so send name, letter text, category and source mod. Leave out events with a base chance of 0 by default, because their mod normally starts them itself.
@@ -205,7 +202,7 @@ Tested outside the game on a made-up colony: linking steps by ID gave 2 of 6 val
 Decided on 25 December 2026: a mod of its own (`custom-events/`). It compiles code while the game runs and starts a hidden second game, which looks suspicious while fake mods with malware are appearing on the Workshop (since 30 November 2026). So Unwritten itself ships without a compiler and without any of this, and only the add-on carries the warnings. It is still off until the player switches it on.
 
 - **How it joins:** `AddOn.cs` in Unwritten is a class that does nothing. The add-on puts `Workshop` in its place (`AddOn.Make`), adds the step `custom` to `Steps.Blocks` and names the models it uses. It sees Unwritten's internals (`InternalsVisibleTo`), so both have to be built and published from the same state. Steam may still update one before the other. So each build of Unwritten has a number (`NumberTheCode` in its project file), the add-on keeps the one it was built with, and stays off when they differ. Without that, one missing method in `Tick` would stop the whole storyteller.
-- **Saves:** the add-on writes its node `workshop` into the data of `GameMaster`, where it was before the split. So old colonies go on, and without the add-on nobody reads the node: the game reports an error for every class it can't find, also for a `GameComponent`. Plans with a step nobody knows are cancelled when the colony loads (`Steps.Known`). The game keeps old letters for a long time, so `LostLetters` turns the add-on's into ordinary ones. That is a patch and no `BackCompatibilityConverter`, because the game skips those when the mod list hasn't changed.
+- **Saves:** the add-on writes its node `workshop` into the data of `GameMaster`. Without the add-on nobody reads it there: the game reports an error for every class it can't find, also for a `GameComponent`. Plans with a step nobody knows are cancelled when the colony loads (`Steps.Known`). The game keeps old letters for a long time, so `LostLetters` turns the add-on's into ordinary ones. That is a patch and no `BackCompatibilityConverter`, because the game skips those when the mod list hasn't changed.
 - **Its settings** are on the Advanced page of Unwritten, as decided by the user (`UnwrittenMod.AddOnPage`), but in a file of their own. Only when its version doesn't fit it has a page of its own, which says so. `Dialog_CustomEvents` comes up once after the welcome, says what the add-on does and leads to the switch.
 - **Mod list:** without Harmony or Unwritten the add-on stays off (`IfModActiveAll`).
 
@@ -231,7 +228,7 @@ Recipes only combine what we built. As a last resort the AI may also invent an e
 - Not proven: big modded colonies, where the copy needs more memory and time, and mods that write outside the save data folder.
 
 ### Harness
-A small loop of our own. The AI answers each round with either lookups (a colonist, a faction, an event search) or a finished plan. The mod answers lookups from the live game and sends back checker errors. Limit the rounds.
+A small loop of our own. The AI answers each round with either lookups (a colonist, a faction, an event search) or a finished plan. The mod answers lookups from the live game, twice at most, and sends checker errors back once.
 
 **People:** everybody has one line in the report. The lookup `colonist` gives the whole file of one person, up to 6,000 characters (about 1,500 tokens), or more on one topic with a word after the name ("#123 health"). It also finds prisoners, guests, visitors, faction leaders, relatives, the kidnapped and the dead, but steps can only be about the player's own people. The rules ask for it before the AI writes something personal. With RimTalk, the file also has the personality text of that mod, under the traits. It is not in the lines of the report, because those cost tokens with every plan. RimTalk's API has no call to read it (v1.4.10), so `Character.cs` looks for a condition with a text field named `Personality`. RimTalk gives somebody a personality when it first needs one, so it can be missing at first. `test.ps1` uses a stand-in for it, and with `-WorkshopMods 2009463077,3551203752` the real RimTalk (its checks passed with v1.4.10, without a key, so it sends nothing). In a small try with real answers (Sonnet, low effort, 3 for each of two opposite personalities and 3 without), every scene about a colonist fitted the personality.
 
@@ -247,13 +244,12 @@ Tested outside the game: 4 of 4 runs gave a valid recipe first time, in 8 to 13 
 - **Tokens, not guesses:** every answer says how many tokens it used, also a useless one. Claude Code (`modelUsage`, with `costBasis`) and OpenRouter (`usage.cost`) report the amount too. For the others the price list is in `Costs.cs`, with its sources and date. Look the prices up again now and then, and when a model is added. Without a price only the tokens are shown.
 - **"So far"** means every request to that service, in all colonies, since the first one counted. It is kept in the mod's settings: in a save, loading an older one would make spent money disappear.
 - **Too low by:** requests that end without an answer (a time limit, a cancelled plan), because nobody says what they used. **Too high by:** discounts and free quotas.
-- Google counts the thinking only in `total_tokens`. That is known from its other API, not from a real answer.
 - Not yet tried with a real key. The answers in the tests are from the documentation, and one amount is from a real Claude Code session.
 
 ### Memory
 Each part has a size limit, so the briefing doesn't grow with the colony's age. What is left out is counted:
 
-- **Chronicle:** the whole game in brief. The mod itself records deaths, births and marriages.
+- **Chronicle:** the whole game in brief. The mod itself records deaths, births and marriages. Only what the AI reads is shortened (`chronicle`): its own lines by itself when they get too long, the recorded ones to the latest. The player's Colony history (`history`) keeps every line.
 - **Recent days:** detailed events from the last 7 days (a setting). The AI condenses older ones into the chronicle during its normal planning call. What doesn't fit waits for the next one.
 - **Colony now:** people, mood, food, wealth and threats, and a line for each other colony and caravan.
 - **Story notes:** the AI's open plot threads, one line each with the day it began, up to 2,000 characters.
@@ -267,26 +263,11 @@ Each part has a size limit, so the briefing doesn't grow with the colony's age. 
 
 Keep the full log in the save, but never send all of it. The game's own archive keeps only the last 200 unpinned messages.
 
-### Build order
-Steps 1 to 6 are done.
-
-1. **Hello storyteller:** our own entry in the storyteller list that fires one fixed event. This proves building, loading and firing.
-2. **Claude picks one event:** send a colony summary to `claude -p` in the background, check the answer, schedule the event and show the AI's letter. Never wait for the AI on the game thread.
-3. **Safety:** fall back to a normal storyteller on errors or timeouts, limit how often the AI is called and show that to the player.
-4. **Real game master:** add memory and the lookup loop, plan about a day ahead and re-plan after big moments.
-5. **Recipes:** start with a few building blocks and the checker.
-6. **Full control:** take over the game's own random rolls, one kind at a time.
-   Custom events written as code came on top of this, and are an add-on now, see above.
-7. **More freedom:** done, with extra AI services and personalities.
-
-Rules to keep: the AI only chooses from events that can fire now, and the mod has the final say on event strength.
-
-Tests:
+### Tests
 - `dotnet run --project tests`: a few seconds, without the game. Never two at once from the same checkout. `dotnet run --project tests -- ask codex gpt-6-luna low report.txt` sends one real report to any service.
 - `./test.ps1`: about a minute, in the real game with a fake Claude and without the add-on. It uses a small muted window and a separate save folder, prints PASS or FAIL, and saves screenshots in `%TEMP%\unwritten-test\<checkout>\test\Screenshots` (not while the screen is locked). It points `Mods\Unwritten` and `Mods\UnwrittenCustomEvents` at this checkout, so the player's own game loads the version tested last.
   - **Several at once:** different tests, or the same one from different checkouts. The game looks for its mods next to its own program, so every run gets a game folder of its own in `%TEMP%\unwritten-game`, made of links (no space, half a second), with a copy of the mod, and with `-Custom` of the add-on. It is removed at the end. All games also write to the same `Player.log`, so tests use `-NoFileLog` and keep the output in their own folder.
   - Only builds of the same checkout take turns. At most three games run at a time (`$slots`), because of memory. `-Bench` waits until no other test runs, because it measures time. All of them wait while the player's own game is open.
-  - A checkout with the script from before the rename links `Mods\RimSlop` instead, and the two scripts wait for each other's games.
   The THREATS part of the report for Cassandra, Phoebe and Randy ends up in `%TEMP%\unwritten-test\<checkout>\test\threats.txt`.
 - `./test.ps1 -Custom`: a few minutes. Custom events from idea to event, with a real rehearsal in a hidden second copy. Then the game loads that colony without the add-on, and saves and loads it with the add-on again.
 - `./test.ps1 -Mods -WorkshopMods 2009463077,<id>,...`: about a minute. Tries every event, item, faction and storyteller of these mods, Harmony first and then in load order. What came of each is in `%TEMP%\unwritten-test\<checkout>\mods\mods.txt`, the AI's report in `report.txt`. `-Name` gives another folder, so several can run at once. `-WorkshopDir` takes mods from another folder than Steam's. Events that behave as those of awkward mods do are also in the normal test (`OddEvents`).
@@ -312,8 +293,10 @@ Tests:
   - It writes `About/PublishedFileId.txt` into that folder. Commit it, or the next upload makes a second page.
 - **Compiler:** the add-on needs `custom-events/mod/Compiler` (about 10 MB, `dotnet build custom-events/compiler -c Release`). The build puts Roslyn's licence text (MIT) and the third-party notices from its package next to it.
 - **Claude:** Anthropic's [rules](https://code.claude.com/docs/en/legal-and-compliance) don't let third-party developers offer Claude login or route requests through users' plans without approval. Starting the player's own unmodified Claude Code is a grey area. Decided on 25 December 2026: do as T3 Code does, which starts the player's own Claude Code too. That is no guarantee: [one of its users](https://github.com/pingdotgg/t3code/issues/52859) reports a Claude account put on hold, cause unknown. Never read or store login tokens.
-- **ChatGPT:** OpenAI has a [plan sign-in for open-source and local apps](https://developers.openai.com/siwc/token-sharing-open-source). Exact eligibility is unconfirmed.
-- **API key:** offer it as the safe option.
+- **Claude, the clauses that matter** (read on 26 December 2026): developers "should use API key authentication" and may not "route requests through" plans on behalf of their users. The consumer terms forbid helping others to use Claude automatically, except with a key or where Anthropic allows it. On our side: users may sign in to the unmodified Claude Code themselves. Free or hobby projects get no exception. Ask Anthropic before the upload to Steam.
+- **ChatGPT:** OpenAI lets "local or open-source" apps that already use the Codex sign-in [go on](https://learn.chatgpt.com/docs/app-server), and recommends Sign in with ChatGPT. It has a [plan sign-in for open-source and local apps](https://developers.openai.com/siwc/token-sharing-open-source). Exact eligibility is unconfirmed.
+- **Licence:** MIT, in the repo and in both mod folders, because players on the Workshop never see the repo. Only for what is ours. Roslyn (MIT) keeps its own.
+- **Custom events add-on:** better not on the Workshop for now. It compiles code and starts a hidden game, which can look like malware.
 - **RimWorld [licence](https://rimworldgame.com/eula/):** the mod must be free, contain no substantial part of the game's code or art, and show Ludeon's disclaimer.
 
 ## Open decisions

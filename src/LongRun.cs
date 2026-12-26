@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -16,8 +15,6 @@ using Verse;
 
 namespace Unwritten;
 
-// test.ps1 -Long: a developed colony is played for many days without a person (Autopilot.cs), and everything that says how the story went is written down.
-// The folder it writes to is the game's own data folder of that run, so nothing overwrites it later.
 public partial class SelfTest
 {
     private static readonly bool Long = Environment.GetCommandLineArgs().Contains("-unwrittenlong");
@@ -26,16 +23,15 @@ public partial class SelfTest
     private const string LongSave = "unwritten-long";
     private const int SaveEveryDays = 3;
 
-    // Everything that has to survive -Continue. Written next to every save.
     private sealed class RunState
     {
         public int seed, startTick, picks, requests, plans, failedPlans, fights, won, wentDown;
         public int baseX, baseZ;
         public long sent;
-        public double waited, playing; // Real seconds.
+        public double waited, playing;
         public string setup = "";
         public int writtenUntil = -1;
-        public HashSet<int> employed = [], quests = []; // People and quests the autopilot has dealt with.
+        public HashSet<int> employed = [], quests = [];
         public List<DayRow> days = [];
         public List<EventRow> events = [];
         public List<string> fightLog = [], joined = [], lost = [], help = [], answers = [], errors = [], trouble = [];
@@ -66,11 +62,7 @@ public partial class SelfTest
     private static string When => $"day {Find.TickManager.TicksGame / (float)GenDate.TicksPerDay:0.0}";
     private static int Option(string name, int usual) => (int)(Json.Num(LongOptions, name) ?? usual);
 
-    // The same choices for the same seed, also after -Continue. The game's own dice are not fixed.
     private static int Pick(int count) => new Random(Gen.HashCombineInt(run.seed, run.picks++)).Next(count);
-
-    // The one place that knows how the backup storyteller is set.
-    private static void SetBackup(string name) => Master.Backup = DefDatabase<StorytellerDef>.GetNamed(name);
 
     private static IEnumerable<int> LongRun()
     {
@@ -78,23 +70,21 @@ public partial class SelfTest
         bool fake = Json.Bool(LongOptions, "fake");
         int days = Option("days", 30);
         run.seed = Option("seed", 1);
-        Prefs.AutosaveIntervalDays = 1000; // It saves by itself, together with its own records.
+        Prefs.AutosaveIntervalDays = 1000;
         Directory.CreateDirectory(Path.Combine(LongFolder, "plans"));
 
         Set.service = "claude";
         if (fake) Set.program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM");
         Set.model = Json.Str(LongOptions, "model");
         Set.effort = Json.Str(LongOptions, "effort");
-        Set.timeoutSeconds = Settings.Efforts.First(each => each.id == Set.effort).seconds;
-        // Per week, so that it is a limit for the whole run. The usual one per hour would stop a run in which a day takes a minute.
+        Set.timeoutSeconds = Settings.Seconds(Set.effort);
+        // A limit for the whole run. One per hour would stop a run in which a day takes a minute.
         (Set.callLimit, Set.callPeriod) = (Option("maxCalls", 60), Period.Week);
-        SetBackup(Json.Str(LongOptions, "backup"));
+        Master.Backup = DefDatabase<StorytellerDef>.GetNamed(Json.Str(LongOptions, "backup"));
 
         if (Json.Bool(LongOptions, "continue"))
         {
-            GameDataSaveLoader.LoadGame(LongSave);
-            yield return 0;
-            while (LongEventHandler.AnyEventNowOrWaiting) yield return 0;
+            foreach (int _ in Load(LongSave)) yield return 0;
             run = JsonSerializer.Deserialize<RunState>(File.ReadAllText(Path.Combine(LongFolder, "state.json")), Whole);
             run.setup += $"\nContinued on {When} for {days} more days.";
         }
@@ -121,7 +111,7 @@ public partial class SelfTest
             if (Ours.Count == 0) { end = "nobody is left"; break; }
             if (Set.AtLimit && !Master.Thinking && !Master.AiInCharge) { end = $"the {Set.callLimit} requests of -MaxCalls are used and the last plan has run out"; break; }
 
-            // The game waits for the AI. Otherwise most of a day would pass during one request.
+            // Otherwise most of a day would pass during one request.
             if (Talk(Master) != null)
             {
                 var wait = Stopwatch.StartNew();
@@ -148,7 +138,7 @@ public partial class SelfTest
             yield return 0;
         }
 
-        if (DayNow > nextDay - 1 + 0.1f) EndDay(nextDay); // The part of a day at the end.
+        if (DayNow > nextDay - 1 + 0.1f) EndDay(nextDay);
         foreach (int _ in Shoot(($"day-{(int)DayNow:000}-end", BaseCenter, 27))) yield return 0;
         SaveRun();
         string summary = Summary($"It ended on {When} after {DayNow:0.0} days, because {end}. This took {total.Elapsed.TotalMinutes:0.0} minutes.");
@@ -179,8 +169,6 @@ public partial class SelfTest
         foreach (int _ in Frames(10)) yield return 0;
     }
 
-    // ---- Records ----
-
     private static void Append(string file, IEnumerable<string> lines) => File.AppendAllLines(Path.Combine(LongFolder, file), lines);
 
     private static void EndDay(int number)
@@ -202,7 +190,6 @@ public partial class SelfTest
         InCharge.Clear();
         File.WriteAllLines(Path.Combine(LongFolder, "days.csv"), DayTable(";", text => text.Replace(';', ',')));
 
-        // Every day, because the mod itself keeps only the newest ones.
         int now = Find.TickManager.TicksGame;
         string Line(LogLine line) => $"{line.tick / (float)GenDate.TicksPerDay:0.00} {line.text}";
         Append("log.txt", Master.Log.Where(line => line.tick > run.writtenUntil && line.tick <= now).Select(Line));
@@ -218,14 +205,14 @@ public partial class SelfTest
     // The test itself moves the game, so its own lines in a stack trace don't count.
     private static void CollectErrors()
     {
-        foreach (var message in Verse.Log.Messages.Where(message => message.type != LogMessageType.Message && Seen.Add(message)))
+        foreach (var message in Log.Messages.Where(message => message.type != LogMessageType.Message && Seen.Add(message)))
         {
             string whole = message.text + "\n" + message.StackTrace;
             if (!whole.Split('\n').Any(line => !line.Contains("SelfTest") && line.Contains("Unwritten"))) continue;
             string first = $"{message.type}: {message.text.Split('\n')[0]}";
             if (!run.errors.Contains(first)) { run.errors.Add(first); Append("errors.txt", [$"{When} {whole}\n"]); }
         }
-        Verse.Log.ResetMessageCount(); // The game stops writing its log after a number of lines.
+        Log.ResetMessageCount(); // The game stops writing its log after a number of lines.
     }
 
     private static void SaveRun()
@@ -244,7 +231,6 @@ public partial class SelfTest
     {
         var text = new StringBuilder($"# Long run\n\n{run.setup}\n{ending}\n\n");
         var big = run.events.Where(each => each.Kind == "big").ToList();
-        // Quests and mods bring raids of their own, which the mod's rules can't hold back.
         static string Gaps(List<EventRow> threats)
         {
             var gaps = threats.Skip(1).Zip(threats, (later, earlier) => later.Day - earlier.Day).ToList();
@@ -268,8 +254,6 @@ public partial class SelfTest
         return text.ToString();
     }
 
-    // ---- Hooks. Only set up for a long run ----
-
     [HarmonyPatch(typeof(WorldGenerator), nameof(WorldGenerator.GenerateWorld))]
     private static class SameWorld
     {
@@ -282,7 +266,6 @@ public partial class SelfTest
     {
         private static bool Prepare() => Long;
 
-        // Rice grows for most of the year there, and raiders of every faction can come.
         private static void Postfix(ref PlanetTile __result)
         {
             Rand.PushState(Option("seed", 1));
@@ -318,7 +301,6 @@ public partial class SelfTest
     {
         private static bool Prepare() => Long;
 
-        // Runs in the background.
         private static void Postfix(string rules, string schema, string message, ref Task<AiReply> __result)
         {
             int number;
@@ -372,8 +354,6 @@ public partial class SelfTest
         }
     }
 
-    // ---- The fake AI ----
-
     [HarmonyPatch(typeof(Conversation), MethodType.Constructor, typeof(GameMaster), typeof(Scan), typeof(Map))]
     private static class FakeAnswers
     {
@@ -386,7 +366,6 @@ public partial class SelfTest
         }
     }
 
-    // A dull but complete storyteller: one ordinary event a day, questions, quests, small threats, and a raid about every four days.
     private static JsonObject FakePlan(Scan scan, Map map)
     {
         var events = new JsonArray();

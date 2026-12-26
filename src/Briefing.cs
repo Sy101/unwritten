@@ -9,7 +9,6 @@ using Verse;
 
 namespace Unwritten;
 
-// Turns the live colony into a report. Every part has its own size limit, so the report stays small however old the colony is.
 public static class Briefing
 {
     public static string Write(GameMaster master, Scan scan, Map map, out int condensedUntil)
@@ -33,17 +32,17 @@ public static class Briefing
         Part(text, master.ChronicleFull ? "CHRONICLE (full: please send chronicle_rewrite, under 1500 characters)" : "CHRONICLE", master.Chronicle.Select(line => $"{Day(line.tick)}: {line.text}"), 6000, newest: true);
         int recentFrom = Find.TickManager.TicksGame - settings.recentDays * GenDate.TicksPerDay;
         int from = master.CondensedUntil;
-        // The player reads the chronicle, so only what they saw goes in. In a colony from before lines were marked, the old ones all count.
-        var old = master.Log.Where(line => line.tick >= from && line.tick < recentFrom && (line.told || line.tick < master.MarkedFrom)).ToList();
+        // The player reads the chronicle, so only what they saw may go in.
+        var old = master.Log.Where(line => line.tick >= from && line.tick < recentFrom && line.told).ToList();
         condensedUntil = old.Count > 0 ? recentFrom : from;
         if (old.Count > 0)
         {
             int shown = Part(text, "TO CONDENSE into chronicle_add", old, line => $"{Day(line.tick)}: {Text.Clean(line.text, 110)}", (int)(2500 * Math.Max(1, settings.planDays)));
-            // With fewer recent days, many lines become old at once. What does not fit comes next time. At least one tick on, so it can't get stuck.
+            // At least one tick on, so it can't get stuck.
             if (shown < old.Count) condensedUntil = Math.Max(from + 1, old[shown].tick);
         }
         Part(text, "RECENT DAYS", master.Log.Where(line => line.tick >= recentFrom).ToList(), line => $"{Day(line.tick)} {Hour(line.tick, map)}h: {line.text}", Math.Max(5000, 720 * settings.recentDays), newest: true);
-        Part(text, "YOUR NOTES", [master.Notes], GameMaster.MaxNotes + 100); // More than notes can be long, because a line that does not fit is left out as a whole.
+        Part(text, "YOUR NOTES", [master.Notes], GameMaster.MaxNotes + 100); // Longer than the notes, because a line that does not fit is left out as a whole.
         Part(text, "ALREADY PLANNED (id: hours from now, title: the steps still to come)", master.Plans.Where(item => item.rollKey == "").Select(item => $"{item.id}: {Conversation.Hours(item.tick - Find.TickManager.TicksGame)}h, {item.title}{(item.promised ? " (the player chose this, so it can't be cancelled)" : "")}: {Steps.Summary(Json.Array(item.steps))}"), 3600);
         var open = Lines("OPEN LETTERS", () => Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().Where(letter => letter.choices != "[]").Select(OpenLetter).Concat(master.AddOn.OpenLetters));
         if (open.Count > 0) Part(text, "LETTERS THE PLAYER HAS NOT ANSWERED YET", open, 1500);
@@ -54,7 +53,8 @@ public static class Briefing
         var places = scan.Events.Select(option => option.place).Distinct().ToList();
         Part(text, "CAN HAPPEN NOW", Late(() => EventList(scan, places.Count > 1)), Math.Max(9000, 60 * settings.eventsListed), count: settings.eventsListed);
         Part(text, "QUESTS", Late(() => InFairOrder(scan.Quests)).Select(Catalog.Describe), Math.Max(3000, 50 * settings.questsListed), count: settings.questsListed);
-        Part(text, $"WEATHER ({Safely("the weather", () => $"now: {map.weatherManager.curWeather.defName}, for {Rolls.WeatherHoursLeft(map)} more hours")})", Late(() => Rolls.PossibleWeather(map)).Select(def => def.defName), 1000);
+        if (!settings.leftToGame.Contains("weather"))
+            Part(text, $"WEATHER ({Safely("the weather", () => $"now: {map.weatherManager.curWeather.defName}, for {Rolls.WeatherHoursLeft(map)} more hours")})", Late(() => Rolls.PossibleWeather(map)).Select(def => def.defName), 1000);
         Part(text, "ILLNESSES", Catalog.Illnesses.Keys.Select(def => def.defName), 3000);
 
         text.Append(Safely("YOUR TURN", () => YourTurn(master, map)) ?? "\n=== YOUR TURN ===\nPlan the next hours.");
@@ -63,24 +63,20 @@ public static class Briefing
 
     private static string YourTurn(GameMaster master, Map map)
     {
-        var (settings, text) = (Settings.Current, new StringBuilder());
-        int bigThreat = master.AllowedTick(map, Rare.BigThreat) - Find.TickManager.TicksGame, settlement = master.AllowedTick(map, Rare.Settlement) - Find.TickManager.TicksGame;
-        text.Append($"\n=== YOUR TURN ===\nPlan the next {settings.planDays * 24:0} hours; in_hours may be at most {Conversation.Horizon:0}. The player chose the difficulty \"{Difficulty}\" and {master.Backup.LabelCap}'s rhythm, see THREATS. ")
-            .Append(Find.Storyteller.difficulty.allowBigThreats ? bigThreat > 0 ? $"The next big threat may come {Conversation.Hours(bigThreat)} hours from now at the earliest. " : "A big threat is allowed, but not required. " : "Big threats are switched off. ")
-            .Append(settlement > 0 ? $"The next settlement change may come {Conversation.Hours(settlement)} hours from now at the earliest. " : "A settlement change is allowed, but not required. ")
-            .Append($"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver. {Language}");
-        return text.ToString();
+        int now = Find.TickManager.TicksGame;
+        int bigThreat = master.AllowedTick(map, Rare.BigThreat) - now, settlement = master.AllowedTick(map, Rare.Settlement) - now;
+        return $"\n=== YOUR TURN ===\nPlan the next {Settings.Current.planDays * 24:0} hours; in_hours may be at most {Conversation.Horizon:0}. The player chose the difficulty \"{Difficulty}\" and {master.Backup.LabelCap}'s rhythm, see THREATS. "
+            + (!Find.Storyteller.difficulty.allowBigThreats ? "Big threats are switched off. " : bigThreat > 0 ? $"The next big threat may come {Conversation.Hours(bigThreat)} hours from now at the earliest. " : "A big threat is allowed, but not required. ")
+            + (settlement > 0 ? $"The next settlement change may come {Conversation.Hours(settlement)} hours from now at the earliest. " : "A settlement change is allowed, but not required. ")
+            + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver. {Language}";
     }
 
-    // See LANGUAGE in the rules.
     internal static string Language => $"The player's language is {Text.Clean(LanguageDatabase.activeLanguage.FriendlyNameEnglish, 40)}.";
 
     internal static void People(StringBuilder text) =>
         Part(text, Character.LineTitle, Late(Character.Lines), Math.Max(6000, 300 * Settings.Current.peopleListed), count: Settings.Current.peopleListed);
 
-    // ---- One broken mod must not cost the whole report ----
-
-    // Null if it breaks. "what" is always the same for the same kind of thing, so the log gets one warning for each.
+    // "what" must be the same for the same kind of thing, so the log gets one warning for each.
     internal static T Safely<T>(string what, Func<T> read)
     {
         try { return read(); }
@@ -91,14 +87,13 @@ public static class Briefing
         }
     }
 
-    // Only the lines that break are missing. A Select goes on after an error, while other lists end there.
+    // After an error a Select goes on with the next entry, while other lists end there.
     internal static List<string> Lines(string what, Func<IEnumerable<string>> read)
     {
         var kept = new List<string>();
         using var lines = Safely(what, () => read().GetEnumerator());
         for (int broken = 0; lines != null && broken < 50;)
         {
-            // Neither a line nor the end: it broke.
             var (more, line) = Safely(what, () => lines.MoveNext() ? (true, lines.Current ?? "") : (false, ""));
             if (line == null) { broken++; continue; }
             if (!more) break;
@@ -107,7 +102,7 @@ public static class Briefing
         return kept;
     }
 
-    // Looks for the entries only when they are read, so that an error in there falls to the part.
+    // Searches only when read, so that an error in the search is caught by the part.
     private static IEnumerable<T> Late<T>(Func<IEnumerable<T>> find)
     {
         foreach (var each in find()) yield return each;
@@ -116,16 +111,15 @@ public static class Briefing
     private static readonly (IncidentDef def, string what)[] Visits =
         [(IncidentDefOf.RaidEnemy, "raid"), (IncidentDefOf.VisitorGroup, "visit"), (IncidentDefOf.TraderCaravanArrival, "trade"), (IncidentDefOf.RaidFriendly, "help in a fight")];
 
-    internal static IEnumerable<string> Factions(Map map) => Find.FactionManager.AllFactionsVisible.Where(faction => !faction.IsPlayer && faction.HasName)
+    internal static IEnumerable<string> Factions(Map map) => Colony.Factions
         .Concat(Steps.Mechanoids is { } mechs && Steps.CanCome(IncidentDefOf.RaidEnemy, mechs, map) ? [mechs] : [])
         .Select(faction => $"{Text.Clean(faction.Name, 40)} ({Text.Clean(faction.def.label, 30)}): {(faction.def.permanentEnemy ? "always hostile" : $"{faction.PlayerRelationKind.ToString().ToLowerInvariant()}, {faction.PlayerGoodwill}")}"
             + (string.Join(", ", Visits.Where(visit => Steps.CanCome(visit.def, faction, map)).Select(visit => visit.what)) is { Length: > 0 } can ? "; can " + can : ""));
 
-    // Returns how many lines are in the report.
     internal static int Part(StringBuilder text, string title, IEnumerable<string> lines, int max, bool newest = false, int count = int.MaxValue) =>
         Part(text, title, Lines(title.Split(" (")[0], () => lines), line => line, max, newest, count);
 
-    // Writes only the lines that fit. The log of an old colony has thousands, and writing them all would hold up the game.
+    // The log of an old colony has thousands of lines, and writing them all would hold up the game.
     private static int Part<T>(StringBuilder text, string title, List<T> all, Func<T, string> write, int max, bool newest = false, int count = int.MaxValue)
     {
         var kept = new List<string>();
@@ -158,7 +152,6 @@ public static class Briefing
         if (others.Count > 0) Part(text, "OTHER PLACES WHERE THE PLAYER HAS PEOPLE", Late(() => OtherPlaces(others)), 2500);
     }
 
-    // The first word is what "target" of an event takes. Places beyond those the mod aims at have none.
     private static IEnumerable<string> OtherPlaces(List<IIncidentTarget> all)
     {
         var keys = Colony.Places().ToDictionary(place => place.target, place => place.key);
@@ -169,31 +162,35 @@ public static class Briefing
 
     private static string Stores(Map map)
     {
-        int colonists = map.mapPawns.FreeColonistsCount;
-        float eaten = Math.Max(1, colonists * 1.6f);
-        return $"{colonists} colonists, {map.mapPawns.PrisonersOfColonyCount} prisoners, {map.mapPawns.SlavesOfColonySpawned.Count} slaves, {map.mapPawns.SpawnedColonyAnimals.Count} animals. "
+        int free = map.mapPawns.FreeColonistsCount, slaves = map.mapPawns.FreeColonists.Count(pawn => pawn.IsSlave), prisoners = map.mapPawns.PrisonersOfColonyCount;
+        float eaten = Math.Max(1, (free + prisoners) * 1.6f);
+        string ghouls = Defences.Grouped(map.mapPawns.ColonySubhumansControllable.Select(pawn => Text.Clean(pawn.mutant.Def.label, 30)));
+        return $"{free - slaves} colonists, {prisoners} prisoners, {slaves} slaves, {(ghouls == "" ? "" : ghouls + ", ")}{map.mapPawns.SpawnedColonyAnimals.Count} animals. "
             + $"Wealth {map.wealthWatcher.WealthTotal:0}. Food for {map.resourceCounter.TotalHumanEdibleNutrition / eaten:0.#} days in storage and {LooseFood(map) / eaten:0.#} more lying around. Medicine: {map.listerThings.ThingsInGroup(ThingRequestGroup.Medicine).Where(thing => !thing.IsForbidden(Faction.OfPlayer) && !thing.Fogged()).Sum(thing => thing.stackCount)}. Silver: {Colony.Stock(map, ThingDefOf.Silver).Sum(thing => thing.stackCount)}.";
     }
 
     private static string Dangers(Map map)
     {
-        var going = map.gameConditionManager.ActiveConditions.Select(condition => Text.Clean(condition.LabelCap, 40)).ToList();
+        var conditions = new List<GameCondition>();
+        map.gameConditionManager.GetAllGameConditionsAffectingMap(map, conditions);
+        var going = conditions.Select(condition => Text.Clean(condition.LabelCap, 40)).ToList();
+        if (map.fireWatcher.LargeFireDangerPresent) going.Add("a large fire");
         return $"Danger on the map: {map.dangerWatcher.DangerRating.ToString().ToLowerInvariant()}.{(going.Count > 0 ? $" Going on: {string.Join(", ", going)}." : "")}";
     }
 
     private static string Travellers(Caravan caravan)
     {
         var people = caravan.PawnsListForReading.Where(pawn => pawn.RaceProps.Humanlike).ToList();
+        int mechs = caravan.PawnsListForReading.Count(pawn => pawn.RaceProps.IsMechanoid);
         var things = CaravanInventoryUtility.AllInventoryItems(caravan);
         float food = caravan.DaysWorthOfFood.days;
         string going = !caravan.pather.Moving ? "resting"
             : "on the way" + (Find.WorldObjects.ObjectsAt(caravan.pather.Destination).FirstOrDefault() is { } goal ? " to " + Text.Clean(goal.LabelCap, 40) : "");
-        return $"{Text.Clean(caravan.LabelCap, 40)}, a caravan {going}: {string.Join(", ", people.Take(10).Select(Colony.Tag))}{(people.Count > 10 ? $" and {people.Count - 10} more" : "")}, {caravan.PawnsListForReading.Count - people.Count} animals. "
+        return $"{Text.Clean(caravan.LabelCap, 40)}, a caravan {going}: {string.Join(", ", people.Take(10).Select(pawn => Colony.Tag(pawn) + (pawn.IsPrisoner ? " (prisoner)" : "")))}{(people.Count > 10 ? $" and {people.Count - 10} more" : "")}, {caravan.PawnsListForReading.Count - people.Count - mechs} animals{(mechs > 0 ? $", {mechs} mechs" : "")}. "
             + $"Worth {caravan.PlayerWealthForStoryteller:0}. Food for {(food >= 100 ? "very long" : $"{food:0.#} days")}. Medicine: {things.Where(thing => thing.def.IsMedicine).Sum(thing => thing.stackCount)}. Silver: {things.Where(thing => thing.def == ThingDefOf.Silver).Sum(thing => thing.stackCount)}."
-            + (people.Count(pawn => pawn.Downed) is > 0 and var down ? $" {down} of them can't walk." : "");
+            + (people.Count(pawn => Colony.WhyDown(pawn) == Colony.Downed) is > 0 and var down ? $" {down} of them can't walk." : "");
     }
 
-    // What matters on a gravship and in space. Empty for a colony on the ground without one.
     private static string Ship(Map map)
     {
         if (!ModsConfig.OdysseyActive) return "";
@@ -218,7 +215,6 @@ public static class Briefing
     internal static string HowHard(Map map) => $"Difficulty: {Difficulty}. It sets threats to {Find.Storyteller.difficulty.threatScale:P0} of the game's standard strength, and big threats are {(Find.Storyteller.difficulty.allowBigThreats ? "allowed" : "switched off")}. "
         + $"Normal strength now: {StorytellerUtility.DefaultThreatPointsNow(map):0} points, difficulty included.";
 
-    // What is normal here, and what happened so far.
     private static IEnumerable<string> Threats(GameMaster master, Map map)
     {
         var rhythm = master.Rhythm;
@@ -241,7 +237,6 @@ public static class Briefing
 
     private static string Spot<T>((T place, float tiles) near) where T : WorldObject => $"{Text.Clean(near.place.Label, 40)}: {near.tiles:0} tiles";
 
-    // A quest keeps its own clock for the places it makes.
     private static int? HoursLeft(Site site)
     {
         int ticks = site.GetComponent<TimeoutComp>() is { Active: true } clock ? clock.TicksLeft : site.WorldObjectTimeoutTicksLeft;
@@ -250,7 +245,7 @@ public static class Briefing
 
     private static IEnumerable<string> Among()
     {
-        var all = Find.FactionManager.AllFactionsVisible.Where(faction => !faction.IsPlayer && faction.HasName && !faction.defeated).ToList();
+        var all = Colony.Factions.Where(faction => !faction.defeated).ToList();
         static string Name(Faction faction) => Text.Clean(faction.Name, 40);
         var others = all.Where(faction => !faction.def.permanentEnemy).ToList();
         var pairs = others.SelectMany((one, i) => others.Skip(i + 1).Select(other => (one, other))).ToList();
@@ -262,7 +257,6 @@ public static class Briefing
                 yield return $"{Name(one)} and {Name(other)}: {(kind == FactionRelationKind.Ally ? "allies" : "hostile")}";
     }
 
-    // Without this, a new colony with its meals still on the ground looks as if it were starving.
     private static float LooseFood(Map map) => map.listerThings.ThingsInGroup(ThingRequestGroup.FoodSourceNotPlantOrTree)
         .Where(thing => thing.def is { category: ThingCategory.Item, IsCorpse: false, ingestible.HumanEdible: true } && !thing.IsInAnyStorage() && !thing.IsForbidden(Faction.OfPlayer) && !thing.Fogged())
         .Sum(thing => thing.GetStatValue(StatDefOf.Nutrition) * thing.stackCount);
@@ -274,13 +268,10 @@ public static class Briefing
             return Catalog.Describe(def) + (showPlaces && !(places.Count == 1 && places[0] == "home") ? $" (target: {string.Join(", ", places)})" : "");
         });
 
-    // With a huge mod list or a low setting not everything fits, so each report shows a different mix.
     private static IEnumerable<T> InFairOrder<T>(IEnumerable<T> defs) where T : Def => defs.OrderBy(def => Catalog.FromTheGame(def) ? 0f : Rand.Range(-0.5f, 1f)).ThenBy(_ => Rand.Value);
 
     internal static string Day(int tick) => "day " + Math.Max(0, GenDate.DaysPassedAt(tick));
     private static int Hour(int tick, Map map) => GenDate.HourInteger(GenDate.TickGameToAbs(tick), Find.WorldGrid.LongLatOf(map.Tile).x);
-
-    // ---- Lookups ----
 
     public static string Lookup(JsonObject lookup, GameMaster master, Scan scan)
     {
@@ -294,7 +285,7 @@ public static class Briefing
                 "faction" => FactionInfo(query),
                 "events" => Lines(Search(Catalog.Events.Concat<Def>(Catalog.Quests), query, 12)
                     .Select(def => (def is QuestScriptDef ? "quest: " : "event: ") + Catalog.Describe(def) + (scan.Has(def) ? "" : " [not possible now, only later or in a choice]") + ". " + Text.Clean((def as IncidentDef)?.letterText ?? def.description, 200))),
-                "items" => Lines(Search(DefDatabase<ThingDef>.AllDefs.Where(Steps.IsItem), query, 12).Select(def => $"{def.defName} - {Text.Clean(def.label, 40)}, worth {def.BaseMarketValue:0.#} silver each")),
+                "items" => Lines(Search(DefDatabase<ThingDef>.AllDefs.Where(Steps.IsItem), query, 12).Select(def => $"{def.defName} - {Text.Clean(def.label, 40)}, worth {Steps.Worth(def):0.#} silver each")),
                 "log" => Lines(master.Log.Where(line => line.text.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0).TakeLast(15).Select(line => $"{Day(line.tick)}: {line.text}")),
                 "fights" => master.Fights.Lookup(query),
                 "defences" => Defences.Lookup(query),
@@ -325,7 +316,7 @@ public static class Briefing
     {
         var faction = Colony.Faction(name);
         if (faction == null) return "no such faction";
-        var others = Find.FactionManager.AllFactionsVisible.Where(other => other != faction && !other.IsPlayer && other.HasName && !other.defeated).ToLookup(other => faction.RelationKindWith(other), other => Text.Clean(other.Name, 40));
+        var others = Colony.Factions.Where(other => other != faction && !other.defeated).ToLookup(other => faction.RelationKindWith(other), other => Text.Clean(other.Name, 40));
         var near = Colony.Home is { } home ? Colony.Nearest(home, Colony.Settlements.Where(place => place.Faction == faction)).Take(6).Select(Spot).ToList() : [];
         return $"{Text.Clean(faction.Name, 40)}: {Text.Clean(faction.def.label, 40)}, {faction.PlayerRelationKind.ToString().ToLowerInvariant()} to the player, goodwill {faction.PlayerGoodwill}. "
             + $"Leader: {(faction.leader == null ? "nobody" : Colony.Tag(faction.leader))}. Settlements: {Find.WorldObjects.Settlements.Count(settlement => settlement.Faction == faction)}{(near.Count > 0 ? ", the nearest are " + string.Join("; ", near) : "")}. "

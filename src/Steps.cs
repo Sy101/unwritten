@@ -3,19 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using HarmonyLib;
 using RimWorld;
 using Verse;
-using Verse.AI;
 
 namespace Unwritten;
 
 public enum Outcome { Done, Later, Failed }
 
-// What has to keep its distance in time from others of its kind.
 public enum Rare { BigThreat, Settlement }
 
-// What a step needs to know while it is being checked. Problems go back to the AI, so they say how to fix it.
 public sealed class Check(Scan scan, Map map)
 {
     public readonly Scan Scan = scan;
@@ -24,31 +22,29 @@ public sealed class Check(Scan scan, Map map)
     public string At = "";
     public int Steps;
     public bool InChoice, InChance;
-    public string WhyNot = ""; // What the player hears if what they chose can't happen.
+    public string WhyNot = "";
     public float GiftValue;
     public readonly int StartTick = Find.TickManager.TicksGame;
-    public int Tick = Find.TickManager.TicksGame, Latest = Find.TickManager.TicksGame; // When the step being checked would run at the earliest and at the latest. A chance before it can make them differ.
-    public List<(Rare what, int tick)> Rares = []; // When others come: the last one of each kind, the planned ones, and those of earlier events in this plan.
-    public (int threat, int settlement) Since = (LongAgo, LongAgo); // The least time since the last one of each kind in this event.
+    public int Tick = Find.TickManager.TicksGame, Latest = Find.TickManager.TicksGame;
+    public List<(Rare what, int tick)> Rares = [];
+    public (int threat, int settlement) Since = (LongAgo, LongAgo);
     public const int LongAgo = int.MaxValue / 2; // Half, so that delays can be added.
-    public bool WorldMoves; // An earlier or a waiting step changes the world map, so who owns what and who is at war may differ by then.
-    public HashSet<string> Swayed = []; // Factions whose goodwill an earlier or a waiting step changes, so they may have changed sides by then.
+    public bool WorldMoves;
+    public HashSet<string> Swayed = [];
 
-    // Later steps and consequences of a choice meet a changed colony, so only what comes soon has to be possible now.
+    // Later steps and choices meet a changed colony, so only what comes soon has to be possible now.
     public bool Soon => !InChoice && Tick < StartTick + GenDate.TicksPerDay;
 
     public void Fail(string problem) => Errors.Add($"{At}: {problem}");
 }
 
-// What a step needs while it runs.
 public sealed class Scene(GameMaster master, Map map, Planned item)
 {
     public readonly GameMaster Master = master;
     public readonly Map Map = map;
     public readonly Planned Item = item;
-    public string WaitsFor = ""; // Why the current step has to wait, if it knows.
+    public string WaitsFor = "";
 
-    // Asked again when it is due, because another storyteller, a quest or a mod may have sent one since. What the player chose themselves may come close to others.
     public bool NoBigThreatNow(IIncidentTarget target)
     {
         if (!Catalog.NoBigThreatNow(target) && (Item.promised || !Master.TooSoon(Map))) return false;
@@ -63,13 +59,12 @@ public sealed class Scene(GameMaster master, Map map, Planned item)
     }
 }
 
-// The tested building blocks. Each has a check, which may also tidy the step, and a run. Nothing the AI writes is ever run as code.
 public static partial class Steps
 {
     private const int MaxSteps = 20;
     private const int MaxDepth = 6;
 
-    // Label: for one of an add-on, what it is called instead of its name. Such a step says itself with "threat" whether it is a big one.
+    // Label is only for steps of an add-on. Those say with "threat" whether they are a big one.
     internal sealed record Block(Action<JsonObject, Check> Check, Func<JsonObject, Scene, Outcome> Run, string Label = null);
 
     internal static readonly Dictionary<string, Block> Blocks = new()
@@ -89,15 +84,13 @@ public static partial class Steps
         ["mental_break"] = new(CheckBreak, RunBreak),
         ["inspiration"] = new(CheckInspiration, RunInspiration),
         ["party"] = new((_, _) => { }, RunParty),
-        ["prison_break"] = new((step, check) => CheckPerson(step, check, pawn => pawn.IsPrisonerOfColony, "a prisoner"), RunPrisonBreak),
-        ["slave_rebellion"] = new((step, check) => CheckPerson(step, check, pawn => pawn.IsSlaveOfColony, "a slave"), RunSlaveRebellion),
+        ["prison_break"] = new((step, check) => CheckPerson(step, check, pawn => pawn.IsPrisonerOfColony && (!check.Soon || CanBreakOut(pawn)), "a prisoner who can break out"), RunPrisonBreak),
+        ["slave_rebellion"] = new((step, check) => CheckPerson(step, check, pawn => pawn.IsSlaveOfColony && (!check.Soon || CanRebel(pawn)), "a slave who can rebel"), RunSlaveRebellion),
         ["social_fight"] = new(CheckFight, RunFight),
         ["breakdown"] = new((step, _) => step.Remove("name"), RunBreakdown),
-        ["delay"] = new((step, check) => Range(step, check, "hours", 0.5f, 240, 6), (_, _) => Outcome.Done), // Handled by RunList.
-        ["chance"] = new(CheckChance, (_, _) => Outcome.Done), // Handled by RunList.
+        ["delay"] = new((step, check) => Range(step, check, "hours", 0.5f, 240, 6), (_, _) => Outcome.Done), // RunList handles this and chance.
+        ["chance"] = new(CheckChance, (_, _) => Outcome.Done),
     };
-
-    // ---- Lists ----
 
     public static void CheckList(JsonArray steps, Check check, int depth = 0)
     {
@@ -113,24 +106,24 @@ public static partial class Steps
             check.At += $" ({kind})";
             block.Check(step, check);
             step.Remove("if_not");
-            if (check.WhyNot != "" && kind is "event" or "quest" or "relations" or "settlement" or "camp") step["if_not"] = check.WhyNot; // Kept on the step, because the rest of the choice may be long gone by then.
-            if (kind == "letter" && step["choices"] is JsonArray && i < steps.Count - 1)
-                check.Fail("a letter with choices must be the last step in its list. Move the later steps into the choices");
+            if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp") step["if_not"] = check.WhyNot;
+            if (i < steps.Count - 1 && CanAsk(step))
+                check.Fail($"a {(kind == "chance" ? "chance that can end in a " : "")}letter with choices must be the last step in its list. Move the later steps into the choices");
             if (kind == "delay")
             {
                 int wait = Hours(Json.Num(step, "hours") ?? 6);
                 (check.Tick, check.Latest, check.Since) = (check.Tick + wait, check.Latest + wait, (check.Since.threat + wait, check.Since.settlement + wait));
             }
-            // Only one of the two branches happens, so they don't count against each other. The steps after them have to be fine after either.
+            // Only one branch happens, so they don't count against each other. What follows has to be fine after either.
             var (tick, latest, since, inChance) = (check.Tick, check.Latest, check.Since, check.InChance);
             var (first, last, least) = (int.MaxValue, latest, (threat: int.MaxValue, settlement: int.MaxValue));
-            var (gifts, mostGifts) = (check.GiftValue, check.GiftValue); // The same goes for gifts, here and in the choices.
+            var (gifts, mostGifts) = (check.GiftValue, check.GiftValue);
             check.InChance = true;
             foreach (string inner in (string[])["steps", "otherwise"])
             {
                 (check.At, check.Tick, check.Latest, check.Since, check.GiftValue) = ($"{at} step {i + 1} {inner}", tick, latest, since, gifts);
                 if (kind == "chance" && step[inner] is JsonArray list) CheckList(list, check, depth + 1);
-                else step.Remove(inner); // And no time passes.
+                else step.Remove(inner);
                 (first, last, least) = (Math.Min(first, check.Tick), Math.Max(last, check.Latest), (Math.Min(least.threat, check.Since.threat), Math.Min(least.settlement, check.Since.settlement)));
                 mostGifts = Math.Max(mostGifts, check.GiftValue);
             }
@@ -143,7 +136,7 @@ public static partial class Steps
                     var before = (check.InChoice, check.InChance, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot);
                     string whyNot = Text.Clean(Json.Str(choice, "if_not"), 400, lines: true);
                     check.WhyNot = whyNot != "" ? whyNot : Costs(choice).Any() ? WhyNot : "";
-                    (check.InChoice, check.InChance, check.Since, check.Rares, check.GiftValue) = (true, false, (Unwritten.Check.LongAgo, Unwritten.Check.LongAgo), [], gifts);
+                    (check.InChoice, check.InChance, check.Since, check.Rares, check.GiftValue) = (true, false, (Check.LongAgo, Check.LongAgo), [], gifts);
                     if (choice["steps"] is JsonArray list) CheckList(list, check, depth + 1);
                     (check.InChoice, check.InChance, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot) = before;
                     mostGifts = Math.Max(mostGifts, check.GiftValue);
@@ -153,7 +146,6 @@ public static partial class Steps
         check.At = at;
     }
 
-    // Runs steps until the end, a delay, or a step that has to wait. One bad step never stops the others, nor does one that waited in vain.
     public static void RunList(JsonArray steps, Scene scene)
     {
         var left = new List<JsonObject>(steps.OfType<JsonObject>());
@@ -169,8 +161,7 @@ public static partial class Steps
             }
             if (kind == "chance")
             {
-                var branch = step[Rand.Chance((Json.Num(step, "percent") ?? 50) / 100f) ? "steps" : "otherwise"] as JsonArray;
-                if (branch != null) left.InsertRange(0, branch.OfType<JsonObject>().Select(inner => (JsonObject)inner.DeepClone()));
+                left.InsertRange(0, Json.List(step, Rand.Chance((Json.Num(step, "percent") ?? 50) / 100f) ? "steps" : "otherwise"));
                 Excuse(scene.Item.title, Json.Str(step, "if_not"), left);
                 continue;
             }
@@ -195,33 +186,37 @@ public static partial class Steps
                 }
                 string what = Label(kind) ?? $"{kind.Replace('_', ' ')} {Json.Str(step, "name")}".Trim();
                 outcome = scene.Fail($"the right moment for {what} never came, so it was skipped{(scene.WaitsFor == "" ? "" : ": " + scene.WaitsFor)}");
-                scene.Item.giveUpTick = Find.TickManager.TicksGame + GenDate.TicksPerDay / 2; // The steps after it may wait for their own moment.
-                if (left.Count == 0) scene.Item.why = ""; // It never happened.
+                scene.Item.giveUpTick = Find.TickManager.TicksGame + GenDate.TicksPerDay / 2;
+                if (left.Count == 0) scene.Item.why = "";
             }
             string whyNot = Json.Str(step, "if_not");
-            if (Recorder.Asking && left.Count > 0)
+            bool forget = whyNot != "" && kind != "goodwill"; // Some goodwill doesn't replace the event that was promised with it.
+            if (outcome == Outcome.Failed) Excuse(scene.Item.title, whyNot, left);
+            else if (forget) ForgetWhyNot(left);
+            if ((Recorder.Asking || LongEventHandler.AnyEventNowOrWaiting) && left.Count > 0)
             {
-                if (whyNot != "") ForgetWhyNot(left);
-                scene.Master.PlanRest(scene.Item, left, 1, retry: false); // The game stands still until the player has answered.
+                scene.Master.PlanRest(scene.Item, left, 1, retry: false); // The game stands still until the player has answered, or the map of the event is there.
                 return;
             }
-            if (outcome == Outcome.Failed) Excuse(scene.Item.title, whyNot, left);
-            else if (whyNot != "") ForgetWhyNot(left);
         }
     }
 
-    // The reason is for all events of the choice together, so it would be wrong if one of them still came, and a repeat if told for each.
-    // As long as another one may come, that one keeps it ready. Otherwise the player hears it now.
+    // The reason covers all events of the choice, so the next one keeps it as long as another may still come.
     private static void Excuse(string title, string whyNot, List<JsonObject> left)
     {
         if (whyNot == "") return;
-        if (left.Find(step => WhyNotOf([step]) != null) is { } next) next["if_not"] = whyNot;
-        else SendLetter(title, whyNot, LetterDefOf.NegativeEvent);
+        if (left.Find(MayStillCome) is { } next) next["if_not"] = whyNot;
+        else
+        {
+            ForgetWhyNot(left);
+            SendLetter(title, whyNot, LetterDefOf.NegativeEvent);
+        }
     }
+
+    private static bool MayStillCome(JsonObject step) => (Json.Str(step, "if_not") != "" && Json.Str(step, "do") != "goodwill") || Branches(step).Any(MayStillCome);
 
     private const string WhyNot = "Not everything that was agreed came. Something must have happened on the way, and nobody out there can say what.";
 
-    // What was promised can't happen. The player hears the reason the AI thought of for this case, as part of the story.
     public static void TellWhyNot(string title, IEnumerable<JsonObject> steps)
     {
         if (WhyNotOf(steps) is { } text) SendLetter(title, text, LetterDefOf.NegativeEvent);
@@ -229,10 +224,9 @@ public static partial class Steps
 
     private static string Label(string kind) => Blocks.TryGetValue(kind, out var block) ? block.Label : null;
 
-    // False if it begins with a step of an add-on that is gone. Those are never inside others.
+    // Steps of an add-on are never inside others, so the first one is enough.
     public static bool Known(Planned item) => Json.Array(item.steps) is not [JsonObject step, ..] || Blocks.ContainsKey(Json.Str(step, "do"));
 
-    // The reason these steps hold ready, or null.
     private static string WhyNotOf(IEnumerable<JsonObject> steps) =>
         steps.Select(step => Json.Str(step, "if_not") is var text && text != "" ? text : WhyNotOf(Branches(step))).FirstOrDefault(text => text != null);
 
@@ -245,11 +239,15 @@ public static partial class Steps
         }
     }
 
+    private static bool CanAsk(JsonObject step) => Json.Str(step, "do") switch
+    {
+        "letter" => step["choices"] is JsonArray { Count: > 0 }, "chance" => Branches(step).Any(CanAsk), _ => false,
+    };
+
     private static IEnumerable<JsonObject> Branches(JsonObject step) => Json.List(step, "steps").Concat(Json.List(step, "otherwise"));
 
     public static int Hours(float hours) => (int)(hours * GenDate.TicksPerHour);
 
-    // When these steps would bring big threats and settlement changes, at the earliest and at the latest, not counting what depends on a choice of the player.
     public static List<(Rare what, int tick)> RareTicks(JsonArray steps, ref int tick, ref int latest)
     {
         var found = new List<(Rare, int)>();
@@ -274,14 +272,13 @@ public static partial class Steps
         return found;
     }
 
-    // Takes out every step about a person who is gone, so that nothing speaks of them as if they were still here. The rest stays,
-    // for example a gift the player paid for. A choice goes if it names them, or if nothing else came of it. True if something was taken out.
     public static bool Strip(JsonArray steps, Pawn gone)
     {
         bool changed = false;
         foreach (var step in steps.OfType<JsonObject>().ToList())
         {
-            if (((string[])["title", "text", "who", "with"]).Any(key => Names(Json.Str(step, key), gone))) { steps.Remove(step); changed = true; continue; }
+            string about = string.Join("\n", ((string[])["title", "text", "who", "with"]).Select(key => Json.Str(step, key)));
+            if (Names(about, gone)) { steps.Remove(step); changed = true; continue; }
             if (Names(Json.Str(step, "if_not"), gone)) (step["if_not"], changed) = (WhyNot, true);
             foreach (string inner in (string[])["steps", "otherwise"]) if (step[inner] is JsonArray list) changed |= Strip(list, gone);
             if (step["choices"] is not JsonArray choices) continue;
@@ -289,7 +286,7 @@ public static partial class Steps
             {
                 bool stripped = choice["steps"] is JsonArray list && Strip(list, gone);
                 changed |= stripped;
-                if (!Names(Json.Str(choice, "label"), gone) && !(stripped && DoNothing(Json.List(choice, "steps")))) continue;
+                if (!Names(about + "\n" + Json.Str(choice, "label"), gone) && !(stripped && DoNothing(Json.List(choice, "steps")))) continue;
                 choices.Remove(choice);
                 changed = true;
             }
@@ -299,7 +296,6 @@ public static partial class Steps
         return changed;
     }
 
-    // What is still to come, for the report. The deepest branches are left out if it gets too long.
     public static string Summary(JsonArray steps)
     {
         for (int depth = 4; ; depth--)
@@ -326,14 +322,30 @@ public static partial class Steps
         return about + (Json.Str(step, "target") is { Length: > 0 } target && target != "home" ? " at " + target : "");
     }));
 
-    // Only a price, waiting, or chances of nothing.
     public static bool DoNothing(IEnumerable<JsonObject> steps) =>
         steps.All(step => Json.Str(step, "do") is var kind && (kind is "take_items" or "delay" || (kind == "chance" && DoNothing(Branches(step)))));
 
     // With the same capitals, so that "the sun rose" is not about Rose.
-    public static bool Names(string text, Pawn pawn) => Text.Mentions(text, "#" + pawn.thingIDNumber) || Text.Mentions(text, Text.Clean(pawn.LabelShort, 30));
+    public static bool Names(string text, Pawn pawn, bool evenIfWord = false)
+    {
+        if (Text.Mentions(text, "#" + pawn.thingIDNumber)) return true;
+        string name = Text.Clean(pawn.LabelShort, 30);
+        return Text.Mentions(text, name) && (evenIfWord || !IsWord(name)) && !Regex.Matches(text, @"#\d+").Any(number => Colony.Anyone(number.Value).Any(other => other.LabelShort == pawn.LabelShort));
+    }
 
-    // ---- Shared checks ----
+    private static LoadedLanguage language;
+    private static HashSet<string> words;
+
+    // Will, Red or Hunter. shortcut: only words the game's own interface uses, add a list if other names cancel too much.
+    private static bool IsWord(string name)
+    {
+        if (language != LanguageDatabase.activeLanguage)
+        {
+            language = LanguageDatabase.activeLanguage;
+            words = language.keyedReplacements.Values.SelectMany(line => Regex.Matches(line.value ?? "", @"[^\W\d_]+")).Select(word => word.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+        return words.Contains(name);
+    }
 
     private static void Range(JsonObject step, Check check, string key, float min, float max, float usual)
     {
@@ -384,8 +396,6 @@ public static partial class Steps
 
     private static T Def<T>(JsonObject step) where T : Def => DefDatabase<T>.GetNamed(Json.Str(step, "name"));
 
-    // ---- Events and quests ----
-
     private static void CheckEvent(JsonObject step, Check check)
     {
         Words(step, false, check);
@@ -420,8 +430,7 @@ public static partial class Steps
         else check.Since = threat ? (0, check.Since.settlement) : (check.Since.threat, 0);
     }
 
-    // Never below what the game itself uses at the least: with fewer points a raid can't pay for a single raider and silently fails.
-    // The same goes for the least an event itself needs, if the colony is big enough for it.
+    // With fewer points than the game's own minimum, a raid can't pay for a single raider and silently fails.
     public static float Points(float normal, JsonObject step, float least = 0) =>
         Math.Max(Math.Min(normal, least), Math.Clamp(normal * Math.Min(Json.Num(step, "strength") ?? 1, GameMaster.Current.Rhythm.MaxStrength), StorytellerUtility.GlobalPointsMin(), StorytellerUtility.GlobalPointsMax));
 
@@ -432,8 +441,7 @@ public static partial class Steps
 
     private static readonly FieldInfo LastCheck = AccessTools.Field(typeof(IncidentWorker), "lastCheckCanRunTick");
 
-    // Asks afresh, because the game repeats its last answer for the rest of the tick, whatever the points. Always with the same dice,
-    // because some events look for a random spot: two answers in one tick then differ only because of the points.
+    // The game repeats its last answer within a tick, whatever the points. Same dice, because some events look for a random spot.
     private static bool CanFire(IncidentWorker worker, IncidentParms parms)
     {
         LastCheck.SetValue(worker, -1);
@@ -456,21 +464,20 @@ public static partial class Steps
         if (Catalog.NobodyThere(incident, target) || (Catalog.IsBigThreat(incident) && scene.NoBigThreatNow(target))) return Outcome.Later;
 
         var parms = ParmsFor(incident, target, step, out float normal);
-        // The AI's letter names them, so if they can't come, nobody comes in their place.
         if (Json.Str(step, "faction") is { Length: > 0 } who && Catalog.TakesFaction(incident))
         {
             parms.faction = Comer(incident, who, out string gone);
             if (parms.faction == null) return scene.Fail(gone);
             if (WrongFaction(incident.Worker, parms.faction) is { } wrong) return scene.Fail(wrong);
             scene.WaitsFor = Hindrance(incident.Worker, parms, step, MostPoints(normal)) ?? "";
-            // Planned long before, so nobody could say then whether they can attack in this way. Coming in another way is better than not at all.
+            // Coming in another way than planned is better than not at all.
             if (scene.WaitsFor != "") scene.WaitsFor = Hindrance(incident.Worker, parms, new JsonObject(), MostPoints(normal)) ?? "";
             if (scene.WaitsFor != "") return Outcome.Later;
         }
         string title = Json.Str(step, "title"), text = Json.Str(step, "text");
         if (!CanFire(incident.Worker, parms))
         {
-            // Some events work out for themselves how many points they need. If only that is in the way, normal strength is better than nothing.
+            // Some events work out for themselves how many points they need, so normal strength may still do.
             float full = Points(normal, new JsonObject(), incident.minThreatPoints);
             if (normal <= 0 || full <= parms.points) return Outcome.Later;
             parms.points = full;
@@ -491,7 +498,6 @@ public static partial class Steps
                 Recorder.AwaitAnswer(question, scene.Master);
                 return Outcome.Done;
             }
-            // An event without a letter still gets its story told.
             if (title != "" && text != "" && Recorder.TakeWords()) SendLetter(title, text, LetterDefOf.NeutralEvent);
         }
         return Outcome.Done;
@@ -515,8 +521,6 @@ public static partial class Steps
             return Recorder.Fire(new FiringIncident(giver, null, parms), out string broken) ? Outcome.Done : scene.Fail($"the quest {parms.questScriptDef.defName} could not be offered{broken}");
     }
 
-    // ---- Letters ----
-
     private static void CheckLetter(JsonObject step, Check check)
     {
         Words(step, true, check);
@@ -528,7 +532,6 @@ public static partial class Steps
             choice["label"] = Text.Clean(Json.Str(choice, "label"), 120);
             if (Json.Str(choice, "label") == "") check.Fail("every choice needs a label");
         }
-        // The letter can't be put off forever, so there has to be a way out for a colony that has nothing.
         if (Costs((JsonObject)choices[^1]).Any()) check.Fail("the last choice must be free, without take_items");
     }
 
@@ -563,13 +566,17 @@ public static partial class Steps
         if (step["steps"] is not JsonArray { Count: > 0 }) check.Fail("needs steps");
     }
 
-    // ---- Items ----
-
     private static IEnumerable<ThingDef> Items => DefDatabase<ThingDef>.AllDefs.Where(IsItem);
 
     public static bool IsItem(ThingDef def) =>
         def.category == ThingCategory.Item && def.EverHaulable && !def.IsCorpse && !def.destroyOnDrop && !def.Minifiable
-        && def.tradeability != Tradeability.None && def.BaseMarketValue > 0 && !typeof(MinifiedThing).IsAssignableFrom(def.thingClass);
+        && def.tradeability != Tradeability.None && def.BaseMarketValue > 0 && !typeof(MinifiedThing).IsAssignableFrom(def.thingClass)
+        && !typeof(Xenogerm).IsAssignableFrom(def.thingClass) && !def.HasComp<CompHasPawnSources>(); // Without genes or parents these are empty.
+
+    // The game multiplies a genepack's price by the genes in it (StatPart_Genes), on average by 3.3 with the odds in GeneUtility.
+    public static float Worth(ThingDef def) => def.BaseMarketValue * (typeof(Genepack).IsAssignableFrom(def.thingClass) ? 3.3f : 1);
+
+    private const int MaxStacks = 50;
 
     public static float GiftLimit(Map map) => 300 + 0.02f * map.wealthWatcher.WealthTotal;
 
@@ -578,9 +585,10 @@ public static partial class Steps
         var item = Name(step, check, Items, "an item");
         Range(step, check, "amount", 1, 5000, 1);
         if (item == null) return;
-        check.GiftValue += item.BaseMarketValue * (Json.Num(step, "amount") ?? 1);
+        if (Json.Num(step, "amount") > MaxStacks * item.stackLimit) check.Fail($"at most {MaxStacks * item.stackLimit} {item.label} can arrive at once");
+        check.GiftValue += Worth(item) * (Json.Num(step, "amount") ?? 1);
         if (check.GiftValue > GiftLimit(check.Map))
-            check.Fail($"gifts in this event are worth {check.GiftValue:0} silver, the limit is {GiftLimit(check.Map):0}. One {item.label} is worth {item.BaseMarketValue:0.#}");
+            check.Fail($"gifts in this event are worth {check.GiftValue:0} silver, the limit is {GiftLimit(check.Map):0}. One {item.label} is worth {Worth(item):0.#}");
     }
 
     private static Outcome RunItems(JsonObject step, Scene scene)
@@ -588,9 +596,11 @@ public static partial class Steps
         var def = Def<ThingDef>(step);
         int left = Math.Clamp((int)(Json.Num(step, "amount") ?? 1), 1, 5000);
         var things = new List<Thing>();
-        while (left > 0 && things.Count < 50)
+        while (left > 0 && things.Count < MaxStacks)
         {
             var thing = ThingMaker.MakeThing(def, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null);
+            // A book is blank until its quality is set, and a unique weapon starts out as a masterwork or better.
+            thing.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Normal, ArtGenerationContext.Outsider);
             thing.stackCount = Math.Min(left, def.stackLimit);
             left -= thing.stackCount;
             things.Add(thing);
@@ -614,20 +624,19 @@ public static partial class Steps
     {
         var def = Def<ThingDef>(step);
         int left = (int)(Json.Num(step, "amount") ?? 1);
-        foreach (var thing in Colony.Stock(scene.Map, def).ToList())
+        foreach (var thing in Colony.Stock(scene.Map, def).OrderBy(thing => thing.MarketValue).ToList())
         {
             if (left <= 0) break;
             int take = Math.Min(left, thing.stackCount);
             left -= take;
             thing.SplitOff(take).Destroy();
         }
-        scene.Master.Record($"The colony paid {(int)(Json.Num(step, "amount") ?? 1) - Math.Max(0, left)} {def.label}", told: true);
+        scene.Master.Record($"The colony paid {(int)(Json.Num(step, "amount") ?? 1) - left} {def.label}", told: true);
         return Outcome.Done;
     }
 
     private static IEnumerable<JsonObject> Costs(JsonObject choice) => Json.List(choice, "steps").Where(step => Json.Str(step, "do") == "take_items");
 
-    // What a choice costs, and whether the colony can pay it.
     public static (string cost, bool canPay) Price(JsonObject choice, Map map)
     {
         var costs = Costs(choice)
@@ -637,8 +646,7 @@ public static partial class Steps
             costs.All(cost => map != null && Colony.Stock(map, cost.def).Sum(thing => thing.stackCount) >= cost.amount));
     }
 
-    // Takes the whole price at once, or two letters could be paid with the same silver. The steps left in the choice are free.
-    // False, and nothing is taken, if the colony can't pay any more.
+    // The whole price at once, or two letters could be paid with the same silver.
     public static bool Pay(JsonObject choice, Scene scene)
     {
         if (!Price(choice, scene.Map).canPay) return false;
@@ -648,12 +656,11 @@ public static partial class Steps
         return true;
     }
 
-    // ---- People ----
-
     private static bool CanFallIll(Pawn pawn) => pawn.IsColonist || pawn.IsPrisonerOfColony;
 
-    // Medicine, genes, an illness they already have and the setting for healthy babies can protect them, as from the game's own diseases.
     private static bool CanCatch(Pawn pawn, HediffDef illness) => pawn.health.immunity.DiseaseContractChanceFactor(illness) > 0
+        && pawn.ParentHolder is not (Building_CryptosleepCasket or CompBiosculpterPod)
+        && Catalog.DiseasesWith(illness).Select(def => def.diseaseDevelopmentStage.Has(pawn.DevelopmentalStage)).DefaultIfEmpty(true).Contains(true)
         && !(pawn.ageTracker.CurLifeStage == LifeStageDefOf.HumanlikeBaby && Find.Storyteller.difficulty.babiesAreHealthy)
         && (!Catalog.IllnessGivers.TryGetValue(illness, out var giver) || ((giver.allowOnLodgers || !pawn.IsQuestLodger()) && pawn.genes?.HediffGiversCanGive(illness) != false));
 
@@ -673,7 +680,6 @@ public static partial class Steps
         var pawn = random ? Colony.People().Where(pawn => pawn.Spawned && CanFallIll(pawn)).InRandomOrder().FirstOrDefault(pawn => MakeIll(pawn, illness)) : Someone(step, CanFallIll);
         if (pawn == null) return scene.Fail($"nobody could get {illness.label}");
         if (!random && !MakeIll(pawn, illness)) return scene.Fail($"{pawn.LabelShort} could not get {illness.label}");
-        // The game's own words for this, as when it rolls an illness itself.
         Find.LetterStack.ReceiveLetter("LetterHediffFromRandomHediffGiverLabel".Translate(pawn.LabelShortCap, illness.LabelCap, pawn.Named("PAWN")).CapitalizeFirst(),
             "LetterHediffFromRandomHediffGiver".Translate(pawn.LabelShortCap, illness.LabelCap, pawn.Named("PAWN")).CapitalizeFirst(), LetterDefOf.NegativeEvent, pawn);
         return Outcome.Done;
@@ -681,15 +687,26 @@ public static partial class Steps
 
     private static void CheckGoodwill(JsonObject step, Check check)
     {
+        Range(step, check, "amount", -25, 25, 5);
         var faction = Colony.Faction(Json.Str(step, "name"), out string problem);
         if (faction == null) check.Fail(problem);
         else if (!faction.CanEverGiveGoodwillRewards) check.Fail($"{Text.Clean(faction.Name, 40)} never changes its mind about anyone");
         else
         {
+            // Also inside a choice, because the player may pay for it.
+            bool now = check.Tick < check.StartTick + GenDate.TicksPerDay && !check.Swayed.Contains(faction.Name);
+            if (faction.defeated || (now && !GoodwillMoves(faction, (int)(Json.Num(step, "amount") ?? 0))))
+                check.Fail($"what {Text.Clean(faction.Name, 40)} thinks of the player is {faction.PlayerGoodwill} and can't change by {Json.Num(step, "amount"):0} now");
             step["name"] = faction.Name;
             check.Swayed.Add(faction.Name);
         }
-        Range(step, check, "amount", -25, 25, 5);
+    }
+
+    private static bool GoodwillMoves(Faction faction, int amount)
+    {
+        var player = Faction.OfPlayer;
+        int after = Math.Clamp(faction.BaseGoodwillWith(player) + faction.CalculateAdjustedGoodwillChange(player, amount), -100, 100);
+        return faction.CanChangeGoodwillFor(player, amount) && Math.Min(after, Find.GoodwillSituationManager.GetMaxGoodwill(faction)) != faction.PlayerGoodwill;
     }
 
     private static Outcome RunGoodwill(JsonObject step, Scene scene)
@@ -697,6 +714,7 @@ public static partial class Steps
         var faction = Colony.Faction(Json.Str(step, "name"));
         int before = faction?.PlayerGoodwill ?? 0;
         if (faction?.TryAffectGoodwillWith(Faction.OfPlayer, (int)(Json.Num(step, "amount") ?? 0)) != true) return scene.Fail("the goodwill change was not possible");
+        if (faction.PlayerGoodwill == before) return scene.Fail($"the goodwill of {Text.Clean(faction.Name, 40)} stayed at {before}");
         scene.Master.Record($"Goodwill of {Text.Clean(faction.Name, 40)} went from {before} to {faction.PlayerGoodwill}", told: true);
         return Outcome.Done;
     }
@@ -729,10 +747,9 @@ public static partial class Steps
         return Outcome.Done;
     }
 
-    // ---- What the game normally rolls dice for ----
-
     private static void CheckWeather(JsonObject step, Check check)
     {
+        if (Settings.Current.leftToGame.Contains("weather")) { check.Fail("the player leaves the weather to the game"); return; }
         Name(step, check, Rolls.PossibleWeather(check.Map), "a weather that fits this place and season");
         Range(step, check, "hours", 1, 72, 12);
     }
@@ -742,47 +759,51 @@ public static partial class Steps
 
     private static void CheckBreak(JsonObject step, Check check)
     {
-        var pawn = CheckPerson(step, check, pawn => Colony.MoodAllows(pawn) != MentalBreakIntensity.None, "below their break limit");
+        var pawn = CheckPerson(step, check, pawn => Colony.MoodAllows(pawn) != MentalBreakIntensity.None && (!check.Soon || CanBreak(pawn)), "below their break limit and able to have a break");
         var found = Name(step, check, DefDatabase<MentalBreakDef>.AllDefs, "a mental break");
-        if (pawn != null && found != null && !BreakFits(pawn, found))
-            check.Fail($"{Colony.Tag(pawn)} can't have that break now. Possible: {string.Join(", ", BreaksFor(pawn).Take(12))}");
+        if (pawn is { Downed: false } && found != null && !BreakFits(pawn, found)) check.Fail($"{Colony.Tag(pawn)} can't have that break now. {PossibleBreaks(pawn)}");
     }
+
+    private static bool Busy(Pawn pawn) => !pawn.Awake() || pawn.InMentalState || pawn.Downed;
+
+    // The game lets a prisoner break only once their mood is at its worst.
+    private static bool CanBreak(Pawn pawn) => (pawn.Faction == Faction.OfPlayer || Colony.MoodAllows(pawn) == MentalBreakIntensity.Extreme) && (Busy(pawn) || Rolls.CanBreak(pawn));
 
     public static bool BreakFits(Pawn pawn, MentalBreakDef def) => def.intensity <= Colony.MoodAllows(pawn) && def.Worker.BreakCanOccur(pawn);
 
     public static IEnumerable<string> BreaksFor(Pawn pawn) =>
         DefDatabase<MentalBreakDef>.AllDefs.Where(def => BreakFits(pawn, def)).Select(def => def.defName);
 
+    public static string PossibleBreaks(Pawn pawn) => BreaksFor(pawn).Take(12).ToList() is { Count: > 0 } some ? "Possible: " + string.Join(", ", some) : "No break is possible for them";
+
     private static Outcome RunBreak(JsonObject step, Scene scene)
     {
         var def = Def<MentalBreakDef>(step);
         bool random = Json.Str(step, "who") == "random";
         bool Unhappy(Pawn pawn) => Colony.MoodAllows(pawn) != MentalBreakIntensity.None;
-        bool Busy(Pawn pawn) => !pawn.Awake() || pawn.InMentalState || pawn.Downed;
         var pawn = Someone(step, pawn => !random || (Unhappy(pawn) && Rolls.CanBreak(pawn)));
         if (pawn == null && random) return Someone(step, pawn => Unhappy(pawn) && Busy(pawn)) != null ? Outcome.Later : scene.Fail("nobody could have a breakdown");
         if (pawn == null) return Outcome.Failed;
         if (!Unhappy(pawn))
         {
             scene.Master.Note($"{pawn.LabelShort} feels better, so there is no breakdown.");
-            scene.Master.ForgetHold(pawn);
+            scene.Master.ForgetHold(pawn.thingIDNumber);
             return Outcome.Done;
         }
         if (Busy(pawn)) return Outcome.Later;
-        // Hours may have passed since this was chosen, for example nobody is near to insult any more. Then a similar one takes its place.
         if (!BreakFits(pawn, def))
             def = DefDatabase<MentalBreakDef>.AllDefs.Where(other => BreakFits(pawn, other)).OrderBy(other => Math.Abs(other.intensity - def.intensity))
                 .ThenByDescending(other => Rand.Value * other.Worker.CommonalityFor(pawn, moodCaused: true)).FirstOrDefault();
         if (def == null || !pawn.mindState.mentalBreaker.TryDoMentalBreak("MentalStateReason_Mood".Translate(), def))
             return scene.Fail($"{pawn.LabelShort} did not have a breakdown after all");
-        scene.Master.ForgetHold(pawn);
+        scene.Master.ForgetHold(pawn.thingIDNumber);
         return Outcome.Done;
     }
 
     private static void CheckInspiration(JsonObject step, Check check)
     {
-        CheckPerson(step, check, pawn => pawn.IsFreeColonist, "a colonist");
-        Name(step, check, DefDatabase<InspirationDef>.AllDefs, "an inspiration");
+        var def = Name(step, check, DefDatabase<InspirationDef>.AllDefs, "an inspiration");
+        CheckPerson(step, check, pawn => pawn.IsFreeColonist && (def == null || !check.Soon || (!pawn.Inspired && (pawn.Downed || def.Worker.InspirationCanOccur(pawn)))), "a colonist who can get that inspiration");
     }
 
     private static Outcome RunInspiration(JsonObject step, Scene scene)
@@ -795,11 +816,14 @@ public static partial class Steps
 
     private static Outcome RunParty(JsonObject step, Scene scene)
     {
-        // A held roll belongs to the colony where it came up.
         var map = scene.Item.rollKey == "" ? scene.Map : Find.Maps.Find(map => scene.Item.rollKey == "party:map" + map.uniqueID);
         if (map == null) return scene.Fail("the place for it is gone");
         return map.lordsStarter.TryStartRandomGathering() ? Outcome.Done : Outcome.Later;
     }
+
+    // Outdoors the game starts no prison break, although its own test says yes.
+    private static bool CanBreakOut(Pawn pawn) => pawn.Downed
+        || (PrisonBreakUtility.CanParticipateInPrisonBreak(pawn) && pawn.GetRoom() is { } room && (room.IsPrisonCell || !room.TouchesMapEdge));
 
     private static Outcome RunPrisonBreak(JsonObject step, Scene scene)
     {
@@ -810,9 +834,12 @@ public static partial class Steps
         return PrisonBreakUtility.IsPrisonBreaking(pawn) ? Outcome.Done : scene.Fail($"{pawn.LabelShort} found no way to break out");
     }
 
+    private static bool CanRebel(Pawn pawn) => Busy(pawn) || SlaveRebellionUtility.CanParticipateInSlaveRebellion(pawn);
+
     private static Outcome RunSlaveRebellion(JsonObject step, Scene scene)
     {
         var pawn = Someone(step, pawn => pawn.Spawned && SlaveRebellionUtility.CanParticipateInSlaveRebellion(pawn));
+        if (pawn == null && Someone(step, pawn => pawn.Spawned && pawn.IsSlaveOfColony && !pawn.Awake()) != null) return Outcome.Later;
         return pawn != null && SlaveRebellionUtility.StartSlaveRebellion(pawn) ? Outcome.Done : scene.Fail("no slave was able to rebel");
     }
 
@@ -821,6 +848,8 @@ public static partial class Steps
         var first = CheckPerson(step, check, pawn => pawn.IsColonist, "a colonist");
         var second = CheckPerson(step, check, pawn => pawn.IsColonist, "a colonist", "with");
         if (first == null || second == null || first == second) check.Fail("needs two different colonists");
+        else if (check.Soon && !first.Downed && !second.Downed && !first.interactions.SocialFightPossible(second))
+            check.Fail($"{Colony.Tag(first)} can't start a fight with {Colony.Tag(second)}, for example because one of them is too young or refuses violence");
     }
 
     private static Outcome RunFight(JsonObject step, Scene scene)
@@ -851,8 +880,8 @@ public static partial class Steps
 public class ChoiceLetter_Story : ChoiceLetter
 {
     public string choices = "[]"; // Kept as text, so a save never depends on our classes for the steps.
-    public string about = ""; // Title and text as the AI wrote them, with the #numbers of the people they are about.
-    public int mapId = -1; // The colony that is asked: it pays, and gets what comes of it.
+    public string about = ""; // As the AI wrote it, with the #numbers of the people.
+    public int mapId = -1;
     protected bool answered;
 
     public override bool CanDismissWithRightClick => false;
@@ -873,7 +902,7 @@ public class ChoiceLetter_Story : ChoiceLetter
                 options.Add(option);
             }
             options.Add(Option_Postpone);
-            // When its time runs out, the game opens it and can't postpone it any more. Without this the player would be stuck.
+            // When its time runs out, the game opens it and it can't be postponed any more. The player would be stuck.
             if (options.SkipLast(1).All(option => option.disabled)) options.Add(Option_Close);
             return options;
         }
@@ -881,7 +910,6 @@ public class ChoiceLetter_Story : ChoiceLetter
 
     public void Pick(string label, JsonObject choice)
     {
-        // The prices were checked when the window opened. If that no longer holds, the player chooses again from what is still possible.
         var map = Colony.HomeOf(mapId);
         if (!Steps.Pay(choice, new Scene(GameMaster.Current, map, new Planned { title = title }))) { OpenLetter(); return; }
         answered = true;
@@ -889,10 +917,8 @@ public class ChoiceLetter_Story : ChoiceLetter
         GameMaster.Current?.Answered(title, label, choice["steps"] as JsonArray, map?.uniqueID ?? mapId);
     }
 
-    // True if the letter was about this person and is now gone.
     public bool Forget(Pawn gone)
     {
-        // As the step it came from, so an open letter follows the same rules as a planned one.
         var step = new JsonObject { ["do"] = "letter", ["title"] = title, ["text"] = about + "\n" + Text.Resolve(), ["choices"] = Json.Array(choices) };
         JsonArray left = [step];
         Steps.Strip(left, gone);
