@@ -50,7 +50,7 @@ public class Workshop : AddOn
     public IReadOnlyList<RunningEvent> Running => running;
     public override bool Alone => Rehearsal.On;
     public string Status => writer?.Status ?? "waiting";
-    public override bool AwaitsClick => writer is { AwaitsClick: true, Outdated: false };
+    public override bool AwaitsClick => writer is { AwaitsClick: true } && Settings.Current.MissingWith(UnwrittenMod.ShownPath(Settings.Current)) == null;
     public override void Click() => writer?.Click();
 
     private static GameMaster Master => GameMaster.Current;
@@ -89,8 +89,8 @@ public class Workshop : AddOn
     public override IEnumerable<string> OpenLetters => Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Custom>()
         .Select(letter => $"{Text.Clean(letter.title, 80)}{Briefing.TimeLeft(letter)}, from a custom event: {string.Join(" / ", letter.options.Select(option => Text.Clean(option, 80)))}");
 
-    public override string Progress => drafts.Count > 0 ? $" A custom event is {Status}." : "";
-    public override IEnumerable<(string when, string text)> Upcoming => drafts.Select(draft => ("custom event", $"{Text.ForPlayer(draft.title)} ({Status}): {Text.ForPlayer(draft.idea)}"));
+    public override string Progress => On && drafts.Count > 0 ? $" A custom event is {Status}." : "";
+    public override IEnumerable<(string when, string text)> Upcoming => (On ? drafts : []).Select(draft => ("custom event", $"{Text.ForPlayer(draft.title)} ({Status}): {Text.ForPlayer(draft.idea)}"));
 
     public void Add(Draft draft)
     {
@@ -135,12 +135,6 @@ public class Workshop : AddOn
         if (drafts.Count == 0) return;
         var draft = drafts[0];
         if (Now > draft.due + MaxLateTicks) { Stop(); GiveUp(draft, "there was not enough time"); return; }
-        if (writer?.Outdated == true)
-        {
-            if (Settings.Current.Missing != null) return; // The player is still setting up the new service. Starting now would only give up.
-            if (writer.Counted) draft.tries--;
-            Stop();
-        }
         if (writer == null)
         {
             if (Colony.Home == null) return;
@@ -202,11 +196,15 @@ public class Workshop : AddOn
         if (built.Result.Type == null || EventBuilder.Missing(built.Result).Count > 0) return scene.Fail("it no longer fits this game");
         string title = scene.Item.title;
         int mapId = scene.Map.uniqueID;
-        if (Json.Bool(step, "threat")) Master.RecordThreat($"custom event \"{title}\"", PastThreat.ByAi, scene.Map);
+        string why = scene.Item.why;
+        scene.Item.why = "";
         // After this tick, because the game is saved first. Not with the game's queue for long work: that waits until the window is drawn, so never while the screen is locked.
         afterTick += () =>
         {
             if (!Find.GameInfo.permadeathMode) GameDataSaveLoader.SaveGame("Before a custom event");
+            // Not in that save, where the event never comes.
+            if (Json.Bool(step, "threat")) Master.RecordThreat($"custom event \"{title}\"", PastThreat.ByAi, Colony.HomeOf(mapId));
+            if (why != "") Master.Decide($"{title}: {why}");
             Start(code, title, Colony.HomeOf(mapId));
         };
         return Outcome.Done;
