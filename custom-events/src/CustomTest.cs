@@ -351,7 +351,9 @@ public static class CustomTest
         Check(rehearsed && Set.Missing == null && Planned("Asked before") && Asked() == asked + 1 && got.Count == 2, $"it goes on with a new service that is ready too, and nothing is written again: {Workshop.Status}, {Asked() - asked} and {got.Count - 2} requests. {Master.Decisions[^1].text}");
         Check(cost != null && Cost() != cost, $"an answer that comes after the change is in the cost of the service that was asked: {cost}, then {Cost()}");
         Workshop.Cancel([.. Workshop.Drafts.Select(draft => draft.id)]);
-        (Set.Key, Set.service, Set.model, Set.address, Own.customEvents) = ("", own, model, Service.LocalAddress, false);
+        (Set.Key, Set.service, Set.model, Set.address, Own.customEvents) = ("", "claude-key", model, Service.LocalAddress, false);
+        Set.Write(); // An answer above saved them with the wrong service, and test.ps1 starts the game again.
+        Set.service = own;
     }
 
     private static IEnumerable<int> WithAddOn()
