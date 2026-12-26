@@ -4,10 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net;
-using System.Text;
 using System.Text.Json.Nodes;
-using System.Threading.Tasks;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -109,10 +106,9 @@ public static class CustomTest
         Check(!Workshop.AwaitsClick, "and goes on after it: " + Workshop.Status);
         while (!Workshop.Status.StartsWith("waiting:")) yield return 0;
         var clock = Stopwatch.StartNew();
-        using (var web = new HttpListener())
+        var (got, model) = (new List<string>(), Set.model);
+        using (UseLocal(got, () => new JsonObject { ["look_up"] = new JsonArray("ThingDef: gold"), ["code"] = "" }))
         {
-            var (got, model) = (new List<string>(), Set.model);
-            UseLocal(web, got, () => new JsonObject { ["look_up"] = new JsonArray("ThingDef: gold"), ["code"] = "" });
             Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + 6 * GenDate.TicksPerHour);
             foreach (int _ in Frames(5)) yield return 0;
             Check(Workshop.AwaitsClick && Workshop.Drafts[0].tries == 1 && got.Count == 0, "with another service, one that waits to try again goes on with that one, and asks first: " + Workshop.Status);
@@ -298,33 +294,10 @@ public static class CustomTest
 
     private static void Break() => throw new InvalidOperationException("broken report");
 
-    private static void UseLocal(HttpListener web, List<string> got, Func<JsonObject> answer)
-    {
-        int port;
-        using (var any = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0)) { any.Start(); port = ((IPEndPoint)any.LocalEndpoint).Port; }
-        (Set.service, Set.model, Set.address) = ("local", "qwen3:8b", $"http://localhost:{port}");
-        Set.Key = "local-key";
-        web.Prefixes.Add(Set.Address + "/");
-        web.Start();
-        Task.Run(async () =>
-        {
-            while (web.IsListening)
-            {
-                var context = await web.GetContextAsync();
-                string sent = context.Request.Headers["Authorization"] + " " + await new StreamReader(context.Request.InputStream).ReadToEndAsync();
-                var said = answer();
-                if (said == null) context.Response.StatusCode = 500;
-                context.Response.Close(Encoding.UTF8.GetBytes(new JsonObject { ["choices"] = new JsonArray(new JsonObject { ["message"] = new JsonObject { ["content"] = said?.ToJsonString() } }) }.ToJsonString()), false);
-                got.Add(sent);
-            }
-        });
-    }
-
     private static IEnumerable<int> OtherServices()
     {
         const string Quiet = "public class Event : StoryEvent { public override void Start() { Letter(\"Quiet\", \"x\"); End(); } }";
         var (own, model) = (Set.service, Set.model);
-        using var web = new HttpListener();
         var (got, clock) = (new List<string>(), Stopwatch.StartNew());
         IEnumerable<int> Until(Func<bool> done, int seconds)
         {
@@ -345,7 +318,7 @@ public static class CustomTest
         void Idea(string title) => Workshop.Add(new Draft { id = Master.NextId(), title = title, idea = "x", due = Find.TickManager.TicksGame + 9 * GenDate.TicksPerDay });
         bool Planned(string title) => Master.Plans.Any(item => item.title == title && Workshop.IsCustom(item));
 
-        UseLocal(web, got, () => null);
+        using var web = UseLocal(got, () => null);
         Own.customEvents = true;
         Idea("Handed on");
         foreach (int _ in Until(() => got.Count == 1 && Workshop.Status.StartsWith("waiting:"), 30)) yield return 0;
