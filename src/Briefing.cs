@@ -37,11 +37,11 @@ public static class Briefing
         condensedUntil = old.Count > 0 ? recentFrom : from;
         if (old.Count > 0)
         {
-            int shown = Part(text, "TO CONDENSE into chronicle_add", old, line => $"{Day(line.tick)}:\t{Text.Clean(line.text, 110)}", (int)(2500 * Math.Max(1, settings.planDays)));
+            int shown = Part(text, "TO CONDENSE into chronicle_add", old, line => $"{Day(line.tick)}: {Text.Clean(line.text, 110)}", (int)(2500 * Math.Max(1, settings.planDays)));
             // At least one tick on, so it can't get stuck.
             if (shown < old.Count) condensedUntil = Math.Max(from + 1, old[shown].tick);
         }
-        Part(text, "RECENT DAYS", master.Log.Where(line => line.tick >= recentFrom).ToList(), line => $"{Day(line.tick)}:\t{Hour(line.tick, map)}h {line.text}", Math.Max(5000, 720 * settings.recentDays), newest: true);
+        Part(text, "RECENT DAYS", master.Log.Where(line => line.tick >= recentFrom).ToList(), line => $"{Day(line.tick)} {Hour(line.tick, map)}h: {line.text}", Math.Max(5000, 720 * settings.recentDays), newest: true);
         Part(text, "YOUR NOTES", [master.Notes], GameMaster.MaxNotes + 100); // Longer than the notes, because a line that does not fit is left out as a whole.
         Part(text, "ALREADY PLANNED (id: hours from now, title: the steps still to come)", master.Plans.Where(item => item.rollKey == "").Select(item => $"{item.id}: {Conversation.Hours(item.tick - Find.TickManager.TicksGame)}h, {item.title}{(item.promised ? " (the player chose this, so it can't be cancelled)" : "")}: {Steps.Summary(Json.Array(item.steps))}"), 3600);
         var open = Lines("OPEN LETTERS", () => Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().Where(letter => letter.choices != "[]").Select(OpenLetter).Concat(master.AddOn.OpenLetters));
@@ -120,7 +120,7 @@ public static class Briefing
         Part(text, title, Lines(title.Split(" (")[0], () => lines), line => line, max, newest, count);
 
     // The log of an old colony has thousands of lines, and writing them all would hold up the game.
-    // A tab ends a heading. It is written once, but counts for each of its lines, so that the room it saves is not filled with older ones.
+    // A tab ends a heading. It is written once, but counts for each of its lines, so that the room it saves is not filled with more.
     private static int Part<T>(StringBuilder text, string title, List<T> all, Func<T, string> write, int max, bool newest = false, int count = int.MaxValue)
     {
         var kept = new List<string>();
