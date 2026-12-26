@@ -199,7 +199,7 @@ public partial class SelfTest
 
     private static IEnumerable<int> PrayButton()
     {
-        var one = Map.mapPawns.FreeColonistsSpawned.First();
+        var one = Map.mapPawns.FreeColonistsSpawned.First(pawn => !pawn.Downed);
         bool all = Set.everyonePrays;
         Set.everyonePrays = true;
         string folder = Path.Combine(GenFilePaths.SaveDataFolderPath, "UnwrittenPortraits"), chosen = Path.Combine(GenFilePaths.SaveDataFolderPath, "pray-test.png");

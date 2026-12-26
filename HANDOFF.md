@@ -28,20 +28,20 @@ Gaps our mod should avoid:
 One small test decision each on Haiku and Sonnet took about 3 seconds through headless Claude Code. A real colony summary will be larger. Flags used:
 
 ```
-claude -p "<colony summary>" --model haiku --effort low --safe-mode --tools "" --strict-mcp-config --no-session-persistence --system-prompt "<storyteller rules>" --output-format json --json-schema "<schema>"
+claude -p --model haiku --effort low --safe-mode --tools "" --strict-mcp-config --no-session-persistence --system-prompt "<storyteller rules>" --input-format stream-json --output-format stream-json --verbose --json-schema "<schema>"
 ```
 
-The answer is in the `structured_output` field.
+The report goes in as one JSON line on the input. The answer is in the `structured_output` field of the line with `"type":"result"`.
 
 ### Other AI services
-Checked on 24 December 2026. The list is in `Service.cs`.
+Checked on 24 December 2026, the ChatGPT and Google plans again on 26 December. The list is in `Service.cs`.
 
 | Route | How | Tested |
 |---|---|---|
 | Claude plan | Claude Code | Real plans in the game |
 | Claude Code with a key or cloud service | Claude Code | Only the sign-in check. No real plan yet, because that needs a key |
-| ChatGPT plan | Codex (`codex exec`), 0.180 | Real plans from a real report, outside the game: 6 to 10 s |
-| Google AI plan | Antigravity (`agy`), 1.6.4 | Only until the sign-in. No real plan yet |
+| ChatGPT plan | Codex (`codex exec`), 0.180 | Real plans in the game with all four models at low effort (`-Long -Seed 7`, 3 to 6 days, and a new colony with `gpt-6.2-sol`): 23 plans in 23 requests, 5 to 10 s each |
+| Google AI plan | Antigravity (`agy`), 1.6.4 | Real plans in the game with all four models at low effort (`-Long -Seed 7`, 1.5 to 4 days): 14 plans in 16 requests, two of them lookups, 8 to 20 s each |
 | Open model on this computer | Ollama or LM Studio, over their OpenAI-style web API | Real plans with Ollama and `qwen3:8b`, outside the game: 16 s on an RTX 5070 Ti. LM Studio not tested |
 | API key: OpenAI, Qwen, Mistral, DeepSeek, OpenRouter | The same web API | Addresses and error messages only. No real plan yet, because that needs keys |
 
@@ -58,7 +58,7 @@ Checked on 24 December 2026. The list is in `Service.cs`.
 - **Pages to get a program or a key** are in `Service.Page`, checked on 25 December 2026. The key pages are behind a login, so we only know them from each service's documentation.
 - **Trying again:** what cost no request (no program, no key, signed out) is tried again every 4 hours of the game, real failures wait longer each time. Closing the settings tries at once, because the game then calls `Mod.WriteSettings`.
 - **Codex** has no single switch for "no tools", so we turn off each one. It stops at a switch it doesn't know, so a very old Codex has to be updated. There is no safe switch for `exec` (JavaScript without disk or network), `wait` and two tools for messages to the user (0.180), nor for the player's own `AGENTS.md`, so the rules tell it to ignore that file.
-- **The computer's user name** is in the path of the folder the programs run in. Codex is told not to send that. Claude Code (2.1.358) sends it with every request, and only the undocumented `CLAUDE_CODE_DISABLE_ENVIRONMENT_INFO=1` stops it, so we don't use that.
+- **The computer's user name** is in the path of the folder the programs run in. Codex is told not to send that. For Claude Code only the undocumented `CLAUDE_CODE_DISABLE_ENVIRONMENT_INFO=1` stops it (2.1.358, checked with a local server), so an update could bring it back without a word.
 - **Antigravity** has no place for rules, so they go in front of the report. The reasoning level is part of the model name. Signed out, it opens the browser at every try, so the sign-in check matters most there. Whether a key can replace its plan is not known. Google's [terms](https://antigravity.google/terms/) allow headless use of the unmodified program, but not as a "raw model proxy", and what we do is close to that. Users [report suspensions](https://discuss.ai.google.dev/t/212134) after similar use, but it stays, with a warning (decided on 25 December 2026). Google says a suspension is for Antigravity only, not the whole account. T3 Code uses `agy acp` instead, which Google's forum support [called permitted](https://discuss.ai.google.dev/t/192027). The older Gemini CLI is left out: its terms call this a violation.
 - **Local models:** Ollama lets a model read only 4,000 tokens on graphics cards under 24 GB, and silently drops the rest, rules included. The mod notices and says so. `qwen3:8b` makes more mistakes than the big models, such as an event without a name.
 - **Web API:** models differ in which reasoning levels they accept. If one refuses, the mod asks again without the extras.
@@ -221,7 +221,9 @@ Recipes only combine what we built. As a last resort the AI may also invent an e
 - They use the service the player chose. After a change the next request goes to the new one, and nothing is written again. The models for writing and for fixing them can be set on their own.
 - They may only use half of the request limit, the rest is for planning. After each one, made or given up, the next idea waits a week.
 - Nobody plays in the hidden copy, so what depends on the player (rescuing, capturing) is not rehearsed, only the answers to letters are.
-- In the hidden copy no storyteller sends anything, and the man in black stays away too. What comes by itself would count as the event's own: his gear made a good event "too generous".
+- In the hidden copy no storyteller sends anything, and the man in black stays away too. They would get in the event's way.
+- **What counts as the event's:** gifts are what the colony owns more right after a call of the event than right before it. Enemies are those it made, brought in or turned in a call, and those that come out of things it placed (hives). What fallen enemies drop, what the colony makes, and raids, hives and quests that come by themselves don't count. A new error is checked by playing the same time once more without the event: if it shows up there too, it belongs to another mod.
+- So these slip through: valuables that a visitor the event sent only drops later, and enemies that come later through a quest or a condition on the map it started.
 - The hidden copy loads "autostart" by itself, which needs dev mode in its own Prefs. In a small colony it was ready after 10 s and used 1 GB instead of 2.
 - `LongEventHandler` waits until the window is drawn, so never use it for something that must also work while the screen is locked. The hidden copy never draws, so it empties the text, otherwise the first autosave would block it forever.
 - The hidden copy gets the settings of a mod only if none of its code names a network class (`CanGoOnline`), because API keys look like any other setting. So RimTalk, Camera+ and our own mod run with their defaults there. Any other file in the config folder stays behind too, also those a mod names itself.
@@ -240,6 +242,17 @@ Claude Code is used only as "text in, JSON out", with its own tools switched off
 
 Tested outside the game: 4 of 4 runs gave a valid recipe first time, in 8 to 13 seconds. Sonnet used one lookup round each time; Haiku used none.
 
+### Saving tokens
+Looked into on 26 December 2026, with real requests to Claude Code 2.1.358. The report is about two thirds of what a plan costs and the answer most of the rest. The rules cost next to nothing while they are cached, so shortening them, or sending parts of them only sometimes, is not worth it.
+
+- **A shorter report was tried and mostly taken back.** Headings saved up to a quarter of a list, but the AI read it less reliably: with one heading per day, Sonnet and gemma4:12b now and then named the wrong day. With one per mod, gemma4:12b named the right mod for 49 of 64 events, against 62 with the mod on each line. With one line per faction, Sonnet left out or added some of those it is hostile to. So each line says everything itself.
+- **Days change at midnight** (`Briefing.Day`), not at 6 as the game counts from the start of a colony, because "day 65, 4h" was taken for the next day. That holds for the time zone the colony started in.
+- **Follow-ups:** what is added to a talk is a part of its own (`Programs.Ask`), because Claude's cache matches only whole parts. No part may end with a line break: it melts into those at the start of the next part, and the report is paid again (measured: 13,500 tokens from the cache without it, 6,400 with it). As one text that grows, the report was paid again with every lookup and correction. Each model and reasoning level has its own cache, so with another model for corrections it still is. The web services and the other programs still get one text.
+- **Session title:** Claude Code sends the whole report a second time, to Haiku, to give the session a name. `CLAUDE_CODE_DISABLE_TERMINAL_TITLE` stops it.
+- **Cache for 5 minutes, not an hour** (`CLAUDE_CODE_PROMPT_CACHE_TTL`): on a plan, Claude Code pays twice the price to keep something for an hour, and 1.25 times for 5 minutes. Only the rules are used again by the next plan. A plan comes about every 0.7 days of the game, which is 12 minutes at normal speed, 4 at fast and 2 at the fastest, pauses not counted. The input costs about a third less if the next plan comes within 5 minutes, and a little more if it takes longer.
+- **Measured** on three saved colonies, Sonnet at low effort, 18 plans each: 21,900 tokens in for a request before and 14,100 after, 5.0 and 3.9 cents for a plan. All 36 plans were valid. That is almost only the session title. A lookup or correction then costs 1.5 to 2.2 cents instead of 3.9. With gemma4:12b, 30 plans each, there was no difference in quality either (47 and 48 mistakes to correct).
+- **Not known:** how much a plan's limits count what is read from the cache. Anthropic doesn't say.
+
 ### What it costs with an API key
 - **Tokens, not guesses:** every answer says how many tokens it used, also a useless one. Claude Code (`modelUsage`, with `costBasis`) and OpenRouter (`usage.cost`) report the amount too. For the others the price list is in `Costs.cs`, with its sources and date. Look the prices up again now and then, and when a model is added. Without a price only the tokens are shown.
 - **"So far"** means every request to that service, in all colonies, since the first one counted. It is kept in the mod's settings: in a save, loading an older one would make spent money disappear.
@@ -256,7 +269,8 @@ Each part has a size limit, so the briefing doesn't grow with the colony's age. 
 - **Its own plans:** what waits, with the steps still to come, and letters the player has not answered. What steps did without a letter (goodwill, mood, items, weather) goes into the log, and so do decisions about held rolls and cancelled plans.
 - **Fights** (`Fights.cs`): one record per fight and map, looked at every 250 ticks. The last 5 are in the report, 40 are kept, and older ones are only counted.
   - A fight begins when the game itself sees a danger on the map, or prisoners break out. It ends after 750 quiet ticks, or 2,000 while somebody is still running away. That is shorter than the wait before the next plan, so the plan knows how it ended.
-  - For another day it follows who is captured or dies of their wounds.
+  - For another day it follows who is captured or dies of their wounds. Whoever is only downed after the fight doesn't change it: that is mostly surgery.
+  - Who leaves the map unharmed still counts as able to fight, so a caravan that sets out is no loss. But if one of us is downed or killed there while nobody able is left on the map, the fight is lost. Slaves in revolt are enemies, also when they die.
   - The verdict comes from the numbers only (`Fight.Judge`). A single mad animal, or a breakdown that harms nobody, leaves no record.
   - A mechanoid cluster that only guards its place counts once it attacks. How closed the walls are is left out, because there is no cheap and reliable way to tell.
 - **Chapters:** short stories the player asks for, one request each. They are made from the full log, but only from the lines marked `told`: what the player saw too. The AI's decisions, cancelled plans and quiet events are in the log as well and must stay out, so a new kind of line is left out until it is marked.
@@ -273,7 +287,7 @@ Keep the full log in the save, but never send all of it. The game's own archive 
 - `./test.ps1 -Mods -WorkshopMods 2009463077,<id>,...`: about a minute. Tries every event, item, faction and storyteller of these mods, Harmony first and then in load order. What came of each is in `%TEMP%\unwritten-test\<checkout>\mods\mods.txt`, the AI's report in `report.txt`. `-Name` gives another folder, so several can run at once. `-WorkshopDir` takes mods from another folder than Steam's. Events that behave as those of awkward mods do are also in the normal test (`OddEvents`).
 - `./test.ps1 -Bench`: about half a minute. Measures how long each part of the mod keeps the game waiting, in a colony with a full history. Compare it before and after a change.
 - `./test.ps1 -Live -Idea "..." -Model opus -MaxCalls 12`: the real Claude Code writes one custom event. The talk and the code end up in `%TEMP%\unwritten-test\<checkout>\custom\live`. Uses the plan.
-- `./test.ps1 -Live -Model sonnet -Effort low`: a few days with the real Claude Code. Uses the plan.
+- `./test.ps1 -Live -Model sonnet -Effort low`: a few days with the real Claude Code. Uses the plan. `-Service codex` or `-Service antigravity` with one of their models takes another plan, also for `-Long`.
 - `./test.ps1 -Long`: a colony of seven plays 30 days without a person, to see how the story, the pacing and the difficulty hold up. `-Fake` does it for free, `-Continue` goes on from the last save. Other switches: `-Language 'German (Deutsch)'` (also for `-Live`), `-Days`, `-MaxCalls` (a hard stop for the whole run, by default three a day), `-Difficulty`, `-Backup`, `-Seed`, `-Model`, `-Effort`.
   - Everything ends up in `%TEMP%\unwritten-long\<date-time>`, which no other test touches. Start with `summary.md`. `plans\` has every request, answer and accepted plan.
   - The colony is built by code (`Autopilot.cs`) and starts on day 60, only the clock is moved. The automatic player fights from behind sandbags, attacks sieges, fetches the downed, answers letters and accepts about half of the quests. It doesn't trade, travel, hunt or build more, and food, medicine and repair material are topped up when they run out. The summary lists each time.
@@ -282,6 +296,7 @@ Keep the full log in the save, but never send all of it. The game's own archive 
   - The game draws people where they were while time is paused, and the tests always move time themselves. So a test has to reset `pawn.Drawer.tweener` before a screenshot.
 
 ## Before publishing
+- **Version:** `modVersion` in both `About.xml` files, always the same number (the offline tests check it). The game shows it in the mod list, and the build puts it with the commit into `Unwritten.dll`, where the problem report reads it. Raise it before each upload.
 - **Names:** until 25 December 2026 the mod and its repo were called Rim Slop. Old links to the repo lead to the new one, as long as nobody makes a new repo with the old name. Colonies and settings from before are not carried over, because nobody else had the mod. From the first upload on, `packageId`, namespace, def names, `UnwrittenMod` (part of the settings file's name) and the folders for portraits and events have to stay, or players lose their colonies, settings or files. A checkout from before needs its `Assemblies` and `Compiler` folders deleted once, or the old DLLs load too.
 - **Private paths:** the debug data inside our DLLs (it gives error logs their line numbers) held the builder's folder and user name. `PathMap` in all project files removes it, and Source Link is off because its data held the path too. `DeterministicSourcePaths` is no alternative: without `.git` it leaves the path in. After changing such a property on the command line only, build with `--no-incremental`, otherwise the old DLL stays. The tests check the built DLLs, so build before testing and publishing.
 - **Two mods:** publish `mod` and `custom-events/mod` from the same build, and Unwritten first. Once the add-on is there too, always both, even when only one changed: the add-on stays off with any other build of Unwritten. The add-on then needs the Workshop address of Unwritten in its `About.xml`. The offline tests check that Unwritten can't load code and has nothing of custom events in it. A `mod/Compiler` from before the split has to go.

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -15,7 +16,7 @@ public sealed class EventWriter
 {
     private const int MaxLookups = 5, MaxFixes = 6;
 
-    private readonly StringBuilder message = new();
+    private readonly List<string> talk = [];
     private readonly CancellationTokenSource cancel = new();
     private readonly string rules = EventProtocol.WriterRules.Replace("[TYPES]", EventReference.TypeList);
     private readonly Draft draft;
@@ -49,7 +50,7 @@ public sealed class EventWriter
     {
         this.draft = draft;
         title = draft.title;
-        message.Append($"=== IDEA ===\n{draft.title}: {draft.idea}\n\n=== WHO TELLS THE STORY (only for the voice of the letters) ===\n{GameMaster.Current.Personality}\n\n").Append(Report(map)).Append("\n=== YOUR TURN ===\nLook things up or send the code. ").Append(Briefing.Language);
+        talk.Add($"=== IDEA ===\n{draft.title}: {draft.idea}\n\n=== WHO TELLS THE STORY (only for the voice of the letters) ===\n{GameMaster.Current.Personality}\n\n{Report(map)}\n=== YOUR TURN ===\nLook things up or send the code. {Briefing.Language}");
         (next, waitWhy) = (Begin, "about to start");
     }
 
@@ -66,13 +67,14 @@ public sealed class EventWriter
 
     private void Begin()
     {
-        if (RehearsalRun.EnoughMemory(out string memory)) Send();
+        if (RehearsalRun.Refusal(Path.GetTempPath()) is { } never) Problem = never;
+        else if (RehearsalRun.EnoughMemory(out string memory)) Send();
         else Wait(memory, Begin);
     }
 
     private void Rehearse()
     {
-        if (RehearsalRun.EnoughMemory(out string memory)) rehearsal = new RehearsalRun(Source, title);
+        if (RehearsalRun.EnoughMemory(out string memory)) rehearsal = new RehearsalRun(Source, title, draft.mapId);
         else Wait(memory, Rehearse);
     }
 
@@ -134,7 +136,7 @@ public sealed class EventWriter
         {
             var built = building.Result;
             building = null;
-            var problems = built.Type == null ? built.Problems : EventBuilder.Missing(built);
+            List<string> problems = [.. built.Problems, .. EventBuilder.Missing(built)];
             if (built.Broken != null) Problem = built.Broken;
             else if (problems.Count > 0) SendBack("DOES NOT WORK YET", problems);
             else Rehearse();
@@ -166,13 +168,14 @@ public sealed class EventWriter
         if (!room || !Settings.Current.TryUseCall()) { Wait("half of the request limit is used", Send); return; }
         if (!counted) draft.tries++; // Not before, because waiting may go on over many saves and loads.
         counted = true;
-        string text = message.ToString();
+        string[] parts = [.. talk];
+        string text = string.Concat(parts);
         if (used != Chosen) failures = 0;
         used = Chosen;
         var (service, program, address, key, (model, effort, timeout)) = used;
         var sent = asked = ProblemReport.Sent(fixes > 0 ? "Correcting a custom event" : "Writing a custom event", service, program, model, effort, text);
         asking = sent.Reply = Task.Run(() => service.Program != null
-            ? Programs.Ask(service, program, model, effort, rules, EventProtocol.WriterSchema, text, timeout, cancel.Token, sent.Hear)
+            ? Programs.Ask(service, program, model, effort, rules, EventProtocol.WriterSchema, parts, timeout, cancel.Token, sent.Hear)
             : WebAi.Ask(service.Name, address, key, model, effort, rules, EventProtocol.WriterSchema, text, timeout, cancel.Token, sent.Hear));
     }
 
@@ -182,7 +185,8 @@ public sealed class EventWriter
         var wanted = (answer["look_up"] as JsonArray ?? []).OfType<JsonValue>().Select(value => value.TryGetValue(out string text) ? text : "").Where(text => text != "").Take(10).ToList();
         if (code == "" && wanted.Count > 0 && lookups++ < MaxLookups)
         {
-            message.Append("\n\n=== YOU LOOKED UP ===\n").Append(string.Join("\n", wanted.Select(query => EventReference.Look(query))));
+            talk.Add("\n\n=== YOU LOOKED UP ===\n" + string.Join("\n", wanted.Select(query => EventReference.Look(query)))
+                + (lookups == MaxLookups ? "\n\nNo more lookups now. Send the code." : $"\n\nSend the code, or look up more. You can do that {MaxLookups - lookups} more times."));
             Send();
         }
         else if (code == "") Problem = "the AI sent no code";
@@ -197,10 +201,10 @@ public sealed class EventWriter
     {
         Log.Message($"[Unwritten] Custom event \"{title}\": {what.ToLowerInvariant()}: {string.Join(" | ", problems.Take(6))}");
         if (fixes++ >= MaxFixes) { Problem = "it never got through the checks"; return; }
-        message.Append("\n\n=== YOUR CODE ===\n").Append(Source).Append($"\n\n=== {what} ===\n- ").Append(string.Join("\n- ", problems.Take(20)));
+        string text = $"\n\n=== YOUR CODE ===\n{Source}\n\n=== {what} ===\n- {string.Join("\n- ", problems.Take(20))}";
         var types = problems.SelectMany(problem => Regex.Matches(problem, @"'(\w+)[.'(]").Select(match => match.Groups[1].Value)).Distinct().Where(name => Allowed.GameTypes.Any(full => full.EndsWith("." + name))).Take(3).ToList();
-        if (types.Count > 0) message.Append("\n\n=== WHAT THE GAME OFFERS ===\n").Append(string.Join("\n", types.Select(name => EventReference.Look(name))));
-        message.Append("\n\nSend the whole class again with this fixed.");
+        if (types.Count > 0) text += "\n\n=== WHAT THE GAME OFFERS ===\n" + string.Join("\n", types.Select(name => EventReference.Look(name)));
+        talk.Add(text + "\n\nSend the whole class again with this fixed.");
         Send();
     }
 }

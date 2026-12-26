@@ -21,7 +21,7 @@ public static class Briefing
         Part(text, "DEFENCES", Late(() => Defences.Report(map)), 1800);
         Part(text, "FIGHTS (newest first, with a verdict on how it went for the colony)", Late(master.Fights.Report), 2400);
         Part(text, "FACTIONS (goodwill from -100 to 100, and what they could come for now)", Late(() => Factions(map)), Math.Max(2000, 100 * settings.factionsListed), count: settings.factionsListed);
-        Part(text, "SETTLEMENTS NEARBY (owner, distance from the colony in tiles)", Late(() => Colony.Nearest(map, Colony.Settlements)).Select(near => $"{Spot(near)}, {Text.Clean(near.place.Faction.Name, 40)}"),
+        Part(text, "SETTLEMENTS NEARBY (owner, distance from the colony in tiles)", Late(() => Colony.Nearest(map, Colony.Settlements)).Select(near => $"{Text.Clean(near.place.Label, 40)}: {near.tiles:0}, {Text.Clean(near.place.Faction.Name, 40)}"),
             Math.Max(1000, 100 * settings.settlementsListed), count: settings.settlementsListed);
         Part(text, "CAMPS AND OTHER PLACES NEARBY", Late(() => Colony.Nearest(map, Find.WorldObjects.Sites)).Where(near => near.tiles <= Colony.NearTiles && near.place.parts.Count > 0).Select(near => Spot(near)
             + (near.place.Faction == null ? "" : ", " + Text.Clean(near.place.Faction.Name, 40)) + (HoursLeft(near.place) is int left ? $", gone in {left} hours" : "")), 1000);
@@ -270,7 +270,8 @@ public static class Briefing
 
     private static IEnumerable<T> InFairOrder<T>(IEnumerable<T> defs) where T : Def => defs.OrderBy(def => Catalog.FromTheGame(def) ? 0f : Rand.Range(-0.5f, 1f)).ThenBy(_ => Rand.Value);
 
-    internal static string Day(int tick) => "day " + Math.Max(0, GenDate.DaysPassedAt(tick));
+    // The game counts days from the start of the colony, which is at 6 in the morning.
+    internal static string Day(int tick) => "day " + Math.Max(0, GenDate.DaysPassedAt(tick + 6 * GenDate.TicksPerHour));
     private static int Hour(int tick, Map map) => GenDate.HourInteger(GenDate.TickGameToAbs(tick), Find.WorldGrid.LongLatOf(map.Tile).x);
 
     public static string Lookup(JsonObject lookup, GameMaster master, Scan scan)
@@ -286,7 +287,7 @@ public static class Briefing
                 "events" => Lines(Search(Catalog.Events.Concat<Def>(Catalog.Quests), query, 12)
                     .Select(def => (def is QuestScriptDef ? "quest: " : "event: ") + Catalog.Describe(def) + (scan.Has(def) ? "" : " [not possible now, only later or in a choice]") + ". " + Text.Clean((def as IncidentDef)?.letterText ?? def.description, 200))),
                 "items" => Lines(Search(DefDatabase<ThingDef>.AllDefs.Where(Steps.IsItem), query, 12).Select(def => $"{def.defName} - {Text.Clean(def.label, 40)}, worth {Steps.Worth(def):0.#} silver each")),
-                "log" => Lines(master.Log.Where(line => line.text.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0).TakeLast(15).Select(line => $"{Day(line.tick)}: {line.text}")),
+                "log" => Lines(master.Log.Where(line => Defences.Has(line.text, query)).TakeLast(15).Select(line => $"{Day(line.tick)}: {line.text}")),
                 "fights" => master.Fights.Lookup(query),
                 "defences" => Defences.Lookup(query),
                 _ => "unknown kind of lookup",

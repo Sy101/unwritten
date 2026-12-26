@@ -151,7 +151,7 @@ public static class Catalog
     {
         string line = def.defName;
         string label = Text.Clean(def.label, 50);
-        if (label != "" && Text.Plain(label) != Text.Plain(def.defName)) line += " - " + label;
+        if (label != "" && !Text.Plain(def.defName).EndsWith(Text.Plain(label), StringComparison.Ordinal)) line += " - " + label;
         if (def is IncidentDef incident)
         {
             line += incident.category == IncidentCategoryDefOf.ThreatBig ? " [big threat]"

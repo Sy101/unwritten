@@ -73,7 +73,7 @@ public partial class SelfTest
         Prefs.AutosaveIntervalDays = 1000;
         Directory.CreateDirectory(Path.Combine(LongFolder, "plans"));
 
-        Set.service = "claude";
+        Set.service = Json.Str(LongOptions, "service");
         if (fake) Set.program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM");
         Set.model = Json.Str(LongOptions, "model");
         Set.effort = Json.Str(LongOptions, "effort");
@@ -94,7 +94,7 @@ public partial class SelfTest
             (Find.Storyteller.difficultyDef, Find.Storyteller.difficulty) = (difficulty, new Difficulty(difficulty));
             BuildColony(Map);
             run.startTick = Find.TickManager.TicksGame;
-            run.setup = $"{(fake ? "Fake AI" : $"Claude, {Set.model}, {Set.effort}")}. Difficulty {difficulty.defName}, backup {Json.Str(LongOptions, "backup")}, seed {run.seed}. Starts on {When}, {Map.Biome.label}.";
+            run.setup = $"{(fake ? "Fake AI" : $"{Set.Service.Name}, {Set.model}, {Set.effort}")}. Difficulty {difficulty.defName}, backup {Json.Str(LongOptions, "backup")}, seed {run.seed}. Starts on {When}, {Map.Biome.label}.";
         }
         float until = DayNow + days;
         int nextDay = (int)Math.Floor(DayNow + 0.001f) + 1;
@@ -301,9 +301,10 @@ public partial class SelfTest
     {
         private static bool Prepare() => Long;
 
-        private static void Postfix(string rules, string schema, string message, ref Task<AiReply> __result)
+        private static void Postfix(string rules, string schema, IReadOnlyList<string> talk, ref Task<AiReply> __result)
         {
             int number;
+            string message = string.Concat(talk);
             lock (Shots) { number = ++run.requests; run.sent += rules.Length + schema.Length + message.Length; }
             string plans = Path.Combine(LongFolder, "plans");
             File.WriteAllText(Path.Combine(plans, "rules.txt"), rules + "\n\n" + schema);

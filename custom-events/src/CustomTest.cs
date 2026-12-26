@@ -7,7 +7,9 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using HarmonyLib;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
+using Verse.AI.Group;
 using static Unwritten.SelfTest;
 
 namespace Unwritten;
@@ -25,6 +27,62 @@ public static class CustomTest
         if (arguments.Any(each => each.StartsWith("-unwritten"))) Own.welcomed = true;
         if (arguments.Contains("-unwrittenlive") && Idea != "") SelfTest.Other = LiveIdea;
         else if (arguments.Contains("-unwrittencustom")) SelfTest.Other = Saved != null ? WithAddOn : CustomEvents;
+        if (!Rehearsal.On || Environment.GetEnvironmentVariable("UNWRITTEN_NOISE") is not { } noise) return;
+        Noise = noise.Split(' ');
+        LoseTime();
+        new Harmony("Unwritten.CustomTest").Patch(AccessTools.Method(typeof(TickManager), nameof(TickManager.DoSingleTick)), postfix: new HarmonyMethod(typeof(CustomTest), nameof(MakeNoise)));
+    }
+
+    private static string[] Noise;
+
+    private static void LoseTime()
+    {
+        var clock = AccessTools.Field(typeof(Rehearsal), "Clock").GetValue(null);
+        var start = AccessTools.Field(typeof(Stopwatch), "_startTimeStamp");
+        start.SetValue(clock, (long)start.GetValue(clock) - 20 * 60 * Stopwatch.Frequency);
+    }
+
+    // Plays the colony, other mods and a slow computer in the hidden copy.
+    private static void MakeNoise()
+    {
+        int passed = Find.TickManager.TicksGame - int.Parse(Noise[1]);
+        if (Noise[0] == "slow")
+        {
+            if (passed == 3000) LoseTime();
+            return;
+        }
+        var map = Find.Maps.Find(each => each.uniqueID == int.Parse(Noise[2]));
+        if (Noise[0] == "queue")
+        {
+            if (DefDatabase<IncidentDef>.GetNamedSilentFail("UnwrittenTest_Queue") == null) DefDatabase<IncidentDef>.Add(new IncidentDef { defName = "UnwrittenTest_Queue", label = "queue", category = IncidentCategoryDefOf.Misc, workerClass = typeof(IncidentWorker_Picky), targetTags = [IncidentTargetTagDefOf.Map_PlayerHome] });
+            IncidentWorker_Picky.Then = () =>
+            {
+                var late = Leaders().ElementAt(2);
+                LongEventHandler.QueueLongEvent(() => GenSpawn.Spawn(late, map.Center, map), null, doAsynchronously: false, null);
+            };
+            return;
+        }
+        if (passed == 600) foreach (var pawn in map.mapPawns.AllPawnsSpawned.Where(pawn => pawn.HostileTo(Faction.OfPlayer)).ToList()) pawn.Kill(null);
+        if (passed == 5000) Log.ErrorOnce("[Some Other Mod] Could not find a stall for a cow.", 0x51A2);
+        if (passed == 7400) // In the air during the event's next call, and with somebody from the world.
+        {
+            var foes = Leaders().First().Faction;
+            var raid = Enumerable.Range(0, 12).Select(_ => PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Pirate, foes))).Append(foes.leader).ToList();
+            var spot = CellFinder.RandomEdgeCell(map);
+            DropPodUtility.DropThingsNear(spot, map, raid);
+            LordMaker.MakeNewLord(foes, new LordJob_DefendPoint(spot), map, raid); // Without one they leave at once.
+        }
+        if (passed == 7000) GenSpawn.Spawn(Leaders().ElementAt(1), CellFinder.RandomEdgeCell(map), map);
+        if (passed == 8000) GenPlace.TryPlaceThing(Gold(300), map.Center, map, ThingPlaceMode.Near);
+    }
+
+    private static IEnumerable<Pawn> Leaders() => Find.FactionManager.AllFactionsVisible.Where(faction => faction.HostileTo(Faction.OfPlayer) && faction.def.humanlikeFaction && faction.leader is { Spawned: false }).Select(faction => faction.leader);
+
+    private static Thing Gold(int count)
+    {
+        var gold = ThingMaker.MakeThing(ThingDefOf.Gold);
+        gold.stackCount = count;
+        return gold;
     }
 
     private static IEnumerable<int> CustomEvents()
@@ -240,6 +298,20 @@ public static class CustomTest
             Workshop.Start(EventBuilder.Fingerprint(source), "Broken", Map);
             Check(Workshop.Running.All(one => one.title != "Broken") && clock.Elapsed.TotalSeconds < 8 && Master.Decisions.Last().text.Contains("was stopped"), $"stopped without harm in {clock.Elapsed.TotalSeconds:0.0} s: {bad}");
         }
+        Thing Sword(QualityCategory quality)
+        {
+            var sword = ThingMaker.MakeThing(ThingDef.Named("MeleeWeapon_LongSword"), ThingDefOf.Steel);
+            sword.TryGetComp<CompQuality>().SetQuality(quality, ArtGenerationContext.Outsider);
+            GenPlace.TryPlaceThing(sword, Map.mapPawns.FreeColonistsSpawned[0].Position, Map, ThingPlaceMode.Near);
+            return sword;
+        }
+        var (best, worst) = (Sword(QualityCategory.Legendary), Sword(QualityCategory.Awful));
+        const string Price = "public class Event : StoryEvent { public override void Start() { Take(Def<ThingDef>(\"MeleeWeapon_LongSword\"), 1); End(); } }";
+        EventBuilder.Approve(Price);
+        Workshop.Start(EventBuilder.Fingerprint(Price), "Price", Map);
+        Check(!best.Destroyed && worst.Destroyed, "an event's price takes the least valuable first");
+        best.Destroy();
+
         const string Endless = "public class Event : StoryEvent { public override void Start() => Ask(\"Still there?\", \"y\", \"Yes\"); }";
         EventBuilder.Approve(Endless);
         var endless = Workshop.Start(EventBuilder.Fingerprint(Endless), "Endless", Map);
@@ -289,6 +361,111 @@ public static class CustomTest
         Own.customEvents = false;
         harmony.UnpatchAll(harmony.Id);
         Check(Workshop.Drafts.Count == 0 && Master.Decisions[^1].text.Contains("Never begun"), "a custom event that breaks before it is written is given up: " + Master.Decisions[^1].text);
+        foreach (int _ in Rehearsals()) yield return 0;
+    }
+
+    private static IEnumerable<int> Rehearsals()
+    {
+        Check(RehearsalRun.Refusal(@"D:\a=b\Temp\") != null && RehearsalRun.Refusal(@"D:\a b\Temp\") == null, "no rehearsal starts where the game would ignore the hidden copy's own folder");
+        Check(Rehearsal.InOwnFolder(@"D:\Temp\Unwritten-rehearsal-12", "12") && !Rehearsal.InOwnFolder(GenFilePaths.SaveDataFolderPath, "12") && !Rehearsal.InOwnFolder(@"D:\Temp\Unwritten-rehearsal-", null), "a hidden copy knows whether it is in its own folder");
+
+        var (_, away) = ((Settlement, Map))AccessTools.Method(typeof(SelfTest), "SecondColony").Invoke(null, null);
+        yield return 0;
+        GenSpawn.Spawn(PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer), CellFinder.RandomClosewalkCellNear(away.Center, away, 10), away);
+        Own.customEvents = true;
+        const string Asks = "public class Event : StoryEvent { public override void Start() => Ask(\"Still there?\", \"y\", \"Yes\"); }";
+        EventBuilder.Approve(Asks);
+        Workshop.Start(EventBuilder.Fingerprint(Asks), "Another event", Map);
+
+        RehearsalRun run = null;
+        IEnumerable<int> Rehearse(string code, string noise, Action saved = null)
+        {
+            Environment.SetEnvironmentVariable("UNWRITTEN_NOISE", noise == null ? null : $"{noise} {Find.TickManager.TicksGame + 6 * GenDate.TicksPerHour} {away.uniqueID}");
+            run = new RehearsalRun(code, "Rehearsed", away.uniqueID);
+            var clock = Stopwatch.StartNew();
+            while (!run.Poll() && clock.Elapsed.TotalMinutes < 5)
+            {
+                if (AccessTools.Field(typeof(RehearsalRun), "starting").GetValue(run) != null) { saved?.Invoke(); saved = null; }
+                yield return 0;
+            }
+            run.Dispose();
+            Environment.SetEnvironmentVariable("UNWRITTEN_NOISE", null);
+        }
+        string Found() => $"broken \"{run.Broken}\", threat {run.Threat}, problems: {string.Join(" | ", run.Problems)}";
+
+        foreach (int _ in Rehearse("""
+            public class Event : StoryEvent
+            {
+                public override void Start()
+                {
+                    Faction foes = Find.FactionManager.AllFactionsVisible.First(faction => faction.HostileTo(Faction.OfPlayer) && faction.def.humanlikeFaction);
+                    Pawn foe = PawnGenerator.GeneratePawn(new PawnGenerationRequest(Def<PawnKindDef>("Drifter"), foes));
+                    Thing gold = ThingMaker.MakeThing(ThingDefOf.Gold);
+                    gold.stackCount = 300;
+                    foe.inventory.innerContainer.TryAdd(gold);
+                    GenSpawn.Spawn(foe, CellFinder.RandomClosewalkCellNear(Map.Center, Map, 20), Map);
+                    LordMaker.MakeNewLord(foes, new LordJob_AssaultColony(foes), Map, new List<Pawn> { foe });
+                }
+                public override void EveryHour()
+                {
+                    if (HoursPassed < 5) return;
+                    Letter("They came to map " + Map.uniqueID, "x");
+                    End();
+                }
+            }
+            """, "others")) yield return 0;
+        Check(run.Broken == null && run.Problems.Count == 0, "a good event is not blamed for what its enemies drop, what the colony makes, enemies and errors that come without it, or another event's question: " + Found());
+        Check(run.Threat, "a raid that is beaten within its first hour is still a threat");
+        Check(Log.Messages.LastOrDefault(line => line.text.Contains("Rehearsal of \"Rehearsed\""))?.text.Contains("They came to map " + away.uniqueID) == true, "it is rehearsed in the colony it was thought of for");
+
+        foreach (int _ in Rehearse("""
+            public class Event : StoryEvent
+            {
+                public override void Start()
+                {
+                    Thing gold = ThingMaker.MakeThing(ThingDefOf.Gold);
+                    gold.stackCount = 300;
+                    DropPodUtility.DropThingsNear(Map.Center, Map, new List<Thing> { gold });
+                    for (int i = 0; i < 10; i++) GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Hive), CellFinder.RandomClosewalkCellNear(Map.Center, Map, 30), Map);
+                    Pawn guest = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.SpaceRefugee));
+                    GenSpawn.Spawn(guest, Map.Center, Map);
+                    GenSpawn.Spawn(guest, Map.Center, Map);
+                }
+            }
+            """, null)) yield return 0;
+        Check(run.Problems.Any(problem => problem.Contains("too generous")) && run.Problems.Any(problem => problem.Contains("too strong") && problem.Contains("Megaspider")) && run.Problems.Any(problem => problem.Contains("reported an error")), "gifts in drop pods, enemies out of its hives and its own errors are found: " + Found());
+
+        var names = Leaders().Take(3).Select(leader => leader.Faction.Name).ToList();
+        foreach (int _ in Rehearse("""
+            public class Event : StoryEvent
+            {
+                public override void Start()
+                {
+                    List<Pawn> leaders = Find.FactionManager.AllFactionsVisible.Where(faction => faction.HostileTo(Faction.OfPlayer) && faction.def.humanlikeFaction && faction.leader != null).Select(faction => faction.leader).ToList();
+                    IncidentDef queue = Def<IncidentDef>("UnwrittenTest_Queue");
+                    queue.Worker.TryExecute(StorytellerUtility.DefaultParmsNow(queue.category, Map));
+                    GenSpawn.Spawn(leaders[0], CellFinder.RandomClosewalkCellNear(Map.Center, Map, 20), Map);
+                    LordMaker.MakeNewLord(leaders[0].Faction, new LordJob_AssaultColony(leaders[0].Faction), Map, new List<Pawn> { leaders[0] });
+                    DropPodUtility.DropThingsNear(Map.Center, Map, new List<Thing> { leaders[1] });
+                }
+            }
+            """, "queue")) yield return 0;
+        Check(names.Count == 3 && names.All(name => run.Problems.Any(problem => problem.Contains("too strong") && problem.Contains(name))), $"enemies the event brings in from the world count, on foot, in a pod or a moment later, those of {string.Join(", ", names)}: {Found()}");
+
+        foreach (int _ in Rehearse("""
+            public class Event : StoryEvent
+            {
+                public override void Start() { }
+                public override void EveryHour() { if (HoursPassed >= 4 && Memory.TryAdd("asked", "yes")) Ask("A voice", "y", "Yes", "No"); }
+                public override void Answered(string option) => End();
+            }
+            """, "slow")) yield return 0;
+        Check(run.Problems.Count == 0 && run.Broken?.Contains("in time") == true, "when the time runs out before the question, the event is not blamed: " + Found());
+
+        string colony = Path.Combine(Path.GetTempPath(), RehearsalRun.NameFor(Environment.ProcessId.ToString()), "Saves", "autostart.rws");
+        var wait = Stopwatch.StartNew();
+        foreach (int _ in Rehearse(Asks, null, () => File.WriteAllText(colony, File.ReadAllText(colony)[..100_000]))) yield return 0;
+        Check(run.Broken != null && run.Problems.Count == 0 && wait.Elapsed.TotalMinutes < 4, $"a hidden copy that can't load the colony ends at once, after {wait.Elapsed.TotalSeconds:0} s: {Found()}");
     }
 
     private static void Break() => throw new InvalidOperationException("broken report");
