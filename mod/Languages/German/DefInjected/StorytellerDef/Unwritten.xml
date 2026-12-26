@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: Large Language Muffalo -->
+  <Unwritten_Muffalo.label>Großes Sprachmuffalo</Unwritten_Muffalo.label>
+  <!-- EN: An AI that reads your colony's story and decides what happens next: raids, traders, quests, weather, breakdowns of all kinds, and events it makes up itself. Balanced, or with a personality you write yourself.\n\nChoose your AI in the mod settings: a plan, an API key or a model on your PC. -->
+  <Unwritten_Muffalo.description>Eine KI, die die Geschichte deiner Kolonie liest und entscheidet, was als Nächstes passiert: Überfälle, Händler, Quests, Wetter, Zusammenbrüche und Ausfälle aller Art und Ereignisse, die sie sich selbst ausdenkt. Ausgewogen oder mit einer Persönlichkeit, die du selbst schreibst.\n\nWähle deine KI in den Mod-Einstellungen: ein Abo, einen API-Schlüssel oder ein Modell auf deinem PC.</Unwritten_Muffalo.description>
+  <!-- EN: Martha Mercy -->
+  <Unwritten_Martha.label>Martha Milde</Unwritten_Martha.label>
+  <!-- EN: Martha wants your colony to feel at home. She sends guests, gifts and small worries, forgives every mistake, and helps when things go wrong. Big threats are rare and weak.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Martha.description>Martha möchte, dass deine Kolonie sich zu Hause fühlt. Sie schickt Gäste, Geschenke und kleine Sorgen, verzeiht jeden Fehler und hilft, wenn etwas schiefgeht. Große Bedrohungen sind selten und schwach.\n\nGespielt von der KI aus den Mod-Einstellungen.</Unwritten_Martha.description>
+  <!-- EN: Selma Saga -->
+  <Unwritten_Selma.label>Selma Saga</Unwritten_Selma.label>
+  <!-- EN: Selma wants a tale worth telling. Few events, but each belongs to a thread that builds up over days: a hint, a complication, a climax, and what is left after it. Old enemies come back.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Selma.description>Selma will eine Geschichte, die sich zu erzählen lohnt. Wenige Ereignisse, aber jedes gehört zu einem Faden, der sich über Tage aufbaut: eine Andeutung, eine Verwicklung, ein Höhepunkt und das, was danach übrig bleibt. Alte Feinde kehren zurück.\n\nGespielt von der KI aus den Mod-Einstellungen.</Unwritten_Selma.description>
+  <!-- EN: Jasper Jest -->
+  <Unwritten_Jasper.label>Jasper Jux</Unwritten_Jasper.label>
+  <!-- EN: Jasper wants to laugh. Gifts with a catch, disasters that hit your enemies too, odd things at odd times. He can ruin your day or make it, and he finds both funny.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Jasper.description>Jasper will lachen. Geschenke mit Haken, Katastrophen, die auch deine Feinde treffen, seltsame Dinge zu seltsamen Zeiten. Er kann dir den Tag verderben oder retten und findet beides lustig.\n\nGespielt von der KI aus den Mod-Einstellungen.</Unwritten_Jasper.description>
+  <!-- EN: Viktor Valor -->
+  <Unwritten_Viktor.label>Viktor Verwegen</Unwritten_Viktor.label>
+  <!-- EN: Viktor wants a worthy opponent. Expect many fights, most of them announced and each different from the last, with a reward for the winner. He sends no plagues, and never strikes those who are down.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Viktor.description>Viktor will einen würdigen Gegner. Rechne mit vielen Kämpfen, die meisten angekündigt und jeder anders als der letzte, mit einer Belohnung für den Sieger. Er schickt keine Seuchen und tritt nie nach, wenn jemand am Boden liegt.\n\nGespielt von der KI aus den Mod-Einstellungen.</Unwritten_Viktor.description>
+  <!-- EN: Drusilla Dread -->
+  <Unwritten_Drusilla.label>Drusilla Drangsal</Unwritten_Drusilla.label>
+  <!-- EN: Drusilla wants you to suffer, and she is very polite about it. She finds what your colonists love most and goes for that, one misery on top of the other. She keeps you alive, because the dead are no fun.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Drusilla.description>Drusilla will dich leiden sehen und ist dabei ausgesprochen höflich. Sie findet heraus, was deine Kolonisten am meisten lieben, und genau darauf hat sie es abgesehen, ein Elend nach dem anderen. Sie lässt dich am Leben, denn mit Toten hat man keinen Spaß.\n\nGespielt von der KI aus den Mod-Einstellungen.</Unwritten_Drusilla.description>
+</LanguageData>

@@ -55,7 +55,7 @@ public partial class SelfTest
         {
             int asked = Asked;
             foreach (int _ in PlanRound()) yield return 0;
-            Check(prayers.Waiting.Count == 0 && Master.Problem == "", $"{name}: it answers. {Master.Problem}");
+            Check(prayers.Waiting.Count == 0 && Master.Problem == null, $"{name}: it answers. {Master.Problem}");
             if (!live) Check(LastReport.Contains("=== SPOKEN TO YOU ==="), $"{name}: what was said is in the report");
             var last = prayers.All.Last();
             talk.Add($"## {name} ({Prayers.Name})\n{last.who} {last.tone} {last.with}\n> {last.words}\n\n{last.answer}\n\nPLANNED: {string.Join("; ", Master.Plans.Select(item => $"{item.title} ({item.why}): {Steps.Summary(Json.Array(item.steps))}"))}");
@@ -194,7 +194,7 @@ public partial class SelfTest
             int asked = Asked;
             foreach (int _ in PlanRound()) yield return 0;
             var silent = Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Answer>().SingleOrDefault();
-            Check(Asked == asked + 1 && Master.Problem == "" && prayers.Waiting.Count == 0 && silent?.Label.ToString() == $"{Prayers.Name} ignored {one.LabelShort}", $"it can ignore them, and the player hears of it: {silent?.Label} {Master.Problem}");
+            Check(Asked == asked + 1 && Master.Problem == null && prayers.Waiting.Count == 0 && silent?.Label.ToString() == $"{Prayers.Name} ignored {one.LabelShort}", $"it can ignore them, and the player hears of it: {silent?.Label} {Master.Problem}");
             silent?.OpenLetter();
             foreach (int _ in Shot("prayer-ignored")) yield return 0;
             Find.WindowStack.TryRemove(typeof(Dialog_Answer), false);

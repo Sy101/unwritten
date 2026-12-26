@@ -132,6 +132,12 @@ The settings have three pages: **AI**, **Story** and **Advanced**.
 | How much the AI is told (advanced) | | More detail gives a better picture and costs more |
 | Ask me before each request (advanced) | on with a plan, otherwise off | You send every request yourself, from a letter, the alert on the right or the Story tab. A chapter needs no second click. If you don't, your backup storyteller takes over once the last plan has run out |
 
+### Languages
+
+The mod follows the language of your game: English, German, Spanish (Spain), Brazilian Portuguese, Russian, Korean and Simplified Chinese. In any other language its windows are in English, but the AI writes its events in the language of your game.
+
+The translations were made by AI, and no native speaker has checked them yet. If something reads wrong, please [correct it](#translate-the-mod) or [tell us](https://github.com/Sy101/unwritten/issues). The [custom events](#custom-events-experimental-add-on) add-on is in English only.
+
 ### What an API key costs
 
 If you pay with a key, the settings and the **Story** tab show the tokens used so far and what they cost, for example "310,000 tokens so far, about $1.23 (estimate)". Point at it for the details and the day the count began.
@@ -250,6 +256,7 @@ A planned event is a list of steps. Choices and chances hold their own steps:
 | `Recorder.cs` | Writes down what happens, and puts the AI's words on letters |
 | `Service.cs`, `Programs.cs`, `WebAi.cs` | The AI services and how to ask them |
 | `Costs.cs`, `Spent.cs` | What a request cost, with the price list, and the total so far |
+| `Phrase.cs` | One text the player reads: shown in their language, and in English to the AI and in the log |
 | `Settings.cs`, `StoryTab.cs`, `StorytellerScreen.cs`, `Welcome.cs` | What the player sees |
 | `ProblemReport.cs` | What the player can copy for a bug report |
 | `Colony.cs`, `Text.cs` | Finding people and places by name, cleaning text, reading JSON safely |
@@ -289,6 +296,15 @@ Any other event with a base chance of 0 is left out, because its mod normally st
 
 A personality is plain text in a `StorytellerDef`, so a mod needs no code for it. Copy one from [`Storyteller.xml`](mod/Defs/Storyteller.xml), with `ParentName="UnwrittenStoryteller"`, make your mod load after Unwritten, and change the `defName`, the name, the description, the two portraits and the text, which may have up to 1,500 characters. Say what the storyteller sends, how it leans on threats, what it does with a struggling and a thriving colony, and how it sounds.
 
+### Translate the mod
+
+You only need a text editor. The texts are in `mod/Languages`, one folder per language, named like the game's own (`German`, `French`, `Japanese`).
+
+- **To correct one:** change the text in `Keyed/Unwritten.xml`. The storytellers and the few other texts of the game's own kind are in `DefInjected`. The comment above each text is the English it was made from.
+- **To add one:** copy the folder of a language you know, name it after yours, and translate the texts. Leave the comments as they are.
+
+Keep `{0}`, `{1}` and `\n`: the mod fills in names and numbers there. It can't change their endings, so "Requests used: {0}" is easier than "{0} requests used". Restart the game to see your work. `dotnet run --project tests` finds missing texts, lost placeholders and English that has changed since. `./test.ps1 -Languages` opens every window in every language and says which texts don't fit. Then open a pull request, or put the files into an [issue](https://github.com/Sy101/unwritten/issues).
+
 ### Add building blocks
 
 There is no stable API for adding building blocks from another mod. Add them here, as below. (`AddOn.cs` is only for our own add-on, and may change at any time.)
@@ -310,6 +326,7 @@ Leave out both options if you use Steam's default folder. `HarmonyDir` is only n
 | `dotnet run --project tests` | Seconds, without the game: talking to AI services, reading answers, and what custom events may do. Build both mods first |
 | `./test.ps1` | About a minute, in the real game with a fake AI and its own save folder. Unwritten alone, without the add-on |
 | `./test.ps1 -Custom` | About five minutes: a custom event from idea to event, with real rehearsals. Then the same colony without the add-on, and with it again |
+| `./test.ps1 -Languages` | About a minute: every window in every language, with screenshots, and which texts don't fit. The first one does it too, without the screenshots |
 | `./test.ps1 -Live` | A few days with the real Claude Code. Uses your plan |
 | `./test.ps1 -Long` | A developed colony plays 30 days by itself with the real Claude Code. Uses your plan. Add `-Fake` for a free run with a fake AI |
 | `dotnet run --project tests -- ask claude haiku low report.txt` | Sends one saved report to a real service and prints the answer. Set `UNWRITTEN_PERSONALITY` to a name such as `Unwritten_Martha` to ask as that storyteller. `./test.ps1` leaves reports in `%TEMP%\unwritten-test\<your checkout>\test\fake\prompt-*.txt`. An API key goes in `UNWRITTEN_KEY` |
@@ -339,6 +356,7 @@ If Windows blocks the script, use `powershell -ExecutionPolicy Bypass -File test
 - Never trust an answer: check every name, number and type. Read JSON with the `Json` helpers and pass outside text through `Text.Clean`.
 - Check again when a step runs. The colony may have changed since the plan was made.
 - One broken event or hook must never stop the others or the game.
+- What the player reads is a `Phrase` with a text in `mod/Languages/English`. What the AI reads, what is saved and what is compared stays English.
 - Hard-code no events, so other mods' events keep working.
 - Rules and schema together must stay under 25,000 characters, or they don't fit on a Windows command line.
 

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using Verse;
+using static Unwritten.Phrase;
 
 namespace Unwritten;
 
@@ -18,19 +19,21 @@ public sealed class Spent : IExposable
         else unpriced += used.Read + used.Written;
     }
 
-    public string Text
+    public Phrase Text
     {
         get
         {
-            string amount = dollars is > 0 and < 0.01 ? "less than $0.01" : string.Create(CultureInfo.InvariantCulture, $"about ${dollars:N2}");
-            return $"{Number(read + written)} tokens so far, " + (unpriced == read + written ? "price not known." : $"{amount} (estimate)." + (unpriced > 0 ? $" The price of {Number(unpriced)} of them is not known." : ""));
+            string tokens = Number(read + written);
+            if (unpriced == read + written) return new("Unwritten.Spent.NoPrice", tokens);
+            Phrase cost = dollars is > 0 and < 0.01 ? new("Unwritten.Spent.Little", tokens) : new("Unwritten.Spent", tokens, dollars.ToString("N2", CultureInfo.InvariantCulture));
+            return unpriced > 0 ? new("Unwritten.NextSentence", cost, new Phrase("Unwritten.Spent.PartlyNoPrice", Number(unpriced))) : cost;
         }
     }
 
     public string Details(Service service) =>
-        $"All requests to {service.Name} since {new DateTime(since).ToString("d MMMM yyyy", CultureInfo.InvariantCulture)}, in all your colonies: {Number(read)} tokens sent and {Number(written)} written by the AI.\n\n"
-        + (unpriced == read + written ? "" : $"The amount is an estimate from the tokens in each answer. The prices come from {(service.Program != null || service.Id == "openrouter" ? service.Name : $"{service.Name}'s website, on {Costs.PricesOf}")}. ")
-        + "Requests that ended without an answer are missing, and discounts, free quotas, fees and taxes are not counted. Only your bill is exact.";
+        Say("Unwritten.SpentDetails", service.Name, new DateTime(since).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Number(read), Number(written)) + "\n\n"
+        + (unpriced == read + written ? Say("Unwritten.SpentGaps") : Say("Unwritten.NextSentence",
+            service.Program != null || service.Id == "openrouter" ? new Phrase("Unwritten.PricesFromService", service.Name) : new Phrase("Unwritten.PricesFromWebsite", service.Name, Costs.PricesOf), new Phrase("Unwritten.SpentGaps")));
 
     private static string Number(long tokens) => tokens.ToString("N0", CultureInfo.InvariantCulture);
 

@@ -1,0 +1,899 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- For translators: {0}, {1} and so on are filled in by the mod. Keep each of them, in any order. \n is a new line.
+       Put no letters or endings on them, because the mod can't change words: "Requests used: {0}" is easier to translate well than "{0} requests used".
+       Names in quotation marks are buttons and settings from this file. -->
+
+  <!-- Put together from the texts below: two sentences, a statement with its reason, an event with what it is for, a list -->
+  <!-- EN: {0} {1} -->
+  <Unwritten.NextSentence>{0} {1}</Unwritten.NextSentence>
+  <!-- EN: {0}. {1} -->
+  <Unwritten.WithReason>{0}. {1}</Unwritten.WithReason>
+  <!-- EN: {0}: {1} -->
+  <Unwritten.TitleAndWhy>{0}: {1}</Unwritten.TitleAndWhy>
+  <!-- EN: {0}, {1} -->
+  <Unwritten.List>{0}, {1}</Unwritten.List>
+  <!-- EN: {0} See the settings. -->
+  <Unwritten.SeeSettings>{0} Siehe Einstellungen.</Unwritten.SeeSettings>
+
+  <!-- AI services. "Uses" is what the player pays with: "Claude Code (Claude plan)" -->
+  <!-- EN: {0} ({1}) -->
+  <Unwritten.ServiceLabel>{0} ({1})</Unwritten.ServiceLabel>
+  <!-- EN: Local model -->
+  <Unwritten.LocalModel>Lokales Modell</Unwritten.LocalModel>
+  <!-- EN: Claude plan -->
+  <Unwritten.Uses.ClaudePlan>Claude-Abo</Unwritten.Uses.ClaudePlan>
+  <!-- EN: ChatGPT plan -->
+  <Unwritten.Uses.ChatGptPlan>ChatGPT-Abo</Unwritten.Uses.ChatGptPlan>
+  <!-- EN: Google AI plan -->
+  <Unwritten.Uses.GooglePlan>Google-AI-Abo</Unwritten.Uses.GooglePlan>
+  <!-- EN: Ollama or LM Studio, free -->
+  <Unwritten.Uses.Local>Ollama/LM Studio, gratis</Unwritten.Uses.Local>
+  <!-- EN: paid API key or cloud service -->
+  <Unwritten.Uses.PaidKey>API-Schlüssel/Cloud, bezahlt</Unwritten.Uses.PaidKey>
+  <!-- EN: API key -->
+  <Unwritten.Uses.Key>API-Schlüssel</Unwritten.Uses.Key>
+  <!-- EN: API key, Singapore region -->
+  <Unwritten.Uses.KeySingapore>API-Schlüssel, Region Singapur</Unwritten.Uses.KeySingapore>
+  <!-- EN: API key, most models -->
+  <Unwritten.Uses.KeyMostModels>API-Schlüssel, meiste Modelle</Unwritten.Uses.KeyMostModels>
+  <!-- {0} = the name of an AI model, for example "Newest Sonnet" -->
+  <!-- EN: Newest {0} -->
+  <Unwritten.NewestModel>Neuestes {0}</Unwritten.NewestModel>
+  <!-- EN: The mod starts your own Claude Code and never sees your login. Anthropic has not approved it, and asks developers to use API keys instead. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
+  <Unwritten.Risk.claude>Die Mod startet dein eigenes Claude Code und sieht deine Anmeldedaten nie. Anthropic hat die Mod nicht genehmigt und bittet Entwickler, stattdessen API-Schlüssel zu verwenden. Von einer bestätigten Sperre wegen so einer Abo-Nutzung wissen wir nichts, ausschließen können wir sie nicht.</Unwritten.Risk.claude>
+  <!-- EN: The mod starts your own Codex and never sees your login. OpenAI lets local and open-source apps use a plan, but says so clearly only for existing ones. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
+  <Unwritten.Risk.codex>Die Mod startet dein eigenes Codex und sieht deine Anmeldedaten nie. OpenAI erlaubt lokalen und quelloffenen Apps die Nutzung eines Abos, sagt das aber nur für bereits bestehende eindeutig. Von einer bestätigten Sperre wegen so einer Abo-Nutzung wissen wir nichts, ausschließen können wir sie nicht.</Unwritten.Risk.codex>
+  <!-- EN: The mod starts your own Antigravity and never sees your login. Google allows automated use, but not for apps that only pass requests on to its models, and this mod comes close to that. Some users of similar setups report that they were suspended from Antigravity, so this is the riskiest of the three plans. -->
+  <Unwritten.Risk.antigravity>Die Mod startet dein eigenes Antigravity und sieht deine Anmeldedaten nie. Google erlaubt automatisierte Nutzung, aber nicht für Apps, die nur Anfragen an seine Modelle weiterreichen, und diese Mod kommt dem nahe. Einige Nutzer ähnlicher Lösungen berichten, dass sie bei Antigravity gesperrt wurden. Das macht dieses Abo zum riskantesten der drei.</Unwritten.Risk.antigravity>
+
+  <!-- Settings: the AI page -->
+  <!-- EN: AI -->
+  <Unwritten.Page.AI>KI</Unwritten.Page.AI>
+  <!-- EN: Story -->
+  <Unwritten.Page.Story>Story</Unwritten.Page.Story>
+  <!-- EN: Advanced -->
+  <Unwritten.Page.Advanced>Erweitert</Unwritten.Page.Advanced>
+  <!-- EN: Let the AI tell the story -->
+  <Unwritten.AiOn>KI erzählt die Geschichte</Unwritten.AiOn>
+  <!-- EN: When off, your backup storyteller runs the game and no AI is asked. What is already planned still happens. You choose the backup on the game's storyteller screen. -->
+  <Unwritten.AiOn.Tip>Wenn aus, leitet dein Ersatzerzähler das Spiel und keine KI wird gefragt. Was schon geplant ist, passiert trotzdem. Den Ersatz wählst du in den Erzählereinstellungen des Spiels.</Unwritten.AiOn.Tip>
+  <!-- EN: AI service -->
+  <Unwritten.AiService>KI-Dienst</Unwritten.AiService>
+  <!-- EN: With a plan, the mod starts that company's own program on your computer, signed in as you. A local model is free, and nothing leaves your computer. With an API key, you pay the service for each request. -->
+  <Unwritten.AiService.Tip>Mit einem Abo startet die Mod das Programm des Anbieters auf deinem Computer, angemeldet mit deinem Konto. Ein lokales Modell ist kostenlos, und nichts verlässt deinen Computer. Mit einem API-Schlüssel bezahlst du den Dienst für jede Anfrage.</Unwritten.AiService.Tip>
+  <!-- EN: Choose -->
+  <Unwritten.Choose>Wählen</Unwritten.Choose>
+  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. -->
+  <Unwritten.LocalIsSafest>Ein lokales Modell ist kostenlos und die sicherste Wahl: Es ist kein Konto bei einem Anbieter im Spiel. Läuft Ollama oder LM Studio bereits mit einem Modell, wird es für dich ausgewählt.</Unwritten.LocalIsSafest>
+  <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
+  <Unwritten.PlanOrKey>Du kannst auch dein Claude-, ChatGPT- oder Google-AI-Abo nutzen. Kein Anbieter hat diese Mod genehmigt, deshalb liest du zuerst, was das bedeutet. Mit einem API-Schlüssel bezahlst du für jede Anfrage.</Unwritten.PlanOrKey>
+  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
+  <Unwritten.SendsOnClick>Nichts geht von allein an die KI: Die Mod wartet, bis du auf „Senden“ klickst (rechts am Bildschirm, wo deine Ereignisse erscheinen, kommt eine Meldung). Das kannst du unter „Erweitert“ ändern.</Unwritten.SendsOnClick>
+  <!-- EN: Requests are sent by themselves, because "Ask me before each request" is off under Advanced. -->
+  <Unwritten.SendsByItself>Anfragen werden von allein gesendet, weil „Vor jeder Anfrage fragen“ unter „Erweitert“ ausgeschaltet ist.</Unwritten.SendsByItself>
+  <!-- EN: The safest choices are a local model or an API key. -->
+  <Unwritten.SafestChoices>Am sichersten sind ein lokales Modell oder ein API-Schlüssel.</Unwritten.SafestChoices>
+  <!-- EN: Use my plan -->
+  <Unwritten.UseMyPlan>Mein Abo nutzen</Unwritten.UseMyPlan>
+  <!-- EN: Address -->
+  <Unwritten.Address>Adresse</Unwritten.Address>
+  <!-- EN: Model -->
+  <Unwritten.Model>Modell</Unwritten.Model>
+  <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
+  <Unwritten.LocalModel.Tip>Größere Modelle erzählen bessere Geschichten, kleine machen mehr Fehler.</Unwritten.LocalModel.Tip>
+  <!-- EN: Haiku is fastest and uses the least of your plan, then Sonnet, then Opus. Fable is the most capable and uses the most. "Newest" moves on by itself when a new version comes out. -->
+  <Unwritten.ClaudeModels.Tip>Haiku ist am schnellsten und verbraucht am wenigsten von deinem Abo, dann kommen Sonnet und Opus. Fable kann am meisten und verbraucht am meisten. „Neuestes“ wechselt von allein, wenn eine neue Version erscheint.</Unwritten.ClaudeModels.Tip>
+  <!-- EN: From small to large. Small models are faster and use less, large ones tell better stories. You can enter any other model under Advanced. -->
+  <Unwritten.Models.Tip>Von klein nach groß. Kleine Modelle sind schneller und verbrauchen weniger, große erzählen bessere Geschichten. Jedes andere Modell kannst du unter „Erweitert“ eingeben.</Unwritten.Models.Tip>
+  <!-- EN: Looking... -->
+  <Unwritten.Looking>Suche...</Unwritten.Looking>
+  <!-- A button that opens a download page. {0} = Ollama or LM Studio -->
+  <!-- EN: Get {0} -->
+  <Unwritten.Get>{0} holen</Unwritten.Get>
+  <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
+  <Unwritten.InstallLocal>Installiere eines der beiden und lade dort ein Modell herunter. Starte in LM Studio außerdem den Server, auf der Seite „Developer“.</Unwritten.InstallLocal>
+  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>Stelle in Ollama oder LM Studio die Kontextlänge auf mindestens 32.000 Tokens, sonst entgeht der KI ein Teil des Berichts.</Unwritten.ContextLength>
+  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>Unter dieser Adresse sind keine Modelle. Starte zuerst Ollama oder LM Studio und lade dort ein Modell herunter. Falls ein API-Schlüssel nötig ist, trage ihn unter „Erweitert“ ein.</Unwritten.NoModelsFound>
+  <!-- EN: Request limit -->
+  <Unwritten.RequestLimit>Anfragelimit</Unwritten.RequestLimit>
+  <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
+  <Unwritten.RequestLimit.Tip>Ein Plan braucht meist eine oder zwei Anfragen. Ist das Limit erreicht, übernimmt dein Ersatzerzähler, bis wieder Anfragen frei sind.</Unwritten.RequestLimit.Tip>
+  <!-- Shown after the number of requests. "Real" means not an hour in the game -->
+  <!-- EN: per real hour -->
+  <Unwritten.Per.Hour>pro echte Stunde</Unwritten.Per.Hour>
+  <!-- EN: per real day -->
+  <Unwritten.Per.Day>pro echten Tag</Unwritten.Per.Day>
+  <!-- EN: per real week -->
+  <Unwritten.Per.Week>pro echte Woche</Unwritten.Per.Week>
+  <!-- EN: {0} of {1} requests used in the last hour. -->
+  <Unwritten.Used.Hour>Anfragen in der letzten Stunde: {0} von {1}.</Unwritten.Used.Hour>
+  <!-- EN: {0} of {1} requests used in the last day. -->
+  <Unwritten.Used.Day>Anfragen in den letzten 24 Stunden: {0} von {1}.</Unwritten.Used.Day>
+  <!-- EN: {0} of {1} requests used in the last week. -->
+  <Unwritten.Used.Week>Anfragen in den letzten 7 Tagen: {0} von {1}.</Unwritten.Used.Week>
+  <!-- What the player has paid so far. {0} = a number of tokens, {1} = US dollars -->
+  <!-- EN: {0} tokens so far, about ${1} (estimate). -->
+  <Unwritten.Spent>Bisher {0} Tokens, etwa ${1} (geschätzt).</Unwritten.Spent>
+  <!-- EN: {0} tokens so far, less than $0.01 (estimate). -->
+  <Unwritten.Spent.Little>Bisher {0} Tokens, weniger als $0.01 (geschätzt).</Unwritten.Spent.Little>
+  <!-- EN: {0} tokens so far, price not known. -->
+  <Unwritten.Spent.NoPrice>Bisher {0} Tokens, Preis unbekannt.</Unwritten.Spent.NoPrice>
+  <!-- EN: The price of {0} of them is not known. -->
+  <Unwritten.Spent.PartlyNoPrice>Davon ohne bekannten Preis: {0}.</Unwritten.Spent.PartlyNoPrice>
+  <!-- {0} = a service, {1} = a date, {2} and {3} = numbers of tokens -->
+  <!-- EN: All requests to {0} since {1}, in all your colonies: {2} tokens sent and {3} written by the AI. -->
+  <Unwritten.SpentDetails>Alle Anfragen an {0} seit {1}, in allen deinen Kolonien: {2} Tokens gesendet und {3} von der KI geschrieben.</Unwritten.SpentDetails>
+  <!-- EN: The amount is an estimate from the tokens in each answer. The prices come from {0}. -->
+  <Unwritten.PricesFromService>Der Betrag ist aus den Tokens jeder Antwort geschätzt. Die Preise kommen von {0}.</Unwritten.PricesFromService>
+  <!-- EN: The amount is an estimate from the tokens in each answer. The prices come from {0}'s website, on {1}. -->
+  <Unwritten.PricesFromWebsite>Der Betrag ist aus den Tokens jeder Antwort geschätzt. Die Preise stammen von der Website von {0}, Stand {1}.</Unwritten.PricesFromWebsite>
+  <!-- EN: Requests that ended without an answer are missing, and discounts, free quotas, fees and taxes are not counted. Only your bill is exact. -->
+  <Unwritten.SpentGaps>Anfragen, die ohne Antwort endeten, fehlen. Rabatte, Freikontingente, Gebühren und Steuern sind nicht eingerechnet. Genau ist nur deine Rechnung.</Unwritten.SpentGaps>
+
+  <!-- Settings: how much of the player's plan is used -->
+  <!-- EN: Five-hour limit -->
+  <Unwritten.FiveHourLimit>5-Stunden-Limit</Unwritten.FiveHourLimit>
+  <!-- EN: Weekly limit -->
+  <Unwritten.WeeklyLimit>Wochenlimit</Unwritten.WeeklyLimit>
+  <!-- {0} = the name of an AI model -->
+  <!-- EN: Weekly limit for {0} -->
+  <Unwritten.WeeklyLimitFor>Wochenlimit für {0}</Unwritten.WeeklyLimitFor>
+  <!-- EN: {0}-day limit -->
+  <Unwritten.DayLimit>{0}-Tage-Limit</Unwritten.DayLimit>
+  <!-- EN: Plan limit -->
+  <Unwritten.PlanLimit>Abo-Limit</Unwritten.PlanLimit>
+  <!-- EN: {0}% used -->
+  <Unwritten.PlanUse>{0} % verbraucht</Unwritten.PlanUse>
+  <!-- {1} = date and time -->
+  <!-- EN: {0}% used, resets {1} -->
+  <Unwritten.PlanUseResets>{0} % verbraucht, Reset: {1}</Unwritten.PlanUseResets>
+  <!-- {0} = for example "Claude plan" -->
+  <!-- EN: Everything you do with your {0} counts, not only this mod. -->
+  <Unwritten.PlanUse.Tip>Alles, was du mit deinem {0} machst, zählt mit, nicht nur diese Mod.</Unwritten.PlanUse.Tip>
+  <!-- EN: {0} did not say how much of your {1} is used. -->
+  <Unwritten.PlanUseUnknown>{0} meldet nicht, wie viel von deinem {1} verbraucht ist.</Unwritten.PlanUseUnknown>
+  <!-- EN: To see how much of your plan is used, run "agy usage" in a terminal. -->
+  <Unwritten.AgyUsage>Wie viel von deinem Abo verbraucht ist, zeigt der Befehl „agy usage“ in einem Terminal.</Unwritten.AgyUsage>
+
+  <!-- Settings: the connection. {0} = the program or service, {1} = for example "Claude plan" -->
+  <!-- EN: Connection -->
+  <Unwritten.Connection>Verbindung</Unwritten.Connection>
+  <!-- EN: Test the connection -->
+  <Unwritten.TestConnection>Verbindung testen</Unwritten.TestConnection>
+  <!-- EN: Testing... -->
+  <Unwritten.Testing>Teste...</Unwritten.Testing>
+  <!-- EN: Checks that {0} is signed in with your {1}. Uses no request. -->
+  <Unwritten.TestProgram.Tip>Prüft, ob {0} angemeldet ist ({1}). Verbraucht keine Anfrage.</Unwritten.TestProgram.Tip>
+  <!-- EN: Sends one very short request. It counts towards your request limit. -->
+  <Unwritten.TestWeb.Tip>Sendet eine sehr kurze Anfrage. Sie zählt zu deinem Anfragelimit.</Unwritten.TestWeb.Tip>
+  <!-- EN: {0} was found. Test the connection to see if you are signed in. -->
+  <Unwritten.FoundNotTested>{0} wurde gefunden. Teste die Verbindung, um zu sehen, ob du angemeldet bist.</Unwritten.FoundNotTested>
+  <!-- EN: Test the connection to see if it works. -->
+  <Unwritten.NotTested>Teste, ob die Verbindung funktioniert.</Unwritten.NotTested>
+  <!-- EN: {0} is signed in with your {1}. -->
+  <Unwritten.SignedIn>{0} ist angemeldet ({1}).</Unwritten.SignedIn>
+  <!-- EN: It works: {0} answered. -->
+  <Unwritten.ItWorks>Es funktioniert: {0} hat geantwortet.</Unwritten.ItWorks>
+  <!-- EN: {0} is not signed in with a {1}. -->
+  <Unwritten.NotSignedIn>{0} ist mit diesem Zugang nicht angemeldet: {1}.</Unwritten.NotSignedIn>
+  <!-- EN: Open install page -->
+  <Unwritten.OpenInstallPage>Installationsseite</Unwritten.OpenInstallPage>
+  <!-- EN: Install it, then come back here: the mod notices by itself. If you already have it, enter where it is under Advanced. -->
+  <Unwritten.InstallProgram>Installiere es und komm dann hierher zurück: Die Mod merkt es von allein. Wenn du es schon hast, trage unter „Erweitert“ den Pfad ein.</Unwritten.InstallProgram>
+  <!-- EN: Copy command -->
+  <Unwritten.CopyCommand>Befehl kopieren</Unwritten.CopyCommand>
+  <!-- EN: The command is copied. -->
+  <Unwritten.CommandCopied>Der Befehl ist kopiert.</Unwritten.CommandCopied>
+  <!-- EN: An API key or cloud service set up on this computer is not used, because it would cost extra. To pay with a key, choose a service with an API key. -->
+  <Unwritten.KeyNotUsed>Ein API-Schlüssel oder Cloud-Dienst, der auf diesem Computer eingerichtet ist, wird nicht genutzt, weil er extra kosten würde. Zum Bezahlen mit Schlüssel wähle einen Dienst mit API-Schlüssel.</Unwritten.KeyNotUsed>
+  <!-- EN: Press the Windows key, type "PowerShell", press Enter. Paste with Ctrl+V, press Enter, sign in, then test again. -->
+  <Unwritten.SignInWindows>Drücke die Windows-Taste, tippe „PowerShell“ und drücke Enter. Füge den Befehl mit Strg+V ein, drücke Enter, melde dich an und teste dann erneut.</Unwritten.SignInWindows>
+  <!-- EN: Copy the command, paste it into a terminal, press Enter and sign in. Then test again. -->
+  <Unwritten.SignInTerminal>Kopiere den Befehl, füge ihn in ein Terminal ein, drücke Enter und melde dich an. Teste dann erneut.</Unwritten.SignInTerminal>
+  <!-- {0} = Claude Code (Claude plan) -->
+  <!-- EN: This can switch all of your Claude Code to paid use. To use your plan, choose "{0}" above. -->
+  <Unwritten.SwitchesToPaid>Das kann dein gesamtes Claude Code auf kostenpflichtige Nutzung umstellen. Um dein Abo zu nutzen, wähle oben „{0}“.</Unwritten.SwitchesToPaid>
+  <!-- EN: Kept as plain text in this mod's settings file on your computer, and only sent to this service. Don't share that file. -->
+  <Unwritten.ApiKey.Tip>Wird als Klartext in der Einstellungsdatei dieser Mod auf deinem Computer gespeichert und nur an diesen Dienst gesendet. Gib diese Datei nicht weiter.</Unwritten.ApiKey.Tip>
+  <!-- EN: Get a key -->
+  <Unwritten.GetKey>Schlüssel holen</Unwritten.GetKey>
+  <!-- EN: Create a key on that page and copy it. Then come back and click "Paste". -->
+  <Unwritten.CreateKey>Erstelle auf der Seite einen Schlüssel und kopiere ihn. Komm dann zurück und klicke auf „Einfügen“.</Unwritten.CreateKey>
+  <!-- EN: API key (usually not needed) -->
+  <Unwritten.KeyNotNeeded>API-Schlüssel (meist nicht nötig)</Unwritten.KeyNotNeeded>
+  <!-- EN: API key: saved -->
+  <Unwritten.KeySaved>API-Schlüssel: gespeichert</Unwritten.KeySaved>
+  <!-- EN: API key: saved, ends in {0} -->
+  <Unwritten.KeySavedEnds>API-Schlüssel: gespeichert, endet auf {0}</Unwritten.KeySavedEnds>
+  <!-- EN: Paste from the clipboard -->
+  <Unwritten.PasteFromClipboard>Aus Zwischenablage einfügen</Unwritten.PasteFromClipboard>
+  <!-- EN: Change -->
+  <Unwritten.Change>Ändern</Unwritten.Change>
+  <!-- EN: Remove -->
+  <Unwritten.Remove>Entfernen</Unwritten.Remove>
+  <!-- EN: There is no API key on the clipboard. Copy it first. -->
+  <Unwritten.NoKeyOnClipboard>In der Zwischenablage ist kein API-Schlüssel. Kopiere ihn zuerst.</Unwritten.NoKeyOnClipboard>
+
+  <!-- Settings: the Story page -->
+  <!-- EN: In-game days between plans: {0} -->
+  <Unwritten.PlanDays>Spieltage zwischen zwei Plänen: {0}</Unwritten.PlanDays>
+  <!-- EN: Shorter means a story that reacts faster, and more requests. -->
+  <Unwritten.PlanDays.Tip>Kürzer heißt: Die Geschichte reagiert schneller, braucht aber mehr Anfragen.</Unwritten.PlanDays.Tip>
+  <!-- EN: The AI also decides -->
+  <Unwritten.AlsoDecides>KI entscheidet auch über</Unwritten.AlsoDecides>
+  <!-- EN: What you untick is left to the game's own dice. A mental break can be held back for two days at most. -->
+  <Unwritten.AlsoDecides.Hint>Was du abwählst, würfelt das Spiel wie gewohnt aus. Ein Nervenzusammenbruch lässt sich höchstens zwei Tage aufschieben.</Unwritten.AlsoDecides.Hint>
+  <!-- Three of these stand next to each other, so keep them short -->
+  <!-- EN: Mental breaks -->
+  <Unwritten.Kind.mental_break>Zusammenbrüche</Unwritten.Kind.mental_break>
+  <!-- EN: Weather -->
+  <Unwritten.Kind.weather>Wetter</Unwritten.Kind.weather>
+  <!-- EN: Inspirations -->
+  <Unwritten.Kind.inspiration>Inspirationen</Unwritten.Kind.inspiration>
+  <!-- EN: Parties -->
+  <Unwritten.Kind.party>Partys</Unwritten.Kind.party>
+  <!-- EN: Prison breaks -->
+  <Unwritten.Kind.prison_break>Gefängnisausbrüche</Unwritten.Kind.prison_break>
+  <!-- EN: Slave rebellions -->
+  <Unwritten.Kind.slave_rebellion>Sklavenaufstände</Unwritten.Kind.slave_rebellion>
+  <!-- EN: Social fights -->
+  <Unwritten.Kind.social_fight>Prügeleien</Unwritten.Kind.social_fight>
+  <!-- EN: Random illness -->
+  <Unwritten.Kind.illness>Zufallskrankheiten</Unwritten.Kind.illness>
+  <!-- EN: Machine breakdowns -->
+  <Unwritten.Kind.breakdown>Maschinenausfälle</Unwritten.Kind.breakdown>
+  <!-- EN: Everyone can pray to the storyteller -->
+  <Unwritten.EveryonePrays>Alle dürfen zum Erzähler beten</Unwritten.EveryonePrays>
+  <!-- EN: Otherwise only the leader and the moral guides of your ideoligions can. Either way, one prayer a day is heard. -->
+  <Unwritten.EveryonePrays.Tip>Sonst dürfen es nur der Anführer und die moralischen Führer deiner Ideologien. So oder so wird pro Tag ein Gebet angehört.</Unwritten.EveryonePrays.Tip>
+  <!-- EN: Write to the storyteller directly -->
+  <Unwritten.TalkDirectly>Dem Erzähler direkt schreiben</Unwritten.TalkDirectly>
+  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
+  <Unwritten.TalkDirectly.Tip>Fügt dem Story-Tab eine Seite hinzu, auf der du als du selbst mit der KI reden kannst. Das stört die Immersion ein wenig: In der Geschichte können stattdessen deine Leute zum Erzähler beten. Jede Nachricht ist eine eigene Anfrage, mit dem ganzen Bericht über deine Kolonie.</Unwritten.TalkDirectly.Tip>
+
+  <!-- Settings: the Advanced page -->
+  <!-- EN: Which model does what -->
+  <Unwritten.WhichModel>Welches Modell macht was</Unwritten.WhichModel>
+  <!-- {0} = a number of seconds -->
+  <!-- EN: Next to each model is its reasoning level: how long it thinks before it answers. A plan may take up to {0} seconds. -->
+  <Unwritten.WhichModel.Hint>Neben jedem Modell steht seine Denkstufe: wie lange es nachdenkt, bevor es antwortet. Ein Plan darf bis zu {0} Sekunden dauern.</Unwritten.WhichModel.Hint>
+  <!-- EN: Higher can give better results, but takes longer and costs more. A model that doesn't know the level uses the nearest one or its own. The colony lives on without new events meanwhile. -->
+  <Unwritten.WhichModel.Tip>Eine höhere Stufe kann bessere Ergebnisse bringen, dauert aber länger und kostet mehr. Kennt ein Modell die Stufe nicht, nimmt es die nächstliegende oder seine eigene. Die Kolonie lebt solange ohne neue Ereignisse weiter.</Unwritten.WhichModel.Tip>
+  <!-- EN: Plan the story -->
+  <Unwritten.PlanJob>Geschichte planen</Unwritten.PlanJob>
+  <!-- EN: Decides what happens in your colony, and writes a chapter when you ask for one. This is the model from the AI page. -->
+  <Unwritten.PlanJob.Tip>Entscheidet, was in deiner Kolonie passiert, und schreibt auf Wunsch ein Kapitel. Das ist das Modell von der Seite „KI“.</Unwritten.PlanJob.Tip>
+  <!-- EN: Correct a plan -->
+  <Unwritten.CorrectJob>Plan korrigieren</Unwritten.CorrectJob>
+  <!-- EN: When something in a plan is not possible, it goes back once, with the reasons. This model then writes the whole plan again. -->
+  <Unwritten.CorrectJob.Tip>Ist etwas in einem Plan nicht möglich, geht er einmal zurück, mit den Gründen. Dieses Modell schreibt dann den ganzen Plan neu.</Unwritten.CorrectJob.Tip>
+  <!-- EN: Same as planning -->
+  <Unwritten.SameAsPlanning>Wie beim Planen</Unwritten.SameAsPlanning>
+  <!-- EN: Same -->
+  <Unwritten.Same>Gleich</Unwritten.Same>
+  <!-- EN: Type a name... -->
+  <Unwritten.TypeName>Namen eingeben...</Unwritten.TypeName>
+  <!-- EN: That can't be a model name. -->
+  <Unwritten.NoModelName>Das kann kein Modellname sein.</Unwritten.NoModelName>
+  <!-- Reasoning levels, on small buttons -->
+  <!-- EN: Low -->
+  <Unwritten.Effort.low>Niedrig</Unwritten.Effort.low>
+  <!-- EN: Medium -->
+  <Unwritten.Effort.medium>Mittel</Unwritten.Effort.medium>
+  <!-- EN: High -->
+  <Unwritten.Effort.high>Hoch</Unwritten.Effort.high>
+  <!-- EN: Extra high -->
+  <Unwritten.Effort.xhigh>Sehr hoch</Unwritten.Effort.xhigh>
+  <!-- EN: Max -->
+  <Unwritten.Effort.max>Max.</Unwritten.Effort.max>
+  <!-- {0} = the name of a program -->
+  <!-- EN: {0} location -->
+  <Unwritten.ProgramLocation>Pfad zu {0}</Unwritten.ProgramLocation>
+  <!-- EN: Leave this empty to let the mod find it. -->
+  <Unwritten.ProgramLocation.Tip>Lass das Feld leer, damit die Mod selbst danach sucht.</Unwritten.ProgramLocation.Tip>
+  <!-- EN: Ask me before each request -->
+  <Unwritten.AskFirst>Vor jeder Anfrage fragen</Unwritten.AskFirst>
+  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
+  <Unwritten.AskFirst.Tip>Von Anfang an eingeschaltet, wenn du ein Abo nutzt. Nichts geht von allein an die KI: Die Mod wartet, bis du im Brief, der dann erscheint, oder im Story-Tab auf „Senden“ klickst, oder auf die Warnmeldung rechts am Bildschirm. Ein Plan braucht meist einen oder zwei Klicks, ein Kapitel keinen zweiten. Klickst du nicht, übernimmt dein Ersatzerzähler, sobald der letzte Plan abgelaufen ist.</Unwritten.AskFirst.Tip>
+  <!-- EN: The most the AI is told about your colony -->
+  <Unwritten.MostTold>So viel erfährt die KI höchstens über deine Kolonie</Unwritten.MostTold>
+  <!-- EN: More detail gives it a better picture, but every plan costs more. -->
+  <Unwritten.MostTold.Tip>Mehr Details geben ihr ein besseres Bild, aber jeder Plan kostet mehr.</Unwritten.MostTold.Tip>
+  <!-- EN: More detail gives it a better picture, but every plan costs more and needs a longer context length. -->
+  <Unwritten.MostToldLocal.Tip>Mehr Details geben ihr ein besseres Bild, aber jeder Plan kostet mehr und braucht eine größere Kontextlänge.</Unwritten.MostToldLocal.Tip>
+  <!-- EN: People: {0} -->
+  <Unwritten.People>Personen: {0}</Unwritten.People>
+  <!-- EN: Colonists come first, then prisoners. The AI can still look up someone who is left out. -->
+  <Unwritten.People.Tip>Kolonisten kommen zuerst, dann Gefangene. Wer fehlt, den kann die KI trotzdem nachschlagen.</Unwritten.People.Tip>
+  <!-- EN: Factions: {0} -->
+  <Unwritten.Factions>Fraktionen: {0}</Unwritten.Factions>
+  <!-- EN: Settlements nearby: {0} -->
+  <Unwritten.Settlements>Siedlungen in der Nähe: {0}</Unwritten.Settlements>
+  <!-- EN: The nearest ones of other factions come first. -->
+  <Unwritten.Settlements.Tip>Die nächstgelegenen anderer Fraktionen kommen zuerst.</Unwritten.Settlements.Tip>
+  <!-- EN: Active quests: {0} -->
+  <Unwritten.ActiveQuests>Aktive Quests: {0}</Unwritten.ActiveQuests>
+  <!-- EN: Days of recent events: {0} -->
+  <Unwritten.RecentDays>Tage mit letzten Ereignissen: {0}</Unwritten.RecentDays>
+  <!-- EN: The AI keeps only a short summary of what is older. -->
+  <Unwritten.RecentDays.Tip>Von Älterem behält die KI nur eine kurze Zusammenfassung.</Unwritten.RecentDays.Tip>
+  <!-- EN: Events to choose from: {0} -->
+  <Unwritten.Events>Ereignisse zur Auswahl: {0}</Unwritten.Events>
+  <!-- EN: Mostly matters with many event mods. When not all fit, every plan gets a different mix. -->
+  <Unwritten.Events.Tip>Vor allem mit vielen Ereignis-Mods wichtig. Passen nicht alle hinein, bekommt jeder Plan eine andere Mischung.</Unwritten.Events.Tip>
+  <!-- EN: New quests to choose from: {0} -->
+  <Unwritten.NewQuests>Neue Quests zur Auswahl: {0}</Unwritten.NewQuests>
+
+  <!-- The welcome window. {0} = a service with what it uses, or a storyteller -->
+  <!-- EN: Welcome to Unwritten -->
+  <Unwritten.Welcome>Willkommen bei Unwritten</Unwritten.Welcome>
+  <!-- EN: Thank you for downloading this mod! An AI can now tell the story of your colony. -->
+  <Unwritten.ThankYou>Danke für den Download! Jetzt kann eine KI die Geschichte deiner Kolonie erzählen.</Unwritten.ThankYou>
+  <!-- EN: Your AI -->
+  <Unwritten.YourAi>Deine KI</Unwritten.YourAi>
+  <!-- EN: Connect your AI -->
+  <Unwritten.ConnectAi>KI verbinden</Unwritten.ConnectAi>
+  <!-- EN: AI settings -->
+  <Unwritten.AiSettings>KI-Einstellungen</Unwritten.AiSettings>
+  <!-- EN: Looking for an AI on this computer... -->
+  <Unwritten.LookingForAi>Suche nach einer KI auf diesem Computer...</Unwritten.LookingForAi>
+  <!-- EN: The test found a problem. The settings show what to do. -->
+  <Unwritten.TestFailed>Der Test hat ein Problem gefunden. Was zu tun ist, steht in den Einstellungen.</Unwritten.TestFailed>
+  <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
+  <Unwritten.WaysToConnect>Mit einem Abo von Claude, ChatGPT oder Google AI,\neinem kostenlosen Modell auf deinem Computer oder einem API-Schlüssel.</Unwritten.WaysToConnect>
+  <!-- EN: {0} is chosen, but not tested yet. -->
+  <Unwritten.ChosenNotTested>{0} ist ausgewählt, aber noch nicht getestet.</Unwritten.ChosenNotTested>
+  <!-- EN: {0} was found, but not tested yet. -->
+  <Unwritten.ProgramNotTested>{0} wurde gefunden, aber noch nicht getestet.</Unwritten.ProgramNotTested>
+  <!-- EN: Using a plan is at your own risk. -->
+  <Unwritten.OwnRisk>Ein Abo nutzt du auf eigenes Risiko.</Unwritten.OwnRisk>
+  <!-- EN: Your storyteller -->
+  <Unwritten.YourStoryteller>Dein Erzähler</Unwritten.YourStoryteller>
+  <!-- EN: {0} is played by the AI. -->
+  <Unwritten.PlayedByAi>{0} wird von der KI gespielt.</Unwritten.PlayedByAi>
+  <!-- EN: {0} is not played by the AI. Pick one that is. -->
+  <Unwritten.NotPlayedByAi>{0} wird nicht von der KI gespielt. Wähle einen KI-Erzähler.</Unwritten.NotPlayedByAi>
+  <!-- EN: Choose storyteller -->
+  <Unwritten.ChooseStoryteller>Erzähler auswählen</Unwritten.ChooseStoryteller>
+  <!-- EN: Start playing -->
+  <Unwritten.StartPlaying>Losspielen</Unwritten.StartPlaying>
+  <!-- EN: You can change all of this later: the settings are under Options > Mod options > Unwritten. -->
+  <Unwritten.StartPlaying.Tip>Du kannst all das später ändern: Die Einstellungen findest du unter Optionen &gt; Mod-Optionen &gt; Unwritten.</Unwritten.StartPlaying.Tip>
+
+  <!-- The game's storyteller screen -->
+  <!-- EN: Personality -->
+  <Unwritten.Personality>Persönlichkeit</Unwritten.Personality>
+  <!-- EN: Write who this storyteller is: what it wants, what it sends and how it sounds. You can change it at any time. -->
+  <Unwritten.Personality.Tip>Beschreibe, wer dieser Erzähler ist: was er will, was er schickt und wie er klingt. Du kannst es jederzeit ändern.</Unwritten.Personality.Tip>
+  <!-- The storyteller's usual personality -->
+  <!-- EN: Balanced -->
+  <Unwritten.Balanced>Ausgewogen</Unwritten.Balanced>
+  <!-- A personality or a picture that the player made -->
+  <!-- EN: Your own -->
+  <Unwritten.YourOwn>Individuell</Unwritten.YourOwn>
+  <!-- EN: Portrait -->
+  <Unwritten.Portrait>Porträt</Unwritten.Portrait>
+  <!-- EN: Give this storyteller a picture of your own, as PNG or JPG. It is cut to 580 x 620 pixels, and see-through parts stay see-through. -->
+  <Unwritten.Portrait.Tip>Gib diesem Erzähler ein eigenes Bild, als PNG oder JPG. Es wird auf 580 x 620 Pixel zugeschnitten, und durchsichtige Stellen bleiben durchsichtig.</Unwritten.Portrait.Tip>
+  <!-- EN: Choose another picture... -->
+  <Unwritten.OtherPicture>Anderes Bild wählen...</Unwritten.OtherPicture>
+  <!-- EN: Choose a portrait -->
+  <Unwritten.ChoosePortrait>Porträt wählen</Unwritten.ChoosePortrait>
+  <!-- EN: Pictures (PNG, JPG) -->
+  <Unwritten.Pictures>Bilder (PNG, JPG)</Unwritten.Pictures>
+  <!-- EN: This picture can't be used. Choose another PNG or JPG. -->
+  <Unwritten.BadPicture>Dieses Bild lässt sich nicht verwenden. Wähle ein anderes PNG oder JPG.</Unwritten.BadPicture>
+  <!-- EN: Backup storyteller -->
+  <Unwritten.Backup>Ersatzerzähler</Unwritten.Backup>
+  <!-- EN: Stands in for the AI and sets its rhythm. -->
+  <Unwritten.Backup.Hint>Springt für die KI ein und gibt ihren Rhythmus vor.</Unwritten.Backup.Hint>
+  <!-- EN: It sends events while the AI is off or can't be reached. While the AI tells the story, this storyteller's rhythm is its reference: how often big threats come, from which day on, and how strong they may be. The AI may deviate when the story calls for it, but on easier difficulties it has to leave more days between big threats. If it comes from a mod, the special rules of that mod for it count too. You can change this at any time. -->
+  <Unwritten.Backup.Tip>Er schickt Ereignisse, solange die KI aus oder nicht erreichbar ist. Erzählt die KI die Geschichte, richtet sie sich nach seinem Rhythmus: wie oft große Bedrohungen kommen, ab welchem Tag und wie stark sie sein dürfen. Die KI darf davon abweichen, wenn die Geschichte es verlangt, muss aber bei leichteren Schwierigkeitsgraden mehr Tage zwischen großen Bedrohungen lassen. Stammt er aus einer Mod, gelten auch deren besondere Regeln für ihn. Du kannst ihn jederzeit wechseln.</Unwritten.Backup.Tip>
+  <!-- EN: Your own personality -->
+  <Unwritten.OwnPersonality>Eigene Persönlichkeit</Unwritten.OwnPersonality>
+  <!-- EN: Tell the AI who it is, in any language: what it wants, what it likes to send, how often big threats come compared to normal, what it does when the colony is struggling or thriving, and how it sounds. The limits of your difficulty and your backup storyteller still count. -->
+  <Unwritten.OwnPersonality.Help>Sag der KI, wer sie ist, in jeder beliebigen Sprache: was sie will, was sie gern schickt, wie oft große Bedrohungen im Vergleich zu sonst kommen, was sie tut, wenn die Kolonie zu kämpfen hat oder aufblüht, und wie sie klingt. Die Grenzen deines Schwierigkeitsgrads und deines Ersatzerzählers gelten weiterhin.</Unwritten.OwnPersonality.Help>
+  <!-- EN: {0} of {1} characters. It counts from the next plan on. -->
+  <Unwritten.Characters>{0} von {1} Zeichen. Gilt ab dem nächsten Plan.</Unwritten.Characters>
+  <!-- EN: Start from... -->
+  <Unwritten.StartFrom>Vorlage...</Unwritten.StartFrom>
+
+  <!-- The Story tab: its title, which says what the AI is doing -->
+  <!-- EN: The AI is off -->
+  <Unwritten.State.Off>Die KI ist aus</Unwritten.State.Off>
+  <!-- EN: The AI is waiting for you -->
+  <Unwritten.State.WaitingForYou>Die KI wartet auf dich</Unwritten.State.WaitingForYou>
+  <!-- EN: The AI is planning... -->
+  <Unwritten.State.Planning>Die KI plant...</Unwritten.State.Planning>
+  <!-- EN: The AI is in charge -->
+  <Unwritten.State.InCharge>Die KI führt Regie</Unwritten.State.InCharge>
+  <!-- EN: The AI is away -->
+  <Unwritten.State.Away>Die KI ist abwesend</Unwritten.State.Away>
+  <!-- EN: The AI is waiting -->
+  <Unwritten.State.Waiting>Die KI wartet</Unwritten.State.Waiting>
+  <!-- The line below it. {0} = the backup storyteller -->
+  <!-- EN: {0}, your backup storyteller, runs the story. Turn the AI on in the settings. -->
+  <Unwritten.TurnAiOn>Dein Ersatzerzähler {0} leitet die Geschichte. Schalte die KI in den Einstellungen ein.</Unwritten.TurnAiOn>
+  <!-- EN: {0}, your backup storyteller, runs the story. Choose an AI in the settings. -->
+  <Unwritten.ChooseAi>Dein Ersatzerzähler {0} leitet die Geschichte. Wähle in den Einstellungen eine KI.</Unwritten.ChooseAi>
+  <!-- EN: {0}, your backup storyteller, runs the story until then. -->
+  <Unwritten.BackupUntilThen>Bis dahin leitet dein Ersatzerzähler {0} die Geschichte.</Unwritten.BackupUntilThen>
+  <!-- EN: A request is ready. Click "Send" to send it. -->
+  <Unwritten.ClickSend>Eine Anfrage ist bereit. Klicke auf „Senden“.</Unwritten.ClickSend>
+  <!-- EN: Waiting for its answer. -->
+  <Unwritten.AwaitsAnswer>Wartet auf die Antwort.</Unwritten.AwaitsAnswer>
+  <!-- EN: It plans as soon as time runs. -->
+  <Unwritten.PlansWhenTimeRuns>Sie plant, sobald die Zeit läuft.</Unwritten.PlansWhenTimeRuns>
+  <!-- {0} = a time such as "6 hours" -->
+  <!-- EN: Next plan in {0}. -->
+  <Unwritten.NextPlan>Noch {0} bis zum nächsten Plan.</Unwritten.NextPlan>
+  <!-- Its buttons -->
+  <!-- EN: Settings -->
+  <Unwritten.Settings>Einstellungen</Unwritten.Settings>
+  <!-- Sends a request or a message to the AI -->
+  <!-- EN: Send -->
+  <Unwritten.Send>Senden</Unwritten.Send>
+  <!-- EN: Plan now -->
+  <Unwritten.PlanNow>Jetzt planen</Unwritten.PlanNow>
+  <!-- EN: Let the AI plan again now, instead of waiting for the next time. -->
+  <Unwritten.PlanNow.Tip>Lass die KI sofort neu planen, statt bis zum nächsten Mal zu warten.</Unwritten.PlanNow.Tip>
+  <!-- EN: The AI will make a new plan as soon as time runs. -->
+  <Unwritten.WillPlan>Die KI macht einen neuen Plan, sobald die Zeit läuft.</Unwritten.WillPlan>
+  <!-- EN: The AI is off. -->
+  <Unwritten.AiIsOff>Die KI ist aus.</Unwritten.AiIsOff>
+  <!-- EN: The AI is already planning. -->
+  <Unwritten.AlreadyPlanning>Die KI plant bereits.</Unwritten.AlreadyPlanning>
+  <!-- EN: Copy problem report -->
+  <Unwritten.CopyReport>Fehlerbericht kopieren</Unwritten.CopyReport>
+  <!-- EN: Something went wrong, or the AI did something odd? This copies its last request and answer, to paste into a bug report. Nothing is sent.\n\nIt contains your colony and what the AI has planned for it, so there are spoilers in it. API keys and the user name of your computer are left out. Read it before you post it in public. -->
+  <Unwritten.CopyReport.Tip>Ist etwas schiefgegangen, oder hat die KI etwas Seltsames gemacht? Das hier kopiert ihre letzte Anfrage und Antwort, damit du sie in eine Fehlermeldung einfügen kannst. Es wird nichts gesendet.\n\nDer Bericht enthält deine Kolonie und was die KI mit ihr vorhat, also auch Spoiler. API-Schlüssel und der Benutzername deines Computers sind nicht enthalten. Lies ihn, bevor du ihn öffentlich postest.</Unwritten.CopyReport.Tip>
+  <!-- EN: Problem report copied. It contains your colony and spoilers, but no API keys. Read it before you post it. -->
+  <Unwritten.ReportCopied>Fehlerbericht kopiert. Er enthält deine Kolonie und Spoiler, aber keine API-Schlüssel. Lies ihn, bevor du ihn postest.</Unwritten.ReportCopied>
+  <!-- EN: How often the AI was asked, and how often it may be. Change it in the settings. -->
+  <Unwritten.Usage.Tip>Wie oft die KI gefragt wurde und gefragt werden darf. Ändern kannst du das in den Einstellungen.</Unwritten.Usage.Tip>
+  <!-- Its pages -->
+  <!-- EN: AI decisions -->
+  <Unwritten.StoryPage.Decisions>Entscheidungen</Unwritten.StoryPage.Decisions>
+  <!-- EN: Colony history -->
+  <Unwritten.StoryPage.Chronicle>Chronik</Unwritten.StoryPage.Chronicle>
+  <!-- EN: Coming up -->
+  <Unwritten.StoryPage.Plans>Geplant</Unwritten.StoryPage.Plans>
+  <!-- EN: Talk -->
+  <Unwritten.StoryPage.Talk>Chat</Unwritten.StoryPage.Talk>
+  <!-- EN: Nothing yet. What the AI decides, and why, appears here. -->
+  <Unwritten.NoDecisions>Noch nichts. Hier erscheint, was die KI entscheidet und warum.</Unwritten.NoDecisions>
+  <!-- EN: Nothing yet. The big moments of your colony appear here. -->
+  <Unwritten.NoHistory>Noch nichts. Hier erscheinen die großen Momente deiner Kolonie.</Unwritten.NoHistory>
+  <!-- {0} = the storyteller -->
+  <!-- EN: Write to {0}. Each message is a request of its own, and may change the story. -->
+  <Unwritten.NoTalk>Schreib an {0}. Jede Nachricht ist eine eigene Anfrage und kann die Geschichte verändern.</Unwritten.NoTalk>
+  <!-- EN: {0} has not answered yet. Time has to run for that. -->
+  <Unwritten.TimeHasToRun>{0} hat noch nicht geantwortet. Dafür muss die Zeit laufen.</Unwritten.TimeHasToRun>
+  <!-- EN: You -->
+  <Unwritten.You>Du</Unwritten.You>
+  <!-- EN: (ignored you) -->
+  <Unwritten.IgnoredYou>(ignoriert dich)</Unwritten.IgnoredYou>
+  <!-- EN: Show spoilers -->
+  <Unwritten.ShowSpoilers>Spoiler anzeigen</Unwritten.ShowSpoilers>
+  <!-- EN: Nothing is planned. -->
+  <Unwritten.NoPlans>Nichts ist geplant.</Unwritten.NoPlans>
+  <!-- EN: No events are planned. -->
+  <Unwritten.NoEvents>Es sind keine Ereignisse geplant.</Unwritten.NoEvents>
+  <!-- EN: 1 event is planned. -->
+  <Unwritten.OneEvent>1 Ereignis ist geplant.</Unwritten.OneEvent>
+  <!-- EN: {0} events are planned. -->
+  <Unwritten.SomeEvents>{0} Ereignisse sind geplant.</Unwritten.SomeEvents>
+  <!-- In a narrow column, in front of what is planned. {0} = a time such as "6 hours" -->
+  <!-- EN: in {0} -->
+  <Unwritten.In>noch {0}</Unwritten.In>
+  <!-- EN: undecided -->
+  <Unwritten.Undecided>offen</Unwritten.Undecided>
+  <!-- EN: weather -->
+  <Unwritten.WeatherAhead>Wetter</Unwritten.WeatherAhead>
+  <!-- {0} = a kind of weather, {1} = a time such as "6 hours" -->
+  <!-- EN: {0} for {1} -->
+  <Unwritten.WeatherFor>{0} für {1}</Unwritten.WeatherFor>
+  <!-- EN: AI's notes -->
+  <Unwritten.Notes>Notizen der KI</Unwritten.Notes>
+  <!-- EN: Write a chapter -->
+  <Unwritten.WriteChapter>Kapitel schreiben</Unwritten.WriteChapter>
+  <!-- EN: Writing... -->
+  <Unwritten.Writing>Schreibt...</Unwritten.Writing>
+  <!-- {0} = the storyteller, {1} = the AI service -->
+  <!-- EN: Let {0} write a short chapter about what happened since the last one. This sends one request to {1}. -->
+  <Unwritten.WriteChapter.Tip>Lass {0} ein kurzes Kapitel darüber schreiben, was seit dem letzten passiert ist. Dafür geht eine Anfrage an {1}.</Unwritten.WriteChapter.Tip>
+  <!-- EN: The chapter is being written. -->
+  <Unwritten.ChapterInWork>Das Kapitel wird gerade geschrieben.</Unwritten.ChapterInWork>
+  <!-- EN: There is nothing new to tell yet. -->
+  <Unwritten.NothingNew>Es gibt noch nichts Neues zu erzählen.</Unwritten.NothingNew>
+  <!-- EN: No chapter was written. {0} -->
+  <Unwritten.NoChapterWritten>Es wurde kein Kapitel geschrieben. {0}</Unwritten.NoChapterWritten>
+  <!-- EN: The AI's answer had no chapter in it. -->
+  <Unwritten.NoChapterInAnswer>Die Antwort der KI enthielt kein Kapitel.</Unwritten.NoChapterInAnswer>
+  <!-- {0} = the title of the chapter -->
+  <!-- EN: A new chapter is ready: "{0}". Read it in the Story tab, under Colony history. -->
+  <Unwritten.ChapterReady>Ein neues Kapitel ist fertig: „{0}“. Lies es im Story-Tab unter „Chronik“.</Unwritten.ChapterReady>
+  <!-- {0} = a number, {1} = the title -->
+  <!-- EN: Chapter {0}: {1} -->
+  <Unwritten.Chapter>Kapitel {0}: {1}</Unwritten.Chapter>
+  <!-- EN: Click to read or copy this chapter. -->
+  <Unwritten.OpenChapter>Klicke, um das Kapitel zu lesen oder zu kopieren.</Unwritten.OpenChapter>
+  <!-- EN: The chapter is on your clipboard. -->
+  <Unwritten.ChapterCopied>Das Kapitel ist in der Zwischenablage.</Unwritten.ChapterCopied>
+  <!-- EN: Copy history -->
+  <Unwritten.CopyHistory>Chronik kopieren</Unwritten.CopyHistory>
+  <!-- EN: Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it. -->
+  <Unwritten.CopyHistory.Tip>Kopiert die Chronik ab dem ersten Tag als Text, zum Aufheben oder Teilen. Um ein Kapitel zu kopieren, öffne es.</Unwritten.CopyHistory.Tip>
+  <!-- {0} = the name of the colony -->
+  <!-- EN: {0}: colony history -->
+  <Unwritten.HistoryOf>{0}: Chronik der Kolonie</Unwritten.HistoryOf>
+  <!-- EN: The colony history is on your clipboard. -->
+  <Unwritten.HistoryCopied>Die Chronik der Kolonie ist in der Zwischenablage.</Unwritten.HistoryCopied>
+
+  <!-- The letter and the alerts on the right of the screen -->
+  <!-- EN: AI request ready -->
+  <Unwritten.RequestReady>KI-Anfrage bereit</Unwritten.RequestReady>
+  <!-- EN: The mod wants to ask {0}. Nothing is sent until you click. -->
+  <Unwritten.WantsToAsk>Die Mod möchte {0} etwas fragen. Nichts wird gesendet, bis du klickst.</Unwritten.WantsToAsk>
+  <!-- EN: Send request to the AI -->
+  <Unwritten.SendRequest>Anfrage an die KI senden</Unwritten.SendRequest>
+  <!-- EN: Click to send this one request. You can switch this off in the mod's settings, under Advanced. -->
+  <Unwritten.SendRequest.Tip>Klicke, um diese eine Anfrage zu senden. Abschalten kannst du das in den Mod-Einstellungen unter „Erweitert“.</Unwritten.SendRequest.Tip>
+  <!-- EN: AI storyteller away -->
+  <Unwritten.TellerAway>KI-Erzähler abwesend</Unwritten.TellerAway>
+  <!-- {0} = the backup storyteller -->
+  <!-- EN: {0}, your backup storyteller, is standing in, so events are chosen the normal way. -->
+  <Unwritten.StandsIn>Dein Ersatzerzähler {0} springt ein, Ereignisse werden also auf die normale Art ausgewählt.</Unwritten.StandsIn>
+  <!-- EN: The AI tries again by itself. Click to see more, or to copy a problem report. -->
+  <Unwritten.TriesAgain>Die KI versucht es von allein wieder. Klicke, um mehr zu sehen oder einen Fehlerbericht zu kopieren.</Unwritten.TriesAgain>
+
+  <!-- Prayers. {0} = the storyteller, unless it says otherwise -->
+  <!-- EN: Pray -->
+  <Unwritten.Pray>Beten</Unwritten.Pray>
+  <!-- {0} = the one who prays, {1} = the storyteller, also in the next -->
+  <!-- EN: Let {0} pray to {1}, who decides what happens to all of you. -->
+  <Unwritten.Pray.Tip>Lass {0} beten. {1} entscheidet, was mit euch allen geschieht.</Unwritten.Pray.Tip>
+  <!-- EN: {0} prays to {1} -->
+  <Unwritten.PraysTo>{0} betet zu {1}</Unwritten.PraysTo>
+  <!-- EN: Beg for help -->
+  <Unwritten.Tone.Beg>Um Hilfe flehen</Unwritten.Tone.Beg>
+  <!-- EN: Offer a deal -->
+  <Unwritten.Tone.Deal>Pakt anbieten</Unwritten.Tone.Deal>
+  <!-- EN: Give thanks -->
+  <Unwritten.Tone.Thank>Danken</Unwritten.Tone.Thank>
+  <!-- EN: Defy -->
+  <Unwritten.Tone.Defy>Trotzen</Unwritten.Tone.Defy>
+  <!-- EN: In your own words, if you like. -->
+  <Unwritten.OwnWords>Gern in deinen eigenen Worten.</Unwritten.OwnWords>
+  <!-- EN: The answer comes within a few hours. -->
+  <Unwritten.AnswerSoon>Die Antwort kommt in ein paar Stunden.</Unwritten.AnswerSoon>
+  <!-- EN: The answer comes with the next plan. -->
+  <Unwritten.AnswerWithPlan>Die Antwort kommt mit dem nächsten Plan.</Unwritten.AnswerWithPlan>
+  <!-- A button: somebody speaks to the storyteller for the whole colony, after a ritual -->
+  <!-- EN: Speak -->
+  <Unwritten.Speak>Sprechen</Unwritten.Speak>
+  <!-- EN: {0} is far away right now. -->
+  <Unwritten.FarAway>{0} ist gerade weit weg.</Unwritten.FarAway>
+  <!-- EN: {0} has not answered the last prayer yet. -->
+  <Unwritten.NotAnsweredYet>{0} hat das letzte Gebet noch nicht beantwortet.</Unwritten.NotAnsweredYet>
+  <!-- {0} = a colonist -->
+  <!-- EN: {0} is praying already. -->
+  <Unwritten.PraysAlready>{0} betet bereits.</Unwritten.PraysAlready>
+  <!-- {1} = a time such as "6 hours" -->
+  <!-- EN: {0} listens once a day. Again in {1}. -->
+  <Unwritten.OnceADay>{0} hört einmal am Tag zu. Noch {1} bis zum nächsten Mal.</Unwritten.OnceADay>
+  <!-- {0} = a colonist -->
+  <!-- EN: {0} was interrupted while praying. Nobody heard it. -->
+  <Unwritten.PrayerInterrupted>{0} wurde beim Beten unterbrochen. Niemand hat das Gebet gehört.</Unwritten.PrayerInterrupted>
+  <!-- EN: {0} listens -->
+  <Unwritten.Listens>{0} hört zu</Unwritten.Listens>
+  <!-- After a ritual. {0} = the ritual, {1} = how it went, for example "good", {2} = the storyteller -->
+  <!-- EN: {0} was {1}. For a moment, {2} is listening to all of you. -->
+  <Unwritten.ListensNow>{0}: {1}. Für einen Moment hört {2} euch allen zu.</Unwritten.ListensNow>
+  <!-- EN: {0} answers -->
+  <Unwritten.Answers>{0} antwortet</Unwritten.Answers>
+  <!-- EN: {0} ignored the colony -->
+  <Unwritten.IgnoredColony>{0} ignoriert die Kolonie</Unwritten.IgnoredColony>
+  <!-- {1} = the one who prayed -->
+  <!-- EN: {0} ignored {1} -->
+  <Unwritten.Ignored>{0} ignoriert {1}</Unwritten.Ignored>
+  <!-- EN: No answer came. {0} paid no attention. -->
+  <Unwritten.NoAnswerCame>Es kam keine Antwort. {0} hat nicht zugehört.</Unwritten.NoAnswerCame>
+
+  <!-- Letters of the story, and what the player pays in them. {0} = the choice, {1} = the price, for example "50 silver" -->
+  <!-- EN: {0} (costs {1}) -->
+  <Unwritten.Costs>{0} (kostet {1})</Unwritten.Costs>
+  <!-- EN: not enough -->
+  <Unwritten.NotEnough>nicht genug</Unwritten.NotEnough>
+  <!-- {0} = an item, {1} = how many -->
+  <!-- EN: {0} x{1} arrived in drop pods. -->
+  <Unwritten.ArrivedInPods>In Transportkapseln eingetroffen: {0} x{1}.</Unwritten.ArrivedInPods>
+  <!-- EN: Not everything that was agreed came. Something must have happened on the way, and nobody out there can say what. -->
+  <Unwritten.WhyNot>Nicht alles Vereinbarte ist angekommen. Unterwegs muss etwas passiert sein, und niemand dort draußen kann sagen, was.</Unwritten.WhyNot>
+
+  <!-- Why the AI could not be asked, or did not make a plan. {0} = the service or program, unless it says otherwise -->
+  <!-- EN: No AI is chosen yet. -->
+  <Unwritten.NoneChosen>Noch keine KI ausgewählt.</Unwritten.NoneChosen>
+  <!-- EN: {0} was not found on this computer. -->
+  <Unwritten.ProgramNotFound>{0} wurde auf diesem Computer nicht gefunden.</Unwritten.ProgramNotFound>
+  <!-- EN: There is no API key for {0} yet. -->
+  <Unwritten.NoKey>Für {0} gibt es noch keinen API-Schlüssel.</Unwritten.NoKey>
+  <!-- EN: The local model has no valid address yet. -->
+  <Unwritten.BadAddress>Das lokale Modell hat noch keine gültige Adresse.</Unwritten.BadAddress>
+  <!-- EN: No local model is chosen yet. -->
+  <Unwritten.NoLocalModel>Noch kein lokales Modell ausgewählt.</Unwritten.NoLocalModel>
+  <!-- EN: The request limit per hour is reached. -->
+  <Unwritten.LimitReached.Hour>Das Anfragelimit pro Stunde ist erreicht.</Unwritten.LimitReached.Hour>
+  <!-- EN: The request limit per day is reached. -->
+  <Unwritten.LimitReached.Day>Das Anfragelimit pro Tag ist erreicht.</Unwritten.LimitReached.Day>
+  <!-- EN: The request limit per week is reached. -->
+  <Unwritten.LimitReached.Week>Das Anfragelimit pro Woche ist erreicht.</Unwritten.LimitReached.Week>
+  <!-- {0} = one of the reasons here, as a whole sentence -->
+  <!-- EN: No new plan. {0} -->
+  <Unwritten.NoNewPlan>Kein neuer Plan. {0}</Unwritten.NoNewPlan>
+  <!-- {1} = an error message -->
+  <!-- EN: Could not run {0}: {1} -->
+  <Unwritten.CouldNotRun>{0} ließ sich nicht ausführen: {1}</Unwritten.CouldNotRun>
+  <!-- EN: Could not reach {0}: {1} -->
+  <Unwritten.CouldNotReach>{0} war nicht erreichbar: {1}</Unwritten.CouldNotReach>
+  <!-- EN: Cancelled. -->
+  <Unwritten.Cancelled>Abgebrochen.</Unwritten.Cancelled>
+  <!-- EN: {0} did not answer within {1} seconds. -->
+  <Unwritten.TimedOut>{0} hat nicht innerhalb von {1} Sekunden geantwortet.</Unwritten.TimedOut>
+  <!-- EN: {0} gave no usable answer. -->
+  <Unwritten.NoUsableAnswer>{0} hat keine brauchbare Antwort gegeben.</Unwritten.NoUsableAnswer>
+  <!-- An error from the service itself. In the second, {1} = a number and {2} = the error -->
+  <!-- EN: {0} said: {1} -->
+  <Unwritten.ServiceSaid>{0} meldet: {1}</Unwritten.ServiceSaid>
+  <!-- EN: {0} said ({1}): {2} -->
+  <Unwritten.WebServiceSaid>{0} meldet ({1}): {2}</Unwritten.WebServiceSaid>
+  <!-- {1} = a number, {2} = an error message -->
+  <!-- EN: {0} stopped with code {1}: {2} -->
+  <Unwritten.Stopped>{0} wurde mit Code {1} beendet: {2}</Unwritten.Stopped>
+  <!-- EN: {0} read only part of the report. -->
+  <Unwritten.ReadOnlyPart>{0} hat nur einen Teil des Berichts gelesen.</Unwritten.ReadOnlyPart>
+  <!-- EN: (Set its context length to 32,000 tokens or more.) -->
+  <Unwritten.SetContextLength>(Stelle die Kontextlänge auf mindestens 32.000 Tokens.)</Unwritten.SetContextLength>
+  <!-- EN: Another AI service was chosen. -->
+  <Unwritten.OtherService>Es wurde ein anderer KI-Dienst ausgewählt.</Unwritten.OtherService>
+  <!-- EN: The request was not sent in time. -->
+  <Unwritten.NotSentInTime>Die Anfrage wurde nicht rechtzeitig gesendet.</Unwritten.NotSentInTime>
+  <!-- EN: Planning took too long. -->
+  <Unwritten.TookTooLong>Das Planen hat zu lange gedauert.</Unwritten.TookTooLong>
+  <!-- EN: The AI kept asking for details instead of making a plan. -->
+  <Unwritten.KeptAsking>Die KI hat immer wieder nach Details gefragt, statt einen Plan zu machen.</Unwritten.KeptAsking>
+  <!-- EN: The AI's plan was empty. -->
+  <Unwritten.EmptyPlan>Der Plan der KI war leer.</Unwritten.EmptyPlan>
+  <!-- {0} = an error message -->
+  <!-- EN: The AI's answer could not be used: {0} -->
+  <Unwritten.AnswerUnusable>Die Antwort der KI war nicht verwendbar: {0}</Unwritten.AnswerUnusable>
+  <!-- EN: The report for the AI could not be made: {0} -->
+  <Unwritten.ReportFailed>Der Bericht für die KI ließ sich nicht erstellen: {0}</Unwritten.ReportFailed>
+
+  <!-- Colony history. {0} and {1} = names. The mod doesn't know who is a man or a woman, so use words that fit both -->
+  <!-- EN: {0} and {1} got married -->
+  <Unwritten.Married>{0} und {1} haben geheiratet</Unwritten.Married>
+  <!-- EN: {0} had a child -->
+  <Unwritten.HadChild>{0} hat ein Kind bekommen</Unwritten.HadChild>
+  <!-- EN: {0} was born in a growth vat -->
+  <Unwritten.BornInVat>{0} kam in einer Wachstumskapsel zur Welt</Unwritten.BornInVat>
+  <!-- EN: {0} died -->
+  <Unwritten.Died>{0} ist gestorben</Unwritten.Died>
+  <!-- EN: {0} was kidnapped -->
+  <Unwritten.Kidnapped>{0} wurde entführt</Unwritten.Kidnapped>
+  <!-- EN: {0} was left behind -->
+  <Unwritten.LeftBehind>{0} wurde zurückgelassen</Unwritten.LeftBehind>
+
+  <!-- What the game wants to happen, and the AI allows, changes, delays or prevents. {0} = a name -->
+  <!-- {1} = the kind of mental break, {2} = how bad it is -->
+  <!-- EN: {0} is about to have a mental break: {1} ({2}) -->
+  <Unwritten.About.Break>{0} steht kurz vor einem Nervenzusammenbruch: {1} ({2})</Unwritten.About.Break>
+  <!-- EN: minor -->
+  <Unwritten.Intensity.Minor>leicht</Unwritten.Intensity.Minor>
+  <!-- EN: major -->
+  <Unwritten.Intensity.Major>schwer</Unwritten.Intensity.Major>
+  <!-- EN: extreme -->
+  <Unwritten.Intensity.Extreme>extrem</Unwritten.Intensity.Extreme>
+  <!-- EN: {0} is about to get an inspiration: {1} -->
+  <Unwritten.About.Inspiration>{0} steht kurz vor einer Inspiration: {1}</Unwritten.About.Inspiration>
+  <!-- EN: The colonists feel like having a party or another gathering -->
+  <Unwritten.About.Party>Die Kolonisten haben Lust auf eine Party oder eine andere Zusammenkunft</Unwritten.About.Party>
+  <!-- EN: The prisoner {0} is about to start a prison break -->
+  <Unwritten.About.PrisonBreak>{0} will gleich aus der Gefangenschaft ausbrechen</Unwritten.About.PrisonBreak>
+  <!-- EN: The slave {0} is about to start a rebellion -->
+  <Unwritten.About.Rebellion>{0} will gleich einen Sklavenaufstand anzetteln</Unwritten.About.Rebellion>
+  <!-- EN: {0} was insulted by {1} and is about to start a fist fight -->
+  <Unwritten.About.Fight>{0} wurde von {1} beleidigt und will gleich eine Prügelei anfangen</Unwritten.About.Fight>
+  <!-- EN: {0} is about to get: {1} -->
+  <Unwritten.About.Illness>{0} wird gleich krank: {1}</Unwritten.About.Illness>
+  <!-- {0} = a machine -->
+  <!-- EN: A machine is about to break down: {0} -->
+  <Unwritten.About.Breakdown>Eine Maschine fällt gleich aus: {0}</Unwritten.About.Breakdown>
+  <!-- {0} = one of the texts above -->
+  <!-- EN: Allowed: {0} -->
+  <Unwritten.Allowed>Erlaubt: {0}</Unwritten.Allowed>
+  <!-- EN: Prevented: {0} -->
+  <Unwritten.Prevented>Verhindert: {0}</Unwritten.Prevented>
+  <!-- EN: Delayed: {0} -->
+  <Unwritten.Delayed>Aufgeschoben: {0}</Unwritten.Delayed>
+  <!-- {0} = another kind of mental break, {1} = one of the texts above -->
+  <!-- EN: Changed to {0}: {1} -->
+  <Unwritten.Changed>Geändert in {0}: {1}</Unwritten.Changed>
+  <!-- EN: something else -->
+  <Unwritten.SomethingElse>etwas anderes</Unwritten.SomethingElse>
+
+  <!-- What became of a planned event. {0} = its title -->
+  <!-- EN: Event -->
+  <Unwritten.Event>Ereignis</Unwritten.Event>
+  <!-- EN: "{0}" was dropped: the right moment never came. -->
+  <Unwritten.Dropped>„{0}“ entfällt: Der richtige Moment kam nie.</Unwritten.Dropped>
+  <!-- EN: "{0}" was cancelled, because the mod it needs is missing. -->
+  <Unwritten.ModMissing>„{0}“ wurde abgesagt, weil die nötige Mod fehlt.</Unwritten.ModMissing>
+  <!-- {1} = somebody who died or left -->
+  <!-- EN: "{0}" was cancelled, because it was about {1}. -->
+  <Unwritten.CancelledAbout>„{0}“ wurde abgesagt, weil es darin um {1} ging.</Unwritten.CancelledAbout>
+  <!-- EN: The letter "{0}" was withdrawn, because it was about {1}. -->
+  <Unwritten.LetterWithdrawn>Der Brief „{0}“ wurde zurückgezogen, weil es darin um {1} ging.</Unwritten.LetterWithdrawn>
+  <!-- {1} = one of the reasons from here to the end of the file -->
+  <!-- EN: "{0}": {1} -->
+  <Unwritten.EventProblem>„{0}“: {1}</Unwritten.EventProblem>
+  <!-- {0} = the internal name of a step, for example "event RaidEnemy", also in the next two. {1} = an error message -->
+  <!-- EN: {0} broke and was skipped ({1}) -->
+  <Unwritten.StepBroke>{0} ist fehlgeschlagen und wurde übersprungen ({1})</Unwritten.StepBroke>
+  <!-- EN: the right moment for {0} never came, so it was skipped -->
+  <Unwritten.MomentNeverCame>Der richtige Moment für {0} kam nie, deshalb wurde dieser Schritt übersprungen</Unwritten.MomentNeverCame>
+  <!-- {1} = one of the reasons below -->
+  <!-- EN: the right moment for {0} never came, so it was skipped: {1} -->
+  <Unwritten.MomentNeverCameBecause>Der richtige Moment für {0} kam nie, deshalb wurde dieser Schritt übersprungen: {1}</Unwritten.MomentNeverCameBecause>
+  <!-- EN: it was too close to another big threat, or there was still danger -->
+  <Unwritten.TooCloseToThreat>Der Abstand zu einer anderen großen Bedrohung war zu kurz, oder es bestand noch Gefahr</Unwritten.TooCloseToThreat>
+  <!-- {0} = an event of the game, for example "Raid" -->
+  <!-- EN: {0} no longer has a place to happen -->
+  <Unwritten.NoPlaceToHappen>Für „{0}“ gibt es keinen Ort mehr</Unwritten.NoPlaceToHappen>
+  <!-- EN: {0} could not happen -->
+  <Unwritten.CouldNotHappen>„{0}“ konnte nicht stattfinden</Unwritten.CouldNotHappen>
+  <!-- EN: {0} could not happen, because of an error in it: {1} -->
+  <Unwritten.CouldNotHappenBecause>„{0}“ konnte wegen eines Fehlers darin nicht stattfinden: {1}</Unwritten.CouldNotHappenBecause>
+  <!-- EN: {0} was started, but nothing came of it so far -->
+  <Unwritten.NothingCameOfIt>„{0}“ wurde ausgelöst, aber bisher ist nichts daraus geworden</Unwritten.NothingCameOfIt>
+  <!-- EN: the quest {0} could not be offered -->
+  <Unwritten.QuestNotOffered>Die Quest „{0}“ konnte nicht angeboten werden</Unwritten.QuestNotOffered>
+  <!-- EN: the quest {0} could not be offered, because of an error in it: {1} -->
+  <Unwritten.QuestNotOfferedBecause>Die Quest „{0}“ konnte wegen eines Fehlers darin nicht angeboten werden: {1}</Unwritten.QuestNotOfferedBecause>
+  <!-- EN: it brings somebody who doesn't exist -->
+  <Unwritten.BringsNobody>Es bringt jemanden mit, den es nicht gibt</Unwritten.BringsNobody>
+  <!-- {0} = an illness -->
+  <!-- EN: nobody could get {0} -->
+  <Unwritten.NobodyCouldGet>Niemand konnte daran erkranken: {0}</Unwritten.NobodyCouldGet>
+  <!-- {0} = a name, {1} = an illness -->
+  <!-- EN: {0} could not get {1} -->
+  <Unwritten.CouldNotGet>{0} konnte nicht daran erkranken: {1}</Unwritten.CouldNotGet>
+  <!-- EN: the goodwill change was not possible -->
+  <Unwritten.NoGoodwillChange>Der Ruf ließ sich nicht ändern</Unwritten.NoGoodwillChange>
+  <!-- {0} = a faction, {1} = a number -->
+  <!-- EN: the goodwill of {0} stayed at {1} -->
+  <Unwritten.GoodwillStayed>Der Ruf bei der Fraktion {0} blieb bei {1}</Unwritten.GoodwillStayed>
+  <!-- EN: the weather did not turn -->
+  <Unwritten.WeatherStayed>Das Wetter schlug nicht um</Unwritten.WeatherStayed>
+  <!-- EN: nobody could have a breakdown -->
+  <Unwritten.NobodyBreaks>Niemand konnte einen Nervenzusammenbruch bekommen</Unwritten.NobodyBreaks>
+  <!-- {0} = a name -->
+  <!-- EN: {0} feels better, so there is no breakdown. -->
+  <Unwritten.FeelsBetter>{0} fühlt sich besser, deshalb bleibt der Nervenzusammenbruch aus.</Unwritten.FeelsBetter>
+  <!-- EN: {0} did not have a breakdown after all -->
+  <Unwritten.NoBreakdown>{0} hatte dann doch keinen Nervenzusammenbruch</Unwritten.NoBreakdown>
+  <!-- {0} = a kind of inspiration -->
+  <!-- EN: nobody could get the inspiration "{0}" -->
+  <Unwritten.NobodyInspired>Niemand konnte die Inspiration „{0}“ bekommen</Unwritten.NobodyInspired>
+  <!-- EN: the place for it is gone -->
+  <Unwritten.PlaceGone>Den Ort dafür gibt es nicht mehr</Unwritten.PlaceGone>
+  <!-- EN: no prisoner was able to break out -->
+  <Unwritten.NoPrisonBreak>Kein Gefangener konnte ausbrechen</Unwritten.NoPrisonBreak>
+  <!-- {0} = a name -->
+  <!-- EN: {0} found no way to break out -->
+  <Unwritten.NoWayOut>{0} fand keinen Weg, auszubrechen</Unwritten.NoWayOut>
+  <!-- EN: no slave was able to rebel -->
+  <Unwritten.NoRebellion>Kein Sklave konnte rebellieren</Unwritten.NoRebellion>
+  <!-- EN: the two could not fight -->
+  <Unwritten.NoFight>Die beiden konnten nicht kämpfen</Unwritten.NoFight>
+  <!-- EN: no machine was able to break down -->
+  <Unwritten.NoMachineBroke>Keine Maschine konnte ausfallen</Unwritten.NoMachineBroke>
+  <!-- About factions. {0} and {1} = factions -->
+  <!-- EN: {0} is defeated -->
+  <Unwritten.Defeated>Die Fraktion {0} ist besiegt</Unwritten.Defeated>
+  <!-- EN: {0} is not hostile to the player, so it does not raid (it turns hostile at goodwill -75) -->
+  <Unwritten.NotHostile>Die Fraktion {0} ist dir nicht feindlich gesinnt und überfällt dich deshalb nicht (ab einem Ruf von -75 wird sie feindlich)</Unwritten.NotHostile>
+  <!-- EN: {0} is not an ally of the player, so it does not come to help -->
+  <Unwritten.NotAlly>Die Fraktion {0} ist nicht mit dir verbündet und kommt deshalb nicht zu Hilfe</Unwritten.NotAlly>
+  <!-- EN: {0} is hostile to the player, so it does not come in peace -->
+  <Unwritten.NotInPeace>Die Fraktion {0} ist dir feindlich gesinnt und kommt deshalb nicht in Frieden</Unwritten.NotInPeace>
+  <!-- EN: {0} can't come here now -->
+  <Unwritten.CantComeNow>Die Fraktion {0} kann gerade nicht herkommen</Unwritten.CantComeNow>
+  <!-- EN: {0} can only come to a place with a map -->
+  <Unwritten.OnlyToMaps>Die Fraktion {0} kann nur an einen Ort mit einer Karte kommen</Unwritten.OnlyToMaps>
+  <!-- EN: it is too hot or too cold here for {0} -->
+  <Unwritten.BadTemperature>Für die Fraktion {0} ist es hier zu heiß oder zu kalt</Unwritten.BadTemperature>
+  <!-- {1} = the number of a day -->
+  <!-- EN: {0} does not raid before day {1} -->
+  <Unwritten.NotBeforeDay>Die Fraktion {0} startet vor Tag {1} keine Überfälle</Unwritten.NotBeforeDay>
+  <!-- {1} and {2} = the game's points for the strength of a raid -->
+  <!-- EN: {0} sends nobody for less than {1} points, and this colony gets {2} at most -->
+  <Unwritten.TooFewPoints>Die Fraktion {0} schickt unter {1} Punkten niemanden, und diese Kolonie bekommt höchstens {2}</Unwritten.TooFewPoints>
+  <!-- EN: {0} has no way to attack here now -->
+  <Unwritten.NoWayToAttack>Die Fraktion {0} kann hier gerade nicht angreifen</Unwritten.NoWayToAttack>
+  <!-- {1} = internal names of raid tactics -->
+  <!-- EN: {0} can't attack like that now. Possible: {1} -->
+  <Unwritten.NotLikeThat>Die Fraktion {0} kann gerade nicht so angreifen. Möglich: {1}</Unwritten.NotLikeThat>
+  <!-- EN: no faction is called "{0}". -->
+  <Unwritten.NoSuchFaction>Keine Fraktion heißt „{0}“.</Unwritten.NoSuchFaction>
+  <!-- {0} = a list of names -->
+  <!-- EN: Did you mean: {0}? -->
+  <Unwritten.DidYouMean>Meintest du: {0}?</Unwritten.DidYouMean>
+  <!-- EN: nothing can change how {0} and {1} stand with each other -->
+  <Unwritten.NothingChangesThem>Nichts kann das Verhältnis zwischen {0} und {1} ändern</Unwritten.NothingChangesThem>
+  <!-- EN: {0} and {1} already are hostile -->
+  <Unwritten.Already.Hostile>{0} und {1} sind bereits verfeindet</Unwritten.Already.Hostile>
+  <!-- EN: {0} and {1} already are neutral -->
+  <Unwritten.Already.Neutral>{0} und {1} sind bereits neutral zueinander</Unwritten.Already.Neutral>
+  <!-- EN: {0} and {1} already are allies -->
+  <Unwritten.Already.Ally>{0} und {1} sind bereits verbündet</Unwritten.Already.Ally>
+  <!-- EN: {0} and {1} did not change how they stand with each other -->
+  <Unwritten.RelationStayed>Das Verhältnis zwischen {0} und {1} hat sich nicht geändert</Unwritten.RelationStayed>
+  <!-- About settlements on the world map. {0} = a settlement -->
+  <!-- EN: several settlements are called "{0}". -->
+  <Unwritten.SeveralSettlements>Mehrere Siedlungen heißen „{0}“.</Unwritten.SeveralSettlements>
+  <!-- EN: no other faction's settlement on the ground is called "{0}". -->
+  <Unwritten.NoSuchSettlement>Keine Siedlung einer anderen Fraktion auf der Oberfläche heißt „{0}“.</Unwritten.NoSuchSettlement>
+  <!-- EN: there already is a settlement called "{0}" -->
+  <Unwritten.NameTaken>Es gibt schon eine Siedlung namens „{0}“</Unwritten.NameTaken>
+  <!-- EN: {0} is no longer there -->
+  <Unwritten.NoLongerThere>{0} gibt es nicht mehr</Unwritten.NoLongerThere>
+  <!-- {1} = a faction -->
+  <!-- EN: {0} already belongs to {1} -->
+  <Unwritten.AlreadyBelongs>{0} gehört bereits der Fraktion {1}</Unwritten.AlreadyBelongs>
+  <!-- {0} = a faction -->
+  <!-- EN: {0} has no settlements on the ground -->
+  <Unwritten.NotOnTheGround>Die Fraktion {0} hat keine Siedlungen auf der Oberfläche</Unwritten.NotOnTheGround>
+  <!-- EN: there are enough settlements near the colony already -->
+  <Unwritten.EnoughSettlements>In der Nähe der Kolonie gibt es schon genug Siedlungen</Unwritten.EnoughSettlements>
+  <!-- EN: there is no free place near the colony -->
+  <Unwritten.NoFreePlace>In der Nähe der Kolonie ist kein Platz frei</Unwritten.NoFreePlace>
+  <!-- {1} = one of the six reasons below -->
+  <!-- EN: {0} has to stay as it is: {1} -->
+  <Unwritten.HasToStay>Die Siedlung {0} muss bleiben, wie sie ist: {1}</Unwritten.HasToStay>
+  <!-- EN: something is going on there right now -->
+  <Unwritten.Keep.Busy>Dort ist gerade etwas im Gange</Unwritten.Keep.Busy>
+  <!-- EN: it is waiting for goods it asked for -->
+  <Unwritten.Keep.Waiting>Sie wartet auf Waren, um die sie gebeten hat</Unwritten.Keep.Waiting>
+  <!-- EN: a quest needs it -->
+  <Unwritten.Keep.Quest>Eine Quest braucht sie</Unwritten.Keep.Quest>
+  <!-- EN: transport pods are on their way there -->
+  <Unwritten.Keep.Pods>Transportkapseln sind auf dem Weg dorthin</Unwritten.Keep.Pods>
+  <!-- EN: the player's caravan is on its way there -->
+  <Unwritten.Keep.Caravan>Deine Karawane ist auf dem Weg dorthin</Unwritten.Keep.Caravan>
+  <!-- EN: it is the last one its faction has -->
+  <Unwritten.Keep.Last>Sie ist die letzte ihrer Fraktion</Unwritten.Keep.Last>
+  <!-- About camps on the world map. {0} = a faction, {1} = a kind of camp, {2} = a list of other kinds -->
+  <!-- EN: bandit camp -->
+  <Unwritten.Camp.banditcamp>Banditenlager</Unwritten.Camp.banditcamp>
+  <!-- EN: outpost -->
+  <Unwritten.Camp.outpost>Außenposten</Unwritten.Camp.outpost>
+  <!-- EN: work site -->
+  <Unwritten.Camp.worksite>Arbeitslager</Unwritten.Camp.worksite>
+  <!-- EN: {0} can't have a {1} or any other camp -->
+  <Unwritten.NoCamps>Die Fraktion {0} kann weder {1} noch andere Lager haben</Unwritten.NoCamps>
+  <!-- EN: {0} can't have a {1}, only: {2} -->
+  <Unwritten.OtherCamps>Die Fraktion {0} kann keine {1} haben, nur: {2}</Unwritten.OtherCamps>
+  <!-- {0} = a kind of camp -->
+  <!-- EN: This game has no {0}s at all -->
+  <Unwritten.NoSuchCamps>In diesem Spiel gibt es überhaupt keine {0}</Unwritten.NoSuchCamps>
+  <!-- EN: the land near the colony does not suit a {0} -->
+  <Unwritten.LandUnsuited>Das Land in der Nähe der Kolonie eignet sich nicht für {0}</Unwritten.LandUnsuited>
+  <!-- {0} = a number -->
+  <!-- EN: there are {0} camps near the colony already -->
+  <Unwritten.EnoughCamps>In der Nähe der Kolonie gibt es schon {0} Lager</Unwritten.EnoughCamps>
+</LanguageData>

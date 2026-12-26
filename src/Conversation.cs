@@ -10,7 +10,7 @@ using Verse;
 
 namespace Unwritten;
 
-public sealed record PlannedEvent(string Title, float InHours, JsonArray Steps, string Why);
+public sealed record PlannedEvent(Phrase Title, float InHours, JsonArray Steps, string Why);
 public sealed record WeatherChoice(string Name, float Hours);
 public sealed record RollChoice(int Id, string Action, float Hours, JsonObject Step, string Why);
 
@@ -47,7 +47,6 @@ public sealed class Conversation
     private Task<AiReply> waiting;
     private Exchange asked;
     private int lookupRounds;
-    private const string OtherService = "Another AI service was chosen.";
     private bool corrected;
     private bool clicked;
     private int giveUpTick;
@@ -55,13 +54,14 @@ public sealed class Conversation
 
     // Fixed for the whole talk, because the player may be changing the settings meanwhile.
     private readonly Service service = Settings.Current.Service;
-    private readonly string missing = Settings.Current.Missing, program = Settings.Current.ProgramPath, address = Settings.Current.Address, key = Settings.Current.Key;
+    private readonly Phrase missing = Settings.Current.Missing;
+    private readonly string program = Settings.Current.ProgramPath, address = Settings.Current.Address, key = Settings.Current.Key;
     private readonly (string model, string effort, TimeSpan timeout) planning = Settings.Current.Planning, correcting = Settings.Current.Correcting;
     private readonly List<Plea> heard = GameMaster.Current.Prayers.Next;
     private readonly string rules, schema;
 
     public Plan Result { get; private set; }
-    public string Problem { get; private set; }
+    public Phrase Problem { get; private set; }
     public bool HitLimit { get; private set; }
     public bool Unsent { get; private set; }
     public bool AwaitsClick { get; private set; }
@@ -84,7 +84,7 @@ public sealed class Conversation
         if (Problem != null) return true;
         if (AwaitsClick)
         {
-            string over = service != Settings.Current.Service ? OtherService : !clicked && Find.TickManager.TicksGame > giveUpTick ? "The request was not sent in time." : null;
+            var over = service != Settings.Current.Service ? OtherService : !clicked && Find.TickManager.TicksGame > giveUpTick ? new Phrase("Unwritten.NotSentInTime") : null;
             if (over == null && Settings.Current.AskFirst && !clicked) return false;
             AwaitsClick = clicked = false;
             clock.Start();
@@ -102,7 +102,7 @@ public sealed class Conversation
         catch (Exception e)
         {
             Log.Warning("[Unwritten] Could not use the AI's answer. " + e);
-            Problem = "The AI's answer could not be used: " + Text.Clean(e.GetBaseException().Message, 120);
+            Problem = new("Unwritten.AnswerUnusable", Text.Clean(e.GetBaseException().Message, 120));
         }
         if (Problem != null && asked != null) asked.Problem = Problem;
         if (Problem != null && firstAnswer != null && Read(firstAnswer, [], replaceBroken: true) is { Empty: false } rest)
@@ -112,6 +112,8 @@ public sealed class Conversation
         }
         return Problem != null || Result != null;
     }
+
+    private static Phrase OtherService => new("Unwritten.OtherService");
 
     private void SendNext()
     {
@@ -124,8 +126,8 @@ public sealed class Conversation
 
     private void Send()
     {
-        if (clock.Elapsed > 2.5 * planning.timeout) { Problem = "Planning took too long."; return; }
-        if (missing != null) { (Problem, Unsent) = (missing + " See the settings.", true); return; }
+        if (clock.Elapsed > 2.5 * planning.timeout) { Problem = new("Unwritten.TookTooLong"); return; }
+        if (missing != null) { (Problem, Unsent) = (new("Unwritten.SeeSettings", missing), true); return; }
         if (!Settings.Current.TryUseCall()) { (Problem, HitLimit) = (GameMaster.LimitText, true); return; }
         string[] parts = [.. talk];
         string text = string.Concat(parts);
@@ -141,7 +143,7 @@ public sealed class Conversation
         var lookups = Json.List(answer, "lookups").Take(4).ToList();
         if (lookups.Count > 0 && !Json.List(answer, "events").Any())
         {
-            if (lookupRounds++ == MaxLookupRounds) { Problem = "The AI kept asking for details instead of making a plan."; return; }
+            if (lookupRounds++ == MaxLookupRounds) { Problem = new("Unwritten.KeptAsking"); return; }
             talk.Add("\n\n=== YOU ASKED, HERE ARE THE RESULTS ===" + string.Concat(lookups.Select(lookup => "\n" + Briefing.Lookup(lookup, master, scan)))
                 + (lookupRounds == MaxLookupRounds ? "\n\nNo more lookups now. Answer with a plan." : "\n\nAnswer with a plan, or look up more."));
             SendNext();
@@ -160,7 +162,7 @@ public sealed class Conversation
             return;
         }
         foreach (string error in errors) Log.Message("[Unwritten] Left out of the plan: " + error);
-        if (plan.Empty) Problem = "The AI's plan was empty.";
+        if (plan.Empty) Problem = new("Unwritten.EmptyPlan");
         else Result = plan;
     }
 
@@ -186,8 +188,7 @@ public sealed class Conversation
         int number = 0;
         foreach (var item in Json.List(answer, "events").Take(4))
         {
-            string title = Text.Clean(Json.Str(item, "title"), 60);
-            if (title == "") title = "Event";
+            Phrase title = Text.Clean(Json.Str(item, "title"), 60) is { Length: > 0 } named ? named : new Phrase("Unwritten.Event");
             var check = new Check(scan, map) { At = $"event {++number} \"{title}\"" };
             float hours = Json.Num(item, "in_hours") ?? 0;
             int tick = check.StartTick + Steps.Hours(hours), latest = tick;
@@ -206,7 +207,7 @@ public sealed class Conversation
             }
             errors.AddRange(check.Errors);
             if (replaceBroken && waiting + plan.Events.Count < MaxWaiting && scan.NormalEvent() is { } normal)
-                plan.Events.Add(new PlannedEvent(normal.LabelCap, Math.Clamp(hours, 0, horizon), [new JsonObject { ["do"] = "event", ["name"] = normal.defName, ["target"] = "home", ["strength"] = 1 }], ""));
+                plan.Events.Add(new PlannedEvent((string)normal.LabelCap, Math.Clamp(hours, 0, horizon), [new JsonObject { ["do"] = "event", ["name"] = normal.defName, ["target"] = "home", ["strength"] = 1 }], ""));
         }
 
         foreach (var entry in Settings.Current.leftToGame.Contains("weather") ? [] : Json.List(answer, "weather").Take(5))

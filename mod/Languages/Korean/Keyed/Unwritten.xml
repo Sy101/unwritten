@@ -1,0 +1,899 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- For translators: {0}, {1} and so on are filled in by the mod. Keep each of them, in any order. \n is a new line.
+       Put no letters or endings on them, because the mod can't change words: "Requests used: {0}" is easier to translate well than "{0} requests used".
+       Names in quotation marks are buttons and settings from this file. -->
+
+  <!-- Put together from the texts below: two sentences, a statement with its reason, an event with what it is for, a list -->
+  <!-- EN: {0} {1} -->
+  <Unwritten.NextSentence>{0} {1}</Unwritten.NextSentence>
+  <!-- EN: {0}. {1} -->
+  <Unwritten.WithReason>{0}. {1}</Unwritten.WithReason>
+  <!-- EN: {0}: {1} -->
+  <Unwritten.TitleAndWhy>{0}: {1}</Unwritten.TitleAndWhy>
+  <!-- EN: {0}, {1} -->
+  <Unwritten.List>{0}, {1}</Unwritten.List>
+  <!-- EN: {0} See the settings. -->
+  <Unwritten.SeeSettings>{0} 설정을 확인하세요.</Unwritten.SeeSettings>
+
+  <!-- AI services. "Uses" is what the player pays with: "Claude Code (Claude plan)" -->
+  <!-- EN: {0} ({1}) -->
+  <Unwritten.ServiceLabel>{0} ({1})</Unwritten.ServiceLabel>
+  <!-- EN: Local model -->
+  <Unwritten.LocalModel>로컬 모델</Unwritten.LocalModel>
+  <!-- EN: Claude plan -->
+  <Unwritten.Uses.ClaudePlan>Claude 요금제</Unwritten.Uses.ClaudePlan>
+  <!-- EN: ChatGPT plan -->
+  <Unwritten.Uses.ChatGptPlan>ChatGPT 요금제</Unwritten.Uses.ChatGptPlan>
+  <!-- EN: Google AI plan -->
+  <Unwritten.Uses.GooglePlan>Google AI 요금제</Unwritten.Uses.GooglePlan>
+  <!-- EN: Ollama or LM Studio, free -->
+  <Unwritten.Uses.Local>Ollama 또는 LM Studio, 무료</Unwritten.Uses.Local>
+  <!-- EN: paid API key or cloud service -->
+  <Unwritten.Uses.PaidKey>유료 API 키 또는 클라우드 서비스</Unwritten.Uses.PaidKey>
+  <!-- EN: API key -->
+  <Unwritten.Uses.Key>API 키</Unwritten.Uses.Key>
+  <!-- EN: API key, Singapore region -->
+  <Unwritten.Uses.KeySingapore>API 키, 싱가포르 지역</Unwritten.Uses.KeySingapore>
+  <!-- EN: API key, most models -->
+  <Unwritten.Uses.KeyMostModels>API 키, 대부분의 모델</Unwritten.Uses.KeyMostModels>
+  <!-- {0} = the name of an AI model, for example "Newest Sonnet" -->
+  <!-- EN: Newest {0} -->
+  <Unwritten.NewestModel>최신 {0}</Unwritten.NewestModel>
+  <!-- EN: The mod starts your own Claude Code and never sees your login. Anthropic has not approved it, and asks developers to use API keys instead. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
+  <Unwritten.Risk.claude>이 모드는 컴퓨터에 설치된 Claude Code를 실행할 뿐, 로그인 정보는 전혀 보지 않습니다. Anthropic은 이 모드를 승인한 적이 없으며, 개발자에게 API 키를 사용하라고 요청합니다. 요금제를 이렇게 사용해서 정지된 사례는 확인된 바 없지만, 가능성을 배제할 수는 없습니다.</Unwritten.Risk.claude>
+  <!-- EN: The mod starts your own Codex and never sees your login. OpenAI lets local and open-source apps use a plan, but says so clearly only for existing ones. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
+  <Unwritten.Risk.codex>이 모드는 컴퓨터에 설치된 Codex를 실행할 뿐, 로그인 정보는 전혀 보지 않습니다. OpenAI는 로컬 앱과 오픈 소스 앱의 요금제 사용을 허용하지만, 이를 분명히 밝힌 것은 기존 앱에 대해서뿐입니다. 요금제를 이렇게 사용해서 정지된 사례는 확인된 바 없지만, 가능성을 배제할 수는 없습니다.</Unwritten.Risk.codex>
+  <!-- EN: The mod starts your own Antigravity and never sees your login. Google allows automated use, but not for apps that only pass requests on to its models, and this mod comes close to that. Some users of similar setups report that they were suspended from Antigravity, so this is the riskiest of the three plans. -->
+  <Unwritten.Risk.antigravity>이 모드는 컴퓨터에 설치된 Antigravity를 실행할 뿐, 로그인 정보는 전혀 보지 않습니다. Google은 자동화된 사용을 허용하지만 모델에 요청을 전달하기만 하는 앱은 허용하지 않으며, 이 모드는 그런 앱에 가깝습니다. 비슷한 방식을 쓰다가 Antigravity 이용이 정지됐다는 사용자들도 있으므로, 세 요금제 중 가장 위험합니다.</Unwritten.Risk.antigravity>
+
+  <!-- Settings: the AI page -->
+  <!-- EN: AI -->
+  <Unwritten.Page.AI>AI</Unwritten.Page.AI>
+  <!-- EN: Story -->
+  <Unwritten.Page.Story>이야기</Unwritten.Page.Story>
+  <!-- EN: Advanced -->
+  <Unwritten.Page.Advanced>고급</Unwritten.Page.Advanced>
+  <!-- EN: Let the AI tell the story -->
+  <Unwritten.AiOn>AI에게 이야기 맡기기</Unwritten.AiOn>
+  <!-- EN: When off, your backup storyteller runs the game and no AI is asked. What is already planned still happens. You choose the backup on the game's storyteller screen. -->
+  <Unwritten.AiOn.Tip>끄면 예비 이야기꾼이 게임을 진행하고 AI에게는 아무것도 묻지 않습니다. 이미 계획된 일은 그대로 일어납니다. 예비 이야기꾼은 게임의 이야기꾼 선택 화면에서 고를 수 있습니다.</Unwritten.AiOn.Tip>
+  <!-- EN: AI service -->
+  <Unwritten.AiService>AI 서비스</Unwritten.AiService>
+  <!-- EN: With a plan, the mod starts that company's own program on your computer, signed in as you. A local model is free, and nothing leaves your computer. With an API key, you pay the service for each request. -->
+  <Unwritten.AiService.Tip>요금제를 쓰면 모드가 컴퓨터에 있는 해당 회사의 프로그램을 사용자 계정으로 실행합니다. 로컬 모델은 무료이며 어떤 정보도 컴퓨터 밖으로 나가지 않습니다. API 키를 쓰면 요청할 때마다 서비스에 요금을 냅니다.</Unwritten.AiService.Tip>
+  <!-- EN: Choose -->
+  <Unwritten.Choose>선택</Unwritten.Choose>
+  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. -->
+  <Unwritten.LocalIsSafest>로컬 모델은 무료이고 회사 계정이 필요 없어 가장 안전합니다. Ollama나 LM Studio가 모델과 함께 이미 실행 중이면 자동으로 선택됩니다.</Unwritten.LocalIsSafest>
+  <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
+  <Unwritten.PlanOrKey>Claude, ChatGPT, Google AI 요금제도 사용할 수 있습니다. 이 모드를 승인한 회사는 없으므로, 그것이 어떤 의미인지 먼저 안내해 드립니다. API 키를 쓰면 요청할 때마다 요금을 냅니다.</Unwritten.PlanOrKey>
+  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
+  <Unwritten.SendsOnClick>AI에게 자동으로 전송되는 것은 없습니다. 모드는 "보내기"를 클릭할 때까지 기다립니다. (사건이 표시되는 화면 오른쪽에 알림이 나타납니다.) 고급 페이지에서 바꿀 수 있습니다.</Unwritten.SendsOnClick>
+  <!-- EN: Requests are sent by themselves, because "Ask me before each request" is off under Advanced. -->
+  <Unwritten.SendsByItself>고급 페이지의 "요청마다 먼저 묻기"가 꺼져 있어 요청이 자동으로 전송됩니다.</Unwritten.SendsByItself>
+  <!-- EN: The safest choices are a local model or an API key. -->
+  <Unwritten.SafestChoices>가장 안전한 선택은 로컬 모델이나 API 키입니다.</Unwritten.SafestChoices>
+  <!-- EN: Use my plan -->
+  <Unwritten.UseMyPlan>내 요금제 사용</Unwritten.UseMyPlan>
+  <!-- EN: Address -->
+  <Unwritten.Address>주소</Unwritten.Address>
+  <!-- EN: Model -->
+  <Unwritten.Model>모델</Unwritten.Model>
+  <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
+  <Unwritten.LocalModel.Tip>큰 모델일수록 이야기가 좋아지고, 작은 모델일수록 실수가 잦습니다.</Unwritten.LocalModel.Tip>
+  <!-- EN: Haiku is fastest and uses the least of your plan, then Sonnet, then Opus. Fable is the most capable and uses the most. "Newest" moves on by itself when a new version comes out. -->
+  <Unwritten.ClaudeModels.Tip>Haiku가 가장 빠르고 요금제 사용량도 가장 적으며, 그다음이 Sonnet, Opus 순입니다. Fable은 가장 뛰어나지만 사용량도 가장 많습니다. "최신"을 고르면 새 버전이 나올 때 자동으로 바뀝니다.</Unwritten.ClaudeModels.Tip>
+  <!-- EN: From small to large. Small models are faster and use less, large ones tell better stories. You can enter any other model under Advanced. -->
+  <Unwritten.Models.Tip>작은 모델부터 큰 모델 순입니다. 작은 모델은 빠르고 사용량이 적으며, 큰 모델은 이야기를 더 잘 만듭니다. 다른 모델은 고급 페이지에서 입력할 수 있습니다.</Unwritten.Models.Tip>
+  <!-- EN: Looking... -->
+  <Unwritten.Looking>찾는 중...</Unwritten.Looking>
+  <!-- A button that opens a download page. {0} = Ollama or LM Studio -->
+  <!-- EN: Get {0} -->
+  <Unwritten.Get>{0} 받기</Unwritten.Get>
+  <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
+  <Unwritten.InstallLocal>둘 중 하나를 설치하고 그 안에서 모델을 다운로드하세요. LM Studio는 Developer 페이지에서 서버도 시작해야 합니다.</Unwritten.InstallLocal>
+  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>Ollama나 LM Studio에서 컨텍스트 길이를 32,000토큰 이상으로 설정하세요. 그러지 않으면 AI가 보고서의 일부를 놓칩니다.</Unwritten.ContextLength>
+  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>이 주소에서 모델을 찾지 못했습니다. 먼저 Ollama나 LM Studio를 실행하고 모델을 다운로드하세요. API 키가 필요하다면 고급 페이지에서 입력하세요.</Unwritten.NoModelsFound>
+  <!-- EN: Request limit -->
+  <Unwritten.RequestLimit>요청 한도</Unwritten.RequestLimit>
+  <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
+  <Unwritten.RequestLimit.Tip>계획 하나에는 보통 요청이 한두 번 필요합니다. 한도에 도달하면 다시 요청할 수 있을 때까지 예비 이야기꾼이 대신합니다.</Unwritten.RequestLimit.Tip>
+  <!-- Shown after the number of requests. "Real" means not an hour in the game -->
+  <!-- EN: per real hour -->
+  <Unwritten.Per.Hour>현실 1시간당</Unwritten.Per.Hour>
+  <!-- EN: per real day -->
+  <Unwritten.Per.Day>현실 1일당</Unwritten.Per.Day>
+  <!-- EN: per real week -->
+  <Unwritten.Per.Week>현실 1주당</Unwritten.Per.Week>
+  <!-- EN: {0} of {1} requests used in the last hour. -->
+  <Unwritten.Used.Hour>지난 1시간 동안 사용한 요청: {1}회 중 {0}회.</Unwritten.Used.Hour>
+  <!-- EN: {0} of {1} requests used in the last day. -->
+  <Unwritten.Used.Day>지난 1일 동안 사용한 요청: {1}회 중 {0}회.</Unwritten.Used.Day>
+  <!-- EN: {0} of {1} requests used in the last week. -->
+  <Unwritten.Used.Week>지난 1주 동안 사용한 요청: {1}회 중 {0}회.</Unwritten.Used.Week>
+  <!-- What the player has paid so far. {0} = a number of tokens, {1} = US dollars -->
+  <!-- EN: {0} tokens so far, about ${1} (estimate). -->
+  <Unwritten.Spent>지금까지 {0}토큰, 약 ${1} (추정).</Unwritten.Spent>
+  <!-- EN: {0} tokens so far, less than $0.01 (estimate). -->
+  <Unwritten.Spent.Little>지금까지 {0}토큰, $0.01 미만 (추정).</Unwritten.Spent.Little>
+  <!-- EN: {0} tokens so far, price not known. -->
+  <Unwritten.Spent.NoPrice>지금까지 {0}토큰, 가격은 알 수 없음.</Unwritten.Spent.NoPrice>
+  <!-- EN: The price of {0} of them is not known. -->
+  <Unwritten.Spent.PartlyNoPrice>그중 {0}토큰의 가격은 알 수 없습니다.</Unwritten.Spent.PartlyNoPrice>
+  <!-- {0} = a service, {1} = a date, {2} and {3} = numbers of tokens -->
+  <!-- EN: All requests to {0} since {1}, in all your colonies: {2} tokens sent and {3} written by the AI. -->
+  <Unwritten.SpentDetails>{1}부터 모든 정착지에서 {0}에 보낸 요청의 합계: 보낸 토큰 {2}개, AI가 작성한 토큰 {3}개.</Unwritten.SpentDetails>
+  <!-- EN: The amount is an estimate from the tokens in each answer. The prices come from {0}. -->
+  <Unwritten.PricesFromService>금액은 각 응답의 토큰 수로 추정한 값입니다. 가격 출처: {0}.</Unwritten.PricesFromService>
+  <!-- EN: The amount is an estimate from the tokens in each answer. The prices come from {0}'s website, on {1}. -->
+  <Unwritten.PricesFromWebsite>금액은 각 응답의 토큰 수로 추정한 값입니다. 가격 출처: {0} 웹사이트, {1} 기준.</Unwritten.PricesFromWebsite>
+  <!-- EN: Requests that ended without an answer are missing, and discounts, free quotas, fees and taxes are not counted. Only your bill is exact. -->
+  <Unwritten.SpentGaps>응답 없이 끝난 요청은 빠져 있으며 할인, 무료 제공량, 수수료, 세금은 반영되지 않습니다. 정확한 금액은 청구서에서만 확인할 수 있습니다.</Unwritten.SpentGaps>
+
+  <!-- Settings: how much of the player's plan is used -->
+  <!-- EN: Five-hour limit -->
+  <Unwritten.FiveHourLimit>5시간 한도</Unwritten.FiveHourLimit>
+  <!-- EN: Weekly limit -->
+  <Unwritten.WeeklyLimit>주간 한도</Unwritten.WeeklyLimit>
+  <!-- {0} = the name of an AI model -->
+  <!-- EN: Weekly limit for {0} -->
+  <Unwritten.WeeklyLimitFor>{0} 주간 한도</Unwritten.WeeklyLimitFor>
+  <!-- EN: {0}-day limit -->
+  <Unwritten.DayLimit>{0}일 한도</Unwritten.DayLimit>
+  <!-- EN: Plan limit -->
+  <Unwritten.PlanLimit>요금제 한도</Unwritten.PlanLimit>
+  <!-- EN: {0}% used -->
+  <Unwritten.PlanUse>{0}% 사용함</Unwritten.PlanUse>
+  <!-- {1} = date and time -->
+  <!-- EN: {0}% used, resets {1} -->
+  <Unwritten.PlanUseResets>{0}% 사용함, {1}에 초기화</Unwritten.PlanUseResets>
+  <!-- {0} = for example "Claude plan" -->
+  <!-- EN: Everything you do with your {0} counts, not only this mod. -->
+  <Unwritten.PlanUse.Tip>이 모드뿐만 아니라 {0}(으)로 하는 모든 작업이 포함됩니다.</Unwritten.PlanUse.Tip>
+  <!-- EN: {0} did not say how much of your {1} is used. -->
+  <Unwritten.PlanUseUnknown>{0}에서 {1} 사용량을 알려주지 않았습니다.</Unwritten.PlanUseUnknown>
+  <!-- EN: To see how much of your plan is used, run "agy usage" in a terminal. -->
+  <Unwritten.AgyUsage>요금제 사용량을 보려면 터미널에서 "agy usage"를 실행하세요.</Unwritten.AgyUsage>
+
+  <!-- Settings: the connection. {0} = the program or service, {1} = for example "Claude plan" -->
+  <!-- EN: Connection -->
+  <Unwritten.Connection>연결</Unwritten.Connection>
+  <!-- EN: Test the connection -->
+  <Unwritten.TestConnection>연결 테스트</Unwritten.TestConnection>
+  <!-- EN: Testing... -->
+  <Unwritten.Testing>테스트 중...</Unwritten.Testing>
+  <!-- EN: Checks that {0} is signed in with your {1}. Uses no request. -->
+  <Unwritten.TestProgram.Tip>{0}에 {1}(으)로 로그인되어 있는지 확인합니다. 요청을 사용하지 않습니다.</Unwritten.TestProgram.Tip>
+  <!-- EN: Sends one very short request. It counts towards your request limit. -->
+  <Unwritten.TestWeb.Tip>아주 짧은 요청을 하나 보냅니다. 요청 한도에 포함됩니다.</Unwritten.TestWeb.Tip>
+  <!-- EN: {0} was found. Test the connection to see if you are signed in. -->
+  <Unwritten.FoundNotTested>{0}(을)를 찾았습니다. 로그인되어 있는지 보려면 연결을 테스트하세요.</Unwritten.FoundNotTested>
+  <!-- EN: Test the connection to see if it works. -->
+  <Unwritten.NotTested>작동하는지 보려면 연결을 테스트하세요.</Unwritten.NotTested>
+  <!-- EN: {0} is signed in with your {1}. -->
+  <Unwritten.SignedIn>{0}에 {1}(으)로 로그인되어 있습니다.</Unwritten.SignedIn>
+  <!-- EN: It works: {0} answered. -->
+  <Unwritten.ItWorks>작동합니다. {0}에서 응답이 왔습니다.</Unwritten.ItWorks>
+  <!-- EN: {0} is not signed in with a {1}. -->
+  <Unwritten.NotSignedIn>{0}에 {1}(으)로 로그인되어 있지 않습니다.</Unwritten.NotSignedIn>
+  <!-- EN: Open install page -->
+  <Unwritten.OpenInstallPage>설치 페이지 열기</Unwritten.OpenInstallPage>
+  <!-- EN: Install it, then come back here: the mod notices by itself. If you already have it, enter where it is under Advanced. -->
+  <Unwritten.InstallProgram>설치한 뒤 여기로 돌아오면 모드가 자동으로 알아챕니다. 이미 설치했다면 고급 페이지에서 위치를 입력하세요.</Unwritten.InstallProgram>
+  <!-- EN: Copy command -->
+  <Unwritten.CopyCommand>명령어 복사</Unwritten.CopyCommand>
+  <!-- EN: The command is copied. -->
+  <Unwritten.CommandCopied>명령어를 복사했습니다.</Unwritten.CommandCopied>
+  <!-- EN: An API key or cloud service set up on this computer is not used, because it would cost extra. To pay with a key, choose a service with an API key. -->
+  <Unwritten.KeyNotUsed>이 컴퓨터에 설정된 API 키나 클라우드 서비스는 추가 요금이 들기 때문에 사용하지 않습니다. 키로 결제하려면 API 키를 쓰는 서비스를 선택하세요.</Unwritten.KeyNotUsed>
+  <!-- EN: Press the Windows key, type "PowerShell", press Enter. Paste with Ctrl+V, press Enter, sign in, then test again. -->
+  <Unwritten.SignInWindows>Windows 키를 누르고 "PowerShell"을 입력한 뒤 Enter를 누르세요. Ctrl+V로 붙여넣고 Enter를 누른 다음, 로그인하고 다시 테스트하세요.</Unwritten.SignInWindows>
+  <!-- EN: Copy the command, paste it into a terminal, press Enter and sign in. Then test again. -->
+  <Unwritten.SignInTerminal>명령어를 복사해 터미널에 붙여넣고 Enter를 누른 뒤 로그인하세요. 그런 다음 다시 테스트하세요.</Unwritten.SignInTerminal>
+  <!-- {0} = Claude Code (Claude plan) -->
+  <!-- EN: This can switch all of your Claude Code to paid use. To use your plan, choose "{0}" above. -->
+  <Unwritten.SwitchesToPaid>이렇게 하면 Claude Code 전체가 유료 사용으로 전환될 수 있습니다. 요금제를 사용하려면 위에서 "{0}" 항목을 선택하세요.</Unwritten.SwitchesToPaid>
+  <!-- EN: Kept as plain text in this mod's settings file on your computer, and only sent to this service. Don't share that file. -->
+  <Unwritten.ApiKey.Tip>컴퓨터에 있는 이 모드의 설정 파일에 암호화 없이 저장되며, 이 서비스에만 전송됩니다. 그 파일을 다른 사람과 공유하지 마세요.</Unwritten.ApiKey.Tip>
+  <!-- EN: Get a key -->
+  <Unwritten.GetKey>키 발급</Unwritten.GetKey>
+  <!-- EN: Create a key on that page and copy it. Then come back and click "Paste". -->
+  <Unwritten.CreateKey>열린 페이지에서 키를 만들어 복사하세요. 그런 다음 여기로 돌아와 "붙여넣기"를 클릭하세요.</Unwritten.CreateKey>
+  <!-- EN: API key (usually not needed) -->
+  <Unwritten.KeyNotNeeded>API 키 (보통은 필요 없음)</Unwritten.KeyNotNeeded>
+  <!-- EN: API key: saved -->
+  <Unwritten.KeySaved>API 키: 저장됨</Unwritten.KeySaved>
+  <!-- EN: API key: saved, ends in {0} -->
+  <Unwritten.KeySavedEnds>API 키: 저장됨, 끝자리 {0}</Unwritten.KeySavedEnds>
+  <!-- EN: Paste from the clipboard -->
+  <Unwritten.PasteFromClipboard>클립보드에서 붙여넣기</Unwritten.PasteFromClipboard>
+  <!-- EN: Change -->
+  <Unwritten.Change>변경</Unwritten.Change>
+  <!-- EN: Remove -->
+  <Unwritten.Remove>제거</Unwritten.Remove>
+  <!-- EN: There is no API key on the clipboard. Copy it first. -->
+  <Unwritten.NoKeyOnClipboard>클립보드에 API 키가 없습니다. 먼저 키를 복사하세요.</Unwritten.NoKeyOnClipboard>
+
+  <!-- Settings: the Story page -->
+  <!-- EN: In-game days between plans: {0} -->
+  <Unwritten.PlanDays>계획 간격(게임 내 일수): {0}</Unwritten.PlanDays>
+  <!-- EN: Shorter means a story that reacts faster, and more requests. -->
+  <Unwritten.PlanDays.Tip>짧을수록 이야기가 상황에 빨리 반응하지만, 요청이 많아집니다.</Unwritten.PlanDays.Tip>
+  <!-- EN: The AI also decides -->
+  <Unwritten.AlsoDecides>AI가 함께 결정할 일</Unwritten.AlsoDecides>
+  <!-- EN: What you untick is left to the game's own dice. A mental break can be held back for two days at most. -->
+  <Unwritten.AlsoDecides.Hint>선택을 해제한 일은 게임의 주사위에 맡깁니다. 정신이상은 최대 이틀까지만 미룰 수 있습니다.</Unwritten.AlsoDecides.Hint>
+  <!-- Three of these stand next to each other, so keep them short -->
+  <!-- EN: Mental breaks -->
+  <Unwritten.Kind.mental_break>정신이상</Unwritten.Kind.mental_break>
+  <!-- EN: Weather -->
+  <Unwritten.Kind.weather>날씨</Unwritten.Kind.weather>
+  <!-- EN: Inspirations -->
+  <Unwritten.Kind.inspiration>영감</Unwritten.Kind.inspiration>
+  <!-- EN: Parties -->
+  <Unwritten.Kind.party>파티</Unwritten.Kind.party>
+  <!-- EN: Prison breaks -->
+  <Unwritten.Kind.prison_break>탈옥</Unwritten.Kind.prison_break>
+  <!-- EN: Slave rebellions -->
+  <Unwritten.Kind.slave_rebellion>노예 반란</Unwritten.Kind.slave_rebellion>
+  <!-- EN: Social fights -->
+  <Unwritten.Kind.social_fight>사교적 다툼</Unwritten.Kind.social_fight>
+  <!-- EN: Random illness -->
+  <Unwritten.Kind.illness>무작위 질병</Unwritten.Kind.illness>
+  <!-- EN: Machine breakdowns -->
+  <Unwritten.Kind.breakdown>기계 고장</Unwritten.Kind.breakdown>
+  <!-- EN: Everyone can pray to the storyteller -->
+  <Unwritten.EveryonePrays>누구나 이야기꾼에게 기도 가능</Unwritten.EveryonePrays>
+  <!-- EN: Otherwise only the leader and the moral guides of your ideoligions can. Either way, one prayer a day is heard. -->
+  <Unwritten.EveryonePrays.Tip>끄면 지도자와 사상의 종교 지도자만 기도할 수 있습니다. 어느 쪽이든 하루에 한 번만 기도를 들어줍니다.</Unwritten.EveryonePrays.Tip>
+  <!-- EN: Write to the storyteller directly -->
+  <Unwritten.TalkDirectly>이야기꾼에게 직접 글쓰기</Unwritten.TalkDirectly>
+  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
+  <Unwritten.TalkDirectly.Tip>이야기 탭에 플레이어로서 AI와 대화할 수 있는 페이지를 추가합니다. 몰입이 조금 깨질 수 있습니다. 이야기 속에서는 정착민이 대신 이야기꾼에게 기도할 수 있습니다. 메시지마다 정착지 보고서 전체가 담긴 요청을 하나씩 사용합니다.</Unwritten.TalkDirectly.Tip>
+
+  <!-- Settings: the Advanced page -->
+  <!-- EN: Which model does what -->
+  <Unwritten.WhichModel>모델별 역할</Unwritten.WhichModel>
+  <!-- {0} = a number of seconds -->
+  <!-- EN: Next to each model is its reasoning level: how long it thinks before it answers. A plan may take up to {0} seconds. -->
+  <Unwritten.WhichModel.Hint>모델 옆의 값은 추론 수준으로, 답하기 전에 얼마나 오래 생각하는지를 뜻합니다. 계획 하나에 최대 {0}초가 걸릴 수 있습니다.</Unwritten.WhichModel.Hint>
+  <!-- EN: Higher can give better results, but takes longer and costs more. A model that doesn't know the level uses the nearest one or its own. The colony lives on without new events meanwhile. -->
+  <Unwritten.WhichModel.Tip>높을수록 결과가 좋아질 수 있지만 더 오래 걸리고 비용도 늘어납니다. 해당 수준을 지원하지 않는 모델은 가장 가까운 수준이나 자체 기본값을 씁니다. 그동안 정착지는 새로운 사건 없이 계속 돌아갑니다.</Unwritten.WhichModel.Tip>
+  <!-- EN: Plan the story -->
+  <Unwritten.PlanJob>이야기 계획</Unwritten.PlanJob>
+  <!-- EN: Decides what happens in your colony, and writes a chapter when you ask for one. This is the model from the AI page. -->
+  <Unwritten.PlanJob.Tip>정착지에 무슨 일이 일어날지 정하고, 요청하면 챕터도 씁니다. AI 페이지에서 고른 모델입니다.</Unwritten.PlanJob.Tip>
+  <!-- EN: Correct a plan -->
+  <Unwritten.CorrectJob>계획 수정</Unwritten.CorrectJob>
+  <!-- EN: When something in a plan is not possible, it goes back once, with the reasons. This model then writes the whole plan again. -->
+  <Unwritten.CorrectJob.Tip>계획에 불가능한 내용이 있으면 이유와 함께 한 번 돌려보냅니다. 그러면 이 모델이 계획 전체를 다시 씁니다.</Unwritten.CorrectJob.Tip>
+  <!-- EN: Same as planning -->
+  <Unwritten.SameAsPlanning>이야기 계획과 동일</Unwritten.SameAsPlanning>
+  <!-- EN: Same -->
+  <Unwritten.Same>동일</Unwritten.Same>
+  <!-- EN: Type a name... -->
+  <Unwritten.TypeName>이름 입력...</Unwritten.TypeName>
+  <!-- EN: That can't be a model name. -->
+  <Unwritten.NoModelName>모델 이름으로 쓸 수 없습니다.</Unwritten.NoModelName>
+  <!-- Reasoning levels, on small buttons -->
+  <!-- EN: Low -->
+  <Unwritten.Effort.low>낮음</Unwritten.Effort.low>
+  <!-- EN: Medium -->
+  <Unwritten.Effort.medium>보통</Unwritten.Effort.medium>
+  <!-- EN: High -->
+  <Unwritten.Effort.high>높음</Unwritten.Effort.high>
+  <!-- EN: Extra high -->
+  <Unwritten.Effort.xhigh>매우 높음</Unwritten.Effort.xhigh>
+  <!-- EN: Max -->
+  <Unwritten.Effort.max>최대</Unwritten.Effort.max>
+  <!-- {0} = the name of a program -->
+  <!-- EN: {0} location -->
+  <Unwritten.ProgramLocation>{0} 위치</Unwritten.ProgramLocation>
+  <!-- EN: Leave this empty to let the mod find it. -->
+  <Unwritten.ProgramLocation.Tip>비워두면 모드가 알아서 찾습니다.</Unwritten.ProgramLocation.Tip>
+  <!-- EN: Ask me before each request -->
+  <Unwritten.AskFirst>요청마다 먼저 묻기</Unwritten.AskFirst>
+  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
+  <Unwritten.AskFirst.Tip>요금제를 사용하면 처음부터 켜져 있습니다. AI에게 자동으로 전송되는 것은 없습니다. 모드는 도착한 편지나 이야기 탭에서 "보내기"를 클릭하거나 화면 오른쪽의 알림을 클릭할 때까지 기다립니다. 계획 하나에는 보통 한두 번 클릭해야 하며, 챕터를 쓸 때는 다시 클릭할 필요가 없습니다. 클릭하지 않으면 마지막 계획이 끝난 뒤 예비 이야기꾼이 대신합니다.</Unwritten.AskFirst.Tip>
+  <!-- EN: The most the AI is told about your colony -->
+  <Unwritten.MostTold>AI에게 알려줄 정착지 정보의 최대량</Unwritten.MostTold>
+  <!-- EN: More detail gives it a better picture, but every plan costs more. -->
+  <Unwritten.MostTold.Tip>자세할수록 AI가 상황을 더 잘 파악하지만, 계획마다 비용이 늘어납니다.</Unwritten.MostTold.Tip>
+  <!-- EN: More detail gives it a better picture, but every plan costs more and needs a longer context length. -->
+  <Unwritten.MostToldLocal.Tip>자세할수록 AI가 상황을 더 잘 파악하지만, 계획마다 비용이 늘어나고 컨텍스트 길이도 더 길어야 합니다.</Unwritten.MostToldLocal.Tip>
+  <!-- EN: People: {0} -->
+  <Unwritten.People>사람: {0}</Unwritten.People>
+  <!-- EN: Colonists come first, then prisoners. The AI can still look up someone who is left out. -->
+  <Unwritten.People.Tip>정착민이 먼저, 그다음이 수감자입니다. 빠진 사람도 AI가 직접 찾아볼 수 있습니다.</Unwritten.People.Tip>
+  <!-- EN: Factions: {0} -->
+  <Unwritten.Factions>세력: {0}</Unwritten.Factions>
+  <!-- EN: Settlements nearby: {0} -->
+  <Unwritten.Settlements>주변 정착지: {0}</Unwritten.Settlements>
+  <!-- EN: The nearest ones of other factions come first. -->
+  <Unwritten.Settlements.Tip>다른 세력의 정착지 중 가까운 곳부터 포함됩니다.</Unwritten.Settlements.Tip>
+  <!-- EN: Active quests: {0} -->
+  <Unwritten.ActiveQuests>진행 중인 임무: {0}</Unwritten.ActiveQuests>
+  <!-- EN: Days of recent events: {0} -->
+  <Unwritten.RecentDays>최근 사건 포함 일수: {0}</Unwritten.RecentDays>
+  <!-- EN: The AI keeps only a short summary of what is older. -->
+  <Unwritten.RecentDays.Tip>그보다 오래된 일은 AI가 짧은 요약만 간직합니다.</Unwritten.RecentDays.Tip>
+  <!-- EN: Events to choose from: {0} -->
+  <Unwritten.Events>선택 가능한 사건: {0}</Unwritten.Events>
+  <!-- EN: Mostly matters with many event mods. When not all fit, every plan gets a different mix. -->
+  <Unwritten.Events.Tip>주로 사건 모드가 많을 때 의미가 있습니다. 전부 담을 수 없으면 계획마다 다른 조합이 들어갑니다.</Unwritten.Events.Tip>
+  <!-- EN: New quests to choose from: {0} -->
+  <Unwritten.NewQuests>선택 가능한 새 임무: {0}</Unwritten.NewQuests>
+
+  <!-- The welcome window. {0} = a service with what it uses, or a storyteller -->
+  <!-- EN: Welcome to Unwritten -->
+  <Unwritten.Welcome>Unwritten에 오신 것을 환영합니다</Unwritten.Welcome>
+  <!-- EN: Thank you for downloading this mod! An AI can now tell the story of your colony. -->
+  <Unwritten.ThankYou>이 모드를 다운로드해 주셔서 감사합니다! 이제 AI가 정착지의 이야기를 들려줄 수 있습니다.</Unwritten.ThankYou>
+  <!-- EN: Your AI -->
+  <Unwritten.YourAi>사용할 AI</Unwritten.YourAi>
+  <!-- EN: Connect your AI -->
+  <Unwritten.ConnectAi>AI 연결</Unwritten.ConnectAi>
+  <!-- EN: AI settings -->
+  <Unwritten.AiSettings>AI 설정</Unwritten.AiSettings>
+  <!-- EN: Looking for an AI on this computer... -->
+  <Unwritten.LookingForAi>이 컴퓨터에서 AI를 찾는 중...</Unwritten.LookingForAi>
+  <!-- EN: The test found a problem. The settings show what to do. -->
+  <Unwritten.TestFailed>테스트에서 문제가 발견되었습니다. 설정에서 해결 방법을 확인하세요.</Unwritten.TestFailed>
+  <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
+  <Unwritten.WaysToConnect>Claude, ChatGPT, Google AI 요금제나\n내 컴퓨터의 무료 모델, 또는 API 키로 연결할 수 있습니다.</Unwritten.WaysToConnect>
+  <!-- EN: {0} is chosen, but not tested yet. -->
+  <Unwritten.ChosenNotTested>{0}: 선택됨, 아직 테스트하지 않음.</Unwritten.ChosenNotTested>
+  <!-- EN: {0} was found, but not tested yet. -->
+  <Unwritten.ProgramNotTested>{0}: 찾았음, 아직 테스트하지 않음.</Unwritten.ProgramNotTested>
+  <!-- EN: Using a plan is at your own risk. -->
+  <Unwritten.OwnRisk>요금제 사용에 따른 위험은 본인이 감수해야 합니다.</Unwritten.OwnRisk>
+  <!-- EN: Your storyteller -->
+  <Unwritten.YourStoryteller>나의 이야기꾼</Unwritten.YourStoryteller>
+  <!-- EN: {0} is played by the AI. -->
+  <Unwritten.PlayedByAi>{0}: AI가 맡은 이야기꾼입니다.</Unwritten.PlayedByAi>
+  <!-- EN: {0} is not played by the AI. Pick one that is. -->
+  <Unwritten.NotPlayedByAi>{0}: AI가 맡지 않은 이야기꾼입니다. AI가 맡는 이야기꾼을 고르세요.</Unwritten.NotPlayedByAi>
+  <!-- EN: Choose storyteller -->
+  <Unwritten.ChooseStoryteller>이야기꾼 선택</Unwritten.ChooseStoryteller>
+  <!-- EN: Start playing -->
+  <Unwritten.StartPlaying>게임 시작</Unwritten.StartPlaying>
+  <!-- EN: You can change all of this later: the settings are under Options > Mod options > Unwritten. -->
+  <Unwritten.StartPlaying.Tip>모두 나중에 바꿀 수 있습니다. 설정 위치: 환경설정 &gt; 모드 설정 &gt; Unwritten.</Unwritten.StartPlaying.Tip>
+
+  <!-- The game's storyteller screen -->
+  <!-- EN: Personality -->
+  <Unwritten.Personality>성격</Unwritten.Personality>
+  <!-- EN: Write who this storyteller is: what it wants, what it sends and how it sounds. You can change it at any time. -->
+  <Unwritten.Personality.Tip>이 이야기꾼이 어떤 존재인지 적어보세요. 무엇을 원하고, 무엇을 보내고, 어떤 말투를 쓰는지 정할 수 있습니다. 언제든 바꿀 수 있습니다.</Unwritten.Personality.Tip>
+  <!-- The storyteller's usual personality -->
+  <!-- EN: Balanced -->
+  <Unwritten.Balanced>균형 잡힘</Unwritten.Balanced>
+  <!-- A personality or a picture that the player made -->
+  <!-- EN: Your own -->
+  <Unwritten.YourOwn>사용자 지정</Unwritten.YourOwn>
+  <!-- EN: Portrait -->
+  <Unwritten.Portrait>초상화</Unwritten.Portrait>
+  <!-- EN: Give this storyteller a picture of your own, as PNG or JPG. It is cut to 580 x 620 pixels, and see-through parts stay see-through. -->
+  <Unwritten.Portrait.Tip>이 이야기꾼에게 원하는 그림을 PNG나 JPG로 넣어주세요. 580 x 620 픽셀로 잘리며, 투명한 부분은 그대로 투명합니다.</Unwritten.Portrait.Tip>
+  <!-- EN: Choose another picture... -->
+  <Unwritten.OtherPicture>다른 그림 선택...</Unwritten.OtherPicture>
+  <!-- EN: Choose a portrait -->
+  <Unwritten.ChoosePortrait>초상화 선택</Unwritten.ChoosePortrait>
+  <!-- EN: Pictures (PNG, JPG) -->
+  <Unwritten.Pictures>그림 (PNG, JPG)</Unwritten.Pictures>
+  <!-- EN: This picture can't be used. Choose another PNG or JPG. -->
+  <Unwritten.BadPicture>이 그림은 사용할 수 없습니다. 다른 PNG나 JPG를 선택하세요.</Unwritten.BadPicture>
+  <!-- EN: Backup storyteller -->
+  <Unwritten.Backup>예비 이야기꾼</Unwritten.Backup>
+  <!-- EN: Stands in for the AI and sets its rhythm. -->
+  <Unwritten.Backup.Hint>AI를 대신하고, AI가 따를 흐름을 정합니다.</Unwritten.Backup.Hint>
+  <!-- EN: It sends events while the AI is off or can't be reached. While the AI tells the story, this storyteller's rhythm is its reference: how often big threats come, from which day on, and how strong they may be. The AI may deviate when the story calls for it, but on easier difficulties it has to leave more days between big threats. If it comes from a mod, the special rules of that mod for it count too. You can change this at any time. -->
+  <Unwritten.Backup.Tip>AI가 꺼져 있거나 연결되지 않을 때 사건을 보냅니다. AI가 이야기를 진행하는 동안에는 이 이야기꾼의 흐름이 기준이 됩니다. 큰 위협이 얼마나 자주, 며칠째부터, 얼마나 강하게 올 수 있는지를 정합니다. AI는 이야기에 필요하면 기준을 벗어날 수 있지만, 쉬운 난이도에서는 큰 위협 사이에 날짜를 더 두어야 합니다. 모드로 추가된 이야기꾼이라면 그 모드의 특별 규칙도 적용됩니다. 언제든 바꿀 수 있습니다.</Unwritten.Backup.Tip>
+  <!-- EN: Your own personality -->
+  <Unwritten.OwnPersonality>나만의 성격</Unwritten.OwnPersonality>
+  <!-- EN: Tell the AI who it is, in any language: what it wants, what it likes to send, how often big threats come compared to normal, what it does when the colony is struggling or thriving, and how it sounds. The limits of your difficulty and your backup storyteller still count. -->
+  <Unwritten.OwnPersonality.Help>AI에게 어떤 존재인지 알려주세요. 어떤 언어로 써도 됩니다. 무엇을 원하는지, 무엇을 즐겨 보내는지, 큰 위협이 평소보다 얼마나 자주 오는지, 정착지가 힘들거나 번성할 때 무엇을 하는지, 어떤 말투를 쓰는지 적으세요. 난이도와 예비 이야기꾼의 제한은 그대로 적용됩니다.</Unwritten.OwnPersonality.Help>
+  <!-- EN: {0} of {1} characters. It counts from the next plan on. -->
+  <Unwritten.Characters>{1}자 중 {0}자. 다음 계획부터 적용됩니다.</Unwritten.Characters>
+  <!-- EN: Start from... -->
+  <Unwritten.StartFrom>바탕 선택...</Unwritten.StartFrom>
+
+  <!-- The Story tab: its title, which says what the AI is doing -->
+  <!-- EN: The AI is off -->
+  <Unwritten.State.Off>AI가 꺼져 있음</Unwritten.State.Off>
+  <!-- EN: The AI is waiting for you -->
+  <Unwritten.State.WaitingForYou>AI가 플레이어를 기다리는 중</Unwritten.State.WaitingForYou>
+  <!-- EN: The AI is planning... -->
+  <Unwritten.State.Planning>AI가 계획하는 중...</Unwritten.State.Planning>
+  <!-- EN: The AI is in charge -->
+  <Unwritten.State.InCharge>AI가 진행하는 중</Unwritten.State.InCharge>
+  <!-- EN: The AI is away -->
+  <Unwritten.State.Away>AI가 자리를 비움</Unwritten.State.Away>
+  <!-- EN: The AI is waiting -->
+  <Unwritten.State.Waiting>AI가 대기하는 중</Unwritten.State.Waiting>
+  <!-- The line below it. {0} = the backup storyteller -->
+  <!-- EN: {0}, your backup storyteller, runs the story. Turn the AI on in the settings. -->
+  <Unwritten.TurnAiOn>예비 이야기꾼 {0}(이)가 이야기를 진행합니다. 설정에서 AI를 켜세요.</Unwritten.TurnAiOn>
+  <!-- EN: {0}, your backup storyteller, runs the story. Choose an AI in the settings. -->
+  <Unwritten.ChooseAi>예비 이야기꾼 {0}(이)가 이야기를 진행합니다. 설정에서 AI를 선택하세요.</Unwritten.ChooseAi>
+  <!-- EN: {0}, your backup storyteller, runs the story until then. -->
+  <Unwritten.BackupUntilThen>그때까지 예비 이야기꾼 {0}(이)가 이야기를 진행합니다.</Unwritten.BackupUntilThen>
+  <!-- EN: A request is ready. Click "Send" to send it. -->
+  <Unwritten.ClickSend>요청이 준비되었습니다. 전송하려면 "보내기"를 클릭하세요.</Unwritten.ClickSend>
+  <!-- EN: Waiting for its answer. -->
+  <Unwritten.AwaitsAnswer>응답을 기다리는 중입니다.</Unwritten.AwaitsAnswer>
+  <!-- EN: It plans as soon as time runs. -->
+  <Unwritten.PlansWhenTimeRuns>시간이 흐르면 바로 계획합니다.</Unwritten.PlansWhenTimeRuns>
+  <!-- {0} = a time such as "6 hours" -->
+  <!-- EN: Next plan in {0}. -->
+  <Unwritten.NextPlan>다음 계획까지 {0}.</Unwritten.NextPlan>
+  <!-- Its buttons -->
+  <!-- EN: Settings -->
+  <Unwritten.Settings>설정</Unwritten.Settings>
+  <!-- Sends a request or a message to the AI -->
+  <!-- EN: Send -->
+  <Unwritten.Send>보내기</Unwritten.Send>
+  <!-- EN: Plan now -->
+  <Unwritten.PlanNow>지금 계획</Unwritten.PlanNow>
+  <!-- EN: Let the AI plan again now, instead of waiting for the next time. -->
+  <Unwritten.PlanNow.Tip>다음 차례를 기다리지 않고 AI가 지금 다시 계획하게 합니다.</Unwritten.PlanNow.Tip>
+  <!-- EN: The AI will make a new plan as soon as time runs. -->
+  <Unwritten.WillPlan>시간이 흐르면 AI가 바로 새 계획을 세웁니다.</Unwritten.WillPlan>
+  <!-- EN: The AI is off. -->
+  <Unwritten.AiIsOff>AI가 꺼져 있습니다.</Unwritten.AiIsOff>
+  <!-- EN: The AI is already planning. -->
+  <Unwritten.AlreadyPlanning>AI가 이미 계획하고 있습니다.</Unwritten.AlreadyPlanning>
+  <!-- EN: Copy problem report -->
+  <Unwritten.CopyReport>문제 보고서 복사</Unwritten.CopyReport>
+  <!-- EN: Something went wrong, or the AI did something odd? This copies its last request and answer, to paste into a bug report. Nothing is sent.\n\nIt contains your colony and what the AI has planned for it, so there are spoilers in it. API keys and the user name of your computer are left out. Read it before you post it in public. -->
+  <Unwritten.CopyReport.Tip>문제가 생겼거나 AI가 이상한 행동을 했나요? AI의 마지막 요청과 응답을 복사하여 버그 신고에 붙여넣을 수 있습니다. 아무것도 전송되지 않습니다.\n\n정착지 정보와 AI가 세운 계획이 들어 있으므로 스포일러가 있습니다. API 키와 컴퓨터의 사용자 이름은 제외됩니다. 공개된 곳에 올리기 전에 내용을 읽어보세요.</Unwritten.CopyReport.Tip>
+  <!-- EN: Problem report copied. It contains your colony and spoilers, but no API keys. Read it before you post it. -->
+  <Unwritten.ReportCopied>문제 보고서를 복사했습니다. 정착지 정보와 스포일러가 들어 있지만 API 키는 없습니다. 올리기 전에 읽어보세요.</Unwritten.ReportCopied>
+  <!-- EN: How often the AI was asked, and how often it may be. Change it in the settings. -->
+  <Unwritten.Usage.Tip>AI에게 요청한 횟수와 요청할 수 있는 횟수입니다. 설정에서 바꿀 수 있습니다.</Unwritten.Usage.Tip>
+  <!-- Its pages -->
+  <!-- EN: AI decisions -->
+  <Unwritten.StoryPage.Decisions>AI의 결정</Unwritten.StoryPage.Decisions>
+  <!-- EN: Colony history -->
+  <Unwritten.StoryPage.Chronicle>정착지 기록</Unwritten.StoryPage.Chronicle>
+  <!-- EN: Coming up -->
+  <Unwritten.StoryPage.Plans>예정</Unwritten.StoryPage.Plans>
+  <!-- EN: Talk -->
+  <Unwritten.StoryPage.Talk>대화</Unwritten.StoryPage.Talk>
+  <!-- EN: Nothing yet. What the AI decides, and why, appears here. -->
+  <Unwritten.NoDecisions>아직 없습니다. AI가 내린 결정과 그 이유가 여기에 표시됩니다.</Unwritten.NoDecisions>
+  <!-- EN: Nothing yet. The big moments of your colony appear here. -->
+  <Unwritten.NoHistory>아직 없습니다. 정착지의 중요한 순간들이 여기에 표시됩니다.</Unwritten.NoHistory>
+  <!-- {0} = the storyteller -->
+  <!-- EN: Write to {0}. Each message is a request of its own, and may change the story. -->
+  <Unwritten.NoTalk>{0}에게 글을 써보세요. 메시지마다 요청을 하나씩 사용하며, 이야기가 바뀔 수도 있습니다.</Unwritten.NoTalk>
+  <!-- EN: {0} has not answered yet. Time has to run for that. -->
+  <Unwritten.TimeHasToRun>{0}(이)가 아직 답하지 않았습니다. 답을 받으려면 시간이 흘러야 합니다.</Unwritten.TimeHasToRun>
+  <!-- EN: You -->
+  <Unwritten.You>나</Unwritten.You>
+  <!-- EN: (ignored you) -->
+  <Unwritten.IgnoredYou>(무시함)</Unwritten.IgnoredYou>
+  <!-- EN: Show spoilers -->
+  <Unwritten.ShowSpoilers>스포일러 보기</Unwritten.ShowSpoilers>
+  <!-- EN: Nothing is planned. -->
+  <Unwritten.NoPlans>계획된 것이 없습니다.</Unwritten.NoPlans>
+  <!-- EN: No events are planned. -->
+  <Unwritten.NoEvents>계획된 사건이 없습니다.</Unwritten.NoEvents>
+  <!-- EN: 1 event is planned. -->
+  <Unwritten.OneEvent>계획된 사건이 1개 있습니다.</Unwritten.OneEvent>
+  <!-- EN: {0} events are planned. -->
+  <Unwritten.SomeEvents>계획된 사건이 {0}개 있습니다.</Unwritten.SomeEvents>
+  <!-- In a narrow column, in front of what is planned. {0} = a time such as "6 hours" -->
+  <!-- EN: in {0} -->
+  <Unwritten.In>{0} 후</Unwritten.In>
+  <!-- EN: undecided -->
+  <Unwritten.Undecided>미정</Unwritten.Undecided>
+  <!-- EN: weather -->
+  <Unwritten.WeatherAhead>날씨</Unwritten.WeatherAhead>
+  <!-- {0} = a kind of weather, {1} = a time such as "6 hours" -->
+  <!-- EN: {0} for {1} -->
+  <Unwritten.WeatherFor>{0}, {1} 동안</Unwritten.WeatherFor>
+  <!-- EN: AI's notes -->
+  <Unwritten.Notes>AI의 메모</Unwritten.Notes>
+  <!-- EN: Write a chapter -->
+  <Unwritten.WriteChapter>챕터 쓰기</Unwritten.WriteChapter>
+  <!-- EN: Writing... -->
+  <Unwritten.Writing>쓰는 중...</Unwritten.Writing>
+  <!-- {0} = the storyteller, {1} = the AI service -->
+  <!-- EN: Let {0} write a short chapter about what happened since the last one. This sends one request to {1}. -->
+  <Unwritten.WriteChapter.Tip>{0}에게 지난 챕터 이후의 일을 짧은 챕터로 써달라고 합니다. {1}에 요청을 하나 보냅니다.</Unwritten.WriteChapter.Tip>
+  <!-- EN: The chapter is being written. -->
+  <Unwritten.ChapterInWork>챕터를 쓰고 있습니다.</Unwritten.ChapterInWork>
+  <!-- EN: There is nothing new to tell yet. -->
+  <Unwritten.NothingNew>아직 새로 들려줄 이야기가 없습니다.</Unwritten.NothingNew>
+  <!-- EN: No chapter was written. {0} -->
+  <Unwritten.NoChapterWritten>챕터를 쓰지 못했습니다. {0}</Unwritten.NoChapterWritten>
+  <!-- EN: The AI's answer had no chapter in it. -->
+  <Unwritten.NoChapterInAnswer>AI의 응답에 챕터가 들어 있지 않았습니다.</Unwritten.NoChapterInAnswer>
+  <!-- {0} = the title of the chapter -->
+  <!-- EN: A new chapter is ready: "{0}". Read it in the Story tab, under Colony history. -->
+  <Unwritten.ChapterReady>새 챕터가 완성되었습니다: "{0}". 이야기 탭의 정착지 기록에서 읽어보세요.</Unwritten.ChapterReady>
+  <!-- {0} = a number, {1} = the title -->
+  <!-- EN: Chapter {0}: {1} -->
+  <Unwritten.Chapter>챕터 {0}: {1}</Unwritten.Chapter>
+  <!-- EN: Click to read or copy this chapter. -->
+  <Unwritten.OpenChapter>클릭하면 이 챕터를 읽거나 복사할 수 있습니다.</Unwritten.OpenChapter>
+  <!-- EN: The chapter is on your clipboard. -->
+  <Unwritten.ChapterCopied>챕터를 클립보드에 복사했습니다.</Unwritten.ChapterCopied>
+  <!-- EN: Copy history -->
+  <Unwritten.CopyHistory>기록 복사</Unwritten.CopyHistory>
+  <!-- EN: Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it. -->
+  <Unwritten.CopyHistory.Tip>첫날부터의 기록을 텍스트로 복사하여 보관하거나 공유할 수 있습니다. 챕터 하나만 복사하려면 그 챕터를 여세요.</Unwritten.CopyHistory.Tip>
+  <!-- {0} = the name of the colony -->
+  <!-- EN: {0}: colony history -->
+  <Unwritten.HistoryOf>{0}: 정착지 기록</Unwritten.HistoryOf>
+  <!-- EN: The colony history is on your clipboard. -->
+  <Unwritten.HistoryCopied>정착지 기록을 클립보드에 복사했습니다.</Unwritten.HistoryCopied>
+
+  <!-- The letter and the alerts on the right of the screen -->
+  <!-- EN: AI request ready -->
+  <Unwritten.RequestReady>AI 요청 준비됨</Unwritten.RequestReady>
+  <!-- EN: The mod wants to ask {0}. Nothing is sent until you click. -->
+  <Unwritten.WantsToAsk>모드가 {0}에 요청을 보내려고 합니다. 클릭하기 전에는 아무것도 전송되지 않습니다.</Unwritten.WantsToAsk>
+  <!-- EN: Send request to the AI -->
+  <Unwritten.SendRequest>AI에게 요청 보내기</Unwritten.SendRequest>
+  <!-- EN: Click to send this one request. You can switch this off in the mod's settings, under Advanced. -->
+  <Unwritten.SendRequest.Tip>클릭하면 이 요청 하나를 보냅니다. 모드 설정의 고급 페이지에서 끌 수 있습니다.</Unwritten.SendRequest.Tip>
+  <!-- EN: AI storyteller away -->
+  <Unwritten.TellerAway>AI 이야기꾼 부재중</Unwritten.TellerAway>
+  <!-- {0} = the backup storyteller -->
+  <!-- EN: {0}, your backup storyteller, is standing in, so events are chosen the normal way. -->
+  <Unwritten.StandsIn>예비 이야기꾼 {0}(이)가 대신하고 있으므로, 사건은 평소 방식대로 정해집니다.</Unwritten.StandsIn>
+  <!-- EN: The AI tries again by itself. Click to see more, or to copy a problem report. -->
+  <Unwritten.TriesAgain>AI가 자동으로 다시 시도합니다. 클릭하면 자세히 보거나 문제 보고서를 복사할 수 있습니다.</Unwritten.TriesAgain>
+
+  <!-- Prayers. {0} = the storyteller, unless it says otherwise -->
+  <!-- EN: Pray -->
+  <Unwritten.Pray>기도하기</Unwritten.Pray>
+  <!-- {0} = the one who prays, {1} = the storyteller, also in the next -->
+  <!-- EN: Let {0} pray to {1}, who decides what happens to all of you. -->
+  <Unwritten.Pray.Tip>모두의 운명을 정하는 {1}에게 {0}(이)가 기도하게 합니다.</Unwritten.Pray.Tip>
+  <!-- EN: {0} prays to {1} -->
+  <Unwritten.PraysTo>{1}에게 기도하는 {0}</Unwritten.PraysTo>
+  <!-- EN: Beg for help -->
+  <Unwritten.Tone.Beg>도움 간청</Unwritten.Tone.Beg>
+  <!-- EN: Offer a deal -->
+  <Unwritten.Tone.Deal>거래 제안</Unwritten.Tone.Deal>
+  <!-- EN: Give thanks -->
+  <Unwritten.Tone.Thank>감사 인사</Unwritten.Tone.Thank>
+  <!-- EN: Defy -->
+  <Unwritten.Tone.Defy>반항</Unwritten.Tone.Defy>
+  <!-- EN: In your own words, if you like. -->
+  <Unwritten.OwnWords>원한다면 직접 써보세요.</Unwritten.OwnWords>
+  <!-- EN: The answer comes within a few hours. -->
+  <Unwritten.AnswerSoon>몇 시간 안에 답이 옵니다.</Unwritten.AnswerSoon>
+  <!-- EN: The answer comes with the next plan. -->
+  <Unwritten.AnswerWithPlan>다음 계획과 함께 답이 옵니다.</Unwritten.AnswerWithPlan>
+  <!-- A button: somebody speaks to the storyteller for the whole colony, after a ritual -->
+  <!-- EN: Speak -->
+  <Unwritten.Speak>말하기</Unwritten.Speak>
+  <!-- EN: {0} is far away right now. -->
+  <Unwritten.FarAway>{0}(은)는 지금 멀리 있습니다.</Unwritten.FarAway>
+  <!-- EN: {0} has not answered the last prayer yet. -->
+  <Unwritten.NotAnsweredYet>{0}(은)는 아직 지난 기도에 답하지 않았습니다.</Unwritten.NotAnsweredYet>
+  <!-- {0} = a colonist -->
+  <!-- EN: {0} is praying already. -->
+  <Unwritten.PraysAlready>{0}(은)는 이미 기도하고 있습니다.</Unwritten.PraysAlready>
+  <!-- {1} = a time such as "6 hours" -->
+  <!-- EN: {0} listens once a day. Again in {1}. -->
+  <Unwritten.OnceADay>{0}(은)는 하루에 한 번만 듣습니다. {1} 후에 다시 가능합니다.</Unwritten.OnceADay>
+  <!-- {0} = a colonist -->
+  <!-- EN: {0} was interrupted while praying. Nobody heard it. -->
+  <Unwritten.PrayerInterrupted>{0}의 기도가 중단되었습니다. 아무도 듣지 못했습니다.</Unwritten.PrayerInterrupted>
+  <!-- EN: {0} listens -->
+  <Unwritten.Listens>{0}(이)가 듣고 있습니다</Unwritten.Listens>
+  <!-- After a ritual. {0} = the ritual, {1} = how it went, for example "good", {2} = the storyteller -->
+  <!-- EN: {0} was {1}. For a moment, {2} is listening to all of you. -->
+  <Unwritten.ListensNow>{0}: {1} 의식이었습니다. 잠시 동안 {2}(이)가 모두의 말에 귀를 기울입니다.</Unwritten.ListensNow>
+  <!-- EN: {0} answers -->
+  <Unwritten.Answers>{0}의 답</Unwritten.Answers>
+  <!-- EN: {0} ignored the colony -->
+  <Unwritten.IgnoredColony>{0}(이)가 정착지를 무시했습니다</Unwritten.IgnoredColony>
+  <!-- {1} = the one who prayed -->
+  <!-- EN: {0} ignored {1} -->
+  <Unwritten.Ignored>{0}(이)가 {1}(을)를 무시했습니다</Unwritten.Ignored>
+  <!-- EN: No answer came. {0} paid no attention. -->
+  <Unwritten.NoAnswerCame>답이 오지 않았습니다. {0}(은)는 관심을 보이지 않았습니다.</Unwritten.NoAnswerCame>
+
+  <!-- Letters of the story, and what the player pays in them. {0} = the choice, {1} = the price, for example "50 silver" -->
+  <!-- EN: {0} (costs {1}) -->
+  <Unwritten.Costs>{0} (비용: {1})</Unwritten.Costs>
+  <!-- EN: not enough -->
+  <Unwritten.NotEnough>부족함</Unwritten.NotEnough>
+  <!-- {0} = an item, {1} = how many -->
+  <!-- EN: {0} x{1} arrived in drop pods. -->
+  <Unwritten.ArrivedInPods>{0} x{1}: 낙하기로 도착했습니다.</Unwritten.ArrivedInPods>
+  <!-- EN: Not everything that was agreed came. Something must have happened on the way, and nobody out there can say what. -->
+  <Unwritten.WhyNot>약속한 것이 전부 오지는 않았습니다. 오는 길에 무슨 일이 생긴 듯하지만, 무슨 일인지는 아무도 모릅니다.</Unwritten.WhyNot>
+
+  <!-- Why the AI could not be asked, or did not make a plan. {0} = the service or program, unless it says otherwise -->
+  <!-- EN: No AI is chosen yet. -->
+  <Unwritten.NoneChosen>아직 AI를 선택하지 않았습니다.</Unwritten.NoneChosen>
+  <!-- EN: {0} was not found on this computer. -->
+  <Unwritten.ProgramNotFound>이 컴퓨터에서 {0}(을)를 찾지 못했습니다.</Unwritten.ProgramNotFound>
+  <!-- EN: There is no API key for {0} yet. -->
+  <Unwritten.NoKey>아직 {0}의 API 키가 없습니다.</Unwritten.NoKey>
+  <!-- EN: The local model has no valid address yet. -->
+  <Unwritten.BadAddress>로컬 모델의 주소가 아직 올바르지 않습니다.</Unwritten.BadAddress>
+  <!-- EN: No local model is chosen yet. -->
+  <Unwritten.NoLocalModel>아직 로컬 모델을 선택하지 않았습니다.</Unwritten.NoLocalModel>
+  <!-- EN: The request limit per hour is reached. -->
+  <Unwritten.LimitReached.Hour>시간당 요청 한도에 도달했습니다.</Unwritten.LimitReached.Hour>
+  <!-- EN: The request limit per day is reached. -->
+  <Unwritten.LimitReached.Day>하루 요청 한도에 도달했습니다.</Unwritten.LimitReached.Day>
+  <!-- EN: The request limit per week is reached. -->
+  <Unwritten.LimitReached.Week>주간 요청 한도에 도달했습니다.</Unwritten.LimitReached.Week>
+  <!-- {0} = one of the reasons here, as a whole sentence -->
+  <!-- EN: No new plan. {0} -->
+  <Unwritten.NoNewPlan>새 계획이 없습니다. {0}</Unwritten.NoNewPlan>
+  <!-- {1} = an error message -->
+  <!-- EN: Could not run {0}: {1} -->
+  <Unwritten.CouldNotRun>{0}(을)를 실행하지 못했습니다: {1}</Unwritten.CouldNotRun>
+  <!-- EN: Could not reach {0}: {1} -->
+  <Unwritten.CouldNotReach>{0}에 연결하지 못했습니다: {1}</Unwritten.CouldNotReach>
+  <!-- EN: Cancelled. -->
+  <Unwritten.Cancelled>취소되었습니다.</Unwritten.Cancelled>
+  <!-- EN: {0} did not answer within {1} seconds. -->
+  <Unwritten.TimedOut>{1}초 안에 {0}에서 응답이 오지 않았습니다.</Unwritten.TimedOut>
+  <!-- EN: {0} gave no usable answer. -->
+  <Unwritten.NoUsableAnswer>{0}에서 쓸 수 있는 응답이 오지 않았습니다.</Unwritten.NoUsableAnswer>
+  <!-- An error from the service itself. In the second, {1} = a number and {2} = the error -->
+  <!-- EN: {0} said: {1} -->
+  <Unwritten.ServiceSaid>{0}의 메시지: {1}</Unwritten.ServiceSaid>
+  <!-- EN: {0} said ({1}): {2} -->
+  <Unwritten.WebServiceSaid>{0}의 메시지 ({1}): {2}</Unwritten.WebServiceSaid>
+  <!-- {1} = a number, {2} = an error message -->
+  <!-- EN: {0} stopped with code {1}: {2} -->
+  <Unwritten.Stopped>{0}(이)가 종료되었습니다 (코드 {1}): {2}</Unwritten.Stopped>
+  <!-- EN: {0} read only part of the report. -->
+  <Unwritten.ReadOnlyPart>{0}에서 보고서의 일부만 읽었습니다.</Unwritten.ReadOnlyPart>
+  <!-- EN: (Set its context length to 32,000 tokens or more.) -->
+  <Unwritten.SetContextLength>(컨텍스트 길이를 32,000토큰 이상으로 설정하세요.)</Unwritten.SetContextLength>
+  <!-- EN: Another AI service was chosen. -->
+  <Unwritten.OtherService>다른 AI 서비스를 선택했습니다.</Unwritten.OtherService>
+  <!-- EN: The request was not sent in time. -->
+  <Unwritten.NotSentInTime>요청을 제때 보내지 않았습니다.</Unwritten.NotSentInTime>
+  <!-- EN: Planning took too long. -->
+  <Unwritten.TookTooLong>계획이 너무 오래 걸렸습니다.</Unwritten.TookTooLong>
+  <!-- EN: The AI kept asking for details instead of making a plan. -->
+  <Unwritten.KeptAsking>AI가 계획은 세우지 않고 세부 사항만 계속 물었습니다.</Unwritten.KeptAsking>
+  <!-- EN: The AI's plan was empty. -->
+  <Unwritten.EmptyPlan>AI의 계획이 비어 있었습니다.</Unwritten.EmptyPlan>
+  <!-- {0} = an error message -->
+  <!-- EN: The AI's answer could not be used: {0} -->
+  <Unwritten.AnswerUnusable>AI의 응답을 사용할 수 없었습니다: {0}</Unwritten.AnswerUnusable>
+  <!-- EN: The report for the AI could not be made: {0} -->
+  <Unwritten.ReportFailed>AI에게 보낼 보고서를 만들지 못했습니다: {0}</Unwritten.ReportFailed>
+
+  <!-- Colony history. {0} and {1} = names. The mod doesn't know who is a man or a woman, so use words that fit both -->
+  <!-- EN: {0} and {1} got married -->
+  <Unwritten.Married>{0}(와)과 {1}(이)가 결혼했습니다</Unwritten.Married>
+  <!-- EN: {0} had a child -->
+  <Unwritten.HadChild>{0}에게 아이가 생겼습니다</Unwritten.HadChild>
+  <!-- EN: {0} was born in a growth vat -->
+  <Unwritten.BornInVat>{0}(이)가 성장 배양기에서 태어났습니다</Unwritten.BornInVat>
+  <!-- EN: {0} died -->
+  <Unwritten.Died>{0}(이)가 사망했습니다</Unwritten.Died>
+  <!-- EN: {0} was kidnapped -->
+  <Unwritten.Kidnapped>{0}(이)가 납치되었습니다</Unwritten.Kidnapped>
+  <!-- EN: {0} was left behind -->
+  <Unwritten.LeftBehind>{0}(이)가 뒤에 남겨졌습니다</Unwritten.LeftBehind>
+
+  <!-- What the game wants to happen, and the AI allows, changes, delays or prevents. {0} = a name -->
+  <!-- {1} = the kind of mental break, {2} = how bad it is -->
+  <!-- EN: {0} is about to have a mental break: {1} ({2}) -->
+  <Unwritten.About.Break>{0}(이)가 정신이상을 일으키려 합니다: {1} ({2})</Unwritten.About.Break>
+  <!-- EN: minor -->
+  <Unwritten.Intensity.Minor>가벼움</Unwritten.Intensity.Minor>
+  <!-- EN: major -->
+  <Unwritten.Intensity.Major>심각함</Unwritten.Intensity.Major>
+  <!-- EN: extreme -->
+  <Unwritten.Intensity.Extreme>극심함</Unwritten.Intensity.Extreme>
+  <!-- EN: {0} is about to get an inspiration: {1} -->
+  <Unwritten.About.Inspiration>{0}(이)가 영감을 받으려 합니다: {1}</Unwritten.About.Inspiration>
+  <!-- EN: The colonists feel like having a party or another gathering -->
+  <Unwritten.About.Party>정착민들이 파티나 다른 모임을 열고 싶어 합니다</Unwritten.About.Party>
+  <!-- EN: The prisoner {0} is about to start a prison break -->
+  <Unwritten.About.PrisonBreak>수감자 {0}(이)가 탈옥을 일으키려 합니다</Unwritten.About.PrisonBreak>
+  <!-- EN: The slave {0} is about to start a rebellion -->
+  <Unwritten.About.Rebellion>노예 {0}(이)가 반란을 일으키려 합니다</Unwritten.About.Rebellion>
+  <!-- EN: {0} was insulted by {1} and is about to start a fist fight -->
+  <Unwritten.About.Fight>{0}(이)가 {1}에게 모욕을 당해 주먹다짐을 벌이려 합니다</Unwritten.About.Fight>
+  <!-- EN: {0} is about to get: {1} -->
+  <Unwritten.About.Illness>{0}(이)가 병에 걸리려 합니다: {1}</Unwritten.About.Illness>
+  <!-- {0} = a machine -->
+  <!-- EN: A machine is about to break down: {0} -->
+  <Unwritten.About.Breakdown>기계가 고장 나려 합니다: {0}</Unwritten.About.Breakdown>
+  <!-- {0} = one of the texts above -->
+  <!-- EN: Allowed: {0} -->
+  <Unwritten.Allowed>허용: {0}</Unwritten.Allowed>
+  <!-- EN: Prevented: {0} -->
+  <Unwritten.Prevented>저지: {0}</Unwritten.Prevented>
+  <!-- EN: Delayed: {0} -->
+  <Unwritten.Delayed>지연: {0}</Unwritten.Delayed>
+  <!-- {0} = another kind of mental break, {1} = one of the texts above -->
+  <!-- EN: Changed to {0}: {1} -->
+  <Unwritten.Changed>{0}(으)로 변경: {1}</Unwritten.Changed>
+  <!-- EN: something else -->
+  <Unwritten.SomethingElse>다른 것</Unwritten.SomethingElse>
+
+  <!-- What became of a planned event. {0} = its title -->
+  <!-- EN: Event -->
+  <Unwritten.Event>사건</Unwritten.Event>
+  <!-- EN: "{0}" was dropped: the right moment never came. -->
+  <Unwritten.Dropped>"{0}" 사건이 취소되었습니다. 알맞은 때가 오지 않았습니다.</Unwritten.Dropped>
+  <!-- EN: "{0}" was cancelled, because the mod it needs is missing. -->
+  <Unwritten.ModMissing>"{0}" 사건이 취소되었습니다. 필요한 모드가 없습니다.</Unwritten.ModMissing>
+  <!-- {1} = somebody who died or left -->
+  <!-- EN: "{0}" was cancelled, because it was about {1}. -->
+  <Unwritten.CancelledAbout>"{0}" 사건이 취소되었습니다. {1}에 관한 사건이었기 때문입니다.</Unwritten.CancelledAbout>
+  <!-- EN: The letter "{0}" was withdrawn, because it was about {1}. -->
+  <Unwritten.LetterWithdrawn>"{0}" 편지가 철회되었습니다. {1}에 관한 편지였기 때문입니다.</Unwritten.LetterWithdrawn>
+  <!-- {1} = one of the reasons from here to the end of the file -->
+  <!-- EN: "{0}": {1} -->
+  <Unwritten.EventProblem>"{0}": {1}</Unwritten.EventProblem>
+  <!-- {0} = the internal name of a step, for example "event RaidEnemy", also in the next two. {1} = an error message -->
+  <!-- EN: {0} broke and was skipped ({1}) -->
+  <Unwritten.StepBroke>{0} 단계에 오류가 생겨 건너뛰었습니다 ({1})</Unwritten.StepBroke>
+  <!-- EN: the right moment for {0} never came, so it was skipped -->
+  <Unwritten.MomentNeverCame>{0} 단계에 알맞은 때가 오지 않아 건너뛰었습니다</Unwritten.MomentNeverCame>
+  <!-- {1} = one of the reasons below -->
+  <!-- EN: the right moment for {0} never came, so it was skipped: {1} -->
+  <Unwritten.MomentNeverCameBecause>{0} 단계에 알맞은 때가 오지 않아 건너뛰었습니다: {1}</Unwritten.MomentNeverCameBecause>
+  <!-- EN: it was too close to another big threat, or there was still danger -->
+  <Unwritten.TooCloseToThreat>다른 큰 위협과 너무 가깝거나 아직 위험이 남아 있었습니다</Unwritten.TooCloseToThreat>
+  <!-- {0} = an event of the game, for example "Raid" -->
+  <!-- EN: {0} no longer has a place to happen -->
+  <Unwritten.NoPlaceToHappen>{0} 사건이 일어날 장소가 더 이상 없습니다</Unwritten.NoPlaceToHappen>
+  <!-- EN: {0} could not happen -->
+  <Unwritten.CouldNotHappen>{0} 사건이 일어날 수 없었습니다</Unwritten.CouldNotHappen>
+  <!-- EN: {0} could not happen, because of an error in it: {1} -->
+  <Unwritten.CouldNotHappenBecause>{0} 사건이 오류 때문에 일어날 수 없었습니다: {1}</Unwritten.CouldNotHappenBecause>
+  <!-- EN: {0} was started, but nothing came of it so far -->
+  <Unwritten.NothingCameOfIt>{0} 사건이 시작되었지만 아직 아무 일도 없었습니다</Unwritten.NothingCameOfIt>
+  <!-- EN: the quest {0} could not be offered -->
+  <Unwritten.QuestNotOffered>{0} 임무를 제안할 수 없었습니다</Unwritten.QuestNotOffered>
+  <!-- EN: the quest {0} could not be offered, because of an error in it: {1} -->
+  <Unwritten.QuestNotOfferedBecause>{0} 임무를 오류 때문에 제안할 수 없었습니다: {1}</Unwritten.QuestNotOfferedBecause>
+  <!-- EN: it brings somebody who doesn't exist -->
+  <Unwritten.BringsNobody>존재하지 않는 사람을 데려오려 했습니다</Unwritten.BringsNobody>
+  <!-- {0} = an illness -->
+  <!-- EN: nobody could get {0} -->
+  <Unwritten.NobodyCouldGet>{0}에 걸릴 수 있는 사람이 없었습니다</Unwritten.NobodyCouldGet>
+  <!-- {0} = a name, {1} = an illness -->
+  <!-- EN: {0} could not get {1} -->
+  <Unwritten.CouldNotGet>{0}(은)는 {1}에 걸릴 수 없었습니다</Unwritten.CouldNotGet>
+  <!-- EN: the goodwill change was not possible -->
+  <Unwritten.NoGoodwillChange>우호도를 바꿀 수 없었습니다</Unwritten.NoGoodwillChange>
+  <!-- {0} = a faction, {1} = a number -->
+  <!-- EN: the goodwill of {0} stayed at {1} -->
+  <Unwritten.GoodwillStayed>{0} 세력의 우호도가 {1}에 머물렀습니다</Unwritten.GoodwillStayed>
+  <!-- EN: the weather did not turn -->
+  <Unwritten.WeatherStayed>날씨가 바뀌지 않았습니다</Unwritten.WeatherStayed>
+  <!-- EN: nobody could have a breakdown -->
+  <Unwritten.NobodyBreaks>정신이상을 일으킬 수 있는 사람이 없었습니다</Unwritten.NobodyBreaks>
+  <!-- {0} = a name -->
+  <!-- EN: {0} feels better, so there is no breakdown. -->
+  <Unwritten.FeelsBetter>{0}의 기분이 나아져 정신이상이 일어나지 않습니다.</Unwritten.FeelsBetter>
+  <!-- EN: {0} did not have a breakdown after all -->
+  <Unwritten.NoBreakdown>{0}(은)는 결국 정신이상을 일으키지 않았습니다</Unwritten.NoBreakdown>
+  <!-- {0} = a kind of inspiration -->
+  <!-- EN: nobody could get the inspiration "{0}" -->
+  <Unwritten.NobodyInspired>"{0}" 영감을 받을 수 있는 사람이 없었습니다</Unwritten.NobodyInspired>
+  <!-- EN: the place for it is gone -->
+  <Unwritten.PlaceGone>일어날 장소가 사라졌습니다</Unwritten.PlaceGone>
+  <!-- EN: no prisoner was able to break out -->
+  <Unwritten.NoPrisonBreak>탈옥할 수 있는 수감자가 없었습니다</Unwritten.NoPrisonBreak>
+  <!-- {0} = a name -->
+  <!-- EN: {0} found no way to break out -->
+  <Unwritten.NoWayOut>{0}(은)는 탈옥할 방법을 찾지 못했습니다</Unwritten.NoWayOut>
+  <!-- EN: no slave was able to rebel -->
+  <Unwritten.NoRebellion>반란을 일으킬 수 있는 노예가 없었습니다</Unwritten.NoRebellion>
+  <!-- EN: the two could not fight -->
+  <Unwritten.NoFight>두 사람이 싸울 수 없었습니다</Unwritten.NoFight>
+  <!-- EN: no machine was able to break down -->
+  <Unwritten.NoMachineBroke>고장 날 수 있는 기계가 없었습니다</Unwritten.NoMachineBroke>
+  <!-- About factions. {0} and {1} = factions -->
+  <!-- EN: {0} is defeated -->
+  <Unwritten.Defeated>{0} 세력은 멸망했습니다</Unwritten.Defeated>
+  <!-- EN: {0} is not hostile to the player, so it does not raid (it turns hostile at goodwill -75) -->
+  <Unwritten.NotHostile>{0} 세력은 플레이어에게 적대적이지 않아 습격하지 않습니다 (우호도 -75에서 적대로 돌아섭니다)</Unwritten.NotHostile>
+  <!-- EN: {0} is not an ally of the player, so it does not come to help -->
+  <Unwritten.NotAlly>{0} 세력은 플레이어의 동맹이 아니어서 도우러 오지 않습니다</Unwritten.NotAlly>
+  <!-- EN: {0} is hostile to the player, so it does not come in peace -->
+  <Unwritten.NotInPeace>{0} 세력은 플레이어에게 적대적이어서 평화롭게 찾아오지 않습니다</Unwritten.NotInPeace>
+  <!-- EN: {0} can't come here now -->
+  <Unwritten.CantComeNow>{0} 세력은 지금 이곳에 올 수 없습니다</Unwritten.CantComeNow>
+  <!-- EN: {0} can only come to a place with a map -->
+  <Unwritten.OnlyToMaps>{0} 세력은 지도가 있는 곳에만 올 수 있습니다</Unwritten.OnlyToMaps>
+  <!-- EN: it is too hot or too cold here for {0} -->
+  <Unwritten.BadTemperature>{0} 세력에게 이곳은 너무 덥거나 춥습니다</Unwritten.BadTemperature>
+  <!-- {1} = the number of a day -->
+  <!-- EN: {0} does not raid before day {1} -->
+  <Unwritten.NotBeforeDay>{0} 세력은 {1}일째 전에는 습격하지 않습니다</Unwritten.NotBeforeDay>
+  <!-- {1} and {2} = the game's points for the strength of a raid -->
+  <!-- EN: {0} sends nobody for less than {1} points, and this colony gets {2} at most -->
+  <Unwritten.TooFewPoints>{0} 세력은 {1}점 미만으로는 아무도 보내지 않으며, 이 정착지는 최대 {2}점입니다</Unwritten.TooFewPoints>
+  <!-- EN: {0} has no way to attack here now -->
+  <Unwritten.NoWayToAttack>{0} 세력은 지금 이곳을 공격할 방법이 없습니다</Unwritten.NoWayToAttack>
+  <!-- {1} = internal names of raid tactics -->
+  <!-- EN: {0} can't attack like that now. Possible: {1} -->
+  <Unwritten.NotLikeThat>{0} 세력은 지금 그런 방식으로 공격할 수 없습니다. 가능한 방식: {1}</Unwritten.NotLikeThat>
+  <!-- EN: no faction is called "{0}". -->
+  <Unwritten.NoSuchFaction>이름이 "{0}"인 세력이 없습니다.</Unwritten.NoSuchFaction>
+  <!-- {0} = a list of names -->
+  <!-- EN: Did you mean: {0}? -->
+  <Unwritten.DidYouMean>혹시 이것인가요: {0}?</Unwritten.DidYouMean>
+  <!-- EN: nothing can change how {0} and {1} stand with each other -->
+  <Unwritten.NothingChangesThem>{0}, {1} 두 세력의 관계는 무엇으로도 바꿀 수 없습니다</Unwritten.NothingChangesThem>
+  <!-- EN: {0} and {1} already are hostile -->
+  <Unwritten.Already.Hostile>{0}, {1} 두 세력은 이미 적대 관계입니다</Unwritten.Already.Hostile>
+  <!-- EN: {0} and {1} already are neutral -->
+  <Unwritten.Already.Neutral>{0}, {1} 두 세력은 이미 중립 관계입니다</Unwritten.Already.Neutral>
+  <!-- EN: {0} and {1} already are allies -->
+  <Unwritten.Already.Ally>{0}, {1} 두 세력은 이미 동맹 관계입니다</Unwritten.Already.Ally>
+  <!-- EN: {0} and {1} did not change how they stand with each other -->
+  <Unwritten.RelationStayed>{0}, {1} 두 세력의 관계가 바뀌지 않았습니다</Unwritten.RelationStayed>
+  <!-- About settlements on the world map. {0} = a settlement -->
+  <!-- EN: several settlements are called "{0}". -->
+  <Unwritten.SeveralSettlements>이름이 "{0}"인 정착지가 여러 곳입니다.</Unwritten.SeveralSettlements>
+  <!-- EN: no other faction's settlement on the ground is called "{0}". -->
+  <Unwritten.NoSuchSettlement>지상에 있는 다른 세력의 정착지 중 이름이 "{0}"인 곳이 없습니다.</Unwritten.NoSuchSettlement>
+  <!-- EN: there already is a settlement called "{0}" -->
+  <Unwritten.NameTaken>이름이 "{0}"인 정착지가 이미 있습니다</Unwritten.NameTaken>
+  <!-- EN: {0} is no longer there -->
+  <Unwritten.NoLongerThere>{0}(은)는 더 이상 그곳에 없습니다</Unwritten.NoLongerThere>
+  <!-- {1} = a faction -->
+  <!-- EN: {0} already belongs to {1} -->
+  <Unwritten.AlreadyBelongs>{0}(은)는 이미 {1} 세력의 것입니다</Unwritten.AlreadyBelongs>
+  <!-- {0} = a faction -->
+  <!-- EN: {0} has no settlements on the ground -->
+  <Unwritten.NotOnTheGround>{0} 세력은 지상에 정착지가 없습니다</Unwritten.NotOnTheGround>
+  <!-- EN: there are enough settlements near the colony already -->
+  <Unwritten.EnoughSettlements>정착지 주변에 이미 다른 정착지가 충분히 있습니다</Unwritten.EnoughSettlements>
+  <!-- EN: there is no free place near the colony -->
+  <Unwritten.NoFreePlace>정착지 주변에 빈 자리가 없습니다</Unwritten.NoFreePlace>
+  <!-- {1} = one of the six reasons below -->
+  <!-- EN: {0} has to stay as it is: {1} -->
+  <Unwritten.HasToStay>{0}(은)는 지금 그대로 있어야 합니다: {1}</Unwritten.HasToStay>
+  <!-- EN: something is going on there right now -->
+  <Unwritten.Keep.Busy>지금 그곳에서 무슨 일이 벌어지고 있습니다</Unwritten.Keep.Busy>
+  <!-- EN: it is waiting for goods it asked for -->
+  <Unwritten.Keep.Waiting>요청한 물품을 기다리고 있습니다</Unwritten.Keep.Waiting>
+  <!-- EN: a quest needs it -->
+  <Unwritten.Keep.Quest>임무에 필요합니다</Unwritten.Keep.Quest>
+  <!-- EN: transport pods are on their way there -->
+  <Unwritten.Keep.Pods>수송 포드가 그곳으로 가고 있습니다</Unwritten.Keep.Pods>
+  <!-- EN: the player's caravan is on its way there -->
+  <Unwritten.Keep.Caravan>플레이어의 상단이 그곳으로 가고 있습니다</Unwritten.Keep.Caravan>
+  <!-- EN: it is the last one its faction has -->
+  <Unwritten.Keep.Last>그 세력에게 남은 마지막 정착지입니다</Unwritten.Keep.Last>
+  <!-- About camps on the world map. {0} = a faction, {1} = a kind of camp, {2} = a list of other kinds -->
+  <!-- EN: bandit camp -->
+  <Unwritten.Camp.banditcamp>도적 캠프</Unwritten.Camp.banditcamp>
+  <!-- EN: outpost -->
+  <Unwritten.Camp.outpost>전초기지</Unwritten.Camp.outpost>
+  <!-- EN: work site -->
+  <Unwritten.Camp.worksite>작업장</Unwritten.Camp.worksite>
+  <!-- EN: {0} can't have a {1} or any other camp -->
+  <Unwritten.NoCamps>{0} 세력은 {1}(을)를 비롯해 어떤 거점도 둘 수 없습니다</Unwritten.NoCamps>
+  <!-- EN: {0} can't have a {1}, only: {2} -->
+  <Unwritten.OtherCamps>{0} 세력은 {1}(을)를 둘 수 없고 다음만 가능합니다: {2}</Unwritten.OtherCamps>
+  <!-- {0} = a kind of camp -->
+  <!-- EN: This game has no {0}s at all -->
+  <Unwritten.NoSuchCamps>이 게임에는 {0}(이)가 아예 없습니다</Unwritten.NoSuchCamps>
+  <!-- EN: the land near the colony does not suit a {0} -->
+  <Unwritten.LandUnsuited>정착지 주변의 땅은 {0}에 적합하지 않습니다</Unwritten.LandUnsuited>
+  <!-- {0} = a number -->
+  <!-- EN: there are {0} camps near the colony already -->
+  <Unwritten.EnoughCamps>정착지 주변에 이미 거점이 {0}곳 있습니다</Unwritten.EnoughCamps>
+</LanguageData>

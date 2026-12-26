@@ -7,13 +7,14 @@ using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using static Unwritten.Phrase;
 
 namespace Unwritten;
 
 [HarmonyPatch(typeof(StorytellerUI), nameof(StorytellerUI.DrawStorytellerSelectionInterface))]
 public static class StorytellerScreen
 {
-    private const string Tooltip = "It sends events while the AI is off or can't be reached. While the AI tells the story, this storyteller's rhythm is its reference: how often big threats come, from which day on, and how strong they may be. The AI may deviate when the story calls for it, but on easier difficulties it has to leave more days between big threats. If it comes from a mod, the special rules of that mod for it count too. You can change this at any time.";
+    private static string Tooltip => Say("Unwritten.Backup.Tip");
 
     public static IEnumerable<StorytellerDef> Options => DefDatabase<StorytellerDef>.AllDefs.Where(def => def.listVisible && !Catalog.IsOurs(def)).OrderBy(def => def.listOrder);
 
@@ -57,18 +58,18 @@ public static class StorytellerScreen
         list.Gap(6);
         if (Catalog.PersonalityOf(chosen) == "")
         {
-            if (list.ButtonTextLabeledPct("Personality", master.OwnPersonality == "" ? "Balanced" : "Your own", 0.45f, TextAnchor.MiddleLeft, null, "Write who this storyteller is: what it wants, what it sends and how it sounds. You can change it at any time."))
+            if (list.ButtonTextLabeledPct(Say("Unwritten.Personality"), Say(master.OwnPersonality == "" ? "Unwritten.Balanced" : "Unwritten.YourOwn"), 0.45f, TextAnchor.MiddleLeft, null, Say("Unwritten.Personality.Tip")))
                 Find.WindowStack.Add(new Dialog_Personality(master));
-            if (list.ButtonTextLabeledPct("Portrait", master.Portrait == "" ? "Default" : "Your own", 0.45f, TextAnchor.MiddleLeft, null, "Give this storyteller a picture of your own, as PNG or JPG. It is cut to 580 x 620 pixels, and see-through parts stay see-through."))
+            if (list.ButtonTextLabeledPct(Say("Unwritten.Portrait"), Say(master.Portrait == "" ? "Default" : "Unwritten.YourOwn"), 0.45f, TextAnchor.MiddleLeft, null, Say("Unwritten.Portrait.Tip")))
             {
                 if (master.Portrait == "") Portrait.Choose(master);
-                else Find.WindowStack.Add(new FloatMenu([new FloatMenuOption("Choose another picture...", () => Portrait.Choose(master)), new FloatMenuOption("Default", () => master.Portrait = "")]));
+                else Find.WindowStack.Add(new FloatMenu([new FloatMenuOption(Say("Unwritten.OtherPicture"), () => Portrait.Choose(master)), new FloatMenuOption(Say("Default"), () => master.Portrait = "")]));
             }
         }
-        if (list.ButtonTextLabeledPct("Backup storyteller", master.Backup.LabelCap, 0.45f, TextAnchor.MiddleLeft, null, Tooltip))
+        if (list.ButtonTextLabeledPct(Say("Unwritten.Backup"), master.Backup.LabelCap, 0.45f, TextAnchor.MiddleLeft, null, Tooltip))
             Find.WindowStack.Add(new FloatMenu(Options.Select(def => new FloatMenuOption(def.LabelCap, () => master.Backup = def)).ToList()));
         GUI.color = ColoredText.SubtleGrayColor;
-        list.Label("Stands in for the AI and sets its rhythm.", -1, (TipSignal?)Tooltip);
+        list.Label(Say("Unwritten.Backup.Hint"), -1, (TipSignal?)Tooltip);
         GUI.color = Color.white;
         list.Gap(6);
     }

@@ -113,7 +113,7 @@ public partial class SelfTest
         Defences.Lookup("");
         harmony.UnpatchAll(harmony.Id);
 
-        Check(Master.Log.Count == 5000 && Master.Problem == "", $"measured with {DefDatabase<ThingDef>.DefCount} things, {Catalog.Events.Count} events, {Map.mapPawns.FreeColonistsCount} colonists. Calls, average ms, worst ms, KB for each call:");
+        Check(Master.Log.Count == 5000 && Master.Problem == null, $"measured with {DefDatabase<ThingDef>.DefCount} things, {Catalog.Events.Count} events, {Map.mapPawns.FreeColonistsCount} colonists. Calls, average ms, worst ms, KB for each call:");
         foreach (var (name, (calls, total, worst, bytes)) in Timed.OrderBy(pair => pair.Key))
             Results.Add($"     {name,-60} {calls,7} {total / calls,10:0.0000} {worst,10:0.00} {bytes / 1024.0 / calls,10:0.0}");
     }

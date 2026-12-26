@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using static Unwritten.Phrase;
 
 namespace Unwritten;
 
@@ -17,8 +18,7 @@ public class Settings : ModSettings
 {
     public static Settings Current = new();
 
-    public static readonly (string id, string label, int seconds)[] Efforts =
-        [("low", "Low", 90), ("medium", "Medium", 150), ("high", "High", 240), ("xhigh", "Extra high", 420), ("max", "Max", 600)];
+    public static readonly (string id, int seconds)[] Efforts = [("low", 90), ("medium", 150), ("high", 240), ("xhigh", 420), ("max", 600)];
 
     public const int MaxCallLimit = 1000;
     public static readonly Regex ModelName = new(@"^[A-Za-z0-9~][\w.:/@\[\]-]{0,99}$"); // Never a dash first, or a program would read it as an option.
@@ -72,7 +72,7 @@ public class Settings : ModSettings
 
     // Only a local model is ever chosen for the player: a plan can be banned, and a key costs money.
     public bool Untouched => !serviceChosen && !Service.Local;
-    public const string NoneChosen = "No AI is chosen yet.";
+    public static Phrase NoneChosen => new("Unwritten.NoneChosen");
     public bool NeedsLocal => Service.Local && model == "" && address == Service.LocalAddress;
 
     public void Take(Found found)
@@ -82,16 +82,23 @@ public class Settings : ModSettings
         (service, model, address) = ("local", ModelName.IsMatch(found.Model) ? found.Model : "", found.Address);
     }
 
-    public string Missing => MissingWith(ProgramPath);
-    public string MissingWith(string path) =>
+    public Phrase Missing => MissingWith(ProgramPath);
+    public Phrase MissingWith(string path) =>
         Untouched ? NoneChosen
-        : Service.Program != null ? path == null ? $"{Service.Name} was not found on this computer." : null
-        : !Service.Local ? Key == "" ? $"There is no API key for {Service.Name} yet." : null
-        : !Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") ? "The local model has no valid address yet."
-        : Model == "" ? "No local model is chosen yet." : null;
+        : Service.Program != null ? path == null ? new("Unwritten.ProgramNotFound", Service.Name) : null
+        : !Service.Local ? Key == "" ? new("Unwritten.NoKey", Service.Name) : null
+        : !Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") ? new("Unwritten.BadAddress")
+        : Model == "" ? new("Unwritten.NoLocalModel") : null;
 
     public bool AtLimit => CallsUsed >= callLimit;
-    public string Usage => $"{CallsUsed} of {callLimit} requests used in the last {callPeriod.ToString().ToLowerInvariant()}." + (Spent is { } so ? " " + so.Text : "");
+    public Phrase Usage
+    {
+        get
+        {
+            var calls = new Phrase("Unwritten.Used." + callPeriod, $"{CallsUsed}", $"{callLimit}");
+            return Spent is { } so ? new("Unwritten.NextSentence", calls, so.Text) : calls;
+        }
+    }
     public string UsageDetails => Spent?.Details(Service);
     private Spent Spent
     {
@@ -225,7 +232,6 @@ public class UnwrittenMod : Mod
 
     internal Page page;
     internal float height;
-    private readonly List<TabRecord> tabs = [];
     private Vector2 scroll;
     private const string LimitBox = "UnwrittenLimit";
     private string limitText, focused;
@@ -235,7 +241,7 @@ public class UnwrittenMod : Mod
     private (string address, string key) lookingAt;
     internal string typing;
     private static (Service service, string typed, string path, float until) found;
-    internal Task<string> test;
+    internal Task<Phrase> test;
     private (Service, string, string, string, string) tested;
     internal Task<List<PlanLimit>> plan;
     private (Service, string) planOf;
@@ -249,8 +255,11 @@ public class UnwrittenMod : Mod
     public UnwrittenMod(ModContentPack content) : base(content)
     {
         Instance = this;
-        foreach (var each in Enum.GetValues<Page>())
-            tabs.Add(new TabRecord(each.ToString(), () => { page = each; scroll = Vector2.zero; }, () => page == each));
+        Phrase.EnglishOf = key => LanguageDatabase.defaultLanguage.TryGetTextFromKey(key, out var text) ? text : key;
+        // Not Translate: in development mode it garbles what is missing in a language.
+        Phrase.ShownOf = key => key.TryTranslate(out var text) ? text : Phrase.EnglishOf(key);
+        // Korean needs it for the endings after a name. In English it would turn "a useful gift" into "an useful gift".
+        Phrase.Finish = text => LanguageDatabase.activeLanguage == LanguageDatabase.defaultLanguage ? text : Find.ActiveLanguageWorker.PostProcessed(text);
         Settings.Current = GetSettings<Settings>();
         Rolls.PatchAll("Sy101.Unwritten", GetType().Assembly);
     }
@@ -276,12 +285,12 @@ public class UnwrittenMod : Mod
         {
             var names = installed.Result.Where(name => Settings.ModelName.IsMatch(name)).ToList();
             installed = null;
-            if (names.Count == 0) Messages.Message("No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced.", MessageTypeDefOf.RejectInput, historical: false);
+            if (names.Count == 0) Messages.Message(Say("Unwritten.NoModelsFound"), MessageTypeDefOf.RejectInput, historical: false);
             showInstalled(names);
         }
         inRect.yMin += TabDrawer.TabHeight;
         Widgets.DrawMenuSection(inRect);
-        TabDrawer.DrawTabs(inRect, tabs);
+        TabDrawer.DrawTabs(inRect, [.. Enum.GetValues<Page>().Select(each => new TabRecord(Say("Unwritten.Page." + each), () => { page = each; scroll = Vector2.zero; }, () => page == each))]);
         inRect = inRect.ContractedBy(12);
         var view = new Rect(0, 0, inRect.width - 20, height);
         Widgets.BeginScrollView(inRect, ref scroll, view);
@@ -324,36 +333,36 @@ public class UnwrittenMod : Mod
 
     internal bool Works => test is { IsCompletedSuccessfully: true, Result: null } && tested == Tested(Settings.Current);
     internal bool Failed => test is { IsCompletedSuccessfully: true, Result: not null } && tested == Tested(Settings.Current);
-    internal static string Worked(Service service) => service.Program != null ? $"{service.Name} is signed in with your {service.Uses}." : $"It works: {service.Name} answered.";
+    internal static string Worked(Service service) => service.Program != null ? Say("Unwritten.SignedIn", service.Name, service.Uses) : Say("Unwritten.ItWorks", service.Name);
 
     private void AiPage(Listing_Standard list, Settings settings)
     {
         LookAround(settings);
-        list.CheckboxLabeled("Let the AI tell the story", ref settings.aiOn, "When off, your backup storyteller runs the game and no AI is asked. What is already planned still happens. You choose the backup on the game's storyteller screen.");
+        list.CheckboxLabeled(Say("Unwritten.AiOn"), ref settings.aiOn, Say("Unwritten.AiOn.Tip"));
         list.GapLine();
 
-        Choose(list, "AI service", settings.Untouched ? "Choose" : settings.Service.Label, Service.All, each => each.Label, each => PickService(settings, each),
-            "With a plan, the mod starts that company's own program on your computer, signed in as you. A local model is free, and nothing leaves your computer. With an API key, you pay the service for each request.");
+        Choose(list, Say("Unwritten.AiService"), settings.Untouched ? Say("Unwritten.Choose") : settings.Service.Label.Shown, Service.All, each => each.Label.Shown, each => PickService(settings, each),
+            Say("Unwritten.AiService.Tip"));
         if (settings.Untouched)
         {
-            Hint(list, "A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you.");
-            Hint(list, "You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request.");
+            Hint(list, Say("Unwritten.LocalIsSafest"));
+            Hint(list, Say("Unwritten.PlanOrKey"));
             return;
         }
         var service = settings.Service;
-        if (service.OnPlan) Warn(list, $"{Sending(settings.AskFirst)} {service.Risk}");
+        if (service.OnPlan) Warn(list, Say("Unwritten.NextSentence", Sending(settings.AskFirst), service.Risk));
 
         if (service.Local)
         {
-            settings.address = Field(list, "Address", settings.address, $"Ollama: {Service.LocalAddress}\nLM Studio: {Service.LmStudioAddress}").Trim();
-            if (list.ButtonTextLabeledPct("Model", installed != null ? "Looking..." : settings.Model == "" ? "Choose" : settings.Model, 0.6f, TextAnchor.MiddleLeft, null, "Bigger models tell better stories, small ones make more mistakes.")) ModelMenu(settings, "Model", name => settings.model = name);
+            settings.address = Field(list, Say("Unwritten.Address"), settings.address, $"Ollama: {Service.LocalAddress}\nLM Studio: {Service.LmStudioAddress}").Trim();
+            if (list.ButtonTextLabeledPct(Say("Unwritten.Model"), installed != null ? Say("Unwritten.Looking") : settings.Model == "" ? Say("Unwritten.Choose") : settings.Model, 0.6f, TextAnchor.MiddleLeft, null, Say("Unwritten.LocalModel.Tip"))) ModelMenu(settings, "Model", name => settings.model = name);
             if (settings.Model == "")
             {
-                Todo(list, "No local model is chosen yet.", null, ("Get Ollama", () => Application.OpenURL(service.Page)), ("Get LM Studio", () => Application.OpenURL(Service.LmStudioPage)));
-                Hint(list, "Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page.");
+                Todo(list, Say("Unwritten.NoLocalModel"), null, (Say("Unwritten.Get", "Ollama"), () => Application.OpenURL(service.Page)), (Say("Unwritten.Get", "LM Studio"), () => Application.OpenURL(Service.LmStudioPage)));
+                Hint(list, Say("Unwritten.InstallLocal"));
             }
-            else if (settings.Missing is { } missing) Warn(list, missing);
-            Hint(list, "In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report.");
+            else if (settings.Missing is { } missing) Warn(list, missing.Shown);
+            Hint(list, Say("Unwritten.ContextLength"));
         }
         else if (service.Program == null) ApiKey(list, settings);
         Connection(list, settings);
@@ -361,20 +370,20 @@ public class UnwrittenMod : Mod
 
         if (!service.Local)
         {
-            Choose(list, "Model", ModelLabel(settings.Model), service.Models.Select(each => each.id), ModelLabel, value => settings.model = value,
-                service.Id == "claude" ? "Haiku is fastest and uses the least of your plan, then Sonnet, then Opus. Fable is the most capable and uses the most. \"Newest\" moves on by itself when a new version comes out."
-                : "From small to large. Small models are faster and use less, large ones tell better stories. You can enter any other model under Advanced.");
+            Choose(list, Say("Unwritten.Model"), ModelLabel(settings.Model), service.Models.Select(each => each.id), ModelLabel, value => settings.model = value,
+                service.Id == "claude" ? Say("Unwritten.ClaudeModels.Tip")
+                : Say("Unwritten.Models.Tip"));
             if (service.Program != null) PlanUsage(list, settings);
             list.GapLine();
         }
 
-        var limit = Row(list, "Request limit", "A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again.");
+        var limit = Row(list, Say("Unwritten.RequestLimit"), Say("Unwritten.RequestLimit.Tip"));
         var (number, period) = Halves(limit);
         TakeLimit(settings, Widgets.DelayedTextField(number, settings.callLimit.ToString(), ref limitText, focused, LimitBox));
         focused = GUI.GetNameOfFocusedControl();
         if (Widgets.ButtonText(period, PeriodLabel(settings.callPeriod)))
             Find.WindowStack.Add(new FloatMenu(Enum.GetValues<Period>().Select(each => new FloatMenuOption(PeriodLabel(each), () => settings.callPeriod = each)).ToList()));
-        Hint(list, settings.Usage, settings.UsageDetails);
+        Hint(list, settings.Usage.Shown, settings.UsageDetails);
     }
 
     private static void TakeLimit(Settings settings, string typed)
@@ -382,13 +391,12 @@ public class UnwrittenMod : Mod
         if (int.TryParse(typed, out int limit)) settings.callLimit = Mathf.Clamp(limit, 1, Settings.MaxCallLimit);
     }
 
-    private static string Sending(bool asks) => asks ? "Nothing is sent to the AI on its own: the mod waits until you click \"Send\" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced."
-        : "Requests are sent by themselves, because \"Ask me before each request\" is off under Advanced.";
+    private static string Sending(bool asks) => Say(asks ? "Unwritten.SendsOnClick" : "Unwritten.SendsByItself");
 
     internal void PickService(Settings settings, Service picked)
     {
         if (picked.OnPlan && (settings.Untouched || picked != settings.Service))
-            Find.WindowStack.Add(new Dialog_MessageBox($"{Sending(settings.askFirst ?? true)}\n\n{picked.Risk}\n\nThe safest choices are a local model or an API key.", "Use my plan", Pick, "Go back", null, picked.Label));
+            Find.WindowStack.Add(new Dialog_MessageBox($"{Sending(settings.askFirst ?? true)}\n\n{picked.Risk.Shown}\n\n{Say("Unwritten.SafestChoices")}", Say("Unwritten.UseMyPlan"), Pick, Say("GoBack"), null, picked.Label.Shown));
         else Pick();
 
         void Pick()
@@ -404,19 +412,19 @@ public class UnwrittenMod : Mod
     {
         var (service, program) = (settings.Service, ShownPath(settings));
         if (program == null) return;
-        if (service.Id == "antigravity") { Hint(list, "To see how much of your plan is used, run \"agy usage\" in a terminal."); return; }
+        if (service.Id == "antigravity") { Hint(list, Say("Unwritten.AgyUsage")); return; }
         if (!service.OnPlan) return;
         if (plan == null || planOf != (service, program)) (planOf, plan) = ((service, program), Task.Run(() => Programs.PlanLimits(service, program)));
         if (!plan.IsCompleted)
         {
-            foreach (string name in (string[])[Programs.FiveHours, Programs.Weekly]) Bar(Row(list, name, null), 0, "Looking...");
+            foreach (var name in (Phrase[])[Programs.FiveHours, Programs.Weekly]) Bar(Row(list, name.Shown, null), 0, Say("Unwritten.Looking"));
             return;
         }
-        if (plan.Result == null) { if (!Failed) Hint(list, $"{service.Name} did not say how much of your {service.Uses} is used."); return; }
+        if (plan.Result == null) { if (!Failed) Hint(list, Say("Unwritten.PlanUseUnknown", service.Name, service.Uses)); return; }
         string[] used = [settings.Model, settings.Correcting.model, .. OtherModels()];
         foreach (var limit in plan.Result.Where(each => each.Model == null || used.Any(model => model.Contains(each.Model, StringComparison.OrdinalIgnoreCase))))
-            Bar(Row(list, limit.Name, $"Everything you do with your {service.Uses} counts, not only this mod."), limit.Percent / 100f,
-                $"{limit.Percent}% used" + (limit.Resets is { } resets ? $", resets {resets.ToLocalTime():d MMM, HH:mm}" : ""));
+            Bar(Row(list, limit.Name.Shown, Say("Unwritten.PlanUse.Tip", service.Uses)), limit.Percent / 100f,
+                limit.Resets is { } resets ? Say("Unwritten.PlanUseResets", $"{limit.Percent}", $"{resets.ToLocalTime():yyyy-MM-dd HH:mm}") : Say("Unwritten.PlanUse", $"{limit.Percent}"));
     }
 
     private static void Bar(Rect rect, float part, string text)
@@ -436,28 +444,27 @@ public class UnwrittenMod : Mod
         if (settings.MissingWith(program) is { } missing)
         {
             if (service.Program == null) return;
-            Todo(list, missing, null, ("Open install page", () => Application.OpenURL(service.Page)));
-            Hint(list, "Install it, then come back here: the mod notices by itself. If you already have it, enter where it is under Advanced.");
+            Todo(list, missing.Shown, null, (Say("Unwritten.OpenInstallPage"), () => Application.OpenURL(service.Page)));
+            Hint(list, Say("Unwritten.InstallProgram"));
             return;
         }
-        if (list.ButtonTextLabeledPct("Connection", test is { IsCompleted: false } ? "Testing..." : "Test the connection", 0.6f, TextAnchor.MiddleLeft, null,
-            service.Program != null ? $"Checks that {service.Name} is signed in with your {service.Uses}. Uses no request." : "Sends one very short request. It counts towards your request limit.")) TestConnection(settings);
+        if (list.ButtonTextLabeledPct(Say("Unwritten.Connection"), Say(test is { IsCompleted: false } ? "Unwritten.Testing" : "Unwritten.TestConnection"), 0.6f, TextAnchor.MiddleLeft, null,
+            service.Program != null ? Say("Unwritten.TestProgram.Tip", service.Name, service.Uses) : Say("Unwritten.TestWeb.Tip"))) TestConnection(settings);
         if (test is not { IsCompleted: true })
-            Hint(list, service.Program != null ? $"{service.Name} was found. Test the connection to see if you are signed in." : "Test the connection to see if it works.", program);
+            Hint(list, service.Program != null ? Say("Unwritten.FoundNotTested", service.Name) : Say("Unwritten.NotTested"), program);
         else if (test.Result == null) Line(list, Worked(service), ColorLibrary.LightGreen, null);
-        else if (service.Program == null || test.Result != Programs.NotSignedIn(service)) Warn(list, test.Result);
+        else if (service.Program == null || test.Result.English != Programs.NotSignedIn(service).English) Warn(list, test.Result.Shown);
         else
         {
             string command = Programs.SignInCommand(service, program);
-            Todo(list, test.Result, command + (service.Id is "claude" or "codex" ? "\n\nAn API key or cloud service set up on this computer is not used, because it would cost extra. To pay with a key, choose a service with an API key." : ""),
-                ("Copy command", () =>
+            Todo(list, test.Result.Shown, command + (service.Id is "claude" or "codex" ? "\n\n" + Say("Unwritten.KeyNotUsed") : ""),
+                (Say("Unwritten.CopyCommand"), () =>
                 {
                     GUIUtility.systemCopyBuffer = command;
-                    Messages.Message("The command is copied.", MessageTypeDefOf.NeutralEvent, historical: false);
+                    Messages.Message(Say("Unwritten.CommandCopied"), MessageTypeDefOf.NeutralEvent, historical: false);
                 }));
-            Hint(list, OperatingSystem.IsWindows() ? "Press the Windows key, type \"PowerShell\", press Enter. Paste with Ctrl+V, press Enter, sign in, then test again."
-                : "Copy the command, paste it into a terminal, press Enter and sign in. Then test again.");
-            if (service.Id == "claude-key") Warn(list, $"This can switch all of your Claude Code to paid use. To use your plan, choose \"{Service.Get("claude").Label}\" above.");
+            Hint(list, Say(OperatingSystem.IsWindows() ? "Unwritten.SignInWindows" : "Unwritten.SignInTerminal"));
+            if (service.Id == "claude-key") Warn(list, Say("Unwritten.SwitchesToPaid", Service.Get("claude").Label));
         }
     }
 
@@ -482,28 +489,28 @@ public class UnwrittenMod : Mod
 
     private static void StoryPage(Listing_Standard list, Settings settings)
     {
-        settings.planDays = Mathf.Round(list.SliderLabeled($"In-game days between plans: {settings.planDays:0.#}", settings.planDays, 0.5f, 3, 0.6f, "Shorter means a story that reacts faster, and more requests.") * 2) / 2;
+        settings.planDays = Mathf.Round(list.SliderLabeled(Say("Unwritten.PlanDays", $"{settings.planDays:0.#}"), settings.planDays, 0.5f, 3, 0.6f, Say("Unwritten.PlanDays.Tip")) * 2) / 2;
         list.GapLine();
 
-        list.Label("The AI also decides");
-        Hint(list, "What you untick is left to the game's own dice. A mental break can be held back for two days at most.");
+        list.Label(Say("Unwritten.AlsoDecides"));
+        Hint(list, Say("Unwritten.AlsoDecides.Hint"));
         const int Columns = 3;
         Rect row = default;
         for (int i = 0; i < Rolls.Kinds.Length; i++)
         {
             if (i % Columns == 0) row = list.GetRect(28);
-            var (kind, label) = Rolls.Kinds[i];
+            string kind = Rolls.Kinds[i];
             bool on = !settings.leftToGame.Contains(kind), before = on;
             float width = row.width / Columns;
-            Widgets.CheckboxLabeled(new Rect(row.x + i % Columns * width, row.y, width - 24, row.height), label, ref on);
+            Widgets.CheckboxLabeled(new Rect(row.x + i % Columns * width, row.y, width - 24, row.height), Say("Unwritten.Kind." + kind), ref on);
             if (on == before) continue;
             if (on) settings.leftToGame.Remove(kind);
             else settings.leftToGame.Add(kind);
         }
         list.GapLine();
 
-        if (ModsConfig.IdeologyActive) list.CheckboxLabeled("Everyone can pray to the storyteller", ref settings.everyonePrays, "Otherwise only the leader and the moral guides of your ideoligions can. Either way, one prayer a day is heard.");
-        list.CheckboxLabeled("Write to the storyteller directly", ref settings.talk, "Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony.");
+        if (ModsConfig.IdeologyActive) list.CheckboxLabeled(Say("Unwritten.EveryonePrays"), ref settings.everyonePrays, Say("Unwritten.EveryonePrays.Tip"));
+        list.CheckboxLabeled(Say("Unwritten.TalkDirectly"), ref settings.talk, Say("Unwritten.TalkDirectly.Tip"));
     }
 
     private void AdvancedPage(Listing_Standard list, Settings settings)
@@ -511,35 +518,35 @@ public class UnwrittenMod : Mod
         var service = settings.Service;
         if (!settings.Untouched)
         {
-            list.Label("Which model does what");
-            Hint(list, $"Next to each model is its reasoning level: how long it thinks before it answers. A plan may take up to {settings.Timeout.TotalSeconds:0} seconds.",
-                "Higher can give better results, but takes longer and costs more. A model that doesn't know the level uses the nearest one or its own. The colony lives on without new events meanwhile.");
-            Job(list, settings, "Plan the story", settings.model, settings.Planning.model, value => settings.model = value,
+            list.Label(Say("Unwritten.WhichModel"));
+            Hint(list, Say("Unwritten.WhichModel.Hint", $"{settings.Timeout.TotalSeconds:0}"),
+                Say("Unwritten.WhichModel.Tip"));
+            Job(list, settings, Say("Unwritten.PlanJob"), settings.model, settings.Planning.model, value => settings.model = value,
                 settings.effort, value => (settings.effort, settings.timeoutSeconds) = (value, Settings.Seconds(value)), null,
-                "Decides what happens in your colony, and writes a chapter when you ask for one. This is the model from the AI page.");
-            Job(list, settings, "Correct a plan", settings.correctionModel, settings.Correcting.model, value => settings.correctionModel = value,
-                settings.correctionEffort, value => settings.correctionEffort = value, "Same as planning",
-                "When something in a plan is not possible, it goes back once, with the reasons. This model then writes the whole plan again.");
+                Say("Unwritten.PlanJob.Tip"));
+            Job(list, settings, Say("Unwritten.CorrectJob"), settings.correctionModel, settings.Correcting.model, value => settings.correctionModel = value,
+                settings.correctionEffort, value => settings.correctionEffort = value, Say("Unwritten.SameAsPlanning"),
+                Say("Unwritten.CorrectJob.Tip"));
         }
         AddOnPage(list);
         list.GapLine();
 
-        if (service.Program != null && !settings.Untouched) settings.program = Field(list, $"{service.Name} location", settings.program, "Leave this empty to let the mod find it.");
-        if (service.Program != null && settings.MissingWith(ShownPath(settings)) is { } missing) Warn(list, missing);
+        if (service.Program != null && !settings.Untouched) settings.program = Field(list, Say("Unwritten.ProgramLocation", service.Name), settings.program, Say("Unwritten.ProgramLocation.Tip"));
+        if (service.Program != null && settings.MissingWith(ShownPath(settings)) is { } missing) Warn(list, missing.Shown);
         if (service.Local) ApiKey(list, settings);
         bool ask = settings.AskFirst;
-        list.CheckboxLabeled("Ask me before each request", ref ask, "On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click \"Send\" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out.");
+        list.CheckboxLabeled(Say("Unwritten.AskFirst"), ref ask, Say("Unwritten.AskFirst.Tip"));
         if (ask != settings.AskFirst) settings.askFirst = ask;
         list.GapLine();
 
-        list.Label("The most the AI is told about your colony", -1, new TipSignal("More detail gives it a better picture, but every plan costs more" + (service.Local ? " and needs a longer context length." : ".")));
-        settings.peopleListed = Slide(list, "People", settings.peopleListed, 5, 100, tooltip: "Colonists come first, then prisoners. The AI can still look up someone who is left out.");
-        settings.factionsListed = Slide(list, "Factions", settings.factionsListed, 5, 60);
-        settings.settlementsListed = Slide(list, "Settlements nearby", settings.settlementsListed, 3, 40, tooltip: "The nearest ones of other factions come first.");
-        settings.activeQuestsListed = Slide(list, "Active quests", settings.activeQuestsListed, 3, 40);
-        settings.recentDays = Slide(list, "Days of recent events", settings.recentDays, 3, 20, tooltip: "The AI keeps only a short summary of what is older.");
-        settings.eventsListed = Slide(list, "Events to choose from", settings.eventsListed, 50, 400, 10, "Mostly matters with many event mods. When not all fit, every plan gets a different mix.");
-        settings.questsListed = Slide(list, "New quests to choose from", settings.questsListed, 10, 200, 10);
+        list.Label(Say("Unwritten.MostTold"), -1, new TipSignal(Say(service.Local ? "Unwritten.MostToldLocal.Tip" : "Unwritten.MostTold.Tip")));
+        settings.peopleListed = Slide(list, "Unwritten.People", settings.peopleListed, 5, 100, tooltip: Say("Unwritten.People.Tip"));
+        settings.factionsListed = Slide(list, "Unwritten.Factions", settings.factionsListed, 5, 60);
+        settings.settlementsListed = Slide(list, "Unwritten.Settlements", settings.settlementsListed, 3, 40, tooltip: Say("Unwritten.Settlements.Tip"));
+        settings.activeQuestsListed = Slide(list, "Unwritten.ActiveQuests", settings.activeQuestsListed, 3, 40);
+        settings.recentDays = Slide(list, "Unwritten.RecentDays", settings.recentDays, 3, 20, tooltip: Say("Unwritten.RecentDays.Tip"));
+        settings.eventsListed = Slide(list, "Unwritten.Events", settings.eventsListed, 50, 400, 10, Say("Unwritten.Events.Tip"));
+        settings.questsListed = Slide(list, "Unwritten.NewQuests", settings.questsListed, 10, 200, 10);
     }
 
     internal void Job(Listing_Standard list, Settings settings, string label, string model, string used, Action<string> setModel, string effort, Action<string> setEffort, string same, string tooltip)
@@ -548,17 +555,17 @@ public class UnwrittenMod : Mod
         if (typing == label)
         {
             setModel(Widgets.TextField(row.LeftPart(0.8f), model).Trim());
-            if (!Widgets.ButtonText(row.RightPart(0.18f), "OK")) return;
+            if (!Widgets.ButtonText(row.RightPart(0.18f), Say("OK"))) return;
             if (model == "" || Settings.ModelName.IsMatch(model)) typing = null;
-            else Messages.Message("That can't be a model name.", MessageTypeDefOf.RejectInput, historical: false);
+            else Messages.Message(Say("Unwritten.NoModelName"), MessageTypeDefOf.RejectInput, historical: false);
             return;
         }
         var (left, right) = Halves(row);
-        string shown = installed != null && looking == label ? "Looking..." : model == "" && same != null ? same : used == "" ? "Choose" : ModelLabel(used);
+        string shown = installed != null && looking == label ? Say("Unwritten.Looking") : model == "" && same != null ? same : used == "" ? Say("Unwritten.Choose") : ModelLabel(used);
         if (Widgets.ButtonText(left, shown.Truncate(left.width - 20)))
-            ModelMenu(settings, label, setModel, [.. same == null ? (FloatMenuOption[])[] : [new(same, () => setModel(""))], new("Type a name...", () => typing = label)]);
-        if (Widgets.ButtonText(right, effort == "" ? "Same" : EffortLabel(effort)))
-            Find.WindowStack.Add(new FloatMenu([.. same == null ? (FloatMenuOption[])[] : [new(same, () => setEffort(""))], .. Settings.Efforts.Select(each => new FloatMenuOption(each.label, () => setEffort(each.id)))]));
+            ModelMenu(settings, label, setModel, [.. same == null ? (FloatMenuOption[])[] : [new(same, () => setModel(""))], new(Say("Unwritten.TypeName"), () => typing = label)]);
+        if (Widgets.ButtonText(right, effort == "" ? Say("Unwritten.Same") : EffortLabel(effort)))
+            Find.WindowStack.Add(new FloatMenu([.. same == null ? (FloatMenuOption[])[] : [new(same, () => setEffort(""))], .. Settings.Efforts.Select(each => new FloatMenuOption(EffortLabel(each.id), () => setEffort(each.id)))]));
     }
 
     private void ModelMenu(Settings settings, string label, Action<string> pick, params FloatMenuOption[] more)
@@ -573,7 +580,7 @@ public class UnwrittenMod : Mod
         }
     }
 
-    private const string KeyTooltip = "Kept as plain text in this mod's settings file on your computer, and only sent to this service. Don't share that file.";
+    private static string KeyTooltip => Say("Unwritten.ApiKey.Tip");
 
     // Pasted, not typed, so the key is never on screen, for example in a stream.
     private static void ApiKey(Listing_Standard list, Settings settings)
@@ -581,20 +588,20 @@ public class UnwrittenMod : Mod
         string key = settings.Key;
         if (key == "" && !settings.Service.Local)
         {
-            Todo(list, settings.Missing, KeyTooltip, ("Get a key", () => Application.OpenURL(settings.Service.Page)), ("Paste", Paste));
-            Hint(list, "Create a key on that page and copy it. Then come back and click \"Paste\".");
+            Todo(list, settings.Missing.Shown, KeyTooltip, (Say("Unwritten.GetKey"), () => Application.OpenURL(settings.Service.Page)), (Say("Paste"), Paste));
+            Hint(list, Say("Unwritten.CreateKey"));
             return;
         }
-        string label = key == "" ? "API key (usually not needed)" : key.Length > 12 ? $"API key: saved, ends in {key[^4..]}" : "API key: saved";
-        if (!list.ButtonTextLabeledPct(label, key == "" ? "Paste from the clipboard" : "Change", 0.6f, TextAnchor.MiddleLeft, null, KeyTooltip)) return;
+        string label = key == "" ? Say("Unwritten.KeyNotNeeded") : key.Length > 12 ? Say("Unwritten.KeySavedEnds", key[^4..]) : Say("Unwritten.KeySaved");
+        if (!list.ButtonTextLabeledPct(label, Say(key == "" ? "Unwritten.PasteFromClipboard" : "Unwritten.Change"), 0.6f, TextAnchor.MiddleLeft, null, KeyTooltip)) return;
         if (key == "") { Paste(); return; }
-        Find.WindowStack.Add(new FloatMenu([new FloatMenuOption("Paste from the clipboard", Paste), new FloatMenuOption("Remove", () => settings.Key = "")]));
+        Find.WindowStack.Add(new FloatMenu([new FloatMenuOption(Say("Unwritten.PasteFromClipboard"), Paste), new FloatMenuOption(Say("Unwritten.Remove"), () => settings.Key = "")]));
 
         void Paste()
         {
             string pasted = (GUIUtility.systemCopyBuffer ?? "").Trim();
             if (pasted.Length is > 0 and <= 500 && pasted.All(c => c is > ' ' and <= '~')) settings.Key = pasted;
-            else Messages.Message("There is no API key on the clipboard. Copy it first.", MessageTypeDefOf.RejectInput, historical: false);
+            else Messages.Message(Say("Unwritten.NoKeyOnClipboard"), MessageTypeDefOf.RejectInput, historical: false);
         }
     }
 
@@ -622,13 +629,13 @@ public class UnwrittenMod : Mod
 
     private static Rect Row(Listing_Standard list, string label, string tooltip)
     {
-        var row = list.GetRect(30);
+        var row = list.GetRect(Mathf.Max(30, Verse.Text.CalcHeight(label, list.ColumnWidth * 0.6f)));
         list.Gap(list.verticalSpacing);
         if (tooltip != null) TooltipHandler.TipRegion(row, tooltip);
         Verse.Text.Anchor = TextAnchor.MiddleLeft;
         Widgets.Label(row.LeftPart(0.6f), label);
         Verse.Text.Anchor = TextAnchor.UpperLeft;
-        return row.RightPart(0.4f);
+        return row.RightPart(0.4f).TopPartPixels(30);
     }
 
     private static (Rect left, Rect right) Halves(Rect row)
@@ -639,14 +646,14 @@ public class UnwrittenMod : Mod
 
     private static string Field(Listing_Standard list, string label, string now, string tooltip) => Widgets.TextField(Row(list, label, tooltip), now);
 
-    private static string PeriodLabel(Period period) => $"per real {period.ToString().ToLowerInvariant()}";
+    private static string PeriodLabel(Period period) => Say("Unwritten.Per." + period);
 
-    private static string ModelLabel(string id) => Settings.Current.Service.Models.FirstOrDefault(each => each.id == id).label ?? id;
+    private static string ModelLabel(string id) => Settings.Current.Service.Models.FirstOrDefault(each => each.id == id).label?.Shown ?? id;
 
-    private static string EffortLabel(string id) => Settings.Efforts.First(each => each.id == id).label;
+    private static string EffortLabel(string id) => Say("Unwritten.Effort." + id);
 
-    private static int Slide(Listing_Standard list, string label, int now, int min, int max, int step = 1, string tooltip = null) =>
-        Mathf.RoundToInt(list.SliderLabeled($"{label}: {now}", now, min, max, 0.6f, tooltip) / step) * step;
+    private static int Slide(Listing_Standard list, string key, int now, int min, int max, int step = 1, string tooltip = null) =>
+        Mathf.RoundToInt(list.SliderLabeled(Say(key, $"{now}"), now, min, max, 0.6f, tooltip) / step) * step;
 
     private static void Choose<T>(Listing_Standard list, string label, string now, IEnumerable<T> options, Func<T, string> name, Action<T> pick, string tooltip)
     {

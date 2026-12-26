@@ -54,6 +54,7 @@ public partial class SelfTest(Game game) : GameComponent
             : Saved != null ? WithoutAddOn()
             : Mods ? ModScript()
             : OnlyPrayers != "" ? PrayersAlone()
+            : OnlyLanguages ? EveryLanguage()
             : Script()).GetEnumerator();
         bool more = false;
         try { more = script.MoveNext(); }
@@ -216,7 +217,7 @@ public partial class SelfTest(Game game) : GameComponent
         Say(Answer());
         foreach (int _ in PlanRound()) yield return 0;
         string told = File.ReadAllText(Directory.GetFiles(Fake, "args-*.txt").Order().Last()) + LastReport.Split("--- RECENT DAYS ---")[0].Replace("custom event \"The hunted stranger\"", "") + LastReport.Split("--- YOUR NOTES ---")[^1];
-        Check(Master.Problem == "" && !told.Contains("custom", StringComparison.OrdinalIgnoreCase), $"the AI goes on planning and hears nothing of custom events: {Master.Problem} {string.Join(" | ", told.Split('\n').Where(line => line.Contains("custom", StringComparison.OrdinalIgnoreCase)))}");
+        Check(Master.Problem == null && !told.Contains("custom", StringComparison.OrdinalIgnoreCase), $"the AI goes on planning and hears nothing of custom events: {Master.Problem} {string.Join(" | ", told.Split('\n').Where(line => line.Contains("custom", StringComparison.OrdinalIgnoreCase)))}");
         foreach (int _ in Ticks(GenDate.TicksPerHour)) yield return 0;
         GameDataSaveLoader.SaveGame("unwritten-without");
         Check(!File.ReadAllText(GenFilePaths.FilePathForSavedGame("unwritten-without")).Contains("ChoiceLetter_Custom"), "saved again, nothing of it is left");
@@ -301,7 +302,7 @@ public partial class SelfTest(Game game) : GameComponent
         foreach (int _ in Ticks(3 * GenDate.TicksPerHour)) yield return 0;
         var gift = Letter("gift") as ChoiceLetter;
         Check(gift != null && gift.Label.Resolve() == "A gift (0)" && gift.Text.Resolve().StartsWith("Someone up (there) likes you."), "the event carries the AI's letter, cleaned: " + gift?.Label.Resolve());
-        Check(Letter("After the crash") != null && !Master.Plans.Any(item => item.title == "Broken mod event"), "an event that throws is skipped, the rest goes on, and it never comes back");
+        Check(Letter("After the crash") != null && !Master.Plans.Any(item => item.title.English == "Broken mod event"), "an event that throws is skipped, the rest goes on, and it never comes back");
         var question = Letter("A stranger asks") as ChoiceLetter_Story;
         var options = question?.Choices.ToList() ?? [];
         Check(options.Count == 4 && !options[0].disabled && options[1].disabled, $"the choice letter shows its options, and one is too expensive: {options.Count}");
@@ -415,29 +416,29 @@ public partial class SelfTest(Game game) : GameComponent
         Check(LastReport.Contains("The player's language is English."), "the report says which language to write in");
         Check(System.Text.RegularExpressions.Regex.IsMatch(LastReport, @"WEATHER \(now: \w+, for \d+ more hours\)"), "the report says how long the weather lasts, because the AI may have promised it to the player");
         Check(File.ReadAllText(Path.Combine(Fake, $"parts-{Asked:00}.txt")) == "3", "each answer to a question is a part of its own, so that the report is read from the cache");
-        Check(Asked == asks + 3 && Master.Problem.Contains("kept asking") && Master.Notes == notes, "a third question is a failed try and keeps the notes: " + Master.Problem);
+        Check(Asked == asks + 3 && Master.Problem.English.Contains("kept asking") && Master.Notes == notes, "a third question is a failed try and keeps the notes: " + Master.Problem);
         Say(JsonNode.Parse("{}"));
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Master.Problem.Contains("empty") && Master.Notes == notes, "so is an empty answer: " + Master.Problem);
+        Check(Master.Problem.English.Contains("empty") && Master.Notes == notes, "so is an empty answer: " + Master.Problem);
         Say(JsonNode.Parse("""{"weather":[{"name":"nonsense"}]}"""));
         Say(null, "crash");
         asks = Asked;
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Asked == asks + 2 && Master.Problem != "" && Master.Notes == notes, "and one with nothing right in it, when the correction never comes: " + Master.Problem);
+        Check(Asked == asks + 2 && Master.Problem != null && Master.Notes == notes, "and one with nothing right in it, when the correction never comes: " + Master.Problem);
         Say(JsonNode.Parse("""{"lookups":[],"events":[],"rolls":[],"notes":"","reason":"A quiet day."}"""));
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Master.Problem == "" && Master.AiInCharge, "a quiet day is a plan: " + Master.Problem);
+        Check(Master.Problem == null && Master.AiInCharge, "a quiet day is a plan: " + Master.Problem);
 
         Say(null, "wrong");
         Say(null, "wrong");
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Master.AiInCharge && Master.Problem == "", "an answer full of wrong types does no harm: " + Master.Problem);
+        Check(Master.AiInCharge && Master.Problem == null, "an answer full of wrong types does no harm: " + Master.Problem);
         foreach (string mode in (string[])["garbage", "crash", "limit", "hang"])
         {
             Say(null, mode);
             var clock = Stopwatch.StartNew();
             foreach (int _ in PlanRound()) yield return 0;
-            Check(Master.Problem != "" && clock.Elapsed.TotalSeconds < 12, $"{mode}: {Master.Problem}");
+            Check(Master.Problem != null && clock.Elapsed.TotalSeconds < 12, $"{mode}: {Master.Problem}");
         }
         int next = Master.NextPlanTick;
         Master.PlanSoon();
@@ -494,7 +495,7 @@ public partial class SelfTest(Game game) : GameComponent
         int asked = Asked;
         (Set.callLimit, Set.callPeriod) = (1, Period.Week);
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Asked == asked && Master.Problem.Contains("limit") && Master.Problem.Contains("week"), "at the limit, Claude is not started: " + Master.Problem);
+        Check(Asked == asked && Master.Problem.English.Contains("limit") && Master.Problem.English.Contains("week"), "at the limit, Claude is not started: " + Master.Problem);
         int lines = Master.Decisions.Count;
         foreach (int _ in PlanRound()) yield return 0;
         Check(Master.Decisions.Count == lines, "the limit is written down once, not every hour");
@@ -531,7 +532,7 @@ public partial class SelfTest(Game game) : GameComponent
 
         Say(Answer("""[{"title":"Rain of gifts","in_hours":3,"steps":[{"do":"event","name":"ResourcePodCrash"}]}]""", ""","weather":[{"name":"Clear","hours":20}]"""));
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Master.AiInCharge && Master.Problem == "", "one good answer puts the AI back in charge");
+        Check(Master.AiInCharge && Master.Problem == null, "one good answer puts the AI back in charge");
         var held = (List<HeldRoll>)Master.Held;
         held.Add(new HeldRoll { id = -5, kind = "party", key = "test", step = """{"do":"party"}""", what = "A test roll", since = Find.TickManager.TicksGame });
         int due = Master.NextPlanTick;
@@ -697,7 +698,7 @@ public partial class SelfTest(Game game) : GameComponent
             player.Take(new Found(Service.LmStudioAddress, "qwen3:8b"));
             return player;
         }
-        Check(new Settings { program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM") } is { Untouched: true, Missing: "No AI is chosen yet." }, "a plan is not used before the player chooses it, also when its program is there");
+        Check(new Settings { program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM") } is { Untouched: true, Missing.English: "No AI is chosen yet." }, "a plan is not used before the player chooses it, also when its program is there");
         Check(With(_ => { }) is { service: "local", model: "qwen3:8b", address: Service.LmStudioAddress, Untouched: false, AskFirst: false }, "a new player starts with the local model that is on their computer");
         Check(Service.All.All(each => new Settings { service = each.Id }.AskFirst == each.OnPlan && new Settings { service = each.Id, askFirst = !each.OnPlan }.AskFirst != each.OnPlan && each.OnPlan == (each.Risk != null)), "a plan asks before each request and says what the risk is, unless the player decides otherwise");
         (Set.serviceChosen, Set.askFirst) = (false, null);
@@ -725,7 +726,7 @@ public partial class SelfTest(Game game) : GameComponent
         int requests = Asked;
         Master.PlanNow(byPlayer: true);
         foreach (int _ in Ticks(600)) yield return 0;
-        Check(Asked == requests && !Master.Thinking && Master.Problem.StartsWith(Settings.NoneChosen) && ChapterWriter.WhyNot(Master) == Settings.NoneChosen, "while no AI is chosen, nothing is sent: " + Master.Problem);
+        Check(Asked == requests && !Master.Thinking && Master.Problem.English.StartsWith(Settings.NoneChosen.English) && ChapterWriter.WhyNot(Master) == Settings.NoneChosen.English, "while no AI is chosen, nothing is sent: " + Master.Problem);
         Set.serviceChosen = true;
         Set.Write();
         Check(With(s => s.serviceChosen = true).service == "claude", "what the player chose stays");
@@ -748,7 +749,7 @@ public partial class SelfTest(Game game) : GameComponent
         mod.TestConnection(Set);
         while (!mod.test.IsCompleted) yield return 0;
         foreach (int _ in Shot("settings-signed-out")) yield return 0;
-        Check(mod.test?.Result?.Contains("not signed in") == true && mod.height <= 528, $"the connection test says that Claude Code is signed out, and the settings still fit: {mod.height:0}");
+        Check(mod.test?.Result?.English.Contains("not signed in") == true && mod.height <= 528, $"the connection test says that Claude Code is signed out, and the settings still fit: {mod.height:0}");
         string chosen = Set.model;
         Set.model = "haiku";
         foreach (int _ in Frames(5)) yield return 0;
@@ -759,7 +760,7 @@ public partial class SelfTest(Game game) : GameComponent
         lines = Master.Decisions.Count;
         foreach (int _ in PlanRound()) yield return 0;
         int wait = Master.NextPlanTick - Find.TickManager.TicksGame;
-        Check(Master.Problem.Contains("not signed in") && Asked == asked && Set.CallsUsed == used && Master.Decisions.Count == lines && (int)failures.GetValue(Master) == 1 && wait <= 4 * GenDate.TicksPerHour,
+        Check(Master.Problem.English.Contains("not signed in") && Asked == asked && Set.CallsUsed == used && Master.Decisions.Count == lines && (int)failures.GetValue(Master) == 1 && wait <= 4 * GenDate.TicksPerHour,
             $"signed out, no request is used, it is written down once, and the wait stays short: {wait} ticks, {Set.CallsUsed - used} requests, {Master.Problem}");
         Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", null);
         Find.WindowStack.Add(new Dialog_ModSettings(mod));
@@ -771,7 +772,7 @@ public partial class SelfTest(Game game) : GameComponent
         Check(Master.NextPlanTick <= Find.TickManager.TicksGame, "closing the settings after a failure plans again at once");
         Say(Answer());
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Master.Problem == "" && Asked == asked + 1, "and the AI is back: " + Master.Problem);
+        Check(Master.Problem == null && Asked == asked + 1, "and the AI is back: " + Master.Problem);
         int planned = Master.NextPlanTick;
         mod.WriteSettings();
         Check(Master.NextPlanTick == planned, "without a failure, closing the settings changes nothing");
@@ -824,7 +825,7 @@ public partial class SelfTest(Game game) : GameComponent
         covered.SetValue(Master, until);
         Master.Click();
         for (var clock = Stopwatch.StartNew(); Master.Thinking && clock.Elapsed.TotalSeconds < 60;) yield return 0;
-        Check(Asked == asked + 2 && Master.Problem == "" && !Master.AwaitsClick, $"and after that the plan is there: {Asked - asked} requests, {Master.Problem}");
+        Check(Asked == asked + 2 && Master.Problem == null && !Master.AwaitsClick, $"and after that the plan is there: {Asked - asked} requests, {Master.Problem}");
         Master.Click();
         Master.PlanNow();
         foreach (int _ in Ticks(600)) yield return 0;
@@ -849,7 +850,7 @@ public partial class SelfTest(Game game) : GameComponent
             else Set.service = "claude-key";
             foreach (int _ in Frames(5)) yield return 0;
             Set.service = "claude";
-            Check(waits && !Master.Thinking && Asked == had + 1 && Master.Problem.Contains(late ? "not sent in time" : "Another AI service"), $"a waiting request is dropped {(late ? "after half a day" : "when another service is chosen")}: {Master.Problem}");
+            Check(waits && !Master.Thinking && Asked == had + 1 && Master.Problem.English.Contains(late ? "not sent in time" : "Another AI service"), $"a waiting request is dropped {(late ? "after half a day" : "when another service is chosen")}: {Master.Problem}");
         }
         {
             Set.askFirst = null;
@@ -861,7 +862,7 @@ public partial class SelfTest(Game game) : GameComponent
             Set.service = "claude-key";
             for (var clock = Stopwatch.StartNew(); Master.Thinking && clock.Elapsed.TotalSeconds < 60;) yield return 0;
             Set.service = "claude";
-            Check(sending && !Master.Thinking && Asked == had + 1 && Master.Problem.Contains("Another AI service"), $"a plan the player has left gets no second request: {Asked - had}, {Master.Problem}");
+            Check(sending && !Master.Thinking && Asked == had + 1 && Master.Problem.English.Contains("Another AI service"), $"a plan the player has left gets no second request: {Asked - had}, {Master.Problem}");
         }
         Set.askFirst = true;
         asked = Asked;
@@ -873,7 +874,7 @@ public partial class SelfTest(Game game) : GameComponent
         Set.askFirst = false;
         Say(Answer());
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Master.Problem == "", "without the option the AI plans by itself again: " + Master.Problem);
+        Check(Master.Problem == null, "without the option the AI plans by itself again: " + Master.Problem);
 
         foreach (int _ in BrokenReports()) yield return 0;
 
@@ -918,6 +919,7 @@ public partial class SelfTest(Game game) : GameComponent
         Check(!Rescue() && Map.mapPawns.FreeColonistsSpawned.Any(pawn => pawn.kindDef.defName == "StrangerInBlack" && !pawn.Downed), "and he arrives");
 
         foreach (int _ in RhythmAndBackup()) yield return 0;
+        foreach (int _ in EveryLanguage()) yield return 0;
     }
 
     private static bool NothingPrivate(string report) => !new[] { Environment.UserName, Path.GetFileName(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)), "sk-test" }.Any(each => report.Contains(each, StringComparison.OrdinalIgnoreCase));
@@ -929,7 +931,7 @@ public partial class SelfTest(Game game) : GameComponent
         int asked = Asked;
         (Set.service, Set.model) = ("openai", "gpt-6.2-sol");
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Asked == asked && Master.Problem.Contains("no API key for OpenAI"), "without a key nothing is asked: " + Master.Problem);
+        Check(Asked == asked && Master.Problem.English.Contains("no API key for OpenAI"), "without a key nothing is asked: " + Master.Problem);
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
         foreach (int _ in Shot("story-no-key")) yield return 0;
         Find.MainTabsRoot.EscapeCurrentTab(false);
@@ -959,7 +961,7 @@ public partial class SelfTest(Game game) : GameComponent
         int port;
         using (var any = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0)) { any.Start(); port = ((System.Net.IPEndPoint)any.LocalEndpoint).Port; }
         (Set.service, Set.model, Set.address) = ("local", "", $"http://localhost:{port}");
-        Check(Set.Key == "" && Set.Missing.Contains("No local model"), "another service does not get that key, and a local one needs a model");
+        Check(Set.Key == "" && Set.Missing.English.Contains("No local model"), "another service does not get that key, and a local one needs a model");
         Check(Set.Address == $"http://localhost:{port}/v1", "an address without /v1 is completed");
         foreach (int _ in Frames(40)) yield return 0;
         ScreenshotTaker.TakeNonSteamShot("settings-local");
@@ -990,9 +992,9 @@ public partial class SelfTest(Game game) : GameComponent
             return sent;
         });
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Asked == asked && Master.Problem == "" && Master.Plans.Any(item => item.title == "From the web"), "a web service makes the plan, without Claude Code: " + Master.Problem);
+        Check(Asked == asked && Master.Problem == null && Master.Plans.Any(item => item.title.English == "From the web"), "a web service makes the plan, without Claude Code: " + Master.Problem);
         Check(body.IsCompletedSuccessfully && JsonNode.Parse(body.Result) is { } request && (string)request["model"] == "qwen3:8b" && ((string)request["messages"][1]["content"]).Contains("CAN HAPPEN NOW"), "it got the model name and the report");
-        Check(Set.UsageDetails == null && Set.Usage.EndsWith("in the last hour."), "a local model has no cost: " + Set.Usage);
+        Check(Set.UsageDetails == null && Set.Usage.English.EndsWith("in the last hour."), "a local model has no cost: " + Set.Usage);
 
         var harmony = new Harmony("Sy101.Unwritten.Address");
         string local = Set.Address;
@@ -1005,7 +1007,7 @@ public partial class SelfTest(Game game) : GameComponent
         while (!test.IsCompleted) yield return 0;
         Reply(test.Result, Ok);
         while (!UnwrittenMod.Instance.test.IsCompleted) yield return 0;
-        Check(Set.Usage.EndsWith(" 12,000 tokens so far, about $0.04 (estimate)."), "a connection test at OpenAI costs what its tokens do: " + Set.Usage);
+        Check(Set.Usage.English.EndsWith(" 12,000 tokens so far, about $0.04 (estimate)."), "a connection test at OpenAI costs what its tokens do: " + Set.Usage);
         harmony.UnpatchAll(harmony.Id);
 
         Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", "api_key");
@@ -1016,7 +1018,7 @@ public partial class SelfTest(Game game) : GameComponent
         Say(Answer());
         foreach (int _ in PlanRound()) yield return 0;
         Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", null);
-        Check(Asked == asked + 3 && Set.Usage.EndsWith(" 38,400 tokens so far, about $0.10 (estimate).") && Set.UsageDetails.Contains(": 36,000 tokens sent and 2,400 written"), $"lookup, plan and correction all count: {Asked - asked} requests. {Set.Usage} {Set.UsageDetails}");
+        Check(Asked == asked + 3 && Set.Usage.English.EndsWith(" 38,400 tokens so far, about $0.10 (estimate).") && Set.UsageDetails.Contains(": 36,000 tokens sent and 2,400 written"), $"lookup, plan and correction all count: {Asked - asked} requests. {Set.Usage} {Set.UsageDetails}");
         Set.callLimit = new Settings().callLimit;
         times.RemoveRange(0, times.Count - 3);
         foreach (var window in Find.WindowStack.Windows.OfType<Dialog_GiveName>().ToList()) window.Close(false);
@@ -1033,16 +1035,16 @@ public partial class SelfTest(Game game) : GameComponent
         Set.Answered(Set.Service, new AiReply(null, "x", Used: new Used(1_234_567, 80_000, null)));
         foreach (int _ in Frames(40)) yield return 0;
         ScreenshotTaker.TakeNonSteamShot("settings-cost-unknown");
-        Check(Set.Usage.EndsWith(" 1,352,967 tokens so far, about $0.10 (estimate). The price of 1,314,567 of them is not known.") && UnwrittenMod.Instance.height <= 528, $"a model without a price adds only its tokens: {Set.Usage} {UnwrittenMod.Instance.height:0}");
+        Check(Set.Usage.English.EndsWith(" 1,352,967 tokens so far, about $0.10 (estimate). The price of 1,314,567 of them is not known.") && UnwrittenMod.Instance.height <= 528, $"a model without a price adds only its tokens: {Set.Usage} {UnwrittenMod.Instance.height:0}");
         foreach (int _ in Frames(20)) yield return 0;
         Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false);
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
         foreach (int _ in Shot("story-cost-unknown")) yield return 0;
         Find.MainTabsRoot.EscapeCurrentTab(false);
         loaded = SavedSettings();
-        Check(loaded.Usage == Set.Usage && loaded.UsageDetails == Set.UsageDetails, "the cost is still there after a restart: " + loaded.Usage);
+        Check(loaded.Usage.English == Set.Usage.English && loaded.UsageDetails == Set.UsageDetails, "the cost is still there after a restart: " + loaded.Usage);
         loaded.service = "openai";
-        Check(loaded.Usage.EndsWith(" 12,000 tokens so far, about $0.04 (estimate)."), "and each service has its own: " + loaded.Usage);
+        Check(loaded.Usage.English.EndsWith(" 12,000 tokens so far, about $0.04 (estimate)."), "and each service has its own: " + loaded.Usage);
         loaded.service = "claude";
         Check(loaded.UsageDetails == null, "but a plan has none");
         Set.callLimit = 1000;
@@ -1060,7 +1062,7 @@ public partial class SelfTest(Game game) : GameComponent
         Say(Answer());
         foreach (int _ in PlanRound()) yield return 0;
         report = ProblemReport.Write();
-        Check(Master.Problem == "" && report.Contains("(200) {\"note\"") && report.Contains("\"reason\": \"test\"") && report.Split("CAN HAPPEN NOW").Length == 3 && NothingPrivate(report), $"the next try doesn't push the failed one out: {report.Length} characters");
+        Check(Master.Problem == null && report.Contains("(200) {\"note\"") && report.Contains("\"reason\": \"test\"") && report.Split("CAN HAPPEN NOW").Length == 3 && NothingPrivate(report), $"the next try doesn't push the failed one out: {report.Length} characters");
         var (early, late) = (ProblemReport.Sent("A plan", Set.Service, null, "x", "low", "THE PLAN"), ProblemReport.Sent("An event", Set.Service, null, "x", "low", "THE EVENT"));
         early.Reply = late.Reply = Task.FromResult(new AiReply(null, "No."));
         early.Problem = "Too late.";
@@ -1099,7 +1101,7 @@ public partial class SelfTest(Game game) : GameComponent
         foreach (var part in (MethodBase[])[AccessTools.Constructor(typeof(Scan)), AccessTools.Method(typeof(Scan), nameof(Scan.Tick)), AccessTools.Method(typeof(Briefing), nameof(Briefing.Write))])
         {
             Put("failures", 0);
-            Put("problem", "");
+            Put("problem", null);
             Put("coveredUntil", 0);
             tried = 0;
             int asked = Asked;
@@ -1110,13 +1112,13 @@ public partial class SelfTest(Game game) : GameComponent
             stoodIn = 0;
             foreach (int _ in Ticks(Storyteller.CheckInterval + 10)) yield return 0;
             harmony.Unpatch(part, HarmonyPatchType.Prefix, harmony.Id);
-            Check(tried == 1 && Asked == asked && next >= GenDate.TicksPerHour && Master.Problem.Contains("broken report 1"), $"when {part.DeclaringType.Name}{part.Name} breaks, the player is told and it is not tried again at once: {tried} times, next in {next} ticks. {Master.Problem}");
+            Check(tried == 1 && Asked == asked && next >= GenDate.TicksPerHour && Master.Problem.English.Contains("broken report 1"), $"when {part.DeclaringType.Name}{part.Name} breaks, the player is told and it is not tried again at once: {tried} times, next in {next} ticks. {Master.Problem}");
             Check(!Master.Thinking && !Master.AiInCharge && stoodIn > 0 && new Alert_StandIn().GetReport().active, $"and the stand-in runs, with an alert: {stoodIn}");
         }
         harmony.UnpatchAll(harmony.Id);
         Say(Answer());
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Master.Problem == "" && Master.AiInCharge, "once the report works again, the AI is back: " + Master.Problem);
+        Check(Master.Problem == null && Master.AiInCharge, "once the report works again, the AI is back: " + Master.Problem);
     }
 
     private static int Steel(Map map) => Colony.Stock(map, ThingDefOf.Steel).Sum(thing => thing.stackCount) + map.listerThings.ThingsInGroup(ThingRequestGroup.ActiveTransporter).OfType<IThingHolder>().Sum(pod => ThingOwnerUtility.GetAllThingsRecursively(pod).Where(thing => thing.def == ThingDefOf.Steel).Sum(thing => thing.stackCount));
@@ -1137,7 +1139,7 @@ public partial class SelfTest(Game game) : GameComponent
         var runDue = AccessTools.Method(typeof(GameMaster), "RunDue");
         void Due(string title)
         {
-            foreach (var item in Master.Plans.Where(item => item.title == title)) item.tick = Find.TickManager.TicksGame;
+            foreach (var item in Master.Plans.Where(item => item.title.English == title)) item.tick = Find.TickManager.TicksGame;
             runDue.Invoke(Master, null);
         }
         var home = Map;
@@ -1154,7 +1156,7 @@ public partial class SelfTest(Game game) : GameComponent
         int logged = Logged();
         void Come(int giveUpTick) => Steps.RunList(Json.Array(Visit), new Scene(Master, away, new Planned { title = "Far guests", mapId = awayId, giveUpTick = giveUpTick }));
         Come(Find.TickManager.TicksGame + 60_000);
-        Check(plans is [{ title: "Far guests" } waiting] && waiting.mapId == awayId && IncidentWorker_Picky.Fired.Count == 0 && Letter("Odd strangers") == null && Letter("Far guests") == null && Logged() == logged, "an event that needs people waits while nobody is there, and nothing is told");
+        Check(plans is [{ title.English: "Far guests" } waiting] && waiting.mapId == awayId && IncidentWorker_Picky.Fired.Count == 0 && Letter("Odd strangers") == null && Letter("Far guests") == null && Logged() == logged, "an event that needs people waits while nobody is there, and nothing is told");
         plans.Clear();
         Come(Find.TickManager.TicksGame);
         Check(plans.Count == 0 && IncidentWorker_Picky.Fired.Count == 0 && Letter("Odd strangers") == null && Letter("Far guests") is ChoiceLetter { Text: var sorry } && sorry.Resolve() == "They found nobody." && Logged() == logged, "in the end the player hears why it never came");
@@ -1180,7 +1182,7 @@ public partial class SelfTest(Game game) : GameComponent
         int settlers = home.mapPawns.FreeColonistsSpawnedCount + 1;
         for (int i = 0; i < settlers; i++) Settler();
         while (Master.Thinking) yield return 0;
-        Check(Colony.Home == away && Master.Problem == "" && plans.Count == 2 && plans.All(item => item.mapId == homeId) && Master.Sky.Any(entry => entry.mapId == homeId) && Master.Sky.All(entry => entry.mapId != awayId), "a plan and its weather belong to the colony the report was about: " + Master.Problem);
+        Check(Colony.Home == away && Master.Problem == null && plans.Count == 2 && plans.All(item => item.mapId == homeId) && Master.Sky.Any(entry => entry.mapId == homeId) && Master.Sky.All(entry => entry.mapId != awayId), "a plan and its weather belong to the colony the report was about: " + Master.Problem);
         foreach (var thing in Colony.Stock(away, ThingDefOf.Steel).ToList()) thing.Destroy();
         PlaceNear(ThingDefOf.Steel, 60, home.mapPawns.FreeColonistsSpawned.First().Position, home);
         int had = Steel(home);
@@ -1196,7 +1198,7 @@ public partial class SelfTest(Game game) : GameComponent
         var deal = (ChoiceLetter_Story)Letter("A deal");
         Check(Colony.Home == away && deal.mapId == homeId && Steel(home) == had && Steel(away) == 0 && !deal.Choices.First().disabled, $"after loading, the letter still asks the first colony, which can pay: {deal.mapId}, steel {Steel(home)} and {Steel(away)}");
         deal.Choices.First().action();
-        Check(Steel(home) == had - 10 && plans.Any(item => item.title == "A deal" && item.mapId == homeId && item.promised), $"it pays, and what it paid for is meant for it: steel {had} to {Steel(home)}");
+        Check(Steel(home) == had - 10 && plans.Any(item => item.title.English == "A deal" && item.mapId == homeId && item.promised), $"it pays, and what it paid for is meant for it: steel {had} to {Steel(home)}");
         Due("A deal");
         Due("A deal");
         Due("Gift");
@@ -1350,8 +1352,8 @@ public partial class SelfTest(Game game) : GameComponent
         Check(IncidentWorker_Picky.Dice.Count == 2 && IncidentWorker_Picky.Dice.Distinct().Count() == 1, "weak and normal are compared with the same dice: " + string.Join(", ", IncidentWorker_Picky.Dice));
         picky.minRefireDays = 1;
         RunPicky("""[{"do":"event","name":"UnwrittenTest_Picky","target":"home","strength":0.5}]""");
-        string waiting = Master.Plans.FirstOrDefault(item => item.title == "Picky")?.steps ?? "[]";
-        ((List<Planned>)Master.Plans).RemoveAll(item => item.title == "Picky");
+        string waiting = Master.Plans.FirstOrDefault(item => item.title.English == "Picky")?.steps ?? "[]";
+        ((List<Planned>)Master.Plans).RemoveAll(item => item.title.English == "Picky");
         (picky.minRefireDays, IncidentWorker_Picky.Needs) = (0, 0);
         RunPicky(waiting);
         Check(IncidentWorker_Picky.Fired.SequenceEqual([full, low]), $"a weak event that has to wait for another reason stays weak: {waiting}, fired with {string.Join(", ", IncidentWorker_Picky.Fired)}");
@@ -1365,8 +1367,8 @@ public partial class SelfTest(Game game) : GameComponent
         reactor.TryGetComp<CompHibernatable>().Startup();
         RunPicky("""[{"do":"event","name":"UnwrittenTest_Picky","target":"home"}]""");
         int during = IncidentWorker_Picky.Fired.Count;
-        string held = Master.Plans.FirstOrDefault(item => item.title == "Picky")?.steps ?? "[]";
-        ((List<Planned>)Master.Plans).RemoveAll(item => item.title == "Picky");
+        string held = Master.Plans.FirstOrDefault(item => item.title.English == "Picky")?.steps ?? "[]";
+        ((List<Planned>)Master.Plans).RemoveAll(item => item.title.English == "Picky");
         int wait = Master.AllowedTick(Map, Rare.BigThreat) - Find.TickManager.TicksGame;
         var taken = Master.RareTicks(Map, []).Where(rare => rare.what == Rare.BigThreat).Select(rare => rare.tick - Find.TickManager.TicksGame).ToList();
         bool gapless = Enumerable.Range(0, 14 * 24).All(hour => taken.Any(tick => Math.Abs(tick - Steps.Hours(hour)) < GameMaster.Gap(Rare.BigThreat)));
@@ -1389,10 +1391,10 @@ public partial class SelfTest(Game game) : GameComponent
         IncidentWorker_Picky.Needs = float.MaxValue;
         var late = new Planned { title = "Caravan", giveUpTick = Find.TickManager.TicksGame };
         Steps.RunList([promised[^1].DeepClone()], new Scene(Master, Map, late));
-        Check(Letter("Caravan") is ChoiceLetter { Text: var reason } && reason.Resolve() == "The bridge was out, Rose says." && !Master.Plans.Any(item => item.title == "Caravan"), "and the player reads it when the right moment never came");
+        Check(Letter("Caravan") is ChoiceLetter { Text: var reason } && reason.Resolve() == "The bridge was out, Rose says." && !Master.Plans.Any(item => item.title.English == "Caravan"), "and the player reads it when the right moment never came");
         late = new Planned { title = "Patient", giveUpTick = Find.TickManager.TicksGame + 60_000 };
         Steps.RunList([promised[^1].DeepClone()], new Scene(Master, Map, late));
-        Check(Letter("Patient") == null && ((List<Planned>)Master.Plans).RemoveAll(item => item.title == "Patient") == 1, "but not while it can still come");
+        Check(Letter("Patient") == null && ((List<Planned>)Master.Plans).RemoveAll(item => item.title.English == "Patient") == 1, "but not while it can still come");
         Steps.RunList([JsonNode.Parse("""{"do":"event","name":"UnwrittenTest_Throws","target":"home","if_not":"They turned back."}""")], new Scene(Master, Map, new Planned { title = "Broken deal" }));
         Check(Letter("Broken deal") != null, "nor is it silent when the event breaks");
         int Told(string title) => Find.LetterStack.LettersListForReading.Count(letter => letter.Label.Resolve() == title);
@@ -1413,9 +1415,9 @@ public partial class SelfTest(Game game) : GameComponent
         InVain("Lucky", Comes + $$""",{"do":"chance","percent":99,"steps":[{{Breaks}}],"otherwise":[{{Breaks}}]}""");
         Check((Told("Bad luck"), Told("Lucky")) == (1, 1), $"the excuse is told once, also after a chance: {Told("Bad luck")}, {Told("Lucky")}");
         InVain("Two waits", $"{Comes},{Comes}");
-        var patient = Master.Plans.FirstOrDefault(item => item.title == "Two waits");
+        var patient = Master.Plans.FirstOrDefault(item => item.title.English == "Two waits");
         Check(patient != null && Json.Array(patient.steps).Count == 1 && patient.giveUpTick > Find.TickManager.TicksGame + GenDate.TicksPerHour && Told("Two waits") == 0, "the step after it gets its own time to wait: " + patient?.steps);
-        ((List<Planned>)Master.Plans).RemoveAll(item => item.title == "Two waits");
+        ((List<Planned>)Master.Plans).RemoveAll(item => item.title.English == "Two waits");
         string Goodwill(int amount) => $$"""{"do":"goodwill","name":"{{friend.Name}}","amount":{{amount}},"if_not":"They shrugged."}""";
         InVain("Kind words", $"{Goodwill(1)},{Comes}");
         InVain("Kind words after", $"{Comes},{Goodwill(-1)}");
@@ -1461,7 +1463,7 @@ public partial class SelfTest(Game game) : GameComponent
         Refused(Change("destroy", "Lonely Hill"), "last one", "the last settlement of a faction is safe");
         Refused(Change("destroy", "East Wach Hill"), "Did you mean: Eastwatch", "an unknown settlement gives suggestions");
         var longer = Build("Eastwatch Hill");
-        Check(Colony.Settlement("eastwatch", Map, out string unclear) == east, "a settlement is found although another name contains its name: " + unclear);
+        Check(Colony.Settlement("eastwatch", Map, out var unclear) == east, "a settlement is found although another name contains its name: " + unclear);
         longer.Destroy();
         north.Name = "Greater Southern League";
         Check(Colony.Faction("southern league") == south, "and so is a faction");
@@ -1632,7 +1634,7 @@ public partial class SelfTest(Game game) : GameComponent
         string lying = $"[{Fight(0, 1)},{Inspire("Frenzy_Work")},{Of("prison_break", prisoner)},{Of("slave_rebellion", slave)}]";
         Check(drugged.All(pawn => pawn.Downed && !pawn.Awake()) && Problems(lying) == "", "being asleep or downed right now is no mistake: " + Problems(lying));
         Steps.RunList([JsonNode.Parse(Of("slave_rebellion", slave))], new Scene(Master, Map, new Planned { title = "Sleepy", giveUpTick = Find.TickManager.TicksGame + 60_000 }));
-        Check(((List<Planned>)Master.Plans).RemoveAll(item => item.title == "Sleepy") == 1, "a rebellion waits until the slave is awake");
+        Check(((List<Planned>)Master.Plans).RemoveAll(item => item.title.English == "Sleepy") == 1, "a rebellion waits until the slave is awake");
         foreach (var pawn in drugged) pawn.health.RemoveHediff(pawn.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.Anesthetic));
 
         string asking = Maybe(Wait, Maybe(Offer("").ToJsonString()));
@@ -1675,7 +1677,7 @@ public partial class SelfTest(Game game) : GameComponent
                 AccessTools.Field(typeof(IncidentWorker), "lastCanRunResult").SetValue(IncidentDefOf.GiveQuest_Random.Worker, false);
             }
             run.Invoke(Master, [new Planned { title = title, steps = steps.ToJsonString(), giveUpTick = Find.TickManager.TicksGame + 60_000 }]);
-            bool waits = Master.Plans.Any(item => item.title == title);
+            bool waits = Master.Plans.Any(item => item.title.English == title);
             string trouble = string.Join("; ", check.Errors.Concat(Master.Decisions.Where(line => line.text.Contains(title)).Select(line => line.text)));
             Check(check.Errors.Count == 0 && (worked == null ? !trouble.Contains("broke and") : trouble == "" && !waits && worked()), $"building block {kind}{(waits ? " (waits for a better moment)" : "")} {trouble}");
             yield return 0;
@@ -1708,7 +1710,7 @@ public partial class SelfTest(Game game) : GameComponent
         Steps.RunList([new JsonObject { ["do"] = "breakdown", ["name"] = distant.ThingID }], new Scene(Master, home, new Planned { title = "Far machine", rollKey = "breakdown:" + distant.ThingID }));
         Check(Colony.Home == home && distant.GetComp<CompBreakdownable>().BrokenDown, "a held breakdown happens in the colony it is about: " + Master.Decisions[^1].text);
         Steps.RunList([new JsonObject { ["do"] = "party" }], new Scene(Master, home, new Planned { title = "Far party", rollKey = "party:map-1", giveUpTick = Find.TickManager.TicksGame + 60_000 }));
-        Check(Master.Decisions[^1].text.Contains("the place for it is gone") && !Master.Plans.Any(item => item.title == "Far party"), "a held party is never moved to another colony: " + Master.Decisions[^1].text);
+        Check(Master.Decisions[^1].text.Contains("the place for it is gone") && !Master.Plans.Any(item => item.title.English == "Far party"), "a held party is never moved to another colony: " + Master.Decisions[^1].text);
         object threatAtHome = LastBig.GetValue(home.StoryState);
         LastBig.SetValue(home.StoryState, -1);
         LastBig.SetValue(away.StoryState, Find.TickManager.TicksGame);
@@ -1755,7 +1757,7 @@ public partial class SelfTest(Game game) : GameComponent
         }
         Check(hits == 10 && moods.Count > 3, $"a random breakdown hits the one unhappy person of {moods.Count}: {hits} of 10 times");
         RandomBreak();
-        Check(((List<Planned>)Master.Plans).RemoveAll(item => item.title == "Random break") == 1, "and waits while that person already has one");
+        Check(((List<Planned>)Master.Plans).RemoveAll(item => item.title.English == "Random break") == 1, "and waits while that person already has one");
         sad.mindState.mentalStateHandler.CurState?.RecoverFromState();
         Mood(sad, 1);
         RandomBreak();
@@ -1808,11 +1810,11 @@ public partial class SelfTest(Game game) : GameComponent
             ((List<Planned>)Master.Plans).Add(new Planned { id = -8, title = title, tick = far, giveUpTick = far, steps = $"[{steps}]" });
         ((List<Planned>)Master.Plans).Add(new Planned { id = -8, title = "昨晚", tick = far, giveUpTick = far, steps = $$"""[{"do":"letter","title":"昨晚","text":"她{{rose}}在哭。"}]""" });
         fresh[1].Kill(null);
-        Check(!Master.Plans.Any(item => item.title == "昨晚"), "a story that names the dead by number is withdrawn in a language without spaces too");
+        Check(!Master.Plans.Any(item => item.title.English == "昨晚"), "a story that names the dead by number is withdrawn in a language without spaces too");
         Check(asksRose != null && !Find.LetterStack.LettersListForReading.Contains(asksRose), "a letter that only names the dead by number is withdrawn");
         Check(Colony.ForPlayer($"Rose {rose} is gone. Remember {rose}.") == $"Rose is gone. Remember {rose}.", "the numbers of the dead are not shown either");
-        string rest = Master.Plans.FirstOrDefault(item => item.title == "Paid gift")?.steps ?? "";
-        Check(Letter("A drawing") == null && !Master.Plans.Any(item => item.title == "Only Rose"), "stories about the dead are withdrawn");
+        string rest = Master.Plans.FirstOrDefault(item => item.title.English == "Paid gift")?.steps ?? "";
+        Check(Letter("A drawing") == null && !Master.Plans.Any(item => item.title.English == "Only Rose"), "stories about the dead are withdrawn");
         var trade = Json.Array("""[{"do":"event","name":"TraderCaravanArrival","if_not":"Rose scared them off."}]""");
         Check(Steps.Strip(trade, fresh[1]) && trade.Count == 1 && !trade.ToJsonString().Contains("Rose"), "a reason that names the dead is replaced, and the event still comes");
         Check(rest.Contains("Steel") && rest.Contains("sun rose") && !rest.Contains("Rose"), "but the gift still comes: " + rest);
@@ -1822,9 +1824,9 @@ public partial class SelfTest(Game game) : GameComponent
         string open = Left(Json.Array(ways?.choices).OfType<JsonObject>());
         Check(open == "Pay for a feast: take_items, items; Watch as the sun rose: ", "a choice that names the dead or did nothing else goes, one with another effect stays: " + open);
         Check(Letter("Too few") == null && Letter("Not free") == null && Master.Decisions.Count(line => line.text.Contains("Too few\" was withdrawn") || line.text.Contains("Not free\" was withdrawn")) == 2, "a letter without two choices or a free last one is withdrawn");
-        JsonArray Coming(string title) => Json.Array(Master.Plans.FirstOrDefault(item => item.title == title)?.steps);
+        JsonArray Coming(string title) => Json.Array(Master.Plans.FirstOrDefault(item => item.title.English == title)?.steps);
         string outer = Left(Coming("Question in a question").OfType<JsonObject>().SelectMany(step => Json.List(step, "choices")));
-        Check(!Master.Plans.Any(item => item.title == "Only a question") && Coming("Gift and question") is [JsonObject only] && Json.Str(only, "do") == "items" && outer == "Wait: items; No: ", "the same goes for planned letters, and for letters inside choices: " + outer);
+        Check(!Master.Plans.Any(item => item.title.English == "Only a question") && Coming("Gift and question") is [JsonObject only] && Json.Str(only, "do") == "items" && outer == "Wait: items; No: ", "the same goes for planned letters, and for letters inside choices: " + outer);
         ((List<Planned>)Master.Plans).RemoveAll(item => item.id == -8);
         if (ways != null) Find.LetterStack.RemoveLetter(ways);
 
@@ -1833,7 +1835,7 @@ public partial class SelfTest(Game game) : GameComponent
         StartTalk();
         fresh[0].Kill(null);
         while (Master.Thinking) yield return 0;
-        Check(Master.Problem == "" && !Master.Plans.Any(item => item.title == "Too late") && Master.Plans.Any(item => item.title == "Still fine"), "a plan made before a death says nothing about the dead: " + Master.Problem);
+        Check(Master.Problem == null && !Master.Plans.Any(item => item.title.English == "Too late") && Master.Plans.Any(item => item.title.English == "Still fine"), "a plan made before a death says nothing about the dead: " + Master.Problem);
         Check(Master.NextPlanTick <= Find.TickManager.TicksGame + GenDate.TicksPerDay / 4, "and the next plan comes soon");
         foreach (int _ in Ticks(120)) yield return 0;
         var grave = Letter("A grave for Rose") as ChoiceLetter_Story;
@@ -1957,7 +1959,7 @@ public partial class SelfTest(Game game) : GameComponent
             }
 
             List<string> ToldAbout(Pawn pawn) => Master.Log.Where(line => line.text.StartsWith(Colony.Tag(pawn) + " ")).Select(line => line.text.Substring(Colony.Tag(pawn).Length + 1)).ToList();
-            var left = ((List<Planned>)Master.Plans).Where(item => item.id == -9).Select(item => item.title).ToList();
+            var left = ((List<Planned>)Master.Plans).Where(item => item.id == -9).Select(item => item.title.English).ToList();
             ((List<Planned>)Master.Plans).RemoveAll(item => item.id == -9);
             Check(all.Skip(1).All(pawn => pawn.Faction == family && ToldAbout(pawn).SequenceEqual([way]) && !left.Contains("About " + pawn.LabelShort)),
                 $"refugees, after one was {loss.ToLower()}, {way}: what was planned about them is withdrawn, and the AI is told once ({string.Join(", ", all.Skip(1).SelectMany(ToldAbout))})");
@@ -2045,7 +2047,7 @@ public partial class SelfTest(Game game) : GameComponent
         Say(null, "crash");
         int before = Asked;
         foreach (int _ in PlanRound()) yield return 0;
-        Check(Asked == before + 2 && Master.Problem == "" && Master.Plans.Any(item => item.title == "Good part") && !Master.Plans.Any(item => item.title == "Bad part"), "without a correction the good part of a plan is used: " + Master.Problem);
+        Check(Asked == before + 2 && Master.Problem == null && Master.Plans.Any(item => item.title.English == "Good part") && !Master.Plans.Any(item => item.title.English == "Bad part"), "without a correction the good part of a plan is used: " + Master.Problem);
         Check(LastReport.Contains("Розы увяли."), "a plan is sent back for correction in readable letters");
 
         int day = Find.TickManager.TicksGame + GenDate.TicksPerDay;
@@ -2055,7 +2057,7 @@ public partial class SelfTest(Game game) : GameComponent
         Steps.RunList([JsonNode.Parse("""{"do":"letter","title":"Paid deal","text":"Pay?","choices":[{"label":"Yes","steps":[{"do":"delay","hours":30},{"do":"items","name":"Steel","amount":5}]},{"label":"No","steps":[]}]}""")], new Scene(Master, Map, new Planned { title = "Paid deal" }));
         ((ChoiceLetter_Story)Letter("Paid deal")).Choices.First().action();
         foreach (int _ in Ticks(120)) yield return 0;
-        var deal = plans.Find(item => item.title == "Paid deal");
+        var deal = plans.Find(item => item.title.English == "Paid deal");
         Say(Answer("[]", $",\"cancel\":[\"-7\",-8.0,{deal.id}]"));
         foreach (int _ in PlanRound()) yield return 0;
         Check(!plans.Any(item => item.id is -7 or -8) && deal.tick > Find.TickManager.TicksGame && plans.Remove(deal) && LastReport.Contains("Paid deal (the player chose this"), "the AI can cancel its own ideas, but not what the player picked: " + Master.Problem);
@@ -2074,7 +2076,7 @@ public partial class SelfTest(Game game) : GameComponent
         Master.PlanSoon();
         HalfADay();
         while (Master.Thinking) yield return 0;
-        Check(Asked == before + 1 && plans.Any(item => item.title == "Far enough" && item.tick == Find.TickManager.TicksGame + 30 * GenDate.TicksPerHour), "a big threat that is far enough away once the answer is here is fine: " + Master.Problem);
+        Check(Asked == before + 1 && plans.Any(item => item.title.English == "Far enough" && item.tick == Find.TickManager.TicksGame + 30 * GenDate.TicksPerHour), "a big threat that is far enough away once the answer is here is fine: " + Master.Problem);
         Check(Master.NextPlanTick <= Find.TickManager.TicksGame + GenDate.TicksPerDay / 4, "a big moment while Claude thinks is remembered, also when the try before failed");
 
         Say(Answer($$"""[{"title":"Second raid","in_hours":30,"steps":[{{Raid}}]},{"title":"Bad part","in_hours":30,"steps":[{"do":"nonsense"}]}]"""));
@@ -2089,7 +2091,7 @@ public partial class SelfTest(Game game) : GameComponent
         while (Talk(Master) is { } running && !(bool)corrected.GetValue(running)) yield return 0;
         HalfADay();
         while (Master.Thinking) yield return 0;
-        Check(Asked == before + 2 && Master.Problem == "" && LastReport.Contains("unknown step") && !LastReport.Contains("too close to another") && !plans.Any(item => item.title == "Second raid"), "without a correction, the first answer is checked again for the time it is used: " + Master.Problem);
+        Check(Asked == before + 2 && Master.Problem == null && LastReport.Contains("unknown step") && !LastReport.Contains("too close to another") && !plans.Any(item => item.title.English == "Second raid"), "without a correction, the first answer is checked again for the time it is used: " + Master.Problem);
         plans.Clear();
         LastBig.SetValue(Map.StoryState, realLastBig);
 
@@ -2106,11 +2108,11 @@ public partial class SelfTest(Game game) : GameComponent
         var early = second.Choices.ToList(); // Taken before the first deal is paid, as if the window had been open all along.
         Check(!early[0].disabled && !first.Choices.First().disabled, "each of two letters can be paid on its own");
         first.Choices.First().action();
-        string after = Master.Plans.LastOrDefault(item => item.title == "First deal")?.steps ?? "";
+        string after = Master.Plans.LastOrDefault(item => item.title.English == "First deal")?.steps ?? "";
         Check(Gold() == 10 && after.Contains("Thanks") && !after.Contains("take_items"), $"the whole price is taken at once and only once: gold {had} to {Gold()}, still to come {after}");
         Check(second.Choices.First().disabled, "what paid for the first letter can't pay for the second");
         early[0].action();
-        Check(Gold() == 10 && Letter("Second deal") != null && !Master.Plans.Any(item => item.title == "Second deal") && Find.WindowStack.IsOpen<Dialog_NodeTreeWithFactionInfo>(), "an option that can't be paid any more gives nothing, and the letter opens again");
+        Check(Gold() == 10 && Letter("Second deal") != null && !Master.Plans.Any(item => item.title.English == "Second deal") && Find.WindowStack.IsOpen<Dialog_NodeTreeWithFactionInfo>(), "an option that can't be paid any more gives nothing, and the letter opens again");
         Find.WindowStack.TryRemove(typeof(Dialog_NodeTreeWithFactionInfo), false);
         second.Choices.ElementAt(1).action();
         Check(Letter("Second deal") == null && Gold() == 10 && Master.Log.Any(line => line.text.Contains("\"Second deal\" with: No")), "the free choice still works");
@@ -2176,7 +2178,7 @@ public partial class SelfTest(Game game) : GameComponent
             }
             var clock = Stopwatch.StartNew();
             foreach (int _ in PlanRound()) yield return 0;
-            Check(Master.AiInCharge && Master.Problem == "", $"plan {i}: {Set.CallsUsed - before} calls, {clock.Elapsed.TotalSeconds:0} s. {Master.Problem} {Master.Decisions.LastOrDefault()?.text}");
+            Check(Master.AiInCharge && Master.Problem == null, $"plan {i}: {Set.CallsUsed - before} calls, {clock.Elapsed.TotalSeconds:0} s. {Master.Problem} {Master.Decisions.LastOrDefault()?.text}");
             before = Set.CallsUsed;
             File.WriteAllText(Path.Combine(folder, $"plan-{i}.txt"), string.Join("\n", Master.Plans.Select(item => $"{item.tick - Find.TickManager.TicksGame} {item.title} {item.steps}")) + "\nSKY " + string.Join(", ", Master.Sky.Select(entry => entry.weather + entry.ticks)) + "\nNOTES " + Master.Notes);
             for (int part = 0; part < 6; part++)

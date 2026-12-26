@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: story event -->
+  <Unwritten_StoryMood.stages.story_event.label>Story-Ereignis</Unwritten_StoryMood.stages.story_event.label>
+  <!-- EN: Something happened that I keep thinking about. -->
+  <Unwritten_StoryMood.stages.story_event.description>Es ist etwas passiert, das mir nicht aus dem Kopf geht.</Unwritten_StoryMood.stages.story_event.description>
+</LanguageData>

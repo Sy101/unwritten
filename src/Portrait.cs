@@ -7,6 +7,7 @@ using UnityEngine;
 using Verse;
 using Waylith;
 using Waylith.Windowing;
+using static Unwritten.Phrase;
 
 namespace Unwritten;
 
@@ -52,7 +53,7 @@ public static class Portrait
     public static void Choose(GameMaster master)
     {
         var app = EngineApplication.Instance;
-        var options = new FileDialogOptions { Parent = app.Window, Title = "Choose a portrait", Filters = [new FileFilter("Pictures (PNG, JPG)", ["png", "jpg", "jpeg"])] };
+        var options = new FileDialogOptions { Parent = app.Window, Title = Say("Unwritten.ChoosePortrait"), Filters = [new FileFilter(Say("Unwritten.Pictures"), ["png", "jpg", "jpeg"])] };
         app.WindowSystem.System.Dialogs.OpenFileAsync(options).ContinueWith(done => app.InvokeOnApplicationThread(() =>
         {
             try
@@ -62,7 +63,7 @@ public static class Portrait
             catch (Exception e)
             {
                 Log.Warning("[Unwritten] The portrait could not be used. " + e);
-                Messages.Message("This picture can't be used. Choose another PNG or JPG.", MessageTypeDefOf.RejectInput, false);
+                Messages.Message(Say("Unwritten.BadPicture"), MessageTypeDefOf.RejectInput, false);
             }
         }));
     }

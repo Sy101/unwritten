@@ -348,7 +348,7 @@ public partial class SelfTest
     {
         private static bool Prepare() => Long;
 
-        private static void Postfix(string why, bool limit)
+        private static void Postfix(Phrase why, bool limit)
         {
             if (!limit) run.failedPlans++;
             Append("decisions.txt", [$"{When} NO PLAN: {why}"]);
