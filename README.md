@@ -244,12 +244,13 @@ A planned event is a list of steps. Choices and chances hold their own steps:
 | `Steps.cs`, `World.cs`, `Arrivals.cs` | The building blocks: a check and a run for each. `Arrivals.cs` is about who comes with an event |
 | `Catalog.cs` | Finds every event and quest, and which can happen now |
 | `OtherMods.cs` | Lets the code of other mods work with our storyteller: the rules of a backup storyteller, and the strength of events that measure the colony themselves |
+| `AlliedHelp.cs` | Allies who help in a fight |
 | `Prayers.cs` | Prayers, rituals and writing to the storyteller, and its answers |
 | `Rolls.cs` | Hooks into the game's dice |
 | `Recorder.cs` | Writes down what happens, and puts the AI's words on letters |
 | `Service.cs`, `Programs.cs`, `WebAi.cs` | The AI services and how to ask them |
 | `Costs.cs`, `Spent.cs` | What a request cost, with the price list, and the total so far |
-| `Settings.cs`, `StoryTab.cs`, `StorytellerScreen.cs` | What the player sees |
+| `Settings.cs`, `StoryTab.cs`, `StorytellerScreen.cs`, `Welcome.cs` | What the player sees |
 | `ProblemReport.cs` | What the player can copy for a bug report |
 | `Colony.cs`, `Text.cs` | Finding people and places by name, cleaning text, reading JSON safely |
 | `AddOn.cs` | Where a separate mod can join in. Does nothing by itself |
