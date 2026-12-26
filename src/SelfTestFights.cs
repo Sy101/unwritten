@@ -271,6 +271,9 @@ public partial class SelfTest
             if (!caravan.Destroyed) caravan.Destroy();
         }
         Clear();
+        // The deaths ask for a new plan, which must not start in the next test.
+        Say(Answer());
+        foreach (int _ in PlanRound()) yield return 0;
     }
 }
 #endif
