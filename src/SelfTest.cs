@@ -245,7 +245,7 @@ public partial class SelfTest(Game game) : GameComponent
         Check(!RollBreak(three) && !three.InMentalState && Master.Held.Count(roll => roll.kind == "mental_break") == 1, "a mental break is held for the AI");
         Check(!RollBreak(three) && Master.Held.Count(roll => roll.kind == "mental_break") == 1, "rolling again does not add a second one");
         string Snapshot() => string.Join("|", Master.Plans.Select(item => $"{item.id},{item.tick},{item.title},{item.steps}")) + "#" + string.Join("|", Master.Held.Select(roll => $"{roll.id},{roll.what},{roll.step}"))
-            + "#" + string.Join("|", Master.Sky.Select(entry => entry.weather)) + "#" + Master.Notes + "#" + Master.Log.Count + "#" + string.Join("|", Master.Chronicle.Select(line => line.text)) + "#" + Master.NextPlanTick + "#" + Master.lastSettlementTick
+            + "#" + string.Join("|", Master.Sky.Select(entry => entry.weather)) + "#" + Master.Notes + "#" + Master.Log.Count + "#" + string.Join("|", Master.Chronicle.Concat(Master.History).Select(line => line.text)) + "#" + Master.NextPlanTick + "#" + Master.lastSettlementTick
             + "#" + Master.Log.Count(line => line.told) + "#" + string.Join("|", Master.Chapters.Select(line => line.text.Replace("\r", "")));
         Master.lastSettlementTick = 123;
         ((List<LogLine>)Master.Chapters).Add(new LogLine { tick = Find.TickManager.TicksGame, text = "The Landing\nThey fell.\n\nThey got up." });
@@ -322,12 +322,17 @@ public partial class SelfTest(Game game) : GameComponent
         Check(three.InMentalState && three.MentalStateDef.defName != "Berserk", $"a break that no longer fits becomes a similar one: {three.MentalStateDef?.defName}");
 
         var chronicle = (List<LogLine>)Master.Chronicle;
-        chronicle.Add(new LogLine { tick = Find.TickManager.TicksGame, text = new string('x', 3100) });
+        var old = new LogLine { tick = Find.TickManager.TicksGame, text = new string('x', 3100) };
+        chronicle.Add(old);
+        ((List<LogLine>)Master.History).Add(old);
         var full = Answer("[]", ""","chronicle_rewrite":"In short, they landed.","chronicle_add":"Then it snowed." """);
         full["notes"] = new string('n', 3000);
         Say(full);
         foreach (int _ in PlanRound()) yield return 0;
         Check(!chronicle.Any(line => line.text.Contains("xxx")) && chronicle.TakeLast(2).Select(line => line.text).SequenceEqual(["In short, they landed.", "Then it snowed."]), "a shorter chronicle and the condensed days are both kept: " + string.Join(" / ", chronicle.Select(line => line.text)));
+
+        Check(Master.History.Contains(old) && Master.History[^1].text == "Then it snowed." && Master.History.All(line => line.text != "In short, they landed."), "the player's history keeps the long version: " + Master.History.Count);
+        ((List<LogLine>)Master.History).Remove(old);
 
         string notes = Master.Notes;
         for (int i = 0; i < 3; i++) Say(JsonNode.Parse("""{"lookups":[{"kind":"log","query":"x"}],"events":[],"rolls":[],"weather":[{"name":"clear","hours":5}],"notes":"","chronicle_add":"Asking.","reason":"I need more."}"""));
@@ -481,7 +486,7 @@ public partial class SelfTest(Game game) : GameComponent
             foreach (int _ in Frames(20)) yield return 0;
         }
         MainTabWindow_Story.page = MainTabWindow_Story.Page.Chronicle;
-        var shownLines = (List<LogLine>)Master.Chronicle;
+        var shownLines = (List<LogLine>)Master.History;
         var realLines = shownLines.ToList();
         shownLines.Clear();
         int today = Find.TickManager.TicksGame;
@@ -832,9 +837,11 @@ public partial class SelfTest(Game game) : GameComponent
         foreach (int _ in OddEvents()) yield return 0;
 
         foreach (int _ in TwoColonies()) yield return 0;
-        three = Map.mapPawns.FreeColonistsSpawned.First(pawn => pawn.thingIDNumber == three.thingIDNumber); // TwoColonies loads a save, which makes new pawns.
+        foreach (int _ in PlansAndMemory()) yield return 0;
+        three = Map.mapPawns.FreeColonistsSpawned.First(pawn => pawn.thingIDNumber == three.thingIDNumber); // Both load a save, which makes new pawns.
 
         foreach (int _ in WebService()) yield return 0;
+        foreach (int _ in SettingsTest()) yield return 0;
 
         foreach (int _ in FightRecords()) yield return 0;
         three = Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == three.thingIDNumber);
@@ -973,7 +980,6 @@ public partial class SelfTest(Game game) : GameComponent
         Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", null);
         Check(Asked == asked + 3 && Set.Usage.EndsWith(" 38,400 tokens so far, about $0.10 (estimate).") && Set.UsageDetails.Contains(": 36,000 tokens sent and 2,400 written"), $"lookup, plan and correction all count: {Asked - asked} requests. {Set.Usage} {Set.UsageDetails}");
         Set.callLimit = new Settings().callLimit;
-        AccessTools.Field(typeof(UnwrittenMod), "limitText").SetValue(UnwrittenMod.Instance, null);
         times.RemoveRange(0, times.Count - 3);
         foreach (var window in Find.WindowStack.Windows.OfType<Dialog_GiveName>().ToList()) window.Close(false);
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
@@ -1635,12 +1641,12 @@ public partial class SelfTest(Game game) : GameComponent
         Check(shown == "昨晚Rose在Rose的床上，Rose问Rose是否。Roses Bett, Roses Bett", "nor in languages without spaces or with other endings: " + shown);
         var body = New(PawnKindDefOf.Pirate, Find.FactionManager.RandomEnemyFaction());
         body.Kill(null);
-        Check(body.Corpse?.Spawned == true && Colony.ForPlayer($"{Colony.Tag(body)} was buried") == $"{Text.Clean(body.LabelShort, 30)} was buried", "nor are those of the dead who are not in the chronicle");
+        Check(body.Corpse?.Spawned == true && Colony.ForPlayer($"{Colony.Tag(body)} was buried") == $"{Text.Clean(body.LabelShort, 30)} was buried", "nor are those of the dead who are not in the history");
         body.Corpse?.Destroy();
         var buried = new LogLine { text = "Greta #987654321 died", lasting = true };
-        ((List<LogLine>)Master.Chronicle).Add(buried);
+        ((List<LogLine>)Master.History).Add(buried);
         Check(Colony.ForPlayer("For Greta #987654321, room #987654321") == "For Greta, room #987654321", "nor of those in a grave");
-        ((List<LogLine>)Master.Chronicle).Remove(buried);
+        ((List<LogLine>)Master.History).Remove(buried);
         var stranger = Find.WorldPawns.AllPawnsAlive.First(pawn => pawn.RaceProps.Humanlike && pawn.Name != null);
         Check(Colony.ForPlayer($"{Colony.Tag(stranger)} left room #{stranger.thingIDNumber}") == $"{Text.Clean(stranger.LabelShort, 30)} left room #{stranger.thingIDNumber}", "nor are those of people who left, but only after their name");
         Steps.RunList([JsonNode.Parse($$"""{"do":"letter","title":"Old Smith {{rose}} asks","text":"Smith {{rose}} waits.","choices":[{"label":"Hug Rose {{rose}}","steps":[]},{"label":"Leave","steps":[]}]}""")], new Scene(Master, Map, new Planned { title = "Numbers" }));
@@ -1787,22 +1793,24 @@ public partial class SelfTest(Game game) : GameComponent
         Check(helped is > 60 and < 230 && (friendless, again, small) == (0, 0, 0) && possible, $"allies come in {helped} of 2000 moments of a fight. Without allies {friendless}, a day after the last time {again}, without high danger {small}, though the game would allow it: {possible}");
         foreach (var (faction, kind) in kinds) SetTie(faction, kind);
 
-        Say(Answer("""[{"title":"Good part","in_hours":30,"steps":[{"do":"letter","title":"Quiet","text":"Nothing moves."}]},{"title":"Bad part","in_hours":30,"steps":[{"do":"nonsense"}]}]"""));
+        Say(Answer("""[{"title":"Good part","in_hours":30,"steps":[{"do":"letter","title":"Quiet","text":"Розы увяли."}]},{"title":"Bad part","in_hours":30,"steps":[{"do":"nonsense"}]}]"""));
         Say(null, "crash");
         int before = Asked;
         foreach (int _ in PlanRound()) yield return 0;
         Check(Asked == before + 2 && Master.Problem == "" && Master.Plans.Any(item => item.title == "Good part") && !Master.Plans.Any(item => item.title == "Bad part"), "without a correction the good part of a plan is used: " + Master.Problem);
+        Check(LastReport.Contains("Розы увяли."), "a plan is sent back for correction in readable letters");
 
         int day = Find.TickManager.TicksGame + GenDate.TicksPerDay;
         var plans = (List<Planned>)Master.Plans;
         plans.Add(new Planned { id = -7, title = "Own idea", tick = day, giveUpTick = day, steps = """[{"do":"letter","title":"Idea","text":"x"}]""" });
+        plans.Add(new Planned { id = -8, title = "Other idea", tick = day, giveUpTick = day, steps = """[{"do":"letter","title":"Idea","text":"x"}]""" });
         Steps.RunList([JsonNode.Parse("""{"do":"letter","title":"Paid deal","text":"Pay?","choices":[{"label":"Yes","steps":[{"do":"delay","hours":30},{"do":"items","name":"Steel","amount":5}]},{"label":"No","steps":[]}]}""")], new Scene(Master, Map, new Planned { title = "Paid deal" }));
         ((ChoiceLetter_Story)Letter("Paid deal")).Choices.First().action();
         foreach (int _ in Ticks(120)) yield return 0;
         var deal = plans.Find(item => item.title == "Paid deal");
-        Say(Answer("[]", $",\"cancel\":[-7,{deal.id}]"));
+        Say(Answer("[]", $",\"cancel\":[\"-7\",-8.0,{deal.id}]"));
         foreach (int _ in PlanRound()) yield return 0;
-        Check(!plans.Any(item => item.id == -7) && deal.tick > Find.TickManager.TicksGame && plans.Remove(deal) && LastReport.Contains("Paid deal (the player chose this"), "the AI can cancel its own ideas, but not what the player picked: " + Master.Problem);
+        Check(!plans.Any(item => item.id is -7 or -8) && deal.tick > Find.TickManager.TicksGame && plans.Remove(deal) && LastReport.Contains("Paid deal (the player chose this"), "the AI can cancel its own ideas, but not what the player picked: " + Master.Problem);
 
         int gap = GameMaster.Gap(Rare.BigThreat);
         object realLastBig = LastBig.GetValue(Map.StoryState);

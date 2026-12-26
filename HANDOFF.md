@@ -57,7 +57,8 @@ Checked on 24 December 2026. The list is in `Service.cs`.
 - **Signing in** is a command the player pastes into a terminal (`Programs.SignInCommand`), never a button of ours, because Anthropic doesn't let others offer Claude login. It has the whole path, because Claude Code's installer doesn't always put its folder on the PATH.
 - **Pages to get a program or a key** are in `Service.Page`, checked on 25 December 2026. The key pages are behind a login, so we only know them from each service's documentation.
 - **Trying again:** what cost no request (no program, no key, signed out) is tried again every 4 hours of the game, real failures wait longer each time. Closing the settings tries at once, because the game then calls `Mod.WriteSettings`.
-- **Codex** has no single switch for "no tools", so we turn off each one. It stops at a switch it doesn't know, so a very old Codex has to be updated.
+- **Codex** has no single switch for "no tools", so we turn off each one. It stops at a switch it doesn't know, so a very old Codex has to be updated. There is no safe switch for `exec` (JavaScript without disk or network), `wait` and two tools for messages to the user (0.180), nor for the player's own `AGENTS.md`, so the rules tell it to ignore that file.
+- **The computer's user name** is in the path of the folder the programs run in. Codex is told not to send that. Claude Code (2.1.358) sends it with every request, and only the undocumented `CLAUDE_CODE_DISABLE_ENVIRONMENT_INFO=1` stops it, so we don't use that.
 - **Antigravity** has no place for rules, so they go in front of the report. The reasoning level is part of the model name. Signed out, it opens the browser at every try, so the sign-in check matters most there. Whether a key can replace its plan is not known. Google's [terms](https://antigravity.google/terms/) allow headless use of the unmodified program, but not as a "raw model proxy", and what we do is close to that. Users [report suspensions](https://discuss.ai.google.dev/t/212134) after similar use, but it stays, with a warning (decided on 25 December 2026). Google says a suspension is for Antigravity only, not the whole account. T3 Code uses `agy acp` instead, which Google's forum support [called permitted](https://discuss.ai.google.dev/t/192027). The older Gemini CLI is left out: its terms call this a violation.
 - **Local models:** Ollama lets a model read only 4,000 tokens on graphics cards under 24 GB, and silently drops the rest, rules included. The mod notices and says so. `qwen3:8b` makes more mistakes than the big models, such as an event without a name.
 - **Web API:** models differ in which reasoning levels they accept. If one refuses, the mod asks again without the extras.
@@ -161,7 +162,8 @@ Three pages: **AI** (which one, how often), **Story** (what the AI decides) and 
 
 - **AI service and model:** a list of models for each service. Under Advanced any other name can be typed. All ten of Claude Code were tried on 24 December 2026 (Claude Code 2.1.358).
 - **Plan limits:** bars below the model, asked once each time the settings open. The programs say it themselves, without a request (`Programs.PlanLimits`): Claude Code through the control request `get_usage` (experimental, tried with 2.1.358), Codex through `codex app-server` (tried with 0.180.0), with the provider and addresses fixed because it reads the player's settings file. A limit for one model only shows while that model is used for something. Antigravity has `agy usage --json`, but its fields are not documented and we could not try it.
-- **Request limit:** a number per real hour, day or week, counted back from now.
+- **Request limit:** a number per real hour, day or week, counted back from now. What is typed counts once the player clicks elsewhere, presses Enter or closes the settings, not at every key.
+- **Saving:** `Settings.Write` hides the game's own, which empties the file first. It writes a new file next to the old one and then swaps them. If that fails, a line in the log says so and the game goes on.
 - **Which model does what (advanced):** every request belongs to a job: planning (with its lookups, and the chapters) or correcting a plan, and with the add-on also writing a custom event or fixing one. Each has a model and a reasoning level (`Settings.Planning`, `Correcting`, `CustomEventsSettings.Writing`, `Repairing`). Left alone, correcting follows planning and fixing follows writing. All use the same service. Changing the service clears the models.
 - **Reasoning level (advanced):** `--effort`. Each level has its own time limit, and code gets at least 400 seconds. One plan took 8 s (Sonnet, low), 22 s (Sonnet, high), 64 s (Sonnet, max) and 203 s (Opus, max). At full game speed that can be more than a day, so events are timed from when the answer arrives.
 - **Report size (advanced):** the most people, factions, settlements nearby, active quests, days of recent events, events and new quests the report lists. The size limit of each part grows with its setting. With everything at the maximum the report stays under about 100,000 characters.
@@ -189,6 +191,8 @@ Decided: the AI controls everything that can happen, unless a mod or quest force
 - **Forced events:** anything a mod, scenario or accepted quest starts directly goes ahead. One hook on `IncidentWorker.TryExecute` records most of them, and the AI plans around them. We can't tell a mod's scripted event from its private random timer, so both count as forced.
 - **Direct consequences** such as wounds, starvation and fire spreading stay with the game.
 - **AI unavailable:** the backup storyteller and the game's own rolls take over.
+- **Another storyteller chosen:** only what the player was promised in a letter still comes. Held rolls go back to the game's dice. The choice counts once the game's storyteller page is closed.
+- **Weather left to the game:** the AI is neither told nor asked about it, and can't change it with a step either.
 
 ### Other mods' events
 Read every `IncidentDef` and `QuestScriptDef` when the game loads and hard-code none. In a library of 1,416 installed mods, 64 add about 278 events on top of the 91 in the base game and DLCs. Almost none have a description, so send name, letter text, category and source mod. Leave out events with a base chance of 0 by default, because their mod normally starts them itself.
@@ -255,7 +259,7 @@ Tested outside the game: 4 of 4 runs gave a valid recipe first time, in 8 to 13 
 ### Memory
 Each part has a size limit, so the briefing doesn't grow with the colony's age. What is left out is counted:
 
-- **Chronicle:** the whole game in brief. The mod itself records deaths, births and marriages.
+- **Chronicle:** the whole game in brief. The mod itself records deaths, births and marriages. Only what the AI reads is shortened (`chronicle`): its own lines by itself when they get too long, the recorded ones to the latest. The player's Colony history (`history`) keeps every line.
 - **Recent days:** detailed events from the last 7 days (a setting). The AI condenses older ones into the chronicle during its normal planning call. What doesn't fit waits for the next one.
 - **Colony now:** people, mood, food, wealth and threats, and a line for each other colony and caravan.
 - **Story notes:** the AI's open plot threads, one line each with the day it began, up to 2,000 characters.
