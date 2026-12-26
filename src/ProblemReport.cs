@@ -70,7 +70,7 @@ public static class ProblemReport
         var (master, settings) = (GameMaster.Current, Settings.Current);
         return $"""
             Unwritten {typeof(ProblemReport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion}, RimWorld {VersionControl.CurrentVersionStringWithRev}, {RuntimeInformation.OSDescription}
-            Storyteller {Find.Storyteller.def.LabelCap}, backup {master.Backup.LabelCap}, difficulty {Find.Storyteller.difficultyDef.LabelCap}, day {GenDate.DaysPassed}
+            Storyteller {Find.Storyteller.def.LabelCap}, backup {master.Backup.LabelCap}, difficulty {Find.Storyteller.difficultyDef.LabelCap}, {Briefing.Day(Find.TickManager.TicksGame)}
             AI {(settings.aiOn ? "on" : "off")}, {(master.AiInCharge ? "in charge" : "not in charge")}. {settings.Service.Label}, model {settings.Model}. {settings.Usage}
             Problem: {(settings.Missing ?? master.Problem) switch { "" => "none", var problem => problem }}
             """;

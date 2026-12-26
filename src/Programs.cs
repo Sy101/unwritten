@@ -55,7 +55,7 @@ public static class Programs
     private static bool IsScript(string path) =>
         Path.GetExtension(path).ToLowerInvariant() is ".cmd" or ".bat" or ".ps1" or ".js";
 
-    public static async Task<AiReply> Ask(Service service, string program, string model, string effort, string rules, string schema, string message, TimeSpan timeout, CancellationToken cancel, Action<string> heard = null)
+    public static async Task<AiReply> Ask(Service service, string program, string model, string effort, string rules, string schema, IReadOnlyList<string> talk, TimeSpan timeout, CancellationToken cancel, Action<string> heard = null)
     {
         try
         {
@@ -68,17 +68,22 @@ public static class Programs
                 [
                     .. NoSettings(service), "-p", "--model", model, "--effort", effort, "--safe-mode", "--tools", "", "--strict-mcp-config",
                     "--disable-slash-commands", "--no-session-persistence", "--system-prompt", rules,
-                    "--output-format", "json", "--json-schema", schema,
+                    "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--json-schema", schema,
                 ],
             };
+            string message = string.Concat(talk);
             // Antigravity has no place for rules, and reads one JSON message per line.
             if (service.Id == "antigravity")
                 message = new JsonObject { ["event"] = "user", ["message"] = new JsonObject { ["content"] = $"{Protocol.InText(rules, schema)}\n\n=== THE REPORT ===\n{message}" } }.ToJsonString() + "\n";
+            // Claude's cache matches whole parts. A line break at the end of one melts into those at the start of the next, and then it is no longer found.
+            else if (service.Program == "claude")
+                message = new JsonObject { ["type"] = "user", ["message"] = new JsonObject { ["role"] = "user", ["content"] = new JsonArray([.. talk.Select(part => new JsonObject { ["type"] = "text", ["text"] = part.TrimEnd('\n') })]) } }.ToJsonString() + "\n";
 
             var (output, errors, exitCode) = await Run(service, program, arguments, message, timeout, cancel);
             // A Codex that doesn't know one of these settings names it and stops before it asks anything.
             while (exitCode != 0 && NoUserName.FirstOrDefault(each => arguments.Contains(each) && errors.Contains($"unknown configuration field `{each.Split('=')[1]}`")) is { } unknown)
                 (output, errors, exitCode) = await Run(service, program, arguments = [.. arguments.Where(each => each != unknown)], message, timeout, cancel);
+            if (service.Program == "claude") output = LastWord(output);
             heard?.Invoke($"(code {exitCode}) {output}\n{errors}");
             return service.Id switch
             {
@@ -122,6 +127,10 @@ public static class Programs
         start.Environment["CLAUDE_CODE_DISABLE_ENVIRONMENT_INFO"] = "1"; // It would send the folder it runs in, whose path holds the user name.
         start.Environment["CLAUDE_CODE_ENTRYPOINT"] = "unwritten";
         start.Environment["CODEX_INTERNAL_ORIGINATOR_OVERRIDE"] = "Unwritten";
+        // Claude Code would send the whole report a second time, to a small model, only to name the session.
+        start.Environment["CLAUDE_CODE_DISABLE_TERMINAL_TITLE"] = "1";
+        // Keeping a report for an hour, as it does on a plan, costs 2 times its price, 5 minutes 1.25 times. Only the rules are used again later.
+        start.Environment["CLAUDE_CODE_PROMPT_CACHE_TTL"] = "5m";
 
         using var process = Process.Start(start);
         lock (Running) Running.Add(process);
@@ -276,15 +285,17 @@ public static class Programs
         return ["--input-format", "stream-json", "--output-format", "stream-json", "--disable-slash-commands", "--no-server", "--model", model, "--settings", NoTools];
     }
 
+    // With stream-json, Claude Code also writes a line for each thing it does.
+    private static string LastWord(string output)
+    {
+        var lines = output.Split('\n');
+        return lines.LastOrDefault(line => line.Contains("\"type\":\"result\"")) ?? string.Join('\n', lines.Where(line => !line.StartsWith('{')));
+    }
+
     public static AiReply ReadClaude(string name, string output, string errors, int exitCode)
     {
         JsonObject root = null;
-        try
-        {
-            var all = JsonNode.Parse(output);
-            // With "verbose" in the player's own settings, everything that happened comes as a list.
-            root = all is JsonArray list ? list.OfType<JsonObject>().LastOrDefault(each => Json.Str(each, "type") == "result") : all as JsonObject;
-        }
+        try { root = JsonNode.Parse(output) as JsonObject; }
         catch (JsonException) { }
         if (root == null) return Stopped(name, output, errors, exitCode);
         if (root["structured_output"] is JsonObject answer && !Json.Bool(root, "is_error")) return new AiReply(answer, null, Used: Costs.OfClaude(root));
