@@ -124,6 +124,7 @@ public static class Programs
         // CLAUDE_CODE_OAUTH_TOKEN and CODEX_ACCESS_TOKEN stay, because they are plan logins.
         string[] notThePlan = service.Id switch { "claude" => ["ANTHROPIC_", "CLAUDE_CODE_USE_"], "codex" => ["CODEX_API_KEY", "OPENAI_"], _ => [] };
         foreach (string name in start.Environment.Keys.Where(name => notThePlan.Any(each => name.StartsWith(each, StringComparison.OrdinalIgnoreCase))).ToList()) start.Environment.Remove(name);
+        start.Environment["CLAUDE_CODE_DISABLE_ENVIRONMENT_INFO"] = "1"; // It would send the folder it runs in, whose path holds the user name.
         start.Environment["CLAUDE_CODE_ENTRYPOINT"] = "unwritten";
         start.Environment["CODEX_INTERNAL_ORIGINATOR_OVERRIDE"] = "Unwritten";
         // Claude Code would send the whole report a second time, to a small model, only to name the session.

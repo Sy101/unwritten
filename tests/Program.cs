@@ -269,6 +269,7 @@ static async Task<int> Checks()
         var passed = Sent("env").ReplaceLineEndings("\n").Split('\n');
         Check(reply.Error == null && !passed.Any(name => starts.Any(name.StartsWith)) && plan.All(passed.Contains), $"{id}: keys, cloud services and other addresses are not passed on, plan logins are {reply.Error}");
         Check(passed.Contains("CLAUDE_CODE_ENTRYPOINT") && passed.Contains("CODEX_INTERNAL_ORIGINATOR_OVERRIDE"), $"{id}: is told who asks");
+        Check(passed.Contains("CLAUDE_CODE_DISABLE_ENVIRONMENT_INFO"), $"{id}: Claude Code is told to leave out the folder it runs in");
         Check(passed.Contains("CLAUDE_CODE_DISABLE_TERMINAL_TITLE") && passed.Contains("TTL=5m"), $"{id}: is told not to name the session, and how long to keep the report");
     }
     Next("answer", """{"reason":"x"}""");

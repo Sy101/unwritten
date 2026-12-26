@@ -405,9 +405,13 @@ public static class CustomTest
                     foe.inventory.innerContainer.TryAdd(gold);
                     GenSpawn.Spawn(foe, CellFinder.RandomClosewalkCellNear(Map.Center, Map, 20), Map);
                     LordMaker.MakeNewLord(foes, new LordJob_AssaultColony(foes), Map, new List<Pawn> { foe });
-                    Letter("They came to map " + Map.uniqueID, "x");
                 }
-                public override void EveryHour() { if (HoursPassed >= 5) End(); }
+                public override void EveryHour()
+                {
+                    if (HoursPassed < 5) return;
+                    Letter("They came to map " + Map.uniqueID, "x");
+                    End();
+                }
             }
             """, "others")) yield return 0;
         Check(run.Broken == null && run.Problems.Count == 0, "a good event is not blamed for what its enemies drop, what the colony makes, enemies and errors that come without it, or another event's question: " + Found());
