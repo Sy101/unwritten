@@ -25,7 +25,7 @@ Nobody scripted this. The AI picked up what happened in the colony and built on 
 [tr][td]API key[/td][td]Paid per request[/td][td]A key from OpenAI, Mistral, DeepSeek, Qwen or OpenRouter, or Claude Code set up with your own key. Not tested with a real key yet[/td][/tr]
 [tr][td]Claude plan[/td][td]Uses part of your plan[/td][td]Claude Code, signed in. Best tested[/td][/tr]
 [tr][td]ChatGPT plan[/td][td]Uses part of your plan[/td][td]Codex, signed in[/td][/tr]
-[tr][td]Google AI plan[/td][td]Uses part of your plan[/td][td]Antigravity, signed in. The riskiest choice, and not tested yet[/td][/tr]
+[tr][td]Google AI plan[/td][td]Uses part of your plan[/td][td]Antigravity, signed in. Works in short tests, but the riskiest choice[/td][/tr]
 [/table]
 [b]Using a plan is at your own risk.[/b] No AI company has approved this mod. More about that below.
 
@@ -66,7 +66,7 @@ The game's difficulty still counts, and so do limits on how often and how hard b
 [list]
 [*][b]This is an early version.[/b] The balance of very long games is not proven yet.
 [*][b]Using a plan is at your own risk.[/b] The mod starts the company's own program on your PC and never reads your login. We know of no confirmed ban for using a Claude or ChatGPT plan like this, but can't rule it out: Anthropic asks developers to use API keys, and OpenAI doesn't clearly say if new apps may use a plan. Some users of similar setups report that Google suspended them from Antigravity. A local model or an API key is safer. Check your AI service's terms, also for its minimum age.
-[*][b]Privacy:[/b] the AI service you choose gets a report on your colony. Claude Code also sends the folder it runs in, which has your Windows user name in it. With a local model, nothing leaves your PC. API keys are stored as plain text in the mod's settings file, so don't share that file.
+[*][b]Privacy:[/b] the AI service you choose gets a report on your colony. With a local model, nothing leaves your PC. API keys are stored as plain text in the mod's settings file, so don't share that file.
 [*][b]Removing it:[/b] you can do that at any time. Your colony goes on with the normal storyteller you chose. The game shows some red errors until you save again.
 [/list]
 
