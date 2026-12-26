@@ -221,6 +221,14 @@ public partial class SelfTest(Game game) : GameComponent
         bool goesOn = Rolls.StartWeather(Map, rain, 5 * GenDate.TicksPerHour) && Map.listerThings.ThingsOfDef(flood).Count == floods;
         int lasts = (int)AccessTools.Field(typeof(WeatherDecider), "curWeatherDuration").GetValue(Map.weatherDecider);
         Check(goesOn && Map.weatherManager.curWeatherAge == 5000 && Map.weatherManager.lastWeather != rain && lasts == 5000 + 5 * GenDate.TicksPerHour && Rolls.WeatherHoursLeft(Map) == 5, $"weather that is already there goes on for the planned time: {lasts}, floods {floods}");
+        var danger = AccessTools.Field(typeof(FireWatcher), "fireDanger");
+        danger.SetValue(Map.fireWatcher, 100f);
+        int later = Master.Sky.Count;
+        Master.Sky.InsertRange(0, new[] { rain, WeatherDefOf.Clear }.Select(def => new SkyPlan { mapId = Map.uniqueID, weather = def.defName, ticks = 5 * GenDate.TicksPerHour }));
+        bool wet = Rolls.StartPlannedWeather(Map), dry = Rolls.StartPlannedWeather(Map);
+        danger.SetValue(Map.fireWatcher, 0f);
+        Check(wet && !dry && Sky() == rain.defName && Master.Sky.Count == later + 1 && Master.Sky[0].weather == "Clear", $"during a large fire only planned rain replaces the game's roll, and the rest waits: {wet}, {dry}, {Sky()}, {Master.Sky.Count - later}");
+        Master.Sky.RemoveAt(0);
         Rolls.StartWeather(Map, WeatherDefOf.Clear, 9 * GenDate.TicksPerHour);
         Check(Sky() == "Clear" && Map.listerThings.ThingsOfDef(flood).Count == 0, "and ends with everything that came with it");
         var bar = ThingMaker.MakeThing(ThingDefOf.Steel);
@@ -248,7 +256,7 @@ public partial class SelfTest(Game game) : GameComponent
         var special = DefDatabase<ThingDef>.AllDefs.Where(def => Steps.IsItem(def) && (typeof(Book).IsAssignableFrom(def.thingClass) || def.HasComp<CompUniqueWeapon>())).ToList();
         foreach (var def in special) Steps.RunList([new JsonObject { ["do"] = "items", ["name"] = def.defName, ["amount"] = 1 }], new Scene(Master, Map, new Planned { title = "Special gifts" }));
         string Snapshot() => string.Join("|", Master.Plans.Select(item => $"{item.id},{item.tick},{item.title},{item.steps}")) + "#" + string.Join("|", Master.Held.Select(roll => $"{roll.id},{roll.what},{roll.step}"))
-            + "#" + string.Join("|", Master.Sky.Select(entry => entry.weather)) + "#" + Master.Notes + "#" + Master.Log.Count + "#" + string.Join("|", Master.Chronicle.Select(line => line.text)) + "#" + Master.NextPlanTick + "#" + Master.lastSettlementTick
+            + "#" + string.Join("|", Master.Sky.Select(entry => entry.weather)) + "#" + Master.Notes + "#" + Master.Log.Count + "#" + string.Join("|", Master.Chronicle.Concat(Master.History).Select(line => line.text)) + "#" + Master.NextPlanTick + "#" + Master.lastSettlementTick
             + "#" + Master.Log.Count(line => line.told) + "#" + string.Join("|", Master.Chapters.Select(line => line.text.Replace("\r", "")));
         Master.lastSettlementTick = 123;
         ((List<LogLine>)Master.Chapters).Add(new LogLine { tick = Find.TickManager.TicksGame, text = "The Landing\nThey fell.\n\nThey got up." });
@@ -329,12 +337,17 @@ public partial class SelfTest(Game game) : GameComponent
         Check(three.InMentalState && three.MentalStateDef.defName != "Berserk", $"a break that no longer fits becomes a similar one: {three.MentalStateDef?.defName}");
 
         var chronicle = (List<LogLine>)Master.Chronicle;
-        chronicle.Add(new LogLine { tick = Find.TickManager.TicksGame, text = new string('x', 3100) });
+        var old = new LogLine { tick = Find.TickManager.TicksGame, text = new string('x', 3100) };
+        chronicle.Add(old);
+        ((List<LogLine>)Master.History).Add(old);
         var full = Answer("[]", ""","chronicle_rewrite":"In short, they landed.","chronicle_add":"Then it snowed." """);
         full["notes"] = new string('n', 3000);
         Say(full);
         foreach (int _ in PlanRound()) yield return 0;
         Check(!chronicle.Any(line => line.text.Contains("xxx")) && chronicle.TakeLast(2).Select(line => line.text).SequenceEqual(["In short, they landed.", "Then it snowed."]), "a shorter chronicle and the condensed days are both kept: " + string.Join(" / ", chronicle.Select(line => line.text)));
+
+        Check(Master.History.Contains(old) && Master.History[^1].text == "Then it snowed." && Master.History.All(line => line.text != "In short, they landed."), "the player's history keeps the long version: " + Master.History.Count);
+        ((List<LogLine>)Master.History).Remove(old);
 
         string notes = Master.Notes;
         for (int i = 0; i < 3; i++) Say(JsonNode.Parse("""{"lookups":[{"kind":"log","query":"x"}],"events":[],"rolls":[],"weather":[{"name":"clear","hours":5}],"notes":"","chronicle_add":"Asking.","reason":"I need more."}"""));
@@ -489,7 +502,7 @@ public partial class SelfTest(Game game) : GameComponent
             foreach (int _ in Frames(20)) yield return 0;
         }
         MainTabWindow_Story.page = MainTabWindow_Story.Page.Chronicle;
-        var shownLines = (List<LogLine>)Master.Chronicle;
+        var shownLines = (List<LogLine>)Master.History;
         var realLines = shownLines.ToList();
         shownLines.Clear();
         int today = Find.TickManager.TicksGame;
@@ -840,9 +853,11 @@ public partial class SelfTest(Game game) : GameComponent
         foreach (int _ in OddEvents()) yield return 0;
 
         foreach (int _ in TwoColonies()) yield return 0;
-        three = Map.mapPawns.FreeColonistsSpawned.First(pawn => pawn.thingIDNumber == three.thingIDNumber); // TwoColonies loads a save, which makes new pawns.
+        foreach (int _ in PlansAndMemory()) yield return 0;
+        three = Map.mapPawns.FreeColonistsSpawned.First(pawn => pawn.thingIDNumber == three.thingIDNumber); // Both load a save, which makes new pawns.
 
         foreach (int _ in WebService()) yield return 0;
+        foreach (int _ in SettingsTest()) yield return 0;
 
         foreach (int _ in FightRecords()) yield return 0;
         three = Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == three.thingIDNumber);
@@ -981,7 +996,6 @@ public partial class SelfTest(Game game) : GameComponent
         Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", null);
         Check(Asked == asked + 3 && Set.Usage.EndsWith(" 38,400 tokens so far, about $0.10 (estimate).") && Set.UsageDetails.Contains(": 36,000 tokens sent and 2,400 written"), $"lookup, plan and correction all count: {Asked - asked} requests. {Set.Usage} {Set.UsageDetails}");
         Set.callLimit = new Settings().callLimit;
-        AccessTools.Field(typeof(UnwrittenMod), "limitText").SetValue(UnwrittenMod.Instance, null);
         times.RemoveRange(0, times.Count - 3);
         foreach (var window in Find.WindowStack.Windows.OfType<Dialog_GiveName>().ToList()) window.Close(false);
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
@@ -1730,12 +1744,12 @@ public partial class SelfTest(Game game) : GameComponent
         Check(shown == "昨晚Rose在Rose的床上，Rose问Rose是否。Roses Bett, Roses Bett", "nor in languages without spaces or with other endings: " + shown);
         var body = New(PawnKindDefOf.Pirate, Find.FactionManager.RandomEnemyFaction());
         body.Kill(null);
-        Check(body.Corpse?.Spawned == true && Colony.ForPlayer($"{Colony.Tag(body)} was buried") == $"{Text.Clean(body.LabelShort, 30)} was buried", "nor are those of the dead who are not in the chronicle");
+        Check(body.Corpse?.Spawned == true && Colony.ForPlayer($"{Colony.Tag(body)} was buried") == $"{Text.Clean(body.LabelShort, 30)} was buried", "nor are those of the dead who are not in the history");
         body.Corpse?.Destroy();
         var buried = new LogLine { text = "Greta #987654321 died", lasting = true };
-        ((List<LogLine>)Master.Chronicle).Add(buried);
+        ((List<LogLine>)Master.History).Add(buried);
         Check(Colony.ForPlayer("For Greta #987654321, room #987654321") == "For Greta, room #987654321", "nor of those in a grave");
-        ((List<LogLine>)Master.Chronicle).Remove(buried);
+        ((List<LogLine>)Master.History).Remove(buried);
         var stranger = Find.WorldPawns.AllPawnsAlive.First(pawn => pawn.RaceProps.Humanlike && pawn.Name != null);
         Check(Colony.ForPlayer($"{Colony.Tag(stranger)} left room #{stranger.thingIDNumber}") == $"{Text.Clean(stranger.LabelShort, 30)} left room #{stranger.thingIDNumber}", "nor are those of people who left, but only after their name");
         Steps.RunList([JsonNode.Parse($$"""{"do":"letter","title":"Old Smith {{rose}} asks","text":"Smith {{rose}} waits.","choices":[{"label":"Hug Rose {{rose}}","steps":[]},{"label":"Leave","steps":[]}]}""")], new Scene(Master, Map, new Planned { title = "Numbers" }));
@@ -1803,6 +1817,12 @@ public partial class SelfTest(Game game) : GameComponent
 
         var trader = new TradeShip(DefDatabase<TraderKindDef>.AllDefs.First(kind => kind.orbital), null);
         var pod = new ActiveTransporterInfo();
+        const string Lent = "lent to a faction";
+        var loan = new QuestPart_LendColonistsToFaction();
+        var favour = Quest.MakeRaw();
+        favour.AddPart(loan);
+        favour.SetInitiallyAccepted();
+        Find.QuestManager.Add(favour);
         foreach (var (way, leaves, kind, action) in ((string, bool, GuestStatus?, Action<Pawn>)[])[
             ("sold", true, GuestStatus.Prisoner, pawn => pawn.PreTraded(TradeAction.PlayerSells, fresh[2], trader)),
             ("released", true, GuestStatus.Prisoner, GenGuest.PrisonerRelease),
@@ -1818,19 +1838,124 @@ public partial class SelfTest(Game game) : GameComponent
                 if (!caravan.Destroyed) caravan.Destroy();
             }),
             ("sent away in a pod", true, GuestStatus.Prisoner, pawn => { pawn.DeSpawn(); pod.innerContainer.TryAdd(pawn); FactionGiftUtility.GiveGift([pod], Colony.Settlements[0]); }),
+            ("ran wild", true, null, pawn => DefDatabase<MentalBreakDef>.GetNamed("RunWild").Worker.TryStart(pawn, "test", true)),
+            ("gave up and left", true, null, pawn => pawn.ExitMap(true, Rot4.North)),
+            ("a lodger whose quest is over", true, null, pawn => LeaveQuestPartUtility.MakePawnsLeave([pawn], false, Quest.MakeRaw())),
+            ("a lodger taken home by a shuttle", true, null, pawn => { pawn.DeSpawn(); new ActiveTransporterInfo().innerContainer.TryAdd(pawn); pawn.ExitMap(false, Rot4.Invalid); }),
+            ("a guest who leaves", true, GuestStatus.Guest, pawn => pawn.ExitMap(true, Rot4.North)),
+            ("an escaped prisoner", true, GuestStatus.Prisoner, pawn => pawn.ExitMap(true, Rot4.North)),
+            ("an escaped slave", true, GuestStatus.Slave, pawn =>
+            {
+                RCellFinder.TryFindBestExitSpot(pawn, out var spot);
+                var flight = JobMaker.MakeJob(JobDefOf.Goto, spot);
+                flight.exitMapOnArrival = true;
+                pawn.jobs.StartJob(flight);
+                pawn.ExitMap(true, Rot4.North);
+            }),
+            ("left with a caravan", false, null, pawn => CaravanExitMapUtility.ExitMapAndCreateCaravan([pawn], Faction.OfPlayer, Map.Tile, Map.Tile, PlanetTile.Invalid, false)),
+            ("travels by pod", false, null, pawn =>
+            {
+                pawn.DeSpawn();
+                var flight = (TravellingTransporters)WorldObjectMaker.MakeWorldObject(WorldObjectDefOf.TravellingTransporters);
+                (flight.Tile, flight.destinationTile) = (Map.Tile, Map.Tile);
+                flight.SetFaction(Faction.OfPlayer);
+                Find.WorldObjects.Add(flight);
+                var seat = new ActiveTransporterInfo();
+                seat.innerContainer.TryAdd(pawn);
+                flight.AddTransporter(seat, true);
+            }),
+            (Lent, false, null, pawn => { loan.LentColonistsListForReading.Add(pawn); pawn.ExitMap(false, Rot4.Invalid); }),
+            ("teleported", false, null, pawn => { pawn.teleporting = true; pawn.ExitMap(false, Rot4.Invalid); pawn.teleporting = false; GenSpawn.Spawn(pawn, Map.Center, Map); }),
             ("recruited", false, GuestStatus.Prisoner, pawn => RecruitUtility.Recruit(pawn, Faction.OfPlayer)),
             ("enslaved", false, GuestStatus.Prisoner, pawn => pawn.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Slave)),
             ("a colonist let out of prison", false, null, pawn => { pawn.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner); GenGuest.PrisonerRelease(pawn); })])
         {
-            var person = New(kind == null ? PawnKindDefOf.Colonist : PawnKindDefOf.Pirate, kind == null ? Faction.OfPlayer : Find.FactionManager.RandomEnemyFaction());
+            var person = New(kind == null ? PawnKindDefOf.Colonist : PawnKindDefOf.Pirate, kind == null ? Faction.OfPlayer : kind == GuestStatus.Guest ? Find.FactionManager.RandomNonHostileFaction() : Find.FactionManager.RandomEnemyFaction());
             person.Name = new NameTriple("Violet", "Violet", "Smith");
             if (kind is { } status) person.guest.SetGuestStatus(Faction.OfPlayer, status);
             ((List<Planned>)Master.Plans).Add(new Planned { id = -9, title = "About Violet", tick = far, giveUpTick = far, steps = """[{"do":"letter","title":"Violet","text":"Violet sings."}]""" });
             action(person);
             int kept = ((List<Planned>)Master.Plans).RemoveAll(item => item.id == -9);
-            bool told = Master.Log.Any(line => line.text.StartsWith(Colony.Tag(person) + " was "));
-            Check(kept == (leaves ? 0 : 1) && told == leaves && Colony.People().Contains(person) != leaves, $"{way}: what was planned about them {(leaves ? "is withdrawn, and the AI is told" : "stays")}");
+            bool told = Master.Log.Any(line => line.text.StartsWith(Colony.Tag(person) + " "));
+            Check(kept == (leaves ? 0 : 1) && told == leaves && Colony.People().Contains(person) == (!leaves && way != Lent), $"{way}: what was planned about them {(leaves ? "is withdrawn, and the AI is told" : "stays")}");
+            person.GetCaravan()?.Destroy();
+            foreach (var flight in Find.WorldObjects.TravellingTransporters.ToList()) flight.Destroy();
             if (!person.Destroyed) person.Destroy();
+        }
+        Find.QuestManager.Remove(favour);
+
+        foreach (string loss in (string[])["Arrested", "Destroyed"])
+        foreach (var (response, way) in ((string, string)[])[("Leave", "left"), ("AssaultColony", "turned on the colony")])
+        {
+            var family = FactionGenerator.NewGeneratedFactionWithRelations(FactionDefOf.OutlanderRefugee, Find.FactionManager.AllFactionsListForReading.Where(other => !other.def.PermanentlyHostileTo(FactionDefOf.OutlanderRefugee))
+                .Select(other => new FactionRelation { other = other, kind = FactionRelationKind.Neutral }).ToList(), true);
+            family.temporary = true;
+            Find.FactionManager.Add(family);
+            var stay = Quest.MakeRaw();
+            var refugees = new QuestPart_RefugeeInteractions { faction = family, mapParent = Map.Parent, inSignalEnable = stay.InitiateSignal };
+            foreach (var signal in typeof(QuestPart_RefugeeInteractions).GetFields().Where(field => field.Name.StartsWith("outSignal") && field.FieldType == typeof(string))) signal.SetValue(refugees, $"Quest{stay.id}.{signal.Name}");
+            (refugees.inSignalArrested, refugees.inSignalDestroyed) = ($"Quest{stay.id}.Arrested", $"Quest{stay.id}.Destroyed");
+            foreach (string name in (string[])["Violet", "Primrose", "Juniper"])
+            {
+                var refugee = New(PawnKindDefOf.Refugee, Faction.OfPlayer);
+                refugee.Name = new NameTriple(name, name, "Smith");
+                refugees.pawns.Add(refugee);
+                ((List<Planned>)Master.Plans).Add(new Planned { id = -9, title = "About " + name, tick = far, giveUpTick = far, steps = $$"""[{"do":"letter","title":"{{name}}","text":"{{name}} sings."}]""" });
+            }
+            var all = refugees.pawns.ToList();
+            stay.AddPart(refugees);
+            stay.SetInitiallyAccepted();
+            Find.QuestManager.Add(stay);
+            stay.Initiate();
+
+            if (loss == "Destroyed")
+            {
+                all[0].Kill(null);
+                all[0].SetFaction(family); // The quest would do it, but that uses up random numbers before the one below.
+            }
+            // The game rolls how the others take it.
+            var responses = AccessTools.Inner(typeof(QuestPart_RefugeeInteractions), "InteractionResponseType");
+            int seed = Enumerable.Range(1, 100).First(number =>
+            {
+                Rand.PushState(number);
+                int roll = Rand.Range(0, Enum.GetValues(responses).Length);
+                Rand.PopState();
+                return Enum.GetName(responses, roll) == response;
+            });
+            Rand.PushState(seed);
+            Find.SignalManager.SendSignal(new Signal($"Quest{stay.id}.{loss}", all[0].Named("SUBJECT")));
+            Rand.PopState();
+            if (loss == "Arrested")
+            {
+                all[0].SetFaction(family);
+                all[0].guest.CapturedBy(Faction.OfPlayer);
+            }
+
+            List<string> ToldAbout(Pawn pawn) => Master.Log.Where(line => line.text.StartsWith(Colony.Tag(pawn) + " ")).Select(line => line.text.Substring(Colony.Tag(pawn).Length + 1)).ToList();
+            var left = ((List<Planned>)Master.Plans).Where(item => item.id == -9).Select(item => item.title).ToList();
+            ((List<Planned>)Master.Plans).RemoveAll(item => item.id == -9);
+            Check(all.Skip(1).All(pawn => pawn.Faction == family && ToldAbout(pawn).SequenceEqual([way]) && !left.Contains("About " + pawn.LabelShort)),
+                $"refugees, after one was {loss.ToLower()}, {way}: what was planned about them is withdrawn, and the AI is told once ({string.Join(", ", all.Skip(1).SelectMany(ToldAbout))})");
+            Check(loss == "Arrested" ? left.Contains("About Violet") && ToldAbout(all[0]).Count == 0 && Colony.People().Contains(all[0]) : !left.Contains("About Violet") && ToldAbout(all[0]).SequenceEqual(["died"]),
+                $"the refugee who was {loss.ToLower()} before the others {way} is {(loss == "Arrested" ? "still here" : "told about once")} ({string.Join(", ", ToldAbout(all[0]))})");
+            Find.QuestManager.Remove(stay);
+            foreach (var pawn in all) { pawn.Corpse?.Destroy(); if (!pawn.Destroyed) pawn.Destroy(); }
+        }
+
+        foreach (string name in (string[])["Will", "Red", "Hunter"])
+        {
+            Pawn gone = New(PawnKindDefOf.Colonist, Faction.OfPlayer), namesake = New(PawnKindDefOf.Colonist, Faction.OfPlayer);
+            gone.Name = new NameTriple(name, name, "Smith");
+            namesake.Name = new NameTriple(name, name, "Jones");
+            string word = Ask($"{name} sky", Option($"{name} you stay?", Gift), Option($"Help {name} #{gone.thingIDNumber}", Gift), Option("No"));
+            var words = Json.Array($"[{word}]");
+            Steps.Strip(words, gone);
+            Check(words is [JsonObject still] && Left(Json.List(still, "choices")) == $"{name} you stay?: items; No: ", $"\"{name}\" is only a person with a number: {words.ToJsonString()}");
+            Check(!Steps.Names($"{name} #{namesake.thingIDNumber} sings. {name} is happy.", gone) && Steps.Names($"{name} #{namesake.thingIDNumber} misses {name} #{gone.thingIDNumber}.", gone) && Steps.Names($"{name} is ill", gone, evenIfWord: true), $"and the number tells two people called {name} apart");
+            gone.Destroy();
+            namesake.Name = new NameTriple("Rose", "Rose", "Jones");
+            Check(!Steps.Names($"For Rose\nRose #{namesake.thingIDNumber} sings.", fresh[1]) && Steps.Names("For Rose", fresh[1]), "a rarer word is a name without one, unless the number is of somebody else");
+            namesake.Destroy();
         }
 
         int Births() => Master.Chronicle.Count(line => line.text.EndsWith(" had a child"));
@@ -1842,6 +1967,15 @@ public partial class SelfTest(Game game) : GameComponent
         Check(Births() == births, "animals and guests who give birth are no milestone");
         TaleRecorder.RecordTale(TaleDefOf.GaveBirth, fresh[2], guest);
         Check(Births() == births + 1 && Master.Chronicle[^1].text.StartsWith(Colony.Tag(fresh[2])), "a colonist who gives birth is");
+        if (ModsConfig.BiotechActive)
+        {
+            var vat = GenSpawn.Spawn(ThingDefOf.GrowthVat, CellFinder.RandomClosewalkCellNear(fresh[2].Position, Map, 10), Map);
+            vat.SetFaction(Faction.OfPlayer);
+            var baby = (Pawn)PregnancyUtility.ApplyBirthOutcome(RitualOutcomeEffectDefOf.ChildBirth.BestOutcome, 1, null, null, null, vat);
+            Check(Births() == births + 1 && Master.Chronicle[^1].text == Colony.Tag(baby) + " was born in a growth vat", "so is a birth from a growth vat: " + Master.Chronicle[^1].text);
+            baby.Destroy();
+            vat.Destroy();
+        }
         foreach (var pawn in Map.mapPawns.AllPawnsSpawned.Where(pawn => pawn == guest || pawn.def == dog.def).ToList()) pawn.Destroy();
 
         var captive = New(PawnKindDefOf.Colonist, Faction.OfPlayer);
@@ -1882,22 +2016,24 @@ public partial class SelfTest(Game game) : GameComponent
         Check(helped is > 60 and < 230 && (friendless, again, small) == (0, 0, 0) && possible, $"allies come in {helped} of 2000 moments of a fight. Without allies {friendless}, a day after the last time {again}, without high danger {small}, though the game would allow it: {possible}");
         foreach (var (faction, kind) in kinds) SetTie(faction, kind);
 
-        Say(Answer("""[{"title":"Good part","in_hours":30,"steps":[{"do":"letter","title":"Quiet","text":"Nothing moves."}]},{"title":"Bad part","in_hours":30,"steps":[{"do":"nonsense"}]}]"""));
+        Say(Answer("""[{"title":"Good part","in_hours":30,"steps":[{"do":"letter","title":"Quiet","text":"Розы увяли."}]},{"title":"Bad part","in_hours":30,"steps":[{"do":"nonsense"}]}]"""));
         Say(null, "crash");
         int before = Asked;
         foreach (int _ in PlanRound()) yield return 0;
         Check(Asked == before + 2 && Master.Problem == "" && Master.Plans.Any(item => item.title == "Good part") && !Master.Plans.Any(item => item.title == "Bad part"), "without a correction the good part of a plan is used: " + Master.Problem);
+        Check(LastReport.Contains("Розы увяли."), "a plan is sent back for correction in readable letters");
 
         int day = Find.TickManager.TicksGame + GenDate.TicksPerDay;
         var plans = (List<Planned>)Master.Plans;
         plans.Add(new Planned { id = -7, title = "Own idea", tick = day, giveUpTick = day, steps = """[{"do":"letter","title":"Idea","text":"x"}]""" });
+        plans.Add(new Planned { id = -8, title = "Other idea", tick = day, giveUpTick = day, steps = """[{"do":"letter","title":"Idea","text":"x"}]""" });
         Steps.RunList([JsonNode.Parse("""{"do":"letter","title":"Paid deal","text":"Pay?","choices":[{"label":"Yes","steps":[{"do":"delay","hours":30},{"do":"items","name":"Steel","amount":5}]},{"label":"No","steps":[]}]}""")], new Scene(Master, Map, new Planned { title = "Paid deal" }));
         ((ChoiceLetter_Story)Letter("Paid deal")).Choices.First().action();
         foreach (int _ in Ticks(120)) yield return 0;
         var deal = plans.Find(item => item.title == "Paid deal");
-        Say(Answer("[]", $",\"cancel\":[-7,{deal.id}]"));
+        Say(Answer("[]", $",\"cancel\":[\"-7\",-8.0,{deal.id}]"));
         foreach (int _ in PlanRound()) yield return 0;
-        Check(!plans.Any(item => item.id == -7) && deal.tick > Find.TickManager.TicksGame && plans.Remove(deal) && LastReport.Contains("Paid deal (the player chose this"), "the AI can cancel its own ideas, but not what the player picked: " + Master.Problem);
+        Check(!plans.Any(item => item.id is -7 or -8) && deal.tick > Find.TickManager.TicksGame && plans.Remove(deal) && LastReport.Contains("Paid deal (the player chose this"), "the AI can cancel its own ideas, but not what the player picked: " + Master.Problem);
 
         int gap = GameMaster.Gap(Rare.BigThreat);
         object realLastBig = LastBig.GetValue(Map.StoryState);
