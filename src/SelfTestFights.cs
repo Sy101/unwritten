@@ -46,6 +46,10 @@ public partial class SelfTest
             ((List<Arrival>)AccessTools.Field(typeof(Fights), "arrivals").GetValue(Master.Fights)).Clear();
         }
         static void Slay(Pawn pawn) => pawn.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 9999, 999, hitPart: pawn.RaceProps.body.corePart));
+        static void Lose(Pawn pawn, string part)
+        {
+            foreach (var lost in pawn.health.hediffSet.GetNotMissingParts().Where(one => one.def.defName == part).ToList()) pawn.health.AddHediff(HediffDefOf.MissingBodyPart, lost);
+        }
         string LastLog() => Master.Log.LastOrDefault(line => line.text.StartsWith("Fight "))?.text ?? "";
         Clear();
 
@@ -112,7 +116,7 @@ public partial class SelfTest
         var left = Map.mapPawns.SpawnedPawnsInFaction(enemy).OrderByDescending(pawn => pawn.RaceProps.Humanlike).ToList(); // Raiders can bring animals, but the first one is captured later.
         left[0].Position = CellFinder.RandomClosewalkCellNear(center, Map, 6); // Too far from the edge to crawl off the map.
         left[0].Notify_Teleported();
-        HealthUtility.DamageLegsUntilIncapableOfMoving(left[0], allowBleedingWounds: false);
+        Lose(left[0], "Leg"); // Some raiders heal so fast that hurt legs carry them again before the check.
         foreach (var pawn in left.Skip(1)) Slay(pawn);
         int logged = Master.Log.Count;
         foreach (int _ in Ticks(1300)) yield return 0;
@@ -265,7 +269,6 @@ public partial class SelfTest
         GameDataSaveLoader.SaveGame("fight going on");
         Pawn Now(Pawn old) => Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == old.thingIDNumber);
         void Down(Pawn old) => HealthUtility.DamageLegsUntilIncapableOfMoving(Now(old), allowBleedingWounds: false);
-        void LoseHands(Pawn old) { foreach (var hand in old.RaceProps.body.AllParts.Where(part => part.def.defName == "Hand")) Now(old).health.AddHediff(HediffDefOf.MissingBodyPart, hand); }
         void Hide(Pawn old)
         {
             var casket = (Building_Casket)GenSpawn.Spawn(ThingMaker.MakeThing(ThingDef.Named("CryptosleepCasket")), center, Map);
@@ -281,7 +284,7 @@ public partial class SelfTest
             ("one is downed, then all others leave", [team[0]], () => Down(team[0]), null, Verdict.Easy),
             ("one of two who stayed is downed, the other has a breakdown", [team[0], team[1]], null, () => { Down(team[0]); Now(team[1]).mindState.mentalStateHandler.TryStartMentalState(DefDatabase<MentalStateDef>.GetNamed("Wander_Sad"), forced: true, forceWake: true); }, Verdict.Easy),
             ("the only one who stayed is downed", [team[0]], null, () => Down(team[0]), Verdict.Lost),
-            ("the only one who stayed was too hurt to fight before, and is downed", [team[0]], () => LoseHands(team[0]), () => Down(team[0]), Verdict.Lost),
+            ("the only one who stayed was too hurt to fight before, and is downed", [team[0]], () => Lose(Now(team[0]), "Hand"), () => Down(team[0]), Verdict.Lost),
             ("two pacifists stayed and are downed", [.. pacifists], null, () => { Down(pacifists[0]); Down(pacifists[1]); }, Verdict.Lost),
             ("one of two who stayed is downed, the other hides in a casket", [team[0], team[1]], null, () => { Hide(team[1]); Down(team[0]); }, Verdict.Lost),
         })
