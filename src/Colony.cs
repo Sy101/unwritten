@@ -11,7 +11,7 @@ public static class Colony
 {
     public static Map Home =>
         Find.Maps.Where(map => map.IsPlayerHome).OrderByDescending(map => map.mapPawns.FreeColonistsSpawnedCount).FirstOrDefault()
-        ?? Find.Maps.Where(map => !map.IsPocketMap && map.mapPawns.FreeColonistsSpawnedCount > 0).FirstOrDefault();
+        ?? Find.Maps.Find(Lived);
 
     public static Map HomeOf(int mapId) => Find.Maps.Find(map => map.uniqueID == mapId && Lived(map)) ?? Home;
 
@@ -103,16 +103,17 @@ public static class Colony
         return named.Count == 1 ? named[0] : null;
     }
 
+    public static IEnumerable<Faction> Factions => Find.FactionManager.AllFactionsVisible.Where(faction => !faction.IsPlayer && faction.HasName);
+
     public static Faction Faction(string name) => name == "" ? null :
-        Find.FactionManager.AllFactionsVisible.Where(faction => !faction.IsPlayer && faction.HasName)
-            .OrderByDescending(faction => Text.Likeness(faction.Name, name)).FirstOrDefault(faction => Text.Likeness(faction.Name, name) >= 0.8f);
+        Factions.OrderByDescending(faction => Text.Likeness(faction.Name, name)).FirstOrDefault(faction => Text.Likeness(faction.Name, name) >= 0.8f);
 
     public static Faction Faction(string name, out string problem)
     {
         var found = Faction(name);
         problem = found != null ? null
             : Text.Likeness(RimWorld.Faction.OfPlayer.Name, name) >= 0.8f ? "that is the player's own faction. What others think of the player only changes with goodwill"
-            : $"no faction is called \"{Text.Clean(name, 40)}\".{Alike(name, Find.FactionManager.AllFactionsVisible.Where(faction => !faction.IsPlayer && faction.HasName).Select(faction => faction.Name))}";
+            : $"no faction is called \"{Text.Clean(name, 40)}\".{Alike(name, Factions.Select(faction => faction.Name))}";
         return found;
     }
 

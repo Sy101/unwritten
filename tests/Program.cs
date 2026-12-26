@@ -507,15 +507,15 @@ static void CustomEvents(Action<bool, string> check)
     }
     check(Build("public class Event : StoryEvent { public override void Start() { } }\npublic class Two { }").Image == null && Build("namespace X { public class Event : StoryEvent { public override void Start() { } } }").Image == null, "exactly one class");
 
-    foreach (var (what, body, more, guards) in new[]
+    foreach (var (what, body, more) in new[]
     {
-        ("while", "while (true) { }", "", 2), ("for without a block", "for (;;) ;", "", 2), ("do", "do { } while (true);", "", 2), ("recursion", "Again();", "void Again() => Again();", 2),
-        ("a function that calls itself", "int F(int n) => F(n + 1); F(1);", "", 2), ("a lambda that calls itself", "Func<int, int> f = null; f = n => f(n + 1); f(1);", "", 2), ("a property that reads itself", "int x = Loop;", "int Loop => Loop + 1;", 2),
-        ("foreach", "foreach (var p in Colonists) ;", "", 2),
+        ("while", "while (true) { }", ""), ("for without a block", "for (;;) ;", ""), ("do", "do { } while (true);", ""), ("recursion", "Again();", "void Again() => Again();"),
+        ("a function that calls itself", "int F(int n) => F(n + 1); F(1);", ""), ("a lambda that calls itself", "Func<int, int> f = null; f = n => f(n + 1); f(1);", ""), ("a property that reads itself", "int x = Loop;", "int Loop => Loop + 1;"),
+        ("foreach", "foreach (var p in Colonists) ;", ""),
     })
     {
         var (image, problems) = Build(Start(body, more));
-        check(image != null && Guards(image) >= guards, $"guarded: {what} {problems}");
+        check(image != null && Guards(image) >= 2, $"guarded: {what} {problems}");
     }
 
     static int Guards(byte[] image)

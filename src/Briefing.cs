@@ -63,13 +63,12 @@ public static class Briefing
 
     private static string YourTurn(GameMaster master, Map map)
     {
-        var (settings, text) = (Settings.Current, new StringBuilder());
-        int bigThreat = master.AllowedTick(map, Rare.BigThreat) - Find.TickManager.TicksGame, settlement = master.AllowedTick(map, Rare.Settlement) - Find.TickManager.TicksGame;
-        text.Append($"\n=== YOUR TURN ===\nPlan the next {settings.planDays * 24:0} hours; in_hours may be at most {Conversation.Horizon:0}. The player chose the difficulty \"{Difficulty}\" and {master.Backup.LabelCap}'s rhythm, see THREATS. ")
-            .Append(Find.Storyteller.difficulty.allowBigThreats ? bigThreat > 0 ? $"The next big threat may come {Conversation.Hours(bigThreat)} hours from now at the earliest. " : "A big threat is allowed, but not required. " : "Big threats are switched off. ")
-            .Append(settlement > 0 ? $"The next settlement change may come {Conversation.Hours(settlement)} hours from now at the earliest. " : "A settlement change is allowed, but not required. ")
-            .Append($"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver. {Language}");
-        return text.ToString();
+        int now = Find.TickManager.TicksGame;
+        int bigThreat = master.AllowedTick(map, Rare.BigThreat) - now, settlement = master.AllowedTick(map, Rare.Settlement) - now;
+        return $"\n=== YOUR TURN ===\nPlan the next {Settings.Current.planDays * 24:0} hours; in_hours may be at most {Conversation.Horizon:0}. The player chose the difficulty \"{Difficulty}\" and {master.Backup.LabelCap}'s rhythm, see THREATS. "
+            + (!Find.Storyteller.difficulty.allowBigThreats ? "Big threats are switched off. " : bigThreat > 0 ? $"The next big threat may come {Conversation.Hours(bigThreat)} hours from now at the earliest. " : "A big threat is allowed, but not required. ")
+            + (settlement > 0 ? $"The next settlement change may come {Conversation.Hours(settlement)} hours from now at the earliest. " : "A settlement change is allowed, but not required. ")
+            + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver. {Language}";
     }
 
     internal static string Language => $"The player's language is {Text.Clean(LanguageDatabase.activeLanguage.FriendlyNameEnglish, 40)}.";
@@ -112,7 +111,7 @@ public static class Briefing
     private static readonly (IncidentDef def, string what)[] Visits =
         [(IncidentDefOf.RaidEnemy, "raid"), (IncidentDefOf.VisitorGroup, "visit"), (IncidentDefOf.TraderCaravanArrival, "trade"), (IncidentDefOf.RaidFriendly, "help in a fight")];
 
-    internal static IEnumerable<string> Factions(Map map) => Find.FactionManager.AllFactionsVisible.Where(faction => !faction.IsPlayer && faction.HasName)
+    internal static IEnumerable<string> Factions(Map map) => Colony.Factions
         .Concat(Steps.Mechanoids is { } mechs && Steps.CanCome(IncidentDefOf.RaidEnemy, mechs, map) ? [mechs] : [])
         .Select(faction => $"{Text.Clean(faction.Name, 40)} ({Text.Clean(faction.def.label, 30)}): {(faction.def.permanentEnemy ? "always hostile" : $"{faction.PlayerRelationKind.ToString().ToLowerInvariant()}, {faction.PlayerGoodwill}")}"
             + (string.Join(", ", Visits.Where(visit => Steps.CanCome(visit.def, faction, map)).Select(visit => visit.what)) is { Length: > 0 } can ? "; can " + can : ""));
@@ -246,7 +245,7 @@ public static class Briefing
 
     private static IEnumerable<string> Among()
     {
-        var all = Find.FactionManager.AllFactionsVisible.Where(faction => !faction.IsPlayer && faction.HasName && !faction.defeated).ToList();
+        var all = Colony.Factions.Where(faction => !faction.defeated).ToList();
         static string Name(Faction faction) => Text.Clean(faction.Name, 40);
         var others = all.Where(faction => !faction.def.permanentEnemy).ToList();
         var pairs = others.SelectMany((one, i) => others.Skip(i + 1).Select(other => (one, other))).ToList();
@@ -317,7 +316,7 @@ public static class Briefing
     {
         var faction = Colony.Faction(name);
         if (faction == null) return "no such faction";
-        var others = Find.FactionManager.AllFactionsVisible.Where(other => other != faction && !other.IsPlayer && other.HasName && !other.defeated).ToLookup(other => faction.RelationKindWith(other), other => Text.Clean(other.Name, 40));
+        var others = Colony.Factions.Where(other => other != faction && !other.defeated).ToLookup(other => faction.RelationKindWith(other), other => Text.Clean(other.Name, 40));
         var near = Colony.Home is { } home ? Colony.Nearest(home, Colony.Settlements.Where(place => place.Faction == faction)).Take(6).Select(Spot).ToList() : [];
         return $"{Text.Clean(faction.Name, 40)}: {Text.Clean(faction.def.label, 40)}, {faction.PlayerRelationKind.ToString().ToLowerInvariant()} to the player, goodwill {faction.PlayerGoodwill}. "
             + $"Leader: {(faction.leader == null ? "nobody" : Colony.Tag(faction.leader))}. Settlements: {Find.WorldObjects.Settlements.Count(settlement => settlement.Faction == faction)}{(near.Count > 0 ? ", the nearest are " + string.Join("; ", near) : "")}. "

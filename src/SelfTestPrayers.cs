@@ -112,10 +112,7 @@ public partial class SelfTest
 
         Tell("Unwritten_Martha");
         WakeAll();
-        var silver = ThingMaker.MakeThing(ThingDefOf.Silver);
-        silver.stackCount = 400;
-        GenPlace.TryPlaceThing(silver, one.Position, Map, ThingPlaceMode.Near);
-        silver.SetForbidden(false, false);
+        PlaceNear(ThingDefOf.Silver, 400, one.Position, Map).SetForbidden(false, false);
         window = new Dialog_Plea(one) { tone = 1, words = "We have a little silver. What would medicine cost us?" };
         Find.WindowStack.Add(window);
         window.Send();

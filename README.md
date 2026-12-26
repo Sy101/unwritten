@@ -54,7 +54,7 @@ No company has approved this mod. We know of no confirmed ban for using a Claude
 
 - **Claude:** Anthropic asks developers to use API keys. Starting your own Claude Code, as this mod does, is a grey area. One user of a similar app reports that their account was put on hold, for an unknown reason.
 - **ChatGPT:** OpenAI lets existing local and open-source apps use a plan through Codex, but doesn't say clearly whether new ones may.
-- **Google AI:** Google allows automated use of Antigravity, but not as a mere pipe to its models. This mod comes close to that, and some users of similar setups report that they were suspended from Antigravity.
+- **Google AI:** Google allows automated use of Antigravity, but not for apps that only pass requests on to its models. This mod comes close to that, and some users of similar setups report that they were suspended from Antigravity.
 
 The safest choices are a local model, because no company's account is involved, or an API key, which is what most companies want apps to use. There is no Gemini key here, because Google says its API is not for consumer use, nor for apps that people under 18 are likely to use. Check the terms of your service, also for your age: Claude, Google, OpenRouter and Ollama ask for 18 or older.
 
@@ -75,7 +75,7 @@ It is always the AI you chose in the settings, but with a different personality:
 
 | Storyteller | What they want | What to expect |
 |---|---|---|
-| Large Language Muffalo | A fair story | Balanced. Or write a **personality of your own**: click **Personality** on the storyteller screen, and **Portrait** to give it your own picture (PNG or JPG). Until then it is a plain hooded figure |
+| Large Language Muffalo | A fair story | Balanced. Or write a **personality of your own**: click **Personality** on the storyteller screen, and **Portrait** to give it your own picture (PNG or JPG) |
 | Martha Mercy | You to feel at home | Guests, gifts and small worries. Few and weak big threats, and help when things go wrong |
 | Selma Saga | A tale worth telling | Few events, linked into threads that build up to a climax. Old enemies come back |
 | Jasper Jest | To laugh | Gifts with a catch, odd things at odd times, luck as absurd as the disasters |
@@ -244,16 +244,17 @@ A planned event is a list of steps. Choices and chances hold their own steps:
 | `Steps.cs`, `World.cs`, `Arrivals.cs` | The building blocks: a check and a run for each. `Arrivals.cs` is about who comes with an event |
 | `Catalog.cs` | Finds every event and quest, and which can happen now |
 | `OtherMods.cs` | Lets the code of other mods work with our storyteller: the rules of a backup storyteller, and the strength of events that measure the colony themselves |
+| `AlliedHelp.cs` | Allies who help in a fight |
 | `Prayers.cs` | Prayers, rituals and writing to the storyteller, and its answers |
 | `Rolls.cs` | Hooks into the game's dice |
 | `Recorder.cs` | Writes down what happens, and puts the AI's words on letters |
 | `Service.cs`, `Programs.cs`, `WebAi.cs` | The AI services and how to ask them |
 | `Costs.cs`, `Spent.cs` | What a request cost, with the price list, and the total so far |
-| `Settings.cs`, `StoryTab.cs`, `StorytellerScreen.cs` | What the player sees |
+| `Settings.cs`, `StoryTab.cs`, `StorytellerScreen.cs`, `Welcome.cs` | What the player sees |
 | `ProblemReport.cs` | What the player can copy for a bug report |
 | `Colony.cs`, `Text.cs` | Finding people and places by name, cleaning text, reading JSON safely |
 | `AddOn.cs` | Where a separate mod can join in. Does nothing by itself |
-| `SelfTest*.cs` | The tests in the game (debug builds only) |
+| `SelfTest*.cs`, `RhythmTest.cs`, `Benchmark.cs` | The tests in the game (debug builds only) |
 | `LongRun.cs`, `Autopilot.cs` | The long run: its records, and the colony with its automatic player (debug builds only) |
 
 The add-on for custom events is a mod of its own in `custom-events/`:
