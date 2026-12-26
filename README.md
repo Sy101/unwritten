@@ -254,7 +254,7 @@ A planned event is a list of steps. Choices and chances hold their own steps:
 | `ProblemReport.cs` | What the player can copy for a bug report |
 | `Colony.cs`, `Text.cs` | Finding people and places by name, cleaning text, reading JSON safely |
 | `AddOn.cs` | Where a separate mod can join in. Does nothing by itself |
-| `SelfTest*.cs` | The tests in the game (debug builds only) |
+| `SelfTest*.cs`, `RhythmTest.cs`, `Benchmark.cs` | The tests in the game (debug builds only) |
 | `LongRun.cs`, `Autopilot.cs` | The long run: its records, and the colony with its automatic player (debug builds only) |
 
 The add-on for custom events is a mod of its own in `custom-events/`:
