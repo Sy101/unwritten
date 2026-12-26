@@ -890,7 +890,7 @@ public partial class SelfTest(Game game) : GameComponent
         foreach (int _ in SettingsTest()) yield return 0;
 
         foreach (int _ in FightRecords()) yield return 0;
-        three = Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == three.thingIDNumber);
+        three = Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == three.thingIDNumber) ?? Map.mapPawns.FreeColonistsSpawned.First(pawn => pawn.DevelopmentalStage.Adult());
         three.health.RemoveAllHediffs(); // On a cold map they can be down by now.
 
         Find.Storyteller.def = StorytellerDefOf.Cassandra;
