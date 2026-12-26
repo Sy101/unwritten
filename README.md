@@ -40,7 +40,7 @@ You find the same page later under **Options > Mod options > Unwritten**. What y
 | Claude plan | [Claude Code](https://code.claude.com/docs), signed in |
 | ChatGPT plan | [Codex](https://github.com/openai/codex), signed in |
 | Google AI plan | [Antigravity](https://antigravity.google), signed in. **The riskiest choice:** users of similar setups report that Google suspended them from Antigravity |
-| Local model, free | [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) with a model downloaded, and its context length set to 32,000 tokens or more. In LM Studio, also start the server. If you have several models, pick one under **Model** |
+| Local model, free | [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) with a model downloaded, and its context length set to 32,000 tokens or more. In LM Studio, also start the server. If you have several models, pick one under **Model**. [Which model to take](#set-up-a-local-model) |
 | Claude Code with an API key or cloud service, paid per request | [Claude Code](https://code.claude.com/docs), set up with your key. The mod never sees it |
 | API key, paid per request | A key from OpenAI, Qwen, Mistral, DeepSeek or OpenRouter. Click **Get a key**, copy it there, then click **Paste** |
 
@@ -57,6 +57,34 @@ No company has approved this mod. We know of no confirmed ban for using a Claude
 - **Google AI:** Google allows automated use of Antigravity, but not for apps that only pass requests on to its models. This mod comes close to that, and some users of similar setups report that they were suspended from Antigravity.
 
 The safest choices are a local model, because no company's account is involved, or an API key, which is what most companies want apps to use. There is no Gemini key here, because Google says its API is not for consumer use, nor for apps that people under 18 are likely to use. Check the terms of your service, also for your age: Claude, Google, OpenRouter and Ollama ask for 18 or older.
+
+### Set up a local model
+
+It is free and private, but needs a good graphics card. We compared more than ten open models on the same saved colonies. The best one that leaves room for the game is a small version of **Muse Glimmer 1.5 30B**. Its stories are good, though not as good as those of a Claude plan, and now and then it gets a fact about your colony wrong.
+
+| Memory of your graphics card | Take | Time for a plan |
+|---|---|---|
+| 16 GB or more | The file ending in `IQ3_XXS.gguf` (12.6 GB) | About 30 seconds |
+| 12 GB | The file ending in `IQ2_XS.gguf` (11.0 GB), which makes more mistakes | About 50 seconds. We estimated this on a bigger card |
+| Less | Another service from the list above. Models that fit are slow or get too much wrong | |
+
+1. Install [Ollama](https://ollama.com/download). In its settings, set the **context length** to 32k.
+2. Download the file from [Hugging Face](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/tree/main) into an empty folder.
+3. In the same folder, make a text file called `muse.txt` with these lines. For the other file, change the name in the first line.
+
+   ```
+   FROM ./Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf
+   RENDERER glimmer-1.5
+   PARSER glimmer
+   PARAMETER temperature 1
+   PARAMETER top_k 64
+   PARAMETER top_p 0.95
+   ```
+
+4. Open a terminal in that folder and run `ollama create muse-small -f muse.txt`. After that you can delete the download, because Ollama keeps its own copy.
+5. In the mod's settings, choose **Local model** and pick `muse-small` under **Model**. Leave the reasoning level on **Low**: in our tests, medium was no better.
+
+Don't use `ollama pull` for this model. It then can't use the reasoning level, and takes 2 GB more of your graphics card.
 
 ### Play
 
