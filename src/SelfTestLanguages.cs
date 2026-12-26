@@ -69,6 +69,8 @@ public partial class SelfTest
             language.LoadMetadata();
             language.LoadData();
             LanguageDatabase.activeLanguage = language;
+            if (folder == "French") Check(finish("Relisez-le avant de le publier.") == "Relisez-le avant de le publier.", "the game's own corrector doesn't garble good French");
+            if (folder == "Korean") Check(finish("무팔로을(를)") == "무팔로를", "but it picks the right Korean particle: " + finish("무팔로을(를)"));
             cut.Clear();
             var tall = new List<string>();
 

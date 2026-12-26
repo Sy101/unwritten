@@ -153,7 +153,7 @@
   <Unwritten.PlanUseResets>Израсходовано {0}%, сброс {1}</Unwritten.PlanUseResets>
   <!-- {0} = for example "Claude plan" -->
   <!-- EN: Everything you do with your {0} counts, not only this mod. -->
-  <Unwritten.PlanUse.Tip>Здесь учтено всё, что вы делаете с этой подпиской, а не только этот мод ({0}).</Unwritten.PlanUse.Tip>
+  <Unwritten.PlanUse.Tip>Здесь учтено всё, что вы делаете с подпиской ({0}), а не только этот мод.</Unwritten.PlanUse.Tip>
   <!-- EN: {0} did not say how much of your {1} is used. -->
   <Unwritten.PlanUseUnknown>{0} не сообщает, сколько уже израсходовано ({1}).</Unwritten.PlanUseUnknown>
   <!-- EN: To see how much of your plan is used, run "agy usage" in a terminal. -->

@@ -153,7 +153,7 @@
   <Unwritten.PlanUseResets>Utilisé : {0} %, reset : {1}</Unwritten.PlanUseResets>
   <!-- {0} = for example "Claude plan" -->
   <!-- EN: Everything you do with your {0} counts, not only this mod. -->
-  <Unwritten.PlanUse.Tip>Tout ce que vous faites avec votre compte {0}, pas seulement ce mod.</Unwritten.PlanUse.Tip>
+  <Unwritten.PlanUse.Tip>Tout ce que vous faites avec votre {0} est pris en compte, pas seulement ce mod.</Unwritten.PlanUse.Tip>
   <!-- EN: {0} did not say how much of your {1} is used. -->
   <Unwritten.PlanUseUnknown>{0} n'indique pas la part déjà utilisée de votre {1}.</Unwritten.PlanUseUnknown>
   <!-- EN: To see how much of your plan is used, run "agy usage" in a terminal. -->
@@ -167,7 +167,7 @@
   <!-- EN: Testing... -->
   <Unwritten.Testing>Test en cours...</Unwritten.Testing>
   <!-- EN: Checks that {0} is signed in with your {1}. Uses no request. -->
-  <Unwritten.TestProgram.Tip>Vérifie que {0} est bien connecté ({1}). Ne consomme aucune requête.</Unwritten.TestProgram.Tip>
+  <Unwritten.TestProgram.Tip>Vérifie si {0} est bien connecté ({1}). Ne consomme aucune requête.</Unwritten.TestProgram.Tip>
   <!-- EN: Sends one very short request. It counts towards your request limit. -->
   <Unwritten.TestWeb.Tip>Envoie une requête très courte, qui compte dans votre limite de requêtes.</Unwritten.TestWeb.Tip>
   <!-- EN: {0} was found. Test the connection to see if you are signed in. -->
@@ -189,7 +189,7 @@
   <!-- EN: The command is copied. -->
   <Unwritten.CommandCopied>La commande est copiée.</Unwritten.CommandCopied>
   <!-- EN: An API key or cloud service set up on this computer is not used, because it would cost extra. To pay with a key, choose a service with an API key. -->
-  <Unwritten.KeyNotUsed>Une clé API ou un service cloud est configuré sur cet ordinateur, mais le mod ne l'utilise pas, car cela coûterait un supplément. Pour payer avec une clé, choisissez un service avec clé API.</Unwritten.KeyNotUsed>
+  <Unwritten.KeyNotUsed>Si une clé API ou un service cloud est configuré sur cet ordinateur, le mod ne l'utilise pas, car cela coûterait un supplément. Pour payer avec une clé, choisissez un service avec clé API.</Unwritten.KeyNotUsed>
   <!-- EN: Press the Windows key, type "PowerShell", press Enter. Paste with Ctrl+V, press Enter, sign in, then test again. -->
   <Unwritten.SignInWindows>Appuyez sur la touche Windows, tapez « PowerShell », puis appuyez sur Entrée. Collez avec Ctrl+V, appuyez sur Entrée, connectez-vous, puis relancez le test.</Unwritten.SignInWindows>
   <!-- EN: Copy the command, paste it into a terminal, press Enter and sign in. Then test again. -->
@@ -542,7 +542,7 @@
   <!-- EN: Send request to the AI -->
   <Unwritten.SendRequest>Envoyer la requête à l'IA</Unwritten.SendRequest>
   <!-- EN: Click to send this one request. You can switch this off in the mod's settings, under Advanced. -->
-  <Unwritten.SendRequest.Tip>Cliquez pour envoyer cette requête. Vous pouvez désactiver cette alerte dans les paramètres du mod, dans Avancé.</Unwritten.SendRequest.Tip>
+  <Unwritten.SendRequest.Tip>Cliquez pour envoyer cette requête. Vous pouvez désactiver cette demande d'accord dans les paramètres du mod, dans Avancé.</Unwritten.SendRequest.Tip>
   <!-- EN: AI storyteller away -->
   <Unwritten.TellerAway>Narrateur IA absent</Unwritten.TellerAway>
   <!-- {0} = the backup storyteller -->

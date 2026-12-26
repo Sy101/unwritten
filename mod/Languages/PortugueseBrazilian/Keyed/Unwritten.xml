@@ -189,7 +189,7 @@
   <!-- EN: The command is copied. -->
   <Unwritten.CommandCopied>Comando copiado.</Unwritten.CommandCopied>
   <!-- EN: An API key or cloud service set up on this computer is not used, because it would cost extra. To pay with a key, choose a service with an API key. -->
-  <Unwritten.KeyNotUsed>Há uma chave de API ou um serviço de nuvem configurado neste computador, mas ele não é usado, porque teria custo extra. Para pagar com uma chave, escolha um serviço com chave de API.</Unwritten.KeyNotUsed>
+  <Unwritten.KeyNotUsed>Se houver uma chave de API ou um serviço de nuvem configurado neste computador, ele não será usado, porque teria custo extra. Para pagar com uma chave, escolha um serviço com chave de API.</Unwritten.KeyNotUsed>
   <!-- EN: Press the Windows key, type "PowerShell", press Enter. Paste with Ctrl+V, press Enter, sign in, then test again. -->
   <Unwritten.SignInWindows>Aperte a tecla Windows, digite "PowerShell" e aperte Enter. Cole com Ctrl+V, aperte Enter, faça login e teste de novo.</Unwritten.SignInWindows>
   <!-- EN: Copy the command, paste it into a terminal, press Enter and sign in. Then test again. -->

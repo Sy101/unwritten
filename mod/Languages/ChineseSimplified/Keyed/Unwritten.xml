@@ -542,7 +542,7 @@
   <!-- EN: Send request to the AI -->
   <Unwritten.SendRequest>向AI发送请求</Unwritten.SendRequest>
   <!-- EN: Click to send this one request. You can switch this off in the mod's settings, under Advanced. -->
-  <Unwritten.SendRequest.Tip>点击以发送这一次请求。可在本Mod设置的「高级」中关闭此提示。</Unwritten.SendRequest.Tip>
+  <Unwritten.SendRequest.Tip>点击以发送这一次请求。可在本Mod设置的「高级」中关闭这种询问。</Unwritten.SendRequest.Tip>
   <!-- EN: AI storyteller away -->
   <Unwritten.TellerAway>AI叙事者不在</Unwritten.TellerAway>
   <!-- {0} = the backup storyteller -->

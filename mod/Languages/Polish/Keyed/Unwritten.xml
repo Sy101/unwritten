@@ -29,7 +29,7 @@
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>abonament Google AI</Unwritten.Uses.GooglePlan>
   <!-- EN: Ollama or LM Studio, free -->
-  <Unwritten.Uses.Local>za darmo</Unwritten.Uses.Local>
+  <Unwritten.Uses.Local>Ollama/LM Studio, za darmo</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>płatny klucz API/chmura</Unwritten.Uses.PaidKey>
   <!-- EN: API key -->
@@ -153,7 +153,7 @@
   <Unwritten.PlanUseResets>Zużyto {0}%, odnowienie {1}</Unwritten.PlanUseResets>
   <!-- {0} = for example "Claude plan" -->
   <!-- EN: Everything you do with your {0} counts, not only this mod. -->
-  <Unwritten.PlanUse.Tip>Wlicza się tu każde użycie abonamentu, nie tylko ten mod ({0}).</Unwritten.PlanUse.Tip>
+  <Unwritten.PlanUse.Tip>Wlicza się tu każde użycie ({0}), nie tylko przez ten mod.</Unwritten.PlanUse.Tip>
   <!-- EN: {0} did not say how much of your {1} is used. -->
   <Unwritten.PlanUseUnknown>{0} nie podaje, ile już zużyto ({1}).</Unwritten.PlanUseUnknown>
   <!-- EN: To see how much of your plan is used, run "agy usage" in a terminal. -->

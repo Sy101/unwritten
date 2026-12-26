@@ -189,7 +189,7 @@
   <!-- EN: The command is copied. -->
   <Unwritten.CommandCopied>Comando copiado.</Unwritten.CommandCopied>
   <!-- EN: An API key or cloud service set up on this computer is not used, because it would cost extra. To pay with a key, choose a service with an API key. -->
-  <Unwritten.KeyNotUsed>En este ordenador hay configurada una clave API o un servicio en la nube, pero no se usa, porque costaría dinero aparte. Para pagar con una clave, elige un servicio con clave API.</Unwritten.KeyNotUsed>
+  <Unwritten.KeyNotUsed>Si en este ordenador hay configurada una clave API o un servicio en la nube, no se usa, porque costaría dinero aparte. Para pagar con una clave, elige un servicio con clave API.</Unwritten.KeyNotUsed>
   <!-- EN: Press the Windows key, type "PowerShell", press Enter. Paste with Ctrl+V, press Enter, sign in, then test again. -->
   <Unwritten.SignInWindows>Pulsa la tecla Windows, escribe "PowerShell" y pulsa Intro. Pega con Ctrl+V, pulsa Intro, inicia sesión y repite la prueba.</Unwritten.SignInWindows>
   <!-- EN: Copy the command, paste it into a terminal, press Enter and sign in. Then test again. -->
@@ -542,7 +542,7 @@
   <!-- EN: Send request to the AI -->
   <Unwritten.SendRequest>Enviar petición a la IA</Unwritten.SendRequest>
   <!-- EN: Click to send this one request. You can switch this off in the mod's settings, under Advanced. -->
-  <Unwritten.SendRequest.Tip>Haz clic para enviar esta petición. Puedes desactivar este aviso en los ajustes del mod, en Avanzado.</Unwritten.SendRequest.Tip>
+  <Unwritten.SendRequest.Tip>Haz clic para enviar esta petición. Puedes desactivar esta pregunta en los ajustes del mod, en Avanzado.</Unwritten.SendRequest.Tip>
   <!-- EN: AI storyteller away -->
   <Unwritten.TellerAway>Narrador IA ausente</Unwritten.TellerAway>
   <!-- {0} = the backup storyteller -->

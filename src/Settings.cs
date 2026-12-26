@@ -258,8 +258,8 @@ public class UnwrittenMod : Mod
         Phrase.EnglishOf = key => LanguageDatabase.defaultLanguage.TryGetTextFromKey(key, out var text) ? text : key;
         // Not Translate: in development mode it garbles what is missing in a language.
         Phrase.ShownOf = key => key.TryTranslate(out var text) ? text : Phrase.EnglishOf(key);
-        // Korean needs it for the endings after a name. In English it would turn "a useful gift" into "an useful gift".
-        Phrase.Finish = text => LanguageDatabase.activeLanguage == LanguageDatabase.defaultLanguage ? text : Find.ActiveLanguageWorker.PostProcessed(text);
+        // Only Korean needs it, for the endings after a name. In French and English it garbles correct text.
+        Phrase.Finish = text => Find.ActiveLanguageWorker is LanguageWorker_Korean korean ? korean.PostProcessed(text) : text;
         Settings.Current = GetSettings<Settings>();
         Rolls.PatchAll("Sy101.Unwritten", GetType().Assembly);
     }
