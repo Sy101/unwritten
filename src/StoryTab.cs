@@ -204,7 +204,7 @@ public class MainTabWindow_Story : MainTabWindow
         }
     }
 
-    private static string When(int tick) => GenDate.DateShortStringAt(GenDate.TickGameToAbs(tick), Find.CurrentMap != null ? Find.WorldGrid.LongLatOf(Find.CurrentMap.Tile) : Vector2.zero);
+    internal static string When(int tick) => GenDate.DateShortStringAt(GenDate.TickGameToAbs(tick), Find.CurrentMap != null ? Find.WorldGrid.LongLatOf(Find.CurrentMap.Tile) : Vector2.zero);
 
     private void DrawLines(Rect rect, List<(int tick, string when, string text, bool quiet, LogLine chapter)> lines, string none)
     {
@@ -215,22 +215,22 @@ public class MainTabWindow_Story : MainTabWindow
             (GUI.color, Verse.Text.Anchor) = (Color.white, TextAnchor.UpperLeft);
             return;
         }
-        const float WhenWidth = 110;
+        // Dates are longer in some languages, and only some have two digits for the day.
+        float whenWidth = Mathf.Max(110, Enumerable.Range(0, 4).Max(quadrum => Verse.Text.CalcSize(When(quadrum * GenDate.TicksPerQuadrum)).x) + 25);
         var view = new Rect(0, 0, rect.width - 20, height);
         Widgets.BeginScrollView(rect, ref scroll, view);
         float y = 0;
         for (int i = 0; i < lines.Count; i++)
         {
-            float rowHeight = Mathf.Max(28, Verse.Text.CalcHeight(lines[i].text, view.width - WhenWidth) + 8);
-            if (lines[i].when is { } who) rowHeight = Mathf.Max(rowHeight, Verse.Text.CalcHeight(who, WhenWidth - 8) + 8);
+            float rowHeight = Mathf.Max(28, Verse.Text.CalcHeight(lines[i].text, view.width - whenWidth) + 8);
+            if (lines[i].when is { } who) rowHeight = Mathf.Max(rowHeight, Verse.Text.CalcHeight(who, whenWidth - 8) + 8);
             var row = new Rect(0, y, view.width, rowHeight);
             y += rowHeight;
-            // Not to the pixel, because a long date can be taller than its row.
-            if (row.yMax < scroll.y - 100 || row.y > scroll.y + rect.height) continue;
+            if (row.yMax < scroll.y || row.y > scroll.y + rect.height) continue;
             if (i % 2 == 1) Widgets.DrawLightHighlight(row);
             GUI.color = ColoredText.SubtleGrayColor;
             string when = WhenOf(lines[i]);
-            if (i == 0 || when != WhenOf(lines[i - 1])) Widgets.Label(new Rect(4, row.y + 4, WhenWidth - 8, rowHeight), when);
+            if (i == 0 || when != WhenOf(lines[i - 1])) Widgets.Label(new Rect(4, row.y + 4, whenWidth - 8, rowHeight), when);
             if (!lines[i].quiet) GUI.color = Color.white;
             if (lines[i].chapter is { } chapter)
             {
@@ -238,7 +238,7 @@ public class MainTabWindow_Story : MainTabWindow
                 TooltipHandler.TipRegion(row, Say("Unwritten.OpenChapter"));
                 if (Widgets.ButtonInvisible(row)) ChapterWriter.Read(chapter);
             }
-            Widgets.Label(new Rect(WhenWidth, row.y + 4, view.width - WhenWidth, rowHeight), lines[i].text);
+            Widgets.Label(new Rect(whenWidth, row.y + 4, view.width - whenWidth, rowHeight), lines[i].text);
             GUI.color = Color.white;
         }
         height = y;
