@@ -103,8 +103,8 @@ public partial class SelfTest
         Check(Problems(Event("RaidEnemy", north)) == "" && Problems(Event("TraderCaravanArrival", south)) == "", $"who can come is accepted: {Problems(Event("RaidEnemy", north))} {Problems(Event("TraderCaravanArrival", south))}");
         Refused(Event("RaidEnemy", south), "a raid by someone who isn't hostile is refused", "Southern League is not hostile", "Who could come now: ");
         Refused(Event("TraderCaravanArrival", north), "so is trade with an enemy", "Northern Pact is hostile", "Who could come now: ");
-        Refused(Event("RaidFriendly", south, "").Insert(0, """{"do":"delay","hours":30},""") + "," + Event("VisitorGroup", knives), "and a visit by those who are always hostile, however late", "Red Knives is hostile");
-        string insult = $$"""{"do":"goodwill","name":"Southern League","amount":-25}""";
+        Refused("""{"do":"delay","hours":30},""" + Event("RaidFriendly", south) + "," + Event("VisitorGroup", knives), "and a visit by those who are always hostile, however late", "Red Knives is hostile");
+        string insult = """{"do":"goodwill","name":"Southern League","amount":-25}""";
         Check(Problems(insult + "," + Event("RaidEnemy", south)) == "" && Problems("""{"do":"delay","hours":30},""" + Event("RaidEnemy", south)) == "" && Problems(insult.Replace("Southern League", "Northern Pact") + "," + Event("RaidEnemy", south)) != "",
             "unless the player may have fallen out with them by then: " + Problems(insult + "," + Event("RaidEnemy", south)));
         Refused(Event("ResourcePodCrash", null, ""","tactic":"Siege" """), "a tactic is only for raids", "only for enemy raids");
@@ -116,7 +116,7 @@ public partial class SelfTest
         south.def.allowedArrivalTemperatureRange = bearable;
 
         SetTie(north, FactionRelationKind.Neutral);
-        var nobody = Come($$"""{"do":"letter","title":"x","text":"x"}""" + "," + Event("RaidEnemy", north, ""","title":"Revenge of the north","text":"They are here." """), "Peace");
+        var nobody = Come("""{"do":"letter","title":"x","text":"x"},""" + Event("RaidEnemy", north, ""","title":"Revenge of the north","text":"They are here." """), "Peace");
         Check(nobody.Count == 0 && Letter("Revenge of the north") == null && Letter("Peace") == null && Master.Decisions[^1].text.Contains("Northern Pact is not hostile"), $"a faction that made peace doesn't raid, and nobody comes under its name: {Names(nobody)}, {Master.Decisions[^1].text}");
         var steps = Json.Array($"[{Event("RaidEnemy", north, ""","target":"home","if_not":"The north has laid down its arms." """)}]");
         Steps.RunList(steps, new Scene(Master, Map, new Planned { title = "Hired enemies", giveUpTick = Find.TickManager.TicksGame + 60_000 }));

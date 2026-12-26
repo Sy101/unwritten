@@ -104,7 +104,7 @@ public partial class SelfTest
         foreach (int _ in PlanRound()) yield return 0;
 
         timing = "fighting: ";
-        var enemy = Find.FactionManager.AllFactionsVisible.First(faction => faction.def.permanentEnemy && faction.def.humanlikeFaction);
+        var enemy = PermanentEnemy();
         var raiders = Enumerable.Range(0, 80).Select(_ => (Pawn)GenSpawn.Spawn(PawnGenerator.GeneratePawn(PawnKindDefOf.Pirate, enemy), CellFinder.RandomEdgeCell(Map), Map)).ToList();
         Verse.AI.Group.LordMaker.MakeNewLord(enemy, new LordJob_AssaultColony(enemy), Map, raiders);
         foreach (int _ in Ticks(2 * GenDate.TicksPerHour)) yield return 0;

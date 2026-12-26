@@ -47,7 +47,14 @@ public partial class SelfTest(Game game) : GameComponent
     {
         if (!On || Map == null || LongEventHandler.AnyEventNowOrWaiting) return;
         Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
-        script ??= (Other != null ? Other() : Long ? LongRun() : Bench ? Benchmark() : Live ? LiveScript() : Saved != null ? WithoutAddOn() : Mods ? ModScript() : OnlyPrayers != "" ? PrayersAlone() : Script()).GetEnumerator();
+        script ??= (Other != null ? Other()
+            : Long ? LongRun()
+            : Bench ? Benchmark()
+            : Live ? LiveScript()
+            : Saved != null ? WithoutAddOn()
+            : Mods ? ModScript()
+            : OnlyPrayers != "" ? PrayersAlone()
+            : Script()).GetEnumerator();
         bool more = false;
         try { more = script.MoveNext(); }
         catch (Exception e) { Results.Add("FAIL the test itself broke: " + e); }
@@ -98,9 +105,32 @@ public partial class SelfTest(Game game) : GameComponent
     {
         Master.PlanNow();
         for (int i = 0; i < 200 && !Master.Thinking; i++) foreach (int _ in Ticks(10)) yield return 0;
-        for (int i = 0; i < 3000 && AccessTools.Field(typeof(GameMaster), "talk").GetValue(Master) == null; i++) foreach (int _ in Ticks(1)) yield return 0;
+        foreach (int _ in WaitForTalk()) yield return 0;
         var clock = Stopwatch.StartNew();
         while (Master.Thinking && clock.Elapsed.TotalSeconds < 300) yield return 0;
+    }
+
+    private static IEnumerable<int> WaitForTalk()
+    {
+        for (int i = 0; i < 3000 && Talk(Master) == null; i++) foreach (int _ in Ticks(1)) yield return 0;
+    }
+
+    private static void StartTalk()
+    {
+        Master.PlanNow();
+        for (int i = 0; i < 6000 && Talk(Master) == null; i++) Find.TickManager.DoSingleTick();
+    }
+
+    private static Settings SavedSettings() => LoadedModManager.ReadModSettings<Settings>(UnwrittenMod.Instance.Content.FolderName, nameof(UnwrittenMod));
+
+    private static Faction PermanentEnemy() => Find.FactionManager.AllFactionsVisible.First(faction => faction.def.permanentEnemy && faction.def.humanlikeFaction);
+
+    private static Thing PlaceNear(ThingDef def, int count, IntVec3 cell, Map map)
+    {
+        var thing = ThingMaker.MakeThing(def);
+        thing.stackCount = count;
+        GenPlace.TryPlaceThing(thing, cell, map, ThingPlaceMode.Near);
+        return thing;
     }
 
     private static void Mood(Pawn pawn, float level) => pawn.needs.mood.CurLevel = level;
@@ -110,6 +140,14 @@ public partial class SelfTest(Game game) : GameComponent
         // Worse breaks can knock someone out or make them leave.
         foreach (string field in (string[])["ticksBelowExtreme", "ticksBelowMajor", "ticksBelowMinor"]) AccessTools.Field(typeof(MentalBreaker), field).SetValue(pawn.mindState.mentalBreaker, field == "ticksBelowMinor" ? 3000 : 0);
         return pawn.mindState.mentalBreaker.TryDoRandomMoodCausedMentalBreak();
+    }
+
+    private static void BringToBreak(Pawn pawn)
+    {
+        pawn.mindState.mentalStateHandler.CurState?.RecoverFromState();
+        AccessTools.Field(typeof(MentalBreaker), "ticksUntilCanDoMentalBreak").SetValue(pawn.mindState.mentalBreaker, 0);
+        WakeAll();
+        Mood(pawn, 0.01f);
     }
 
     internal static Letter Letter(string label) => Find.LetterStack.LettersListForReading.FirstOrDefault(letter => letter.Label.Resolve().Contains(label));
@@ -235,9 +273,7 @@ public partial class SelfTest(Game game) : GameComponent
         var options = question?.Choices.ToList() ?? [];
         Check(options.Count == 4 && !options[0].disabled && options[1].disabled, $"the choice letter shows its options, and one is too expensive: {options.Count}");
         Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().FirstOrDefault()?.OpenLetter();
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("choice");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("choice")) yield return 0;
         Find.WindowStack.TryRemove(typeof(Dialog_NodeTreeWithFactionInfo), false);
 
         WakeAll();
@@ -300,10 +336,7 @@ public partial class SelfTest(Game game) : GameComponent
         foreach (int _ in Ticks(3 * GenDate.TicksPerHour + 100)) yield return 0;
         Check(machine.BrokenDown, "and then happens");
 
-        three.mindState.mentalStateHandler.CurState?.RecoverFromState();
-        AccessTools.Field(typeof(MentalBreaker), "ticksUntilCanDoMentalBreak").SetValue(three.mindState.mentalBreaker, 0);
-        WakeAll();
-        Mood(three, 0.01f);
+        BringToBreak(three);
         RollBreak(three);
         Check(Master.Held.Count(roll => roll.kind == "mental_break") == 1, $"a new break is held again: {three.LabelShort} downed {three.Downed}, awake {three.Awake()}, state {three.MentalStateDef}, mood allows {Colony.MoodAllows(three)}, in charge {Master.AiInCharge}, plans {string.Join("; ", Master.Plans.Select(item => item.rollKey))}");
         var since = (Dictionary<int, int>)AccessTools.Field(typeof(GameMaster), "breakHeldSince").GetValue(Master);
@@ -371,10 +404,7 @@ public partial class SelfTest(Game game) : GameComponent
         Check(Master.AiInCharge, "the last good plan still counts after a failure");
         AccessTools.Field(typeof(GameMaster), "coveredUntil").SetValue(Master, 0);
         Check(!Master.AiInCharge, "when it runs out, the stand-in takes over");
-        three.mindState.mentalStateHandler.CurState?.RecoverFromState();
-        AccessTools.Field(typeof(MentalBreaker), "ticksUntilCanDoMentalBreak").SetValue(three.mindState.mentalBreaker, 0);
-        WakeAll();
-        Mood(three, 0.01f);
+        BringToBreak(three);
         Check(RollBreak(three), "and the game's own dice count again");
         int fired = 0;
         var standIn = new StandIn();
@@ -415,9 +445,7 @@ public partial class SelfTest(Game game) : GameComponent
         Check(calm == 0 && siege >= 8, $"in 15 days with the ship starting up there are {siege} raids, and {calm} without it");
         foreach (int _ in Frames(20)) yield return 0;
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("standin");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("standin")) yield return 0;
         string copied = ProblemReport.Write();
         Check(copied.Contains("Problem: " + Master.Problem) && copied.Contains("nothing came back") && copied.Contains("CAN HAPPEN NOW") && copied.Contains("- 0 hours ago: No new plan.") && NothingPrivate(copied), $"a problem report has the problem, the request and no user name: {copied.Length} characters");
 
@@ -439,11 +467,9 @@ public partial class SelfTest(Game game) : GameComponent
 
         // No Say here: a cancelled talk may not take its answer, which would then reach the next check.
         var paid = new Planned { id = -6, title = "Paid for", tick = Find.TickManager.TicksGame + GenDate.TicksPerDay, giveUpTick = Find.TickManager.TicksGame + 2 * GenDate.TicksPerDay, steps = """[{"do":"letter","title":"Paid for","text":"As agreed."}]""" };
-        ((List<Planned>)AccessTools.Field(typeof(GameMaster), "plans").GetValue(Master)).Add(paid);
-        var talk = AccessTools.Field(typeof(GameMaster), "talk");
-        Master.PlanNow();
-        for (int i = 0; i < 6000 && talk.GetValue(Master) == null; i++) Find.TickManager.DoSingleTick();
-        var asking = (Task)AccessTools.Field(typeof(Conversation), "waiting").GetValue(talk.GetValue(Master));
+        ((List<Planned>)Master.Plans).Add(paid);
+        StartTalk();
+        var asking = (Task)AccessTools.Field(typeof(Conversation), "waiting").GetValue(Talk(Master));
         string State() => $"{AccessTools.Field(typeof(GameMaster), "failures").GetValue(Master)} failures, {Master.Decisions.Count} decisions, {Master.Problem}";
         string state = State();
         Set.aiOn = false;
@@ -464,7 +490,7 @@ public partial class SelfTest(Game game) : GameComponent
         Say(Answer("""[{"title":"Rain of gifts","in_hours":3,"steps":[{"do":"event","name":"ResourcePodCrash"}]}]""", ""","weather":[{"name":"Clear","hours":20}]"""));
         foreach (int _ in PlanRound()) yield return 0;
         Check(Master.AiInCharge && Master.Problem == "", "one good answer puts the AI back in charge");
-        var held = (List<HeldRoll>)AccessTools.Field(typeof(GameMaster), "held").GetValue(Master);
+        var held = (List<HeldRoll>)Master.Held;
         held.Add(new HeldRoll { id = -5, kind = "party", key = "test", step = """{"do":"party"}""", what = "A test roll", since = Find.TickManager.TicksGame });
         int due = Master.NextPlanTick;
         foreach (int _ in Ticks(GenDate.TicksPerHour + 300)) yield return 0;
@@ -474,9 +500,7 @@ public partial class SelfTest(Game game) : GameComponent
         foreach (int _ in Ticks(400)) yield return 0;
         Check(!held.Any(roll => roll.id == -5) && Letter("Nobody decided") != null, $"a roll that nobody decided for two days happens after all: letter {Letter("Nobody decided") != null}, held {string.Join(", ", held.Select(roll => roll.kind))}");
         held.Clear();
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("story");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("story")) yield return 0;
         foreach (bool shown in new[] { false, true })
         {
             MainTabWindow_Story.page = MainTabWindow_Story.Page.Plans;
@@ -498,9 +522,7 @@ public partial class SelfTest(Game game) : GameComponent
         File.WriteAllText(Path.Combine(GenFilePaths.SaveDataFolderPath, "history.txt"), history);
         Check(history.StartsWith(Faction.OfPlayer.Name) && !history.Contains('#') && history.IndexOf("Greta and Osei got married") is > 0 and var wedding && history.EndsWith("Osei died") && history.IndexOf("Three strangers") < wedding,
             "the copied history has the colony's name and is in order, without the AI's numbers: " + history);
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("story-history");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("story-history")) yield return 0;
         shownLines.Clear();
         shownLines.AddRange(realLines);
 
@@ -532,13 +554,9 @@ public partial class SelfTest(Game game) : GameComponent
         Check(ChapterWriter.WhyNot(Master) != null, "without news there is no next one: " + ChapterWriter.WhyNot(Master));
         Set.askFirst = false;
         File.WriteAllText(Path.Combine(GenFilePaths.SaveDataFolderPath, "chapter-request.txt"), request);
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("story-chapters");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("story-chapters")) yield return 0;
         ChapterWriter.Read(Master.Chapters[^1]);
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("story-chapter-open");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("story-chapter-open")) yield return 0;
         Find.WindowStack.TryRemove(typeof(Dialog_MessageBox), false);
         MainTabWindow_Story.page = MainTabWindow_Story.Page.Decisions;
         Find.MainTabsRoot.EscapeCurrentTab(false);
@@ -591,7 +609,7 @@ public partial class SelfTest(Game game) : GameComponent
         welcome?.Close(false);
         Check(UnwrittenMod.Instance.test == null, "and it is forgotten once the welcome is closed");
         foreach (int _ in Frames(5)) yield return 0;
-        Check(!Find.WindowStack.IsOpen<Dialog_Welcome>() && LoadedModManager.ReadModSettings<Settings>(UnwrittenMod.Instance.Content.FolderName, nameof(UnwrittenMod)).welcomed, "once closed, the welcome never comes again");
+        Check(!Find.WindowStack.IsOpen<Dialog_Welcome>() && SavedSettings().welcomed, "once closed, the welcome never comes again");
 
         Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
         foreach (var page in Enum.GetValues<UnwrittenMod.Page>())
@@ -643,25 +661,21 @@ public partial class SelfTest(Game game) : GameComponent
         (Set.serviceChosen, Set.askFirst) = (false, null);
         AccessTools.Field(typeof(UnwrittenMod), "lookAgain").SetValue(UnwrittenMod.Instance, float.MaxValue); // Or a local model on this computer is chosen meanwhile.
         Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("settings-new");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("settings-new")) yield return 0;
         UnwrittenMod.Instance.PickService(Set, Service.Get("claude"));
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("settings-risk");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("settings-risk")) yield return 0;
         var risk = Find.WindowStack.WindowOfType<Dialog_MessageBox>();
         Check(Set.Untouched && risk != null, "choosing a plan first shows the risk");
         risk?.buttonAAction();
         risk?.Close(false);
         Set.Write();
-        var fresh = LoadedModManager.ReadModSettings<Settings>(UnwrittenMod.Instance.Content.FolderName, nameof(UnwrittenMod));
+        var fresh = SavedSettings();
         Check(Set is { Untouched: false, service: "claude" } && fresh is { Untouched: false, askFirst: null, AskFirst: true }, "and then it is chosen, also after a restart, and asks before each request");
         Set.askFirst = false;
         (Set.service, Set.correctionModel) = ("gone", "gone-small");
         Set.keys["gone"] = "x";
         Set.Write();
-        fresh = LoadedModManager.ReadModSettings<Settings>(UnwrittenMod.Instance.Content.FolderName, nameof(UnwrittenMod));
+        fresh = SavedSettings();
         Check(fresh is { Untouched: true, askFirst: false, correctionModel: "" } && !fresh.keys.ContainsKey("gone"), "a service the mod no longer has is never replaced by a plan, and the player's own choice about asking is kept");
         (Set.service, Set.correctionModel, Set.serviceChosen) = ("claude", "", false);
         Set.keys.Remove("gone");
@@ -691,9 +705,7 @@ public partial class SelfTest(Game game) : GameComponent
         Find.WindowStack.Add(new Dialog_ModSettings(mod));
         mod.TestConnection(Set);
         while (!mod.test.IsCompleted) yield return 0;
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("settings-signed-out");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("settings-signed-out")) yield return 0;
         Check(mod.test?.Result?.Contains("not signed in") == true && mod.height <= 528, $"the connection test says that Claude Code is signed out, and the settings still fit: {mod.height:0}");
         string chosen = Set.model;
         Set.model = "haiku";
@@ -712,9 +724,7 @@ public partial class SelfTest(Game game) : GameComponent
         mod.TestConnection(Set);
         while (!mod.test.IsCompleted) yield return 0;
         Check(mod.test.Result == null && Set.CallsUsed == used, "signed in again, the test finds nothing wrong: " + mod.test.Result);
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("settings-signed-in");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("settings-signed-in")) yield return 0;
         Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false);
         Check(Master.NextPlanTick <= Find.TickManager.TicksGame, "closing the settings after a failure plans again at once");
         Say(Answer());
@@ -731,33 +741,28 @@ public partial class SelfTest(Game game) : GameComponent
         Master.PlanNow();
         foreach (int _ in Ticks(600)) yield return 0;
         Check(Asked == asked && !Master.Thinking && Master.AwaitsClick && new Alert_Send().GetReport().active, "nothing is sent before the click, and an alert asks for it");
-        ChoiceLetter_Send[] Ready() => Master.SendLetter is { } ready ? [ready] : [];
         bool Kept() => Find.LetterStack.LettersListForReading.Concat<IArchivable>(Find.Archive.ArchivablesListForReading).Any(letter => letter is ChoiceLetter_Send);
-        Check(Ready().Length == 1 && !Master.Log.Any(line => line.text.Contains("AI request ready")), "one letter asks for it too, and the AI's history says nothing of it");
+        Check(Master.SendLetter != null && !Master.Log.Any(line => line.text.Contains("AI request ready")), "one letter asks for it too, and the AI's history says nothing of it");
         foreach (int _ in Frames(5)) yield return 0;
         Check(!Kept(), "that letter is not among those of the colony, where other mods read what happened");
         Set.service = "openai";
         foreach (int _ in Frames(5)) yield return 0;
-        bool renamed = Ready() is [var other] && other.Text.Resolve().Contains("OpenAI");
+        bool renamed = Master.SendLetter is { } other && other.Text.Resolve().Contains("OpenAI");
         Set.service = "claude";
         foreach (int _ in Frames(5)) yield return 0;
-        Check(renamed && Ready() is [var back] && back.Text.Resolve().Contains("Claude plan"), "the letter always names the service that would get it");
+        Check(renamed && Master.SendLetter is { } back && back.Text.Resolve().Contains("Claude plan"), "the letter always names the service that would get it");
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("story-send");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("story-send")) yield return 0;
         Find.MainTabsRoot.EscapeCurrentTab(false);
-        Ready()[0].Choices.First().action();
-        Check(Ready().Length == 0 && !Kept(), "sent from the letter, it is gone");
-        for (int i = 0; i < 3000 && talk.GetValue(Master) == null; i++) foreach (int _ in Ticks(1)) yield return 0;
+        Master.SendLetter.Choices.First().action();
+        Check(Master.SendLetter == null && !Kept(), "sent from the letter, it is gone");
+        foreach (int _ in WaitForTalk()) yield return 0;
         for (var clock = Stopwatch.StartNew(); !Master.AwaitsClick && Master.Thinking && clock.Elapsed.TotalSeconds < 60;) yield return 0;
         foreach (int _ in Frames(20)) yield return 0;
         Check(Asked == asked + 1 && Master.Thinking && Master.AwaitsClick, $"what the AI looked up needs a click of its own: {Asked - asked} requests");
-        bool second = Ready().Length == 1;
-        Ready().FirstOrDefault()?.OpenLetter();
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("send-letter");
-        foreach (int _ in Frames(20)) yield return 0;
+        bool second = Master.SendLetter != null;
+        Master.SendLetter?.OpenLetter();
+        foreach (int _ in Shot("send-letter")) yield return 0;
         Find.WindowStack.TryRemove(typeof(Dialog_NodeTreeWithFactionInfo), false);
         // The game draws too many letters as one.
         var letters = Find.LetterStack.LettersListForReading;
@@ -765,11 +770,11 @@ public partial class SelfTest(Game game) : GameComponent
         letters.Clear();
         foreach (int _ in Frames(10)) yield return 0;
         float top = Find.LetterStack.LastTopY;
-        foreach (var letter in Ready()) Find.LetterStack.RemoveLetter(letter);
+        if (Master.SendLetter is { } unanswered) Find.LetterStack.RemoveLetter(unanswered);
         foreach (int _ in Frames(10)) yield return 0;
         Check(Find.LetterStack.LastTopY - top == 42, $"it is drawn like any other letter until it is dismissed: {top} and {Find.LetterStack.LastTopY}");
         letters.AddRange(others);
-        Check(second && Ready().Length == 0 && Master.AwaitsClick && new Alert_Send().GetReport().active, "it gets a letter of its own, which doesn't come back once dismissed, but the alert stays");
+        Check(second && Master.SendLetter == null && Master.AwaitsClick && new Alert_Send().GetReport().active, "it gets a letter of its own, which doesn't come back once dismissed, but the alert stays");
         var covered = AccessTools.Field(typeof(GameMaster), "coveredUntil");
         object until = covered.GetValue(Master);
         covered.SetValue(Master, 0);
@@ -794,11 +799,11 @@ public partial class SelfTest(Game game) : GameComponent
             Say(JsonNode.Parse("""{"lookups":[{"kind":"log","query":"x"}],"events":[],"rolls":[],"notes":"","reason":""}"""));
             int had = Asked;
             Master.PlanNow(byPlayer: true);
-            for (int i = 0; i < 3000 && talk.GetValue(Master) == null; i++) foreach (int _ in Ticks(1)) yield return 0;
+            foreach (int _ in WaitForTalk()) yield return 0;
             for (var clock = Stopwatch.StartNew(); !Master.AwaitsClick && Master.Thinking && clock.Elapsed.TotalSeconds < 60;) yield return 0;
             bool waits = Master.Thinking && Master.AwaitsClick && Asked == had + 1;
             var giveUp = AccessTools.Field(typeof(Conversation), "giveUpTick");
-            if (late) giveUp.SetValue(talk.GetValue(Master), Find.TickManager.TicksGame - 1);
+            if (late) giveUp.SetValue(Talk(Master), Find.TickManager.TicksGame - 1);
             else Set.service = "claude-key";
             foreach (int _ in Frames(5)) yield return 0;
             Set.service = "claude";
@@ -809,7 +814,7 @@ public partial class SelfTest(Game game) : GameComponent
             Say(JsonNode.Parse("""{"lookups":[{"kind":"log","query":"x"}],"events":[],"rolls":[],"notes":"","reason":""}"""));
             int had = Asked;
             Master.PlanNow(byPlayer: true);
-            for (int i = 0; i < 3000 && talk.GetValue(Master) == null; i++) foreach (int _ in Ticks(1)) yield return 0;
+            foreach (int _ in WaitForTalk()) yield return 0;
             bool sending = Master.Thinking && !Master.AwaitsClick;
             Set.service = "claude-key";
             for (var clock = Stopwatch.StartNew(); Master.Thinking && clock.Elapsed.TotalSeconds < 60;) yield return 0;
@@ -847,10 +852,7 @@ public partial class SelfTest(Game game) : GameComponent
         three = Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == three.thingIDNumber);
 
         Find.Storyteller.def = StorytellerDefOf.Cassandra;
-        three.mindState.mentalStateHandler.CurState?.RecoverFromState();
-        AccessTools.Field(typeof(MentalBreaker), "ticksUntilCanDoMentalBreak").SetValue(three.mindState.mentalBreaker, 0);
-        WakeAll();
-        Mood(three, 0.01f);
+        BringToBreak(three);
         asked = Asked;
         Check(RollBreak(three), "with Cassandra the game's dice are untouched");
         foreach (int _ in Ticks(600)) yield return 0;
@@ -886,28 +888,22 @@ public partial class SelfTest(Game game) : GameComponent
         foreach (int _ in PlanRound()) yield return 0;
         Check(Asked == asked && Master.Problem.Contains("no API key for OpenAI"), "without a key nothing is asked: " + Master.Problem);
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("story-no-key");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("story-no-key")) yield return 0;
         Find.MainTabsRoot.EscapeCurrentTab(false);
         Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("settings-no-key");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("settings-no-key")) yield return 0;
         Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false);
 
         (Set.Key, Set.program) = (Secret, @"D:\npm\node.exe");
         (Set.correctionModel, Set.correctionEffort) = ("gpt-6-luna", "medium");
         Set.Write();
-        var loaded = LoadedModManager.ReadModSettings<Settings>(UnwrittenMod.Instance.Content.FolderName, nameof(UnwrittenMod));
+        var loaded = SavedSettings();
         Check(loaded.Service.Id == "openai" && loaded.Model == "gpt-6.2-sol" && loaded.Key == Secret && loaded.Missing == null && loaded.program == Set.program && loaded.CallsUsed == Set.CallsUsed && Set.CallsUsed > 0, "service, model, key, a typed path and the requests used are still there after a restart");
         Check(loaded.Correcting == Set.Correcting && Set.Correcting.model == "gpt-6-luna", $"so is the model for corrections: {loaded.Correcting}");
         (Set.correctionModel, Set.correctionEffort) = ("", "");
 
         Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("settings-openai");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("settings-openai")) yield return 0;
         Set.program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM");
         foreach (string id in (string[])["antigravity", "claude-key"])
         {
@@ -927,11 +923,10 @@ public partial class SelfTest(Game game) : GameComponent
         Check(UnwrittenMod.Instance.height <= 528, $"the settings fit while no local model is chosen: {UnwrittenMod.Instance.height:0}");
         foreach (int _ in Frames(20)) yield return 0;
         Set.model = "qwen3:8b";
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("settings-other");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("settings-other")) yield return 0;
         Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false);
 
+        static void Reply(System.Net.HttpListenerContext to, string text) => to.Response.Close(System.Text.Encoding.UTF8.GetBytes(text), false);
         const string Ok = """{"usage":{"prompt_tokens":10000,"completion_tokens":2000,"total_tokens":12000},"choices":[{"message":{"content":"{\"ok\":true}"}}]}""";
         using var server = new System.Net.HttpListener();
         server.Prefixes.Add(Set.Address + "/");
@@ -940,7 +935,7 @@ public partial class SelfTest(Game game) : GameComponent
         UnwrittenMod.Instance.TestConnection(Set);
         var test = server.GetContextAsync();
         while (!test.IsCompleted) yield return 0;
-        test.Result.Response.Close(System.Text.Encoding.UTF8.GetBytes(Ok), false);
+        Reply(test.Result, Ok);
         while (!UnwrittenMod.Instance.test.IsCompleted) yield return 0;
         Check(UnwrittenMod.Instance.Works && Set.CallsUsed == used + 1, "the connection test of a web service sends one request, which counts: " + UnwrittenMod.Instance.test.Result);
         var body = Task.Run(async () =>
@@ -948,7 +943,7 @@ public partial class SelfTest(Game game) : GameComponent
             var context = await server.GetContextAsync();
             string sent = await new StreamReader(context.Request.InputStream).ReadToEndAsync();
             string plan = Answer("""[{"title":"From the web","in_hours":5,"steps":[{"do":"letter","title":"Web","text":"Hello."}]}]""").ToJsonString();
-            context.Response.Close(System.Text.Encoding.UTF8.GetBytes(new JsonObject { ["choices"] = new JsonArray(new JsonObject { ["message"] = new JsonObject { ["content"] = plan } }) }.ToJsonString()), false);
+            Reply(context, new JsonObject { ["choices"] = new JsonArray(new JsonObject { ["message"] = new JsonObject { ["content"] = plan } }) }.ToJsonString());
             return sent;
         });
         foreach (int _ in PlanRound()) yield return 0;
@@ -965,7 +960,7 @@ public partial class SelfTest(Game game) : GameComponent
         UnwrittenMod.Instance.TestConnection(Set);
         test = server.GetContextAsync();
         while (!test.IsCompleted) yield return 0;
-        test.Result.Response.Close(System.Text.Encoding.UTF8.GetBytes(Ok), false);
+        Reply(test.Result, Ok);
         while (!UnwrittenMod.Instance.test.IsCompleted) yield return 0;
         Check(Set.Usage.EndsWith(" 12,000 tokens so far, about $0.04 (estimate)."), "a connection test at OpenAI costs what its tokens do: " + Set.Usage);
         harmony.UnpatchAll(harmony.Id);
@@ -999,11 +994,9 @@ public partial class SelfTest(Game game) : GameComponent
         foreach (int _ in Frames(20)) yield return 0;
         Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false);
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("story-cost-unknown");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("story-cost-unknown")) yield return 0;
         Find.MainTabsRoot.EscapeCurrentTab(false);
-        loaded = LoadedModManager.ReadModSettings<Settings>(UnwrittenMod.Instance.Content.FolderName, nameof(UnwrittenMod));
+        loaded = SavedSettings();
         Check(loaded.Usage == Set.Usage && loaded.UsageDetails == Set.UsageDetails, "the cost is still there after a restart: " + loaded.Usage);
         loaded.service = "openai";
         Check(loaded.Usage.EndsWith(" 12,000 tokens so far, about $0.04 (estimate)."), "and each service has its own: " + loaded.Usage);
@@ -1015,7 +1008,7 @@ public partial class SelfTest(Game game) : GameComponent
         Set.Key = Secret;
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         Log.Warning($"[Unwritten] A test: {home} {Secret}");
-        var refusing = Task.Run(async () => (await server.GetContextAsync()).Response.Close(System.Text.Encoding.UTF8.GetBytes(new JsonObject { ["note"] = $"No plan for {Secret} in {home}\\models. The end." }.ToJsonString()), false));
+        Task.Run(async () => Reply(await server.GetContextAsync(), new JsonObject { ["note"] = $"No plan for {Secret} in {home}\\models. The end." }.ToJsonString()));
         foreach (int _ in PlanRound()) yield return 0;
         string report = ProblemReport.Write();
         File.WriteAllText(Path.Combine(GenFilePaths.SaveDataFolderPath, "problem-report.txt"), report);
@@ -1045,7 +1038,6 @@ public partial class SelfTest(Game game) : GameComponent
             UnityEngine.GUIUtility.systemCopyBuffer = before;
             Check(same, "a report of full length fits on the clipboard");
         }
-        (Set.service, Set.model) = ("claude", "sonnet");
     }
 
     private static string ourServer;
@@ -1141,17 +1133,13 @@ public partial class SelfTest(Game game) : GameComponent
             [{"title":"Deal","in_hours":20,"steps":[{"do":"letter","title":"A deal","text":"Pay?","choices":[{"label":"Yes","steps":[{"do":"take_items","name":"Steel","amount":10},{"do":"delay","hours":20},{"do":"items","name":"Steel","amount":7}]},{"label":"No","steps":[]}]}]},
              {"title":"Gift","in_hours":20,"steps":[{"do":"delay","hours":20},{"do":"items","name":"Steel","amount":3}]}]
             """, ""","weather":[{"name":"SKY","hours":5},{"name":"SKY","hours":5}]""".Replace("SKY", sky)));
-        Master.PlanNow();
-        var talk = AccessTools.Field(typeof(GameMaster), "talk");
-        for (int i = 0; i < 6000 && talk.GetValue(Master) == null; i++) Find.TickManager.DoSingleTick();
+        StartTalk();
         int settlers = home.mapPawns.FreeColonistsSpawnedCount + 1;
         for (int i = 0; i < settlers; i++) Settler();
         while (Master.Thinking) yield return 0;
         Check(Colony.Home == away && Master.Problem == "" && plans.Count == 2 && plans.All(item => item.mapId == homeId) && Master.Sky.Any(entry => entry.mapId == homeId) && Master.Sky.All(entry => entry.mapId != awayId), "a plan and its weather belong to the colony the report was about: " + Master.Problem);
         foreach (var thing in Colony.Stock(away, ThingDefOf.Steel).ToList()) thing.Destroy();
-        var bar = ThingMaker.MakeThing(ThingDefOf.Steel);
-        bar.stackCount = 60;
-        GenPlace.TryPlaceThing(bar, home.mapPawns.FreeColonistsSpawned.First().Position, home, ThingPlaceMode.Near);
+        PlaceNear(ThingDefOf.Steel, 60, home.mapPawns.FreeColonistsSpawned.First().Position, home);
         int had = Steel(home);
         Due("Deal");
         Due("Gift");
@@ -1244,11 +1232,11 @@ public partial class SelfTest(Game game) : GameComponent
         Check(Listed(some) == 2 && some.Contains($"(and {everyone.Count - 2} more") && Listed(full100) == everyone.Count && !full100.Contains("(and "), $"the report lists as many people as the player wants, and counts the rest: {Listed(some)} and {Listed(full100)} of {everyone.Count}");
         (Set.peopleListed, Set.recentDays, Set.settlementsListed) = (9999, 12, 9999);
         Set.Write();
-        var saved = LoadedModManager.ReadModSettings<Settings>(UnwrittenMod.Instance.Content.FolderName, nameof(UnwrittenMod));
+        var saved = SavedSettings();
         Check((saved.peopleListed, saved.recentDays, saved.settlementsListed) == (100, 12, 40), $"these settings are saved, and a number that is too high is lowered: {saved.peopleListed}, {saved.recentDays}, {saved.settlementsListed}");
         Set.settlementsListed = 10;
         Set.recentDays = 3;
-        var log = (List<LogLine>)AccessTools.Field(typeof(GameMaster), "log").GetValue(Master);
+        var log = (List<LogLine>)Master.Log;
         int covered = Master.CondensedUntil;
         var news = Enumerable.Range(1, 60).Select(i => new LogLine { tick = covered + i, text = $"Old news {i}. {new string('x', 80)}", told = true }).ToList();
         var secret = new LogLine { tick = covered + 1, text = "A secret of the AI" };
@@ -1652,7 +1640,7 @@ public partial class SelfTest(Game game) : GameComponent
         Steps.RunList([JsonNode.Parse($$"""{"do":"letter","title":"Old Smith {{rose}} asks","text":"Smith {{rose}} waits.","choices":[{"label":"Hug Rose {{rose}}","steps":[]},{"label":"Leave","steps":[]}]}""")], new Scene(Master, Map, new Planned { title = "Numbers" }));
         Steps.RunList(Json.Array($$"""[{"do":"mood","who":"{{rose}}","amount":1,"hours":5,"text":"misses Rose {{rose}}"},{"do":"event","name":"FarmAnimalsWanderIn","target":"home","title":"Herd for Rose {{rose}}","text":"Rose {{rose}} smiles."},{"do":"letter","title":"Plain for Rose {{rose}}","text":"Rose {{rose}} nods."}]"""), new Scene(Master, Map, new Planned { title = "Numbers" }));
         var asksRose = Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().FirstOrDefault(letter => letter.about.Contains("Smith"));
-        var seen = new[] { Letter("Herd for"), Letter("Plain for"), asksRose }.OfType<ChoiceLetter>().SelectMany(letter => new[] { letter.Label.Resolve(), letter.title ?? "", letter.Text.Resolve() }.Concat(letter.Choices.Select(option => (string)AccessTools.Field(typeof(DiaOption), "text").GetValue(option))))
+        var seen = new[] { Letter("Herd for"), Letter("Plain for"), asksRose }.OfType<ChoiceLetter>().SelectMany(letter => new[] { letter.Label.Resolve(), letter.title ?? "", letter.Text.Resolve() }.Concat(letter.Choices.Select(option => OptionText(option))))
             .Concat(fresh[1].needs.mood.thoughts.memories.Memories.OfType<Thought_Story>().Select(thought => thought.LabelCap)).ToList();
         Check(seen.Count > 12 && seen.Contains("Hug Rose") && seen.Contains("Misses Rose") && seen.All(text => !text.Contains(rose)), "nor in letters, choices and moods: " + string.Join(" / ", seen));
         if (asksRose != null) asksRose.choices = """[{"label":"Yes","steps":[]},{"label":"No","steps":[]}]""";
@@ -1700,9 +1688,7 @@ public partial class SelfTest(Game game) : GameComponent
 
         fresh[0].Name = new NameTriple("Lily", "Lily", "Smith");
         Say(Answer("""[{"title":"Too late","in_hours":30,"steps":[{"do":"letter","title":"Lily","text":"Lily looks at the graves."}]},{"title":"Still fine","in_hours":30,"steps":[{"do":"letter","title":"Quiet","text":"Nothing moves."}]},{"title":"Farewell","in_hours":0,"steps":[{"do":"letter","title":"A grave for Rose","text":"Rose is dead.","choices":[{"label":"Bury Rose","steps":[]},{"label":"Say nothing","steps":[]}]}]}]"""));
-        Master.PlanNow();
-        var talk = AccessTools.Field(typeof(GameMaster), "talk");
-        for (int i = 0; i < 6000 && talk.GetValue(Master) == null; i++) Find.TickManager.DoSingleTick();
+        StartTalk();
         fresh[0].Kill(null);
         while (Master.Thinking) yield return 0;
         Check(Master.Problem == "" && !Master.Plans.Any(item => item.title == "Too late") && Master.Plans.Any(item => item.title == "Still fine"), "a plan made before a death says nothing about the dead: " + Master.Problem);
@@ -1773,7 +1759,7 @@ public partial class SelfTest(Game game) : GameComponent
         }
         var kinds = Find.FactionManager.AllFactionsVisible.Where(faction => !faction.IsPlayer).ToDictionary(faction => faction, faction => faction.PlayerRelationKind);
         foreach (var faction in kinds.Keys.Where(faction => kinds[faction] == FactionRelationKind.Ally)) SetTie(faction, FactionRelationKind.Neutral);
-        var enemy = Find.FactionManager.AllFactionsVisible.First(faction => faction.def.permanentEnemy && faction.def.humanlikeFaction);
+        var enemy = PermanentEnemy();
         var fighters = Enumerable.Range(0, 6).Select(_ => New(DefDatabase<PawnKindDef>.GetNamed("Mercenary_Gunner"), enemy)).ToList();
         LordMaker.MakeNewLord(enemy, new LordJob_AssaultColony(enemy), Map, fighters);
         arrivals.Remove(IncidentDefOf.RaidFriendly);
@@ -1815,17 +1801,12 @@ public partial class SelfTest(Game game) : GameComponent
         int gap = GameMaster.Gap(Rare.BigThreat);
         object realLastBig = LastBig.GetValue(Map.StoryState);
         NoThreats();
-        void StartTalk()
-        {
-            plans.Clear();
-            Master.PlanNow();
-            for (int i = 0; i < 6000 && talk.GetValue(Master) == null; i++) Find.TickManager.DoSingleTick();
-        }
         void HalfADay() => Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + 12 * GenDate.TicksPerHour);
 
         Say(Answer($$"""[{"title":"Far enough","in_hours":30,"steps":[{{Raid}}]}]"""));
         before = Asked;
         AccessTools.Field(typeof(GameMaster), "failures").SetValue(Master, 1);
+        plans.Clear();
         StartTalk();
         LastBig.SetValue(Map.StoryState, Find.TickManager.TicksGame + 36 * GenDate.TicksPerHour - gap);
         Master.PlanSoon();
@@ -1838,20 +1819,19 @@ public partial class SelfTest(Game game) : GameComponent
         Say(null, "crash");
         before = Asked;
         LastBig.SetValue(Map.StoryState, -1);
+        plans.Clear();
         StartTalk();
         int other = Find.TickManager.TicksGame + 36 * GenDate.TicksPerHour + gap;
         plans.Add(new Planned { id = -8, title = "Other raid", tick = other, giveUpTick = other, steps = $"[{Raid}]" });
         var corrected = AccessTools.Field(typeof(Conversation), "corrected");
-        while (talk.GetValue(Master) is { } running && !(bool)corrected.GetValue(running)) yield return 0;
+        while (Talk(Master) is { } running && !(bool)corrected.GetValue(running)) yield return 0;
         HalfADay();
         while (Master.Thinking) yield return 0;
         Check(Asked == before + 2 && Master.Problem == "" && LastReport.Contains("unknown step") && !LastReport.Contains("too close to another") && !plans.Any(item => item.title == "Second raid"), "without a correction, the first answer is checked again for the time it is used: " + Master.Problem);
         plans.Clear();
         LastBig.SetValue(Map.StoryState, realLastBig);
 
-        var gold = ThingMaker.MakeThing(ThingDefOf.Gold);
-        gold.stackCount = 60;
-        GenPlace.TryPlaceThing(gold, Map.mapPawns.FreeColonistsSpawned.First().Position, Map, ThingPlaceMode.Near);
+        PlaceNear(ThingDefOf.Gold, 60, Map.mapPawns.FreeColonistsSpawned.First().Position, Map);
         int Gold() => Colony.Stock(Map, ThingDefOf.Gold).Sum(thing => thing.stackCount);
         int had = Gold();
         foreach (string title in (string[])["First deal", "Second deal"])
@@ -1943,9 +1923,7 @@ public partial class SelfTest(Game game) : GameComponent
                 foreach (var question in Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().ToList())
                 {
                     question.OpenLetter();
-                    foreach (int _ in Frames(40)) yield return 0;
-                    ScreenshotTaker.TakeNonSteamShot($"live-choice-{i}");
-                    foreach (int _ in Frames(20)) yield return 0;
+                    foreach (int _ in Shot($"live-choice-{i}")) yield return 0;
                     Find.WindowStack.TryRemove(typeof(Dialog_NodeTreeWithFactionInfo), false);
                     question.Choices.First(option => !option.disabled).action();
                 }
@@ -1954,9 +1932,7 @@ public partial class SelfTest(Game game) : GameComponent
         File.WriteAllLines(Path.Combine(folder, "log.txt"), Master.Log.Select(line => $"{line.tick} {line.text}"));
         File.WriteAllLines(Path.Combine(folder, "decisions.txt"), Master.Decisions.Select(line => $"{line.tick} {line.text}"));
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("live-story");
-        foreach (int _ in Frames(20)) yield return 0;
+        foreach (int _ in Shot("live-story")) yield return 0;
     }
 }
 

@@ -64,7 +64,7 @@ public partial class SelfTest
             var rhythm = Master.Rhythm;
             string part = ThreatsPart(Map);
             texts.Add($"===== {name} =====\n{part}");
-            Check(!rhythm.Borrowed && (rhythm.FirstDay, rhythm.GapDays, rhythm.MaxStrength) == (first, gap, top) && System.Math.Abs(rhythm.CycleDays - cycle) < 0.05f && part.Contains(words) && GameMaster.Gap(Rare.BigThreat) == (int)(System.Math.Max(gap, 3) * GenDate.TicksPerDay),
+            Check(!rhythm.Borrowed && (rhythm.FirstDay, rhythm.GapDays, rhythm.MaxStrength) == (first, gap, top) && Math.Abs(rhythm.CycleDays - cycle) < 0.05f && part.Contains(words) && GameMaster.Gap(Rare.BigThreat) == (int)(Math.Max(gap, 3) * GenDate.TicksPerDay),
                 $"{name}'s rhythm is read from the game: day {rhythm.FirstDay}, {rhythm.GapDays} days apart, {rhythm.CycleDays:0.0} days, up to {rhythm.MaxStrength}, {rhythm.Big(Map)}. Small ones: {rhythm.Small(Map)}");
         }
         string Gaps(string backup)
@@ -114,7 +114,7 @@ public partial class SelfTest
         Master.OwnPersonality = Protocol.Balanced;
         Master.Portrait = "";
         Check(Master.OwnPersonality == "" && Master.Personality == Protocol.Balanced, "the balanced personality doesn't count as one of the player's own");
-        var restarted = LoadedModManager.ReadModSettings<Settings>(UnwrittenMod.Instance.Content.FolderName, nameof(UnwrittenMod));
+        var restarted = SavedSettings();
         Check(restarted.backup == "Randy" && (restarted.callLimit, restarted.callPeriod) == (Set.callLimit, Set.callPeriod), "the last choice and the request limit are remembered");
         Set.callPeriod = period;
         Set.Write();
@@ -173,8 +173,7 @@ public partial class SelfTest
         string ambushed = ThreatsPart(Map);
         Check(past is [{ place: "a caravan" }] && Master.AllowedTick(Map, Rare.BigThreat) == now + GameMaster.Gap(Rare.BigThreat) && ambushed.Contains("0 days ago: UnwrittenTest_Picky, a caravan, sent by the game") && ambushed.Contains($"{Conversation.Hours(GameMaster.Gap(Rare.BigThreat))} hours from now"), "an ambush on a caravan counts for the gap: " + ambushed.Split('\n').Last());
 
-        const string Steps1 = """[{"do":"event","name":"UnwrittenTest_Picky","target":"home"}]""";
-        Planned Due(bool promised) => new() { title = "Due", steps = Steps1, tick = now, giveUpTick = now + GenDate.TicksPerDay / 2, promised = promised };
+        Planned Due(bool promised) => new() { title = "Due", steps = """[{"do":"event","name":"UnwrittenTest_Picky","target":"home"}]""", tick = now, giveUpTick = now + GenDate.TicksPerDay / 2, promised = promised };
         void Run(Planned item) => Steps.RunList(Json.Array(item.steps), new Scene(Master, Map, item));
         IncidentWorker_Picky.Fired.Clear();
         Run(Due(false));
@@ -248,9 +247,7 @@ public partial class SelfTest
             string told = File.ReadAllText(Directory.GetFiles(Fake, "args-*.txt").Order().Last()).ReplaceLineEndings("\n"), who = Master.Personality.ReplaceLineEndings("\n");
             Check(Master.Active && Master.AiInCharge && Asked == asked + 1 && told.Contains(who) && (def == Catalog.Ours) == (who == Protocol.Balanced.ReplaceLineEndings("\n")), $"the AI plays {def.label}: {who.Split('\n')[0]} {Master.Problem}");
             Find.WindowStack.Add(new Page_SelectStorytellerInGame());
-            foreach (int _ in Frames(40)) yield return 0;
-            ScreenshotTaker.TakeNonSteamShot("personality-" + def.defName);
-            foreach (int _ in Frames(10)) yield return 0;
+            foreach (int _ in Shot("personality-" + def.defName)) yield return 0;
             Find.WindowStack.TryRemove(typeof(Page_SelectStorytellerInGame), false);
         }
         Find.Storyteller.def = Catalog.Ours;
@@ -258,9 +255,7 @@ public partial class SelfTest
         foreach (int _ in PlanRound()) yield return 0;
         Master.Portrait = Portrait.Add(Path.Combine(GenFilePaths.SaveDataFolderPath, "portrait-test.png"));
         Find.WindowStack.Add(new Page_SelectStorytellerInGame());
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("portrait-own");
-        foreach (int _ in Frames(10)) yield return 0;
+        foreach (int _ in Shot("portrait-own")) yield return 0;
         (Master.Portrait, Master.OwnPersonality) = ("", "You are Bo.");
         foreach (int _ in Frames(10)) yield return 0;
         ScreenshotTaker.TakeNonSteamShot("portrait-placeholder");
@@ -268,9 +263,7 @@ public partial class SelfTest
         Find.WindowStack.TryRemove(typeof(Page_SelectStorytellerInGame), false);
         Master.OwnPersonality = "";
         Find.WindowStack.Add(new Dialog_Personality(Master));
-        foreach (int _ in Frames(40)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("personality-own");
-        foreach (int _ in Frames(10)) yield return 0;
+        foreach (int _ in Shot("personality-own")) yield return 0;
         Find.WindowStack.TryRemove(typeof(Dialog_Personality), false);
     }
 }

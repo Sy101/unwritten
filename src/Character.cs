@@ -252,9 +252,10 @@ public static class Character
         if (pawn.relations == null) yield break;
         var related = pawn.relations.RelatedPawns.Where(other => other != pawn).Select(other => (other, def: pawn.GetMostImportantRelation(other))).Where(each => each.def != null)
             .OrderByDescending(each => each.def.importance).ThenBy(each => each.other.Dead).ToList();
-        foreach (var (other, def) in related.Take(all ? 30 : 10))
+        int most = all ? 30 : 10;
+        foreach (var (other, def) in related.Take(most))
             yield return $"{Text.Clean(def.GetGenderSpecificLabel(other), 30).CapitalizeFirst()}: {Tag(other)}, {(other.Dead ? "dead" : Status(other) + (other.MapHeld == Colony.Home ? "" : ", " + Where(other)))}{Opinions(pawn, other)}";
-        if (related.Count > (all ? 30 : 10)) yield return $"And {related.Count - (all ? 30 : 10)} more distant relatives.";
+        if (related.Count > most) yield return $"And {related.Count - most} more distant relatives.";
         if (pawn.Dead || pawn.MapHeld == null && pawn.GetCaravan() == null) yield break;
         var others = Colony.People().Where(other => other != pawn && Social(pawn, other) && related.All(each => each.other != other)).Select(other => (other, opinion: pawn.relations.OpinionOf(other)))
             .Where(each => Math.Abs(each.opinion) >= 10).OrderByDescending(each => Math.Abs(each.opinion)).Take(all ? 20 : 6).ToList();

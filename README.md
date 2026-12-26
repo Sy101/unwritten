@@ -54,7 +54,7 @@ No company has approved this mod. We know of no confirmed ban for using a Claude
 
 - **Claude:** Anthropic asks developers to use API keys. Starting your own Claude Code, as this mod does, is a grey area. One user of a similar app reports that their account was put on hold, for an unknown reason.
 - **ChatGPT:** OpenAI lets existing local and open-source apps use a plan through Codex, but doesn't say clearly whether new ones may.
-- **Google AI:** Google allows automated use of Antigravity, but not as a mere pipe to its models. This mod comes close to that, and some users of similar setups report that they were suspended from Antigravity.
+- **Google AI:** Google allows automated use of Antigravity, but not for apps that only pass requests on to its models. This mod comes close to that, and some users of similar setups report that they were suspended from Antigravity.
 
 The safest choices are a local model, because no company's account is involved, or an API key, which is what most companies want apps to use. There is no Gemini key here, because Google says its API is not for consumer use, nor for apps that people under 18 are likely to use. Check the terms of your service, also for your age: Claude, Google, OpenRouter and Ollama ask for 18 or older.
 

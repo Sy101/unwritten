@@ -250,7 +250,7 @@ public static class EventCompiler
 
         public override SyntaxNode VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
         {
-            bool nothing = ((IMethodSymbol)model.GetDeclaredSymbol(node)).ReturnsVoid;
+            bool nothing = model.GetDeclaredSymbol(node).ReturnsVoid;
             var it = (LocalFunctionStatementSyntax)base.VisitLocalFunctionStatement(node);
             return it.ExpressionBody == null ? it.WithBody(Guarded(it.Body)) : it.WithBody(Guarded(it.ExpressionBody.Expression, nothing)).WithExpressionBody(null).WithSemicolonToken(default);
         }

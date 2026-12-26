@@ -108,7 +108,8 @@ public static partial class Steps
         WayTo<PawnsArrivalModeDef>(step, "arrival", check);
 
         problem = WrongFaction(incident.Worker, faction);
-        if (problem != null && !faction.defeated && !(faction.def.permanentEnemy && incident.Worker is not IncidentWorker_RaidEnemy) && (!check.Soon || check.Swayed.Contains(faction.Name))) return;
+        bool canChangeSides = !faction.defeated && !(faction.def.permanentEnemy && incident.Worker is not IncidentWorker_RaidEnemy);
+        if (problem != null && canChangeSides && (!check.Soon || check.Swayed.Contains(faction.Name))) return;
         var target = Colony.Place(Json.Str(step, "target"), check.Map);
         if (problem == null && check.Soon && target != null)
         {

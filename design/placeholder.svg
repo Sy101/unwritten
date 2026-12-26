@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 620" width="580" height="620">
+<defs>
+<linearGradient id="cloak" x2="0" y2="1"><stop stop-color="#8a7c68"/><stop offset="1" stop-color="#5a4f42"/></linearGradient>
+<linearGradient id="paper" x2="1" y2="1"><stop stop-color="#f1e7cb"/><stop offset="1" stop-color="#cdbd96"/></linearGradient>
+</defs>
+<g stroke="#070707" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+<path d="M22 640C28 520 62 436 158 398L420 394C522 436 552 524 560 640Z" fill="url(#cloak)"/>
+<path d="M288 62C202 70 146 148 140 246 136 322 146 378 172 424 214 452 368 454 410 420 438 372 444 312 436 240 426 146 372 72 288 62Z" fill="url(#cloak)"/>
+<path d="M290 138C232 142 200 196 200 264 200 340 236 402 290 404 346 402 380 338 378 260 376 192 346 140 290 138Z" fill="#26221d"/>
+<path d="M150 640 166 470C206 456 250 462 290 484 330 460 376 454 416 468L432 640Z" fill="url(#paper)"/>
+</g>
+<g fill="none" stroke="#070707" stroke-linecap="round">
+<path d="M290 486V620" stroke-width="7"/>
+<path d="M288 64C300 86 302 106 294 134M178 420C160 470 128 520 118 616M408 418C428 470 452 520 462 616" stroke-width="6" opacity=".55"/>
+</g>
+</svg>
