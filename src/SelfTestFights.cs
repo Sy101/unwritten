@@ -204,7 +204,7 @@ public partial class SelfTest
 
         foreach (bool over in (bool[])[false, true])
         {
-            all.Add(new Fight { over = over, attackers = new string('x', 420), own = [new Loss { name = "Ann", person = true, harm = Harm.Killed }] });
+            all.Add(new Fight { over = over, foes = null, attackers = new string('x', 420), own = [new Loss { name = "Ann", person = true, harm = Harm.Killed }] });
             Check(Master.Fights.Report().First().Contains("Ours: Ann killed"), $"a long line keeps our own losses, over: {over}");
             all.Clear();
         }
