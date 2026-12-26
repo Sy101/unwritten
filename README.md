@@ -134,7 +134,7 @@ The settings have three pages: **AI**, **Story** and **Advanced**.
 
 ### Languages
 
-The mod follows the language of your game: English, German, Spanish (Spain), Brazilian Portuguese, Russian, Korean and Simplified Chinese. In any other language its windows are in English, but the AI writes its events in the language of your game.
+The mod follows the language of your game: English, German, French, Spanish (Spain), Brazilian Portuguese, Polish, Russian, Japanese, Korean and Simplified Chinese. In any other language its windows are in English, but the AI writes its events in the language of your game.
 
 The translations were made by AI, and no native speaker has checked them yet. If something reads wrong, please [correct it](#translate-the-mod) or [tell us](https://github.com/Sy101/unwritten/issues). The [custom events](#custom-events-experimental-add-on) add-on is in English only.
 
@@ -298,7 +298,7 @@ A personality is plain text in a `StorytellerDef`, so a mod needs no code for it
 
 ### Translate the mod
 
-You only need a text editor. The texts are in `mod/Languages`, one folder per language, named like the game's own (`German`, `French`, `Japanese`).
+You only need a text editor. The texts are in `mod/Languages`, one folder per language, named like the game's own (`German`, `Italian`, `Turkish`).
 
 - **To correct one:** change the text in `Keyed/Unwritten.xml`. The storytellers and the few other texts of the game's own kind are in `DefInjected`. The comment above each text is the English it was made from.
 - **To add one:** copy the folder of a language you know, name it after yours, and translate the texts. Leave the comments as they are.

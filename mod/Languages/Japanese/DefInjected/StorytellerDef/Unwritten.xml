@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: Large Language Muffalo -->
+  <Unwritten_Muffalo.label>大規模言語マッファロー</Unwritten_Muffalo.label>
+  <!-- EN: An AI that reads your colony's story and decides what happens next: raids, traders, quests, weather, breakdowns of all kinds, and events it makes up itself. Balanced, or with a personality you write yourself.\n\nChoose your AI in the mod settings: a plan, an API key or a model on your PC. -->
+  <Unwritten_Muffalo.description>あなたのコロニーの物語を読み、次に何が起こるかを決めるAIです。襲撃、トレーダー、クエスト、天候、心と機械のあらゆる故障、そして自分で考え出したイベントまで。性格はバランス型ですが、自分で書くこともできます。\n\n使うAIはMod設定で選んでください。プラン、APIキー、PC上のモデルが使えます。</Unwritten_Muffalo.description>
+  <!-- EN: Martha Mercy -->
+  <Unwritten_Martha.label>マーサ マーシー</Unwritten_Martha.label>
+  <!-- EN: Martha wants your colony to feel at home. She sends guests, gifts and small worries, forgives every mistake, and helps when things go wrong. Big threats are rare and weak.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Martha.description>マーサは、あなたのコロニーが居心地の良い我が家になることを願っています。客人や贈り物、ささやかな悩みごとを届け、どんな失敗も許し、困ったときには手を差し伸べます。大きな脅威はめったに訪れず、来ても弱いものです。\n\nMod設定で選んだAIが演じます。</Unwritten_Martha.description>
+  <!-- EN: Selma Saga -->
+  <Unwritten_Selma.label>セルマ サーガ</Unwritten_Selma.label>
+  <!-- EN: Selma wants a tale worth telling. Few events, but each belongs to a thread that builds up over days: a hint, a complication, a climax, and what is left after it. Old enemies come back.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Selma.description>セルマが求めるのは、語り継ぐに値する物語です。イベントは少なめですが、どれも何日もかけて紡がれる一本の糸につながっています。予兆、波乱、山場、そしてその後に残るもの。かつての敵も戻ってきます。\n\nMod設定で選んだAIが演じます。</Unwritten_Selma.description>
+  <!-- EN: Jasper Jest -->
+  <Unwritten_Jasper.label>ジャスパー ジョーク</Unwritten_Jasper.label>
+  <!-- EN: Jasper wants to laugh. Gifts with a catch, disasters that hit your enemies too, odd things at odd times. He can ruin your day or make it, and he finds both funny.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Jasper.description>ジャスパーは笑いたいだけです。裏のある贈り物、敵まで巻き込む災難、おかしな時に起こるおかしな出来事。あなたの一日を台無しにすることも、最高にすることもありますが、本人にとってはどちらも笑い話です。\n\nMod設定で選んだAIが演じます。</Unwritten_Jasper.description>
+  <!-- EN: Viktor Valor -->
+  <Unwritten_Viktor.label>ビクトル ブレイブ</Unwritten_Viktor.label>
+  <!-- EN: Viktor wants a worthy opponent. Expect many fights, most of them announced and each different from the last, with a reward for the winner. He sends no plagues, and never strikes those who are down.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Viktor.description>ビクトルが求めるのは、好敵手です。戦いの多さは覚悟してください。その多くは予告され、一つとして同じものはなく、勝者には褒美が待っています。疫病は送らず、倒れた者を討つことも決してありません。\n\nMod設定で選んだAIが演じます。</Unwritten_Viktor.description>
+  <!-- EN: Drusilla Dread -->
+  <Unwritten_Drusilla.label>ドルシラ ドレッド</Unwritten_Drusilla.label>
+  <!-- EN: Drusilla wants you to suffer, and she is very polite about it. She finds what your colonists love most and goes for that, one misery on top of the other. She keeps you alive, because the dead are no fun.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Drusilla.description>ドルシラはあなたを苦しめたいのです。それも、たいへん礼儀正しく。入植者たちが何より大切にしているものを見つけ出してはそこを狙い、不幸に不幸を重ねていきます。ただし命までは取りません。死人が相手ではつまらないからです。\n\nMod設定で選んだAIが演じます。</Unwritten_Drusilla.description>
+</LanguageData>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: Large Language Muffalo -->
+  <Unwritten_Muffalo.label>Duży Mawół Językowy</Unwritten_Muffalo.label>
+  <!-- EN: An AI that reads your colony's story and decides what happens next: raids, traders, quests, weather, breakdowns of all kinds, and events it makes up itself. Balanced, or with a personality you write yourself.\n\nChoose your AI in the mod settings: a plan, an API key or a model on your PC. -->
+  <Unwritten_Muffalo.description>AI, która czyta historię Twojej kolonii i decyduje, co będzie dalej: najazdy, handlarze, zadania, pogoda, załamania i awarie wszelkiej maści oraz wydarzenia, które wymyśla sama. Charakter zrównoważony albo taki, jaki opiszesz.\n\nWybierz AI w ustawieniach moda: abonament, klucz API lub model na Twoim komputerze.</Unwritten_Muffalo.description>
+  <!-- EN: Martha Mercy -->
+  <Unwritten_Martha.label>Miłosierna Marta</Unwritten_Martha.label>
+  <!-- EN: Martha wants your colony to feel at home. She sends guests, gifts and small worries, forgives every mistake, and helps when things go wrong. Big threats are rare and weak.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Martha.description>Marta chce, by w Twojej kolonii każdy czuł się jak w domu. Zsyła gości, prezenty i drobne zmartwienia, wybacza każdy błąd i pomaga, gdy coś idzie źle. Poważne zagrożenia są rzadkie i słabe.\n\nW tej roli AI wybrana w ustawieniach moda.</Unwritten_Martha.description>
+  <!-- EN: Selma Saga -->
+  <Unwritten_Selma.label>Selma Saga</Unwritten_Selma.label>
+  <!-- EN: Selma wants a tale worth telling. Few events, but each belongs to a thread that builds up over days: a hint, a complication, a climax, and what is left after it. Old enemies come back.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Selma.description>Selma pragnie historii wartej opowiedzenia. Wydarzeń jest niewiele, ale każde należy do wątku, który narasta całymi dniami: zapowiedź, komplikacja, punkt kulminacyjny i to, co po nim zostaje. Dawni wrogowie wracają.\n\nW tej roli AI wybrana w ustawieniach moda.</Unwritten_Selma.description>
+  <!-- EN: Jasper Jest -->
+  <Unwritten_Jasper.label>Jajcarz Jasper</Unwritten_Jasper.label>
+  <!-- EN: Jasper wants to laugh. Gifts with a catch, disasters that hit your enemies too, odd things at odd times. He can ruin your day or make it, and he finds both funny.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Jasper.description>Jasper chce się pośmiać. Prezenty z haczykiem, katastrofy, które dopadają też Twoich wrogów, dziwne rzeczy o dziwnych porach. Potrafi zepsuć Ci dzień albo go uratować, a jedno i drugie bawi go tak samo.\n\nW tej roli AI wybrana w ustawieniach moda.</Unwritten_Jasper.description>
+  <!-- EN: Viktor Valor -->
+  <Unwritten_Viktor.label>Waleczny Wiktor</Unwritten_Viktor.label>
+  <!-- EN: Viktor wants a worthy opponent. Expect many fights, most of them announced and each different from the last, with a reward for the winner. He sends no plagues, and never strikes those who are down.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Viktor.description>Wiktor szuka godnego przeciwnika. Spodziewaj się wielu walk, w większości zapowiedzianych, każdej innej niż poprzednia i z nagrodą dla zwycięzcy. Nie zsyła zarazy i nigdy nie bije leżącego.\n\nW tej roli AI wybrana w ustawieniach moda.</Unwritten_Viktor.description>
+  <!-- EN: Drusilla Dread -->
+  <Unwritten_Drusilla.label>Drastyczna Drusilla</Unwritten_Drusilla.label>
+  <!-- EN: Drusilla wants you to suffer, and she is very polite about it. She finds what your colonists love most and goes for that, one misery on top of the other. She keeps you alive, because the dead are no fun.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Drusilla.description>Drusilla pragnie Twojego cierpienia i jest przy tym nadzwyczaj uprzejma. Odkrywa, co Twoi koloniści kochają najbardziej, i uderza właśnie w to, nieszczęście za nieszczęściem. Utrzymuje was przy życiu, bo z martwymi nie ma zabawy.\n\nW tej roli AI wybrana w ustawieniach moda.</Unwritten_Drusilla.description>
+</LanguageData>
