@@ -69,7 +69,8 @@ public sealed class Conversation
 
     public Conversation(GameMaster master, Scan scan, Map map)
     {
-        (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality), Protocol.Schema);
+        bool weather = !Settings.Current.leftToGame.Contains("weather");
+        (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality, weather), Protocol.SchemaFor(weather));
         master.AddOn.Offer(ref rules, ref schema);
         if (heard.Count > 0) (rules, schema) = (rules + Protocol.AnswerRulesFor(heard.Any(plea => !plea.Direct), heard.Any(plea => plea.Direct)), Protocol.WithAnswer(schema));
         talk.Add(Briefing.Write(master, scan, map, out condensedUntil) + master.Prayers.Report(heard));
@@ -154,7 +155,7 @@ public sealed class Conversation
         {
             corrected = true;
             firstAnswer = answer;
-            talk.Add($"\n\n=== YOUR PLAN ===\n{answer.ToJsonString()}\n\n=== MISTAKES ===\n- {string.Join("\n- ", errors.Take(15))}"
+            talk.Add($"\n\n=== YOUR PLAN ===\n{answer.ToJsonString(Json.Readable)}\n\n=== MISTAKES ===\n- {string.Join("\n- ", errors.Take(15))}"
                 + "\n\nSend the whole plan again with these fixed. This is the last chance: events that are still wrong are replaced by an ordinary one.");
             SendNext();
             return;
@@ -174,7 +175,7 @@ public sealed class Conversation
             ChronicleAdd = Text.Clean(Json.Str(answer, "chronicle_add"), 400),
             ChronicleRewrite = Text.Clean(Json.Str(answer, "chronicle_rewrite"), 2000, lines: true),
             CondensedUntil = condensedUntil,
-            Cancel = (answer["cancel"] as JsonArray ?? []).Select(node => node is JsonValue v && v.TryGetValue(out int id) ? id : -1)
+            Cancel = (answer["cancel"] as JsonArray ?? []).Select(node => Json.Num(node) is { } id && id == (int)id ? (int)id : -1)
                 .Where(id => !master.Plans.Any(item => item.id == id && item.promised)).ToHashSet(),
         };
 
@@ -209,7 +210,7 @@ public sealed class Conversation
                 plan.Events.Add(new PlannedEvent(normal.LabelCap, Math.Clamp(hours, 0, horizon), [new JsonObject { ["do"] = "event", ["name"] = normal.defName, ["target"] = "home", ["strength"] = 1 }], ""));
         }
 
-        foreach (var entry in Json.List(answer, "weather").Take(5))
+        foreach (var entry in Settings.Current.leftToGame.Contains("weather") ? [] : Json.List(answer, "weather").Take(5))
         {
             var found = Colony.Match(Json.Str(entry, "name"), Unwritten.Rolls.PossibleWeather(map), out string hint);
             if (found != null) plan.Weather.Add(new WeatherChoice(found.defName, Math.Clamp(Json.Num(entry, "hours") ?? 12, 1, 72)));

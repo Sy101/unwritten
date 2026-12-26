@@ -53,7 +53,8 @@ public static class Briefing
         var places = scan.Events.Select(option => option.place).Distinct().ToList();
         Part(text, "CAN HAPPEN NOW", Late(() => EventList(scan, places.Count > 1)), Math.Max(9000, 60 * settings.eventsListed), count: settings.eventsListed);
         Part(text, "QUESTS", Late(() => InFairOrder(scan.Quests)).Select(def => FromMod(def) + Catalog.Describe(def)), Math.Max(3000, 50 * settings.questsListed), count: settings.questsListed);
-        Part(text, $"WEATHER ({Safely("the weather", () => $"now: {map.weatherManager.curWeather.defName}, for {Rolls.WeatherHoursLeft(map)} more hours")})", Late(() => Rolls.PossibleWeather(map)).Select(def => def.defName), 1000);
+        if (!settings.leftToGame.Contains("weather"))
+            Part(text, $"WEATHER ({Safely("the weather", () => $"now: {map.weatherManager.curWeather.defName}, for {Rolls.WeatherHoursLeft(map)} more hours")})", Late(() => Rolls.PossibleWeather(map)).Select(def => def.defName), 1000);
         Part(text, "ILLNESSES", Catalog.Illnesses.Keys.Select(def => def.defName), 3000);
 
         text.Append(Safely("YOUR TURN", () => YourTurn(master, map)) ?? "\n=== YOUR TURN ===\nPlan the next hours.");
@@ -167,28 +168,33 @@ public static class Briefing
 
     private static string Stores(Map map)
     {
-        int colonists = map.mapPawns.FreeColonistsCount;
-        float eaten = Math.Max(1, colonists * 1.6f);
-        return $"{colonists} colonists, {map.mapPawns.PrisonersOfColonyCount} prisoners, {map.mapPawns.SlavesOfColonySpawned.Count} slaves, {map.mapPawns.SpawnedColonyAnimals.Count} animals. "
+        int free = map.mapPawns.FreeColonistsCount, slaves = map.mapPawns.FreeColonists.Count(pawn => pawn.IsSlave), prisoners = map.mapPawns.PrisonersOfColonyCount;
+        float eaten = Math.Max(1, (free + prisoners) * 1.6f);
+        string ghouls = Defences.Grouped(map.mapPawns.ColonySubhumansControllable.Select(pawn => Text.Clean(pawn.mutant.Def.label, 30)));
+        return $"{free - slaves} colonists, {prisoners} prisoners, {slaves} slaves, {(ghouls == "" ? "" : ghouls + ", ")}{map.mapPawns.SpawnedColonyAnimals.Count} animals. "
             + $"Wealth {map.wealthWatcher.WealthTotal:0}. Food for {map.resourceCounter.TotalHumanEdibleNutrition / eaten:0.#} days in storage and {LooseFood(map) / eaten:0.#} more lying around. Medicine: {map.listerThings.ThingsInGroup(ThingRequestGroup.Medicine).Where(thing => !thing.IsForbidden(Faction.OfPlayer) && !thing.Fogged()).Sum(thing => thing.stackCount)}. Silver: {Colony.Stock(map, ThingDefOf.Silver).Sum(thing => thing.stackCount)}.";
     }
 
     private static string Dangers(Map map)
     {
-        var going = map.gameConditionManager.ActiveConditions.Select(condition => Text.Clean(condition.LabelCap, 40)).ToList();
+        var conditions = new List<GameCondition>();
+        map.gameConditionManager.GetAllGameConditionsAffectingMap(map, conditions);
+        var going = conditions.Select(condition => Text.Clean(condition.LabelCap, 40)).ToList();
+        if (map.fireWatcher.LargeFireDangerPresent) going.Add("a large fire");
         return $"Danger on the map: {map.dangerWatcher.DangerRating.ToString().ToLowerInvariant()}.{(going.Count > 0 ? $" Going on: {string.Join(", ", going)}." : "")}";
     }
 
     private static string Travellers(Caravan caravan)
     {
         var people = caravan.PawnsListForReading.Where(pawn => pawn.RaceProps.Humanlike).ToList();
+        int mechs = caravan.PawnsListForReading.Count(pawn => pawn.RaceProps.IsMechanoid);
         var things = CaravanInventoryUtility.AllInventoryItems(caravan);
         float food = caravan.DaysWorthOfFood.days;
         string going = !caravan.pather.Moving ? "resting"
             : "on the way" + (Find.WorldObjects.ObjectsAt(caravan.pather.Destination).FirstOrDefault() is { } goal ? " to " + Text.Clean(goal.LabelCap, 40) : "");
-        return $"{Text.Clean(caravan.LabelCap, 40)}, a caravan {going}: {string.Join(", ", people.Take(10).Select(Colony.Tag))}{(people.Count > 10 ? $" and {people.Count - 10} more" : "")}, {caravan.PawnsListForReading.Count - people.Count} animals. "
+        return $"{Text.Clean(caravan.LabelCap, 40)}, a caravan {going}: {string.Join(", ", people.Take(10).Select(pawn => Colony.Tag(pawn) + (pawn.IsPrisoner ? " (prisoner)" : "")))}{(people.Count > 10 ? $" and {people.Count - 10} more" : "")}, {caravan.PawnsListForReading.Count - people.Count - mechs} animals{(mechs > 0 ? $", {mechs} mechs" : "")}. "
             + $"Worth {caravan.PlayerWealthForStoryteller:0}. Food for {(food >= 100 ? "very long" : $"{food:0.#} days")}. Medicine: {things.Where(thing => thing.def.IsMedicine).Sum(thing => thing.stackCount)}. Silver: {things.Where(thing => thing.def == ThingDefOf.Silver).Sum(thing => thing.stackCount)}."
-            + (people.Count(pawn => pawn.Downed) is > 0 and var down ? $" {down} of them can't walk." : "");
+            + (people.Count(pawn => Colony.WhyDown(pawn) == Colony.Downed) is > 0 and var down ? $" {down} of them can't walk." : "");
     }
 
     private static string Ship(Map map)
