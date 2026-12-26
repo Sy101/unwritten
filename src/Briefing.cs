@@ -52,7 +52,7 @@ public static class Briefing
 
         var places = scan.Events.Select(option => option.place).Distinct().ToList();
         Part(text, "CAN HAPPEN NOW", Late(() => EventList(scan, places.Count > 1)), Math.Max(9000, 60 * settings.eventsListed), count: settings.eventsListed);
-        Part(text, "QUESTS", Late(() => InFairOrder(scan.Quests)).Select(def => FromMod(def) + Catalog.Describe(def)), Math.Max(3000, 50 * settings.questsListed), count: settings.questsListed);
+        Part(text, "QUESTS", Late(() => InFairOrder(scan.Quests)).Select(Catalog.Describe), Math.Max(3000, 50 * settings.questsListed), count: settings.questsListed);
         if (!settings.leftToGame.Contains("weather"))
             Part(text, $"WEATHER ({Safely("the weather", () => $"now: {map.weatherManager.curWeather.defName}, for {Rolls.WeatherHoursLeft(map)} more hours")})", Late(() => Rolls.PossibleWeather(map)).Select(def => def.defName), 1000);
         Part(text, "ILLNESSES", Catalog.Illnesses.Keys.Select(def => def.defName), 3000);
@@ -121,7 +121,6 @@ public static class Briefing
         Part(text, title, Lines(title.Split(" (")[0], () => lines), line => line, max, newest, count);
 
     // The log of an old colony has thousands of lines, and writing them all would hold up the game.
-    // A tab ends a heading. It is written once, but counts for each of its lines, so that the room it saves is not filled with more.
     private static int Part<T>(StringBuilder text, string title, List<T> all, Func<T, string> write, int max, bool newest = false, int count = int.MaxValue)
     {
         var kept = new List<string>();
@@ -133,15 +132,11 @@ public static class Briefing
             kept.Add(line);
         }
         if (newest) kept.Reverse();
-        text.Append("\n--- ").Append(title).Append(" ---\n").Append(kept.Count > 0 ? string.Join("\n", UnderHeadings(kept)) : "nothing");
+        text.Append("\n--- ").Append(title).Append(" ---\n").Append(kept.Count > 0 ? string.Join("\n", kept) : "nothing");
         if (kept.Count < all.Count) text.Append($"\n(and {all.Count - kept.Count} {(newest ? "older" : "more")} not listed)");
         text.Append('\n');
         return kept.Count;
     }
-
-    // Lines without a heading come first, or they would seem to belong to the one above them.
-    private static IEnumerable<string> UnderHeadings(List<string> lines) => lines.Select(line => line.Split('\t', 2)).GroupBy(line => line.Length > 1 ? line[0] : "").OrderBy(group => group.Key != "")
-        .SelectMany(group => group.Key == "" ? group.Select(line => line[^1]) : group.Select(line => line[1]).Prepend(group.Key));
 
     internal static void Colonies(StringBuilder text, Map map)
     {
@@ -271,11 +266,8 @@ public static class Briefing
         InFairOrder(scan.Events.Select(option => option.def).Distinct()).Select(def =>
         {
             var places = scan.Events.Where(option => option.def == def).Select(option => option.place).ToList();
-            string from = FromMod(def), about = from == "" ? "" : Text.Clean(def.letterText, 90); // The AI knows those of the game.
-            return from + Catalog.Describe(def) + (showPlaces && !(places.Count == 1 && places[0] == "home") ? $" (target: {string.Join(", ", places)})" : "") + (about == "" ? "" : ": " + about);
+            return Catalog.Describe(def) + (showPlaces && !(places.Count == 1 && places[0] == "home") ? $" (target: {string.Join(", ", places)})" : "");
         });
-
-    private static string FromMod(Def def) => Catalog.FromTheGame(def) ? "" : $"From the mod {Text.Clean(def.modContentPack.Name, 40)}:\t";
 
     private static IEnumerable<T> InFairOrder<T>(IEnumerable<T> defs) where T : Def => defs.OrderBy(def => Catalog.FromTheGame(def) ? 0f : Rand.Range(-0.5f, 1f)).ThenBy(_ => Rand.Value);
 
@@ -294,7 +286,7 @@ public static class Briefing
                 "colonist" => Character.File(query),
                 "faction" => FactionInfo(query),
                 "events" => Lines(Search(Catalog.Events.Concat<Def>(Catalog.Quests), query, 12)
-                    .Select(def => (def is QuestScriptDef ? "quest: " : "event: ") + Catalog.Describe(def) + (Catalog.FromTheGame(def) ? "" : $" (mod: {Text.Clean(def.modContentPack.Name, 40)})") + (scan.Has(def) ? "" : " [not possible now, only later or in a choice]") + ". " + Text.Clean((def as IncidentDef)?.letterText ?? def.description, 200))),
+                    .Select(def => (def is QuestScriptDef ? "quest: " : "event: ") + Catalog.Describe(def) + (scan.Has(def) ? "" : " [not possible now, only later or in a choice]") + ". " + Text.Clean((def as IncidentDef)?.letterText ?? def.description, 200))),
                 "items" => Lines(Search(DefDatabase<ThingDef>.AllDefs.Where(Steps.IsItem), query, 12).Select(def => $"{def.defName} - {Text.Clean(def.label, 40)}, worth {def.BaseMarketValue:0.#} silver each")),
                 "log" => Lines(master.Log.Where(line => Defences.Has(line.text, query)).TakeLast(15).Select(line => $"{Day(line.tick)}: {line.text}")),
                 "fights" => master.Fights.Lookup(query),

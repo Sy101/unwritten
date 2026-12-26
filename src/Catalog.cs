@@ -154,8 +154,10 @@ public static class Catalog
                 : incident.category == IncidentCategoryDefOf.ThreatSmall ? " [small threat]"
                 : incident.diseaseIncident != null ? " [disease]" : "";
             if (TakesFaction(incident)) line += " [faction]";
+            if (!FromTheGame(def)) line += $" (mod: {Text.Clean(def.modContentPack?.Name, 40)}) {Text.Clean(incident.letterText, 90)}";
         }
-        return line;
+        else if (!FromTheGame(def)) line += $" (mod: {Text.Clean(def.modContentPack?.Name, 40)})";
+        return line.Trim();
     }
 
     public static bool FromTheGame(Def def) => def.modContentPack == null || def.modContentPack.IsOfficialMod;

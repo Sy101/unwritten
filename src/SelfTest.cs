@@ -1562,9 +1562,6 @@ public partial class SelfTest(Game game) : GameComponent
             Check(check.Errors.Count == 0 && (worked == null ? !trouble.Contains("broke and") : trouble == "" && !waits && worked()), $"building block {kind}{(waits ? " (waits for a better moment)" : "")} {trouble}");
             yield return 0;
         }
-        var grouped = new System.Text.StringBuilder();
-        Briefing.Part(grouped, "TEST", ["From the mod A:\tfirst", "of the\ngame", "From the mod B:\tother", "From the mod A:\tsecond", "From the mod A:\tno room"], 90);
-        Check(grouped.ToString() == "\n--- TEST ---\nof the\ngame\nFrom the mod A:\nfirst\nsecond\nFrom the mod B:\nother\n(and 1 more not listed)\n", "a heading is written once, above all that belongs to it: " + grouped);
         int midnight = Find.TickManager.TicksGame + (24 - GenLocalDate.HourInteger(Map)) * GenDate.TicksPerHour;
         Check(Briefing.Day(midnight) != Briefing.Day(midnight - GenDate.TicksPerHour) && Briefing.Day(midnight) == Briefing.Day(midnight + 23 * GenDate.TicksPerHour), "a new day begins at midnight");
         RunWorld(Camp("Southern League", "outpost"));
