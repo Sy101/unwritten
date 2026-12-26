@@ -153,7 +153,7 @@
   <Unwritten.PlanUseResets>Utilisé : {0} %, reset : {1}</Unwritten.PlanUseResets>
   <!-- {0} = for example "Claude plan" -->
   <!-- EN: Everything you do with your {0} counts, not only this mod. -->
-  <Unwritten.PlanUse.Tip>Tout ce que vous faites avec votre {0} compte, pas seulement ce mod.</Unwritten.PlanUse.Tip>
+  <Unwritten.PlanUse.Tip>Tout ce que vous faites avec votre compte {0}, pas seulement ce mod.</Unwritten.PlanUse.Tip>
   <!-- EN: {0} did not say how much of your {1} is used. -->
   <Unwritten.PlanUseUnknown>{0} n'indique pas la part déjà utilisée de votre {1}.</Unwritten.PlanUseUnknown>
   <!-- EN: To see how much of your plan is used, run "agy usage" in a terminal. -->
