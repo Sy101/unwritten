@@ -157,6 +157,31 @@ public partial class SelfTest(Game game) : GameComponent
         foreach (var pawn in Map.mapPawns.FreeColonistsSpawned.ToList()) if (!pawn.Awake()) RestUtility.WakeUp(pawn);
     }
 
+    // Not in the add-on's own tests: a mod that names a network class rehearses without its settings.
+    internal static IDisposable UseLocal(List<string> got, Func<JsonObject> answer)
+    {
+        int port;
+        using (var any = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0)) { any.Start(); port = ((System.Net.IPEndPoint)any.LocalEndpoint).Port; }
+        (Set.service, Set.model, Set.address) = ("local", "qwen3:8b", $"http://localhost:{port}");
+        Set.Key = "local-key";
+        var server = new System.Net.HttpListener();
+        server.Prefixes.Add(Set.Address + "/");
+        server.Start();
+        Task.Run(async () =>
+        {
+            while (server.IsListening)
+            {
+                var context = await server.GetContextAsync();
+                string sent = context.Request.Headers["Authorization"] + " " + await new StreamReader(context.Request.InputStream).ReadToEndAsync();
+                var said = answer();
+                if (said == null) context.Response.StatusCode = 500;
+                context.Response.Close(System.Text.Encoding.UTF8.GetBytes(new JsonObject { ["choices"] = new JsonArray(new JsonObject { ["message"] = new JsonObject { ["content"] = said?.ToJsonString() } }) }.ToJsonString()), false);
+                got.Add(sent);
+            }
+        });
+        return server;
+    }
+
     internal static List<string> UsedModels() => Directory.GetFiles(Fake, "args-*.txt").Order().Select(File.ReadAllLines).Select(args => args[Array.IndexOf(args, "--model") + 1] + " " + args[Array.IndexOf(args, "--effort") + 1]).ToList();
 
     internal static void CloseEmpty(ChoiceLetter empty, Action whileOpen = null)
