@@ -294,12 +294,7 @@ public static class Programs
     public static AiReply ReadClaude(string name, string output, string errors, int exitCode)
     {
         JsonObject root = null;
-        try
-        {
-            var all = JsonNode.Parse(output);
-            // With "verbose" in the player's own settings, everything that happened comes as a list.
-            root = all is JsonArray list ? list.OfType<JsonObject>().LastOrDefault(each => Json.Str(each, "type") == "result") : all as JsonObject;
-        }
+        try { root = JsonNode.Parse(output) as JsonObject; }
         catch (JsonException) { }
         if (root == null) return Stopped(name, output, errors, exitCode);
         if (root["structured_output"] is JsonObject answer && !Json.Bool(root, "is_error")) return new AiReply(answer, null, Used: Costs.OfClaude(root));

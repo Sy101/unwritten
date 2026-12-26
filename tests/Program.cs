@@ -277,8 +277,6 @@ static async Task<int> Checks()
     File.WriteAllText(Path.Combine(folder, $"answer-{++count:00}.json"), """{"answer":{"reason":"x"},"modelUsage":{"claude-sonnet-5-6":{"inputTokens":10,"outputTokens":7,"costUSD":0.02,"costBasis":"list"}}}""");
     Check((await AskAs("claude-key", "sonnet", "low")).Used is { Read: 10, Written: 7, Dollars: > 0.0199 and < 0.0201 }, "Claude Code with a key: what a request cost arrives");
     Check(Programs.ReadClaude("x", """{"is_error":true,"result":"no","modelUsage":{"a":{"inputTokens":10,"outputTokens":7,"costUSD":0.5,"costBasis":"list"}}}""", "", 1) is { Error: "x said: no", Used.Dollars: 0.5 }, "and also when the answer is an error");
-    const string Verbose = """[{"type":"system"},{"type":"result","result":"early"},7,{"type":"result","is_error":false,"structured_output":{"reason":"x"},"modelUsage":{"a":{"inputTokens":10,"outputTokens":7,"costUSD":0.5,"costBasis":"list"}}},{"type":"other"}]""";
-    Check(Programs.ReadClaude("x", Verbose, "", 0) is { Error: null, Used.Dollars: 0.5 } listed && (string)listed.Answer["reason"] == "x" && Programs.ReadClaude("x", "[]", "", 0).Error.Contains("code 0"), "Claude Code: the answer is found in the list that \"verbose\" makes of it");
     async Task<bool> Refused(string id, string login, string because = "is not signed in with a ")
     {
         int prompts = Directory.GetFiles(folder, "prompt-*.txt").Length;
