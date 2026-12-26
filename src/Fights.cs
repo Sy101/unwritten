@@ -174,7 +174,7 @@ public class Fight : IExposable
         ? $"{Briefing.Day(start)}, {place}, {Verdict.ToString().ToLowerInvariant()}. Ours: {Ours(false)}.{Buildings} Lasted {Lasted}. Against {Attackers}. Enemies: {Fates}.{How}"
         : $"GOING ON NOW {place}, for {Lasted}. Ours: {Ours(false)}.{Buildings} Against {Attackers}. Enemies so far: {Fates}.{How}";
 
-    public string Detail => $"{(over ? Briefing.Day(start) : "GOING ON NOW")}, {place}, {Verdict.ToString().ToLowerInvariant()}{(over ? "" : " so far")}: {Attackers}. Kinds: {Kinds}.{How} Enemies: {Fates}. Ours: {Ours(true)}. "
+    public string Detail => $"{(over ? Briefing.Day(start) : "GOING ON NOW")}, {place}, {Verdict.ToString().ToLowerInvariant()}{(over ? "" : " so far")}. Ours: {Ours(true)}. Against {Attackers}. Kinds: {Kinds}.{How} Enemies: {Fates}. "
         + $"Able to fight: {had} at most, {Math.Min(had, least)} at the worst moment.{Buildings} Lasted {Lasted}.";
 
     public void Settle()
@@ -327,12 +327,18 @@ public class Fights : IExposable
 
     private static void Count(Fight fight, Map map)
     {
-        foreach (var pawn in map.mapPawns.FreeColonistsSpawned)
-        {
-            if (Defences.WhyNot(pawn) == null) fight.able.Add(pawn.thingIDNumber);
-            else fight.able.Remove(pawn.thingIDNumber);
-        }
+        var unable = map.mapPawns.FreeColonistsSpawned.Where(pawn => Defences.WhyNot(pawn) != null).ToList();
+        fight.able.UnionWith(map.mapPawns.FreeColonistsSpawned.Except(unable).Select(pawn => pawn.thingIDNumber));
+        foreach (var pawn in unable) DropOut(fight, map, pawn);
         (fight.had, fight.least) = (Math.Max(fight.had, fight.able.Count), Math.Min(fight.least, fight.able.Count));
+    }
+
+    // Those who left the map unharmed are still able, but once nobody able is left on it, nobody defends it.
+    private static void DropOut(Fight fight, Map map, Pawn pawn)
+    {
+        if (!fight.able.Remove(pawn.thingIDNumber)) return;
+        bool undefended = map != null && !map.mapPawns.FreeColonistsSpawned.Any(other => other != pawn && fight.able.Contains(other.thingIDNumber));
+        fight.least = undefended ? 0 : Math.Min(fight.least, fight.able.Count);
     }
 
     private void End(GameMaster master, Fight fight, Map map)
@@ -382,13 +388,13 @@ public class Fights : IExposable
                 Add(fight, pawn).fate = what == AdaptationEvent.Died ? Fate.Killed : Fate.Downed;
             return;
         }
-        if (what == AdaptationEvent.Downed && (foe != null || !pawn.RaceProps.Humanlike)) return;
+        if (what == AdaptationEvent.Downed && (foe != null || !pawn.RaceProps.Humanlike || Colony.WhyDown(pawn) != Colony.Downed)) return;
         if (fight != null && what is AdaptationEvent.Died or AdaptationEvent.Downed && !HarmedSince(pawn, fight.start)) fight = null;
         if (fight == null && what == AdaptationEvent.Downed) return;
         fight ??= fights.FindLast(fight => Now - fight.lastDanger < GenDate.TicksPerDay && fight.own.Any(loss => loss.id == pawn.thingIDNumber && loss.harm < Harm.Killed) && (what != AdaptationEvent.Died || CanDieOf(fight, pawn)));
         if (fight == null) return;
         Hit(fight, pawn, what switch { AdaptationEvent.Downed => Harm.Downed, AdaptationEvent.Died => Harm.Killed, AdaptationEvent.Kidnapped => Harm.Kidnapped, _ => Harm.LeftBehind });
-        if (fight.able.Remove(pawn.thingIDNumber)) fight.least = Math.Min(fight.least, fight.able.Count);
+        DropOut(fight, what is AdaptationEvent.Downed or AdaptationEvent.Died && map?.uniqueID == fight.mapId ? map : null, pawn);
     }
 
     private static bool CanDieOf(Fight fight, Pawn pawn)

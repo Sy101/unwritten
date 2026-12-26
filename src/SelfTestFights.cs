@@ -214,21 +214,25 @@ public partial class SelfTest
         }
 
         GameDataSaveLoader.SaveGame("before losses"); // Loaded at the end, so the next tests get the same people back.
-        var hurt = Enumerable.Range(0, 4).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList();
+        var hurt = Enumerable.Range(0, 5).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList();
         last = Attack(enemy, "Drifter", 1, Edge());
         foreach (int _ in Ticks(Look)) yield return 0;
         foreach (var pawn in hurt) pawn.TakeDamage(new DamageInfo(DamageDefOf.Blunt, 2, hitPart: pawn.RaceProps.body.corePart));
         foreach (int _ in Ticks(Look)) yield return 0;
         Slay(last[0]);
-        foreach (int _ in Ticks(2300)) yield return 0;
+        foreach (int _ in Ticks(300)) yield return 0;
         fight = all[0];
-        bool ended = fight.over;
+        bool ended = !fight.over;
+        HealthUtility.TryAnesthetize(hurt[4]);
+        ended &= hurt[4].Downed;
+        foreach (int _ in Ticks(2000)) yield return 0;
+        ended &= fight.over;
         HealthUtility.TryAnesthetize(hurt[0]);
         HealthUtility.AdjustSeverity(hurt[1], HediffDefOf.Plague, 1);
         Slay(hurt[2]);
         HealthUtility.AdjustSeverity(hurt[3], HediffDefOf.BloodLoss, 1);
         string later = string.Join(", ", hurt.Select(pawn => fight.own.Find(loss => loss.id == pawn.thingIDNumber)?.harm));
-        Check(ended && hurt[0].Downed && hurt.Skip(1).All(pawn => pawn.Dead) && later == "Hurt, Hurt, Hurt, Killed", $"after a fight, only a death that can come from it still counts, not anaesthesia, an illness or a later wound: {later}");
+        Check(ended && hurt[0].Downed && hurt.Skip(1).Take(3).All(pawn => pawn.Dead) && later == "Hurt, Hurt, Hurt, Killed, Hurt", $"after a fight, only a death that can come from it still counts, not an illness or a later wound, and anaesthesia never does: {later}");
         Clear();
 
         if (ModsConfig.IdeologyActive)
@@ -250,21 +254,31 @@ public partial class SelfTest
             Clear();
         }
 
-        var stays = Enumerable.Range(0, 5).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList()[0];
+        var team = Enumerable.Range(0, 9).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList();
+        void Down(Pawn pawn) => HealthUtility.DamageLegsUntilIncapableOfMoving(Map.mapPawns.FreeColonistsSpawned.Find(own => own.thingIDNumber == pawn.thingIDNumber), allowBleedingWounds: false);
         last = Attack(enemy, "Drifter", 1, Edge());
         foreach (int _ in Ticks(Look)) yield return 0;
-        var leaving = Map.mapPawns.FreeColonistsSpawned.Where(pawn => pawn != stays && Defences.WhyNot(pawn) == null).ToList();
+        fight = all[0];
+        var leaving = Map.mapPawns.FreeColonistsSpawned.Where(pawn => !team.Take(3).Contains(pawn) && Defences.WhyNot(pawn) == null).ToList();
         CaravanExitMapUtility.ExitMapAndCreateCaravan(leaving, Faction.OfPlayer, Map.Tile, Map.Tile, PlanetTile.Invalid, false);
+        (var able, fight.able) = (fight.able, []); // As in a save from before this list.
+        Down(team[0]);
+        Check(fight.own.Any(loss => loss.id == team[0].thingIDNumber && loss.harm == Harm.Downed) && fight.Verdict == Verdict.Easy, $"a fight from an old save isn't lost with the first who is downed: {fight.Detail}");
+        fight.able = able;
         foreach (int _ in Ticks(Look)) yield return 0;
         GameDataSaveLoader.SaveGame("unwritten");
         foreach (int _ in Load("unwritten")) yield return 0;
         all = (List<Fight>)Master.Fights.All;
         fight = all[0];
         Freeze();
-        HealthUtility.DamageLegsUntilIncapableOfMoving(Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == stays.thingIDNumber), allowBleedingWounds: false);
-        Slay(Map.mapPawns.AllPawnsSpawned.First(pawn => pawn.thingIDNumber == last[0].thingIDNumber));
-        foreach (int _ in Ticks(1300)) yield return 0;
-        Check(fight.over && leaving.Count > 3 && fight.had == leaving.Count + 1 && fight.least == leaving.Count && fight.Verdict == Verdict.Easy, $"who leaves unharmed with a caravan is no loss, {leaving.Count} left: {fight.Detail}");
+        Down(team[1]);
+        Check(fight.had == leaving.Count + 3 && fight.least == leaving.Count + 1 && fight.Verdict == Verdict.Easy, $"who leaves unharmed with a caravan is no loss, {leaving.Count} left: {fight.Detail}");
+        var alone = Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == team[2].thingIDNumber);
+        alone.mindState.mentalStateHandler.TryStartMentalState(DefDatabase<MentalStateDef>.GetNamed("Wander_Sad"), forced: true, forceWake: true);
+        foreach (int _ in Ticks(Look)) yield return 0;
+        alone.mindState.mentalStateHandler.CurState?.RecoverFromState();
+        Down(alone);
+        Check(!fight.over && fight.own.Count(loss => loss.harm == Harm.Downed) == 3 && fight.least == 0 && fight.Verdict == Verdict.Lost, $"but when the last who stayed is downed, the fight is lost, also if they dropped out before: {fight.Detail}");
         foreach (int _ in Load("before losses")) yield return 0;
         // The end of a fight asks for a new plan, which must not start in the next tests.
         Say(Answer());
