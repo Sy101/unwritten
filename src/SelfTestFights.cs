@@ -276,7 +276,7 @@ public partial class SelfTest
             pawn.DeSpawn();
             casket.TryAcceptThing(pawn);
         }
-        foreach (var (what, stay, first, then, verdict) in new (string, Pawn[], Action, Action, Verdict)[]
+        foreach (var (what, stay, early, late, verdict) in new (string, Pawn[], Action, Action, Verdict)[]
         {
             ("an old save has no list yet, and one of all is downed", null, null, () => { fight.able = []; Down(team[0]); }, Verdict.Easy),
             ("a child is downed and everybody able is at home", null, null, () => Down(child), Verdict.Easy),
@@ -291,7 +291,7 @@ public partial class SelfTest
         {
             foreach (int _ in Load("fight going on")) yield return 0;
             Freeze();
-            first?.Invoke();
+            early?.Invoke();
             foreach (int _ in Ticks(Look)) yield return 0;
             if (stay != null)
             {
@@ -302,7 +302,7 @@ public partial class SelfTest
                 Freeze();
             }
             fight = Master.Fights.All[0];
-            then?.Invoke();
+            late?.Invoke();
             foreach (int _ in Ticks(Look)) yield return 0;
             Check(!fight.over && fight.own.Any(loss => loss.harm == Harm.Downed) && fight.Verdict == verdict, $"{what}: {fight.Detail}");
         }
