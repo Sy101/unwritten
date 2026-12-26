@@ -263,7 +263,14 @@ public class GameMaster : GameComponent
     {
         if (Active) addOn.Update();
         else addOn.Stop();
-        if (!Active || !Settings.Current.aiOn) { talk?.Cancel(); talk = null; writer?.Cancel(); writer = null; scan = null; readyToPlan = Clicked = false; return; }
+        if (!Active || !Settings.Current.aiOn)
+        {
+            talk?.Cancel();
+            writer?.Cancel();
+            (talk, writer, scan) = (null, null, null);
+            readyToPlan = Clicked = false;
+            return;
+        }
         if (writer?.Poll() == true) ChapterDone();
         if (talk == null || !talk.Poll()) return;
         var done = talk;
@@ -609,10 +616,7 @@ public class GameMaster : GameComponent
     private void WatchFight()
     {
         bool now = Colony.Home?.dangerWatcher.DangerRating == StoryDanger.High;
-        if (fighting && !now)
-        {
-            PlanSoon();
-        }
+        if (fighting && !now) PlanSoon();
         fighting = now;
         try { fights.Look(this); }
         catch (Exception e) { Verse.Log.WarningOnce("[Unwritten] Could not follow a fight. " + e, 0x51A4); }
@@ -652,9 +656,8 @@ public class GameMaster : GameComponent
     public List<(Rare what, int tick)> RareTicks(Map map, HashSet<int> cancelled)
     {
         var found = new List<(Rare, int)>();
-        var maps = Find.Maps.Where(other => other == map || other.IsPlayerHome).ToList();
         found.AddRange(ThreatTicks(map).Select(tick => (Rare.BigThreat, tick)));
-        foreach (var other in maps.Where(Catalog.ShipSiege))
+        foreach (var other in Find.Maps.Where(other => (other == map || other.IsPlayerHome) && Catalog.ShipSiege(other)))
         {
             // One for every day, so that nothing fits in before the ship is ready.
             int end = Math.Max(Now, Catalog.SiegeEnd(other));

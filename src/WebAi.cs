@@ -20,7 +20,8 @@ public static class WebAi
     public static async Task<AiReply> Ask(string name, string address, string key, string model, string effort, string rules, string schema, string message, TimeSpan timeout, CancellationToken cancel, Action<string> heard = null)
     {
         // Errors end up in the save file, so the key must never be in them.
-        string Problem(string text) => Text.Clean(key == "" ? text : text.Replace(key, "(key)"), 250);
+        string WithoutKey(string text) => key == "" ? text : text.Replace(key, "(key)");
+        string Problem(string text) => Text.Clean(WithoutKey(text), 250);
         // Ollama's default context is only 4,000 tokens on most computers, and what comes back then is often nonsense or an error.
         string hint = Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.IsLoopback ? " (Set its context length to 32,000 tokens or more.)" : "";
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
@@ -46,7 +47,7 @@ public static class WebAi
                 if (key != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
                 using var response = await Http.SendAsync(request, limit.Token);
                 string text = await response.Content.ReadAsStringAsync(limit.Token);
-                heard?.Invoke($"({(int)response.StatusCode}) {(key == "" ? text : text.Replace(key, "(key)"))}");
+                heard?.Invoke($"({(int)response.StatusCode}) {WithoutKey(text)}");
                 if (response.IsSuccessStatusCode)
                 {
                     var used = UsedIn(text, model);

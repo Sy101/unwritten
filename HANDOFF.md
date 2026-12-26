@@ -2,7 +2,7 @@
 
 **Goal:** a RimWorld 1.7 mod where an LLM is the storyteller (game master), running on the player's own AI subscription, or on an open model on their own computer.
 
-**Status (24 December 2026):** The AI runs the whole story in the game (build order steps 1 to 6), and the player chooses which AI. Three separate attempts were built and compared (pull requests 4, 5 and 6). This is the combined version: attempt A with the best parts of B and C. Not proven yet: long games and balance.
+**Status (24 December 2026):** The AI runs the whole story in the game, and the player chooses which AI. Three separate attempts were built and compared (pull requests 4, 5 and 6). This is the combined version: attempt A with the best parts of B and C. Not proven yet: long games and balance.
 
 ## What we found
 
@@ -73,9 +73,9 @@ We write our own mod from scratch. RimAgent is only a source of ideas: we don't 
 ### What the game already gives us
 Checked in the 1.7.5041 game code.
 
-- **The AI can be in charge.** The usual raids, diseases and traders only run if a storyteller lists them, so ours doesn't. We still inherit `BaseStoryteller`, which adds the game endings, DLC quests and a few special events such as infestations from deep drilling. `<comps Inherit="False">` would remove those too, including the endings. Active quests can also trigger their own events.
+- **The AI can be in charge.** The usual raids, diseases and traders only run if a storyteller lists them, so ours doesn't. We inherit `BaseStoryteller`, but `<comps Inherit="False">` replaces its components, so what we want to keep of them is listed again ([below](#who-controls-what)). Active quests can also trigger their own events.
 - **Regular checks.** The game calls each component every 1,000 ticks, 60 times per in-game day.
-- **Don't use the game's event queue.** If an event in `Find.Storyteller.incidentQueue` throws, it is never removed: it throws again every tick and stops the rest of `StorytellerTick`. We need our own small scheduler that runs each event in its own try/catch.
+- **Don't use the game's event queue.** If an event in `Find.Storyteller.incidentQueue` throws, it is never removed: it throws again every tick and stops the rest of `StorytellerTick`. So `GameMaster` has a small scheduler of its own, which runs each event in its own try/catch.
 - **`CanFireNow` is cached per tick.** It ignores the parameters on a second call in the same tick, so checking one event for two targets can give a wrong answer. Spread checks over ticks and catch errors from modded events.
 - **Events that say yes and do nothing.** `IncidentWorker.TryExecute` returns true without running if the event has `requireColonistsPresent` (traders, visitors, refugee pods and more) and no free colonist is on the map. We ask that ourselves first (`Catalog.NobodyThere`), so such an event waits, and is not written down as if it had happened.
 - **AI-written letters.** `IncidentParms.customLetterText` only works on some events, and others show its `{BASETEXT}` mark to the player. So we put the AI's words on the first letter that arrives while the event runs (`Recorder.cs`). An ambush on a caravan goes on in a later step (`LongEventHandler`), so its words and the rest of its steps wait for that.
@@ -92,21 +92,12 @@ Checked in the 1.7.5041 game code.
 - **A faction that is set is not checked.** With `IncidentParms.faction` filled in, `CanFireNow` skips the game's own test of who can come. A raid by someone who isn't hostile then silently becomes somebody else's, and one with fewer points than the faction needs logs an error. So we ask `FactionCanBeGroupSource`, the least points and the raid strategies ourselves (`Arrivals.cs`).
 - **Many events ignore the faction:** orbital traders, everything that meets caravans, the tribute collector, shamblers and the ritual siege. There is no flag for it. `Catalog.TakesFaction` reads the worker's code: it must build on the game's raids or neutral groups, and no class on top of them may write `parms.faction`.
 - **Reacting to disasters.** Components receive `Notify_PawnEvent`, for example when a colonist is hurt or lost.
-- **Fallback.** `Storyteller.MakeIncidentsForInterval(comp, targets)` is public, so we should be able to run a normal storyteller's components when the AI is unavailable. Not tested.
+- **Fallback.** `Storyteller.MakeIncidentsForInterval(comp, targets)` is public, so `StandIn` in `GameMaster.cs` runs the backup storyteller's components with it when the AI is unavailable.
 
 Components don't save their own data, so our memory of the story belongs in a `GameComponent`.
 
 ### Structure
-All C#, inside the mod, with no helper program:
-
-- `Recorder.cs` notes what happens, `Briefing.cs` turns it into a size-limited report, `Protocol.cs` holds the rules and the answer format. `Character.cs` writes what the AI reads about people.
-- `Defences.cs` describes how strong the colony is, `Fights.cs` writes down how each fight went.
-- `Conversation.cs` runs one planning talk. `Service.cs` lists the AI services, `Programs.cs` starts Claude Code, Codex or Antigravity in the background, `WebAi.cs` asks local models and API services.
-- `Steps.cs` checks and runs the building blocks, `World.cs` those for the world map, `Arrivals.cs` who comes with an event. `Catalog.cs` finds every event and quest, also from other mods.
-- `GameMaster.cs` decides when to plan, runs what is due, holds dice rolls, remembers past threats and brings in the backup storyteller.
-- `Rhythm.cs` reads the backup storyteller's pace, `StorytellerScreen.cs` adds its choice to the game's own screen.
-- `Prayers.cs` is how the player turns to the storyteller, and how it answers.
-- `Rolls.cs` catches the game's own dice. `Settings.cs` and `StoryTab.cs` are what the player sees.
+All C#, inside the mod, with no helper program. The [README](README.md#how-it-works) says what each file does.
 
 ### Rules the checker enforces
 - What comes within a day must be possible now. Later steps and consequences of a choice only need to exist.
@@ -134,7 +125,7 @@ Decided: no difficulty setting of our own. There was one (Harshness), and it cou
 Decided: each personality is a storyteller of its own on the game's screen. The game then shows, chooses and saves it, and another mod can add one in XML alone.
 
 - **What makes one of ours** is the extension `Personality` on the `StorytellerDef` (`Catalog.IsOurs`). All share the parent `UnwrittenStoryteller` with its components. `Catalog.Ours` is only the plain one, whose personality the player can write. That text is saved with the colony, and the last one is the default for the next.
-- **Its portrait** can be the player's too (`Portrait.cs`). The file window is the engine's own (`Waylith.Windowing`), so it works on every system. A copy cut to 580 x 620 goes to `UnwrittenPortraits` in the save data folder, named after its content. The colony saves that name, and without a file, a storyteller the player wrote gets the plain hooded figure (`Placeholder.png`), and the balanced one keeps the portraits of the muffalo. The left edge of the large one is faded out, because the game writes its text over it. The engine reads only PNG and JPG, and ignores the rotation a phone notes in a photo.
+- **Its portrait** can be the player's too (`Portrait.cs`). The file window is the engine's own (`Waylith.Windowing`), so it works on every system. A copy cut to 580 x 620 goes to `UnwrittenPortraits` in the save data folder, named after its content. The colony saves that name, and without a file, it is the muffalo. The left edge of the large one is faded out, because the game writes its text over it. The engine reads only PNG and JPG, and ignores the rotation a phone notes in a photo.
 - **Only text for the AI,** under "WHO YOU ARE" in the rules (`Protocol.RulesFor`). What holds for everybody stays in the rules: a way out, never destroying the colony, the limits. What was a matter of taste there ("fair, not kind", the dry narrator) is now the balanced personality (`Protocol.Balanced`).
 - **They want different things** instead of being five steps of difficulty: feel at home, a tale, a laugh, a worthy opponent, suffering. Each text says the same things: what it sends, how it leans on threats in numbers, a struggling and a thriving colony, held rolls, voice.
 - **Letters** take on the voice but never say "I", because the storyteller isn't part of the world. The one exception is its answer to somebody who [spoke to it](#speaking-to-the-storyteller). In the reasons under **Story** it speaks for itself. The writer of custom events gets the personality only for the voice of the letters.
@@ -236,7 +227,7 @@ Recipes only combine what we built. As a last resort the AI may also invent an e
 - Not proven: big modded colonies, where the copy needs more memory and time, and mods that write outside the save data folder.
 
 ### Harness
-A small loop of our own. The AI answers each round with either lookups (a colonist, a faction, an event search) or a finished plan. The mod answers lookups from the live game and sends back checker errors. Limit the rounds.
+A small loop of our own. The AI answers each round with either lookups (a colonist, a faction, an event search) or a finished plan. The mod answers lookups from the live game, twice at most, and sends checker errors back once.
 
 **People:** everybody has one line in the report. The lookup `colonist` gives the whole file of one person, up to 6,000 characters (about 1,500 tokens), or more on one topic with a word after the name ("#123 health"). It also finds prisoners, guests, visitors, faction leaders, relatives, the kidnapped and the dead, but steps can only be about the player's own people. The rules ask for it before the AI writes something personal. With RimTalk, the file also has the personality text of that mod, under the traits. It is not in the lines of the report, because those cost tokens with every plan. RimTalk's API has no call to read it (v1.4.10), so `Character.cs` looks for a condition with a text field named `Personality`. RimTalk gives somebody a personality when it first needs one, so it can be missing at first. `test.ps1` uses a stand-in for it, and with `-WorkshopMods 2009463077,3551203752` the real RimTalk (its checks passed with v1.4.10, without a key, so it sends nothing). In a small try with real answers (Sonnet, low effort, 3 for each of two opposite personalities and 3 without), every scene about a colonist fitted the personality.
 
@@ -282,21 +273,7 @@ Each part has a size limit, so the briefing doesn't grow with the colony's age. 
 
 Keep the full log in the save, but never send all of it. The game's own archive keeps only the last 200 unpinned messages.
 
-### Build order
-Steps 1 to 6 are done.
-
-1. **Hello storyteller:** our own entry in the storyteller list that fires one fixed event. This proves building, loading and firing.
-2. **Claude picks one event:** send a colony summary to `claude -p` in the background, check the answer, schedule the event and show the AI's letter. Never wait for the AI on the game thread.
-3. **Safety:** fall back to a normal storyteller on errors or timeouts, limit how often the AI is called and show that to the player.
-4. **Real game master:** add memory and the lookup loop, plan about a day ahead and re-plan after big moments.
-5. **Recipes:** start with a few building blocks and the checker.
-6. **Full control:** take over the game's own random rolls, one kind at a time.
-   Custom events written as code came on top of this, and are an add-on now, see above.
-7. **More freedom:** done, with extra AI services and personalities.
-
-Rules to keep: the AI only chooses from events that can fire now, and the mod has the final say on event strength.
-
-Tests:
+### Tests
 - `dotnet run --project tests`: a few seconds, without the game. Never two at once from the same checkout. `dotnet run --project tests -- ask codex gpt-6-luna low report.txt` sends one real report to any service.
 - `./test.ps1`: about a minute, in the real game with a fake Claude and without the add-on. It uses a small muted window and a separate save folder, prints PASS or FAIL, and saves screenshots in `%TEMP%\unwritten-test\<checkout>\test\Screenshots` (not while the screen is locked). It points `Mods\Unwritten` and `Mods\UnwrittenCustomEvents` at this checkout, so the player's own game loads the version tested last.
   - **Several at once:** different tests, or the same one from different checkouts. The game looks for its mods next to its own program, so every run gets a game folder of its own in `%TEMP%\unwritten-game`, made of links (no space, half a second), with a copy of the mod, and with `-Custom` of the add-on. It is removed at the end. All games also write to the same `Player.log`, so tests use `-NoFileLog` and keep the output in their own folder.

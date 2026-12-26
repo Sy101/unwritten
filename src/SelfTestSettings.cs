@@ -221,13 +221,13 @@ public partial class SelfTest
 
         Master.Portrait = Portrait.Add(chosen);
         File.Delete(Path.Combine(folder, Master.Portrait));
-        Portrait.Show("", false);
+        Portrait.Show("");
         bool missing = Icon() == normal;
         Portrait.Add(chosen);
         Check(missing && Icon() != normal, "a missing portrait is back once the same picture is chosen again");
 
         var harmony = new Harmony("Sy101.Unwritten.Picture");
-        harmony.Patch(AccessTools.Method(typeof(Portrait), nameof(Portrait.Show), [typeof(string), typeof(bool)]), prefix: new HarmonyMethod(typeof(SelfTest), nameof(Break)));
+        harmony.Patch(AccessTools.Method(typeof(Portrait), nameof(Portrait.Show), [typeof(string)]), prefix: new HarmonyMethod(typeof(SelfTest), nameof(Break)));
         Check(Icon() != null, "a picture that can't be read doesn't cost a colonist their buttons");
         harmony.UnpatchAll(harmony.Id);
         Master.Portrait = "";

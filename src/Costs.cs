@@ -31,8 +31,9 @@ public static class Costs
 
     public static Used OfWeb(JsonObject answer, string model, DateTime utc)
     {
-        if (answer?["usage"] is not JsonObject usage || Count(usage, "prompt_tokens") + Count(usage, "completion_tokens") == 0) return null;
+        if (answer?["usage"] is not JsonObject usage) return null;
         long read = Count(usage, "prompt_tokens"), written = Count(usage, "completion_tokens");
+        if (read + written == 0) return null;
         // OpenRouter. With the player's own key for a company, that company's price comes on top.
         if (Json.Num(usage, "cost") is { } cost)
             return new Used(read, written, cost + (Json.Bool(usage, "is_byok") && usage["cost_details"] is JsonObject more ? Json.Num(more, "upstream_inference_cost") ?? 0 : 0));
