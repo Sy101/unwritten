@@ -162,6 +162,9 @@ public static class Colony
     public static IEnumerable<Thing> Stock(Map map, ThingDef def) =>
         map.listerThings.ThingsOfDef(def).Where(thing => thing.Spawned && !thing.IsForbidden(RimWorld.Faction.OfPlayer) && !thing.Position.Fogged(map));
 
+    public static int Medicine(Map map) =>
+        map.listerThings.ThingsInGroup(ThingRequestGroup.Medicine).Where(thing => !thing.IsForbidden(RimWorld.Faction.OfPlayer) && !thing.Fogged()).Sum(thing => thing.stackCount);
+
     public static T Match<T>(string name, IEnumerable<T> pool, out string hint) where T : Def
     {
         hint = "";

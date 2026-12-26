@@ -21,7 +21,7 @@ public sealed class Check(Scan scan, Map map)
     public readonly List<string> Errors = [];
     public string At = "";
     public int Steps;
-    public bool InChoice, InChance;
+    public bool InChoice, InChance, Paid;
     public string WhyNot = "";
     public float GiftValue;
     public readonly int StartTick = Find.TickManager.TicksGame;
@@ -133,12 +133,12 @@ public static partial class Steps
                 {
                     check.At = $"{at} step {i + 1} choice \"{Json.Str(choice, "label")}\"";
                     // What the player brings on themselves may come on top of others, but not several at once.
-                    var before = (check.InChoice, check.InChance, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot);
+                    var before = (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot);
                     string whyNot = Text.Clean(Json.Str(choice, "if_not"), 400, lines: true);
                     check.WhyNot = whyNot != "" ? whyNot : Costs(choice).Any() ? WhyNot : "";
-                    (check.InChoice, check.InChance, check.Since, check.Rares, check.GiftValue) = (true, false, (Check.LongAgo, Check.LongAgo), [], gifts);
+                    (check.InChoice, check.InChance, check.Paid, check.Since, check.Rares, check.GiftValue) = (true, false, Costs(choice).Any(), (Check.LongAgo, Check.LongAgo), [], gifts);
                     if (choice["steps"] is JsonArray list) CheckList(list, check, depth + 1);
-                    (check.InChoice, check.InChance, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot) = before;
+                    (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot) = before;
                     mostGifts = Math.Max(mostGifts, check.GiftValue);
                 }
             check.GiftValue = mostGifts;
@@ -236,6 +236,23 @@ public static partial class Steps
         {
             step.Remove("if_not");
             ForgetWhyNot(Branches(step));
+        }
+    }
+
+    // Small models like to plan the caravan again that is already on its way.
+    public static bool RemovePlanned(JsonArray steps, int tick, List<(string name, int tick)> planned)
+    {
+        var again = Times(steps, tick).Where(each => Json.Str(each.step, "do") == "event" && planned.Any(other => Math.Abs(other.tick - each.tick) < GenDate.TicksPerDay && Text.Plain(other.name) == Text.Plain(Json.Str(each.step, "name")))).ToList();
+        foreach (var (step, _) in again) steps.Remove(step);
+        return again.Count > 0;
+    }
+
+    public static IEnumerable<(JsonObject step, int tick)> Times(JsonArray steps, int tick)
+    {
+        foreach (var step in steps.OfType<JsonObject>())
+        {
+            if (Json.Str(step, "do") == "delay") tick += Hours(Json.Num(step, "hours") ?? 6);
+            yield return (step, tick);
         }
     }
 
@@ -533,6 +550,10 @@ public static partial class Steps
             if (Json.Str(choice, "label") == "") check.Fail("every choice needs a label");
         }
         if (Costs((JsonObject)choices[^1]).Any()) check.Fail("the last choice must be free, without take_items");
+        if (!Settings.Current.Service.Local) return; // Bigger models mean it when a choice only costs something, such as a tribute.
+        var idle = Json.List(step, "choices").Where(choice => DoNothing(Json.List(choice, "steps"))).ToList();
+        if (idle.Count > 1)
+            check.Fail($"the choices {string.Join(" and ", idle.Select(choice => $"\"{Json.Str(choice, "label")}\""))} give the colony nothing. At most one choice may be without effect. Give the others steps that do what their label says, or leave the choices out");
     }
 
     private static Outcome RunLetter(JsonObject step, Scene scene)
@@ -580,11 +601,15 @@ public static partial class Steps
 
     public static float GiftLimit(Map map) => 300 + 0.02f * map.wealthWatcher.WealthTotal;
 
+    public const int PlentyOfMedicine = 8; // For each person.
+
     private static void CheckItems(JsonObject step, Check check)
     {
         var item = Name(step, check, Items, "an item");
         Range(step, check, "amount", 1, 5000, 1);
         if (item == null) return;
+        if (item.IsMedicine && !check.Paid && check.Tick < check.StartTick + GenDate.TicksPerDay && Colony.Medicine(check.Map) is var stock && stock >= PlentyOfMedicine * Colony.People().Count)
+            check.Fail($"the colony already has {stock} medicine and needs no more. Leave the gift out, and let no text say that something is sent");
         if (Json.Num(step, "amount") > MaxStacks * item.stackLimit) check.Fail($"at most {MaxStacks * item.stackLimit} {item.label} can arrive at once");
         check.GiftValue += Worth(item) * (Json.Num(step, "amount") ?? 1);
         if (check.GiftValue > GiftLimit(check.Map))

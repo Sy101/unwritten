@@ -43,7 +43,7 @@ public static class Briefing
         }
         Part(text, "RECENT DAYS", master.Log.Where(line => line.tick >= recentFrom).ToList(), line => $"{Day(line.tick)} {Hour(line.tick, map)}h: {line.text}", Math.Max(5000, 720 * settings.recentDays), newest: true);
         Part(text, "YOUR NOTES", [master.Notes], GameMaster.MaxNotes + 100); // Longer than the notes, because a line that does not fit is left out as a whole.
-        Part(text, "ALREADY PLANNED (id: hours from now, title: the steps still to come)", master.Plans.Where(item => item.rollKey == "").Select(item => $"{item.id}: {Conversation.Hours(item.tick - Find.TickManager.TicksGame)}h, {item.title}{(item.promised ? " (the player chose this, so it can't be cancelled)" : "")}: {Steps.Summary(Json.Array(item.steps))}"), 3600);
+        Part(text, "ALREADY PLANNED (id: hours from now, title: the steps still to come)", Planned(master), 3600);
         var open = Lines("OPEN LETTERS", () => Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().Where(letter => letter.choices != "[]").Select(OpenLetter).Concat(master.AddOn.OpenLetters));
         if (open.Count > 0) Part(text, "LETTERS THE PLAYER HAS NOT ANSWERED YET", open, 1500);
         master.AddOn.Report(text);
@@ -60,6 +60,29 @@ public static class Briefing
         text.Append(Safely("YOUR TURN", () => YourTurn(master, map)) ?? "\n=== YOUR TURN ===\nPlan the next hours.");
         return text.ToString();
     }
+
+    private static IEnumerable<string> Planned(GameMaster master) => master.Plans.Where(item => item.rollKey == "").Select(item => $"{item.id}: {Conversation.Hours(item.tick - Find.TickManager.TicksGame)}h, {item.title}{(item.promised ? " (the player chose this, so it can't be cancelled)" : "")}: {Steps.Summary(Json.Array(item.steps))}");
+
+    // Small models lose what stands in the middle of a long report, so what they get wrong most comes again at the end.
+    public static string Reminder(GameMaster master, Map map) => Safely("the reminder", () =>
+    {
+        var people = Colony.People();
+        string Names(bool prisoners) => string.Join(", ", people.Where(pawn => pawn.IsPrisonerOfColony == prisoners).Take(40).Select(Colony.Tag)) is { Length: > 0 } names ? names : "none";
+        float food = DaysOfFood(map);
+        int medicine = Colony.Medicine(map);
+        string planned = string.Join("; ", Planned(master).Take(6));
+        return $"""
+
+
+            === THE FACTS AGAIN, BEFORE YOU ANSWER ===
+            - The player's people: {Names(false)}. Prisoners: {Names(true)}. Everybody else is an outsider or gone.
+            - In store: {medicine} medicine ({(medicine >= Steps.PlentyOfMedicine * people.Count ? "more than enough" : medicine >= 2 * people.Count ? "enough for now" : "too little")}), {Silver(map)} silver, food for {food:0.#} days ({(food >= 4 ? "enough" : "too little")}). Don't send what they have enough of, and don't write that it is missing.
+            - Already planned, so don't plan it again: {(planned == "" ? "nothing" : planned)}
+            - First decide the steps. Then write the texts from these steps alone. If no step sends an item, a visitor or a raid, no text may say that it comes. Nobody can promise that no one will die or that no danger comes.
+            - A choice must do what its label says. items gives to the colony, take_items takes from it. A choice that takes something must also give something back.
+            - Use only people, places, factions and events from the report. Texts never speak of rules, steps, ids or numbers of hours.
+            """;
+    }) ?? "";
 
     private static string YourTurn(GameMaster master, Map map)
     {
@@ -163,11 +186,16 @@ public static class Briefing
     private static string Stores(Map map)
     {
         int free = map.mapPawns.FreeColonistsCount, slaves = map.mapPawns.FreeColonists.Count(pawn => pawn.IsSlave), prisoners = map.mapPawns.PrisonersOfColonyCount;
-        float eaten = Math.Max(1, (free + prisoners) * 1.6f);
         string ghouls = Defences.Grouped(map.mapPawns.ColonySubhumansControllable.Select(pawn => Text.Clean(pawn.mutant.Def.label, 30)));
         return $"{free - slaves} colonists, {prisoners} prisoners, {slaves} slaves, {(ghouls == "" ? "" : ghouls + ", ")}{map.mapPawns.SpawnedColonyAnimals.Count} animals. "
-            + $"Wealth {map.wealthWatcher.WealthTotal:0}. Food for {map.resourceCounter.TotalHumanEdibleNutrition / eaten:0.#} days in storage and {LooseFood(map) / eaten:0.#} more lying around. Medicine: {map.listerThings.ThingsInGroup(ThingRequestGroup.Medicine).Where(thing => !thing.IsForbidden(Faction.OfPlayer) && !thing.Fogged()).Sum(thing => thing.stackCount)}. Silver: {Colony.Stock(map, ThingDefOf.Silver).Sum(thing => thing.stackCount)}.";
+            + $"Wealth {map.wealthWatcher.WealthTotal:0}. Food for {DaysOfFood(map):0.#} days in storage and {LooseFood(map) / Eaten(map):0.#} more lying around. Medicine: {Colony.Medicine(map)}. Silver: {Silver(map)}.";
     }
+
+    private static float Eaten(Map map) => Math.Max(1, (map.mapPawns.FreeColonistsCount + map.mapPawns.PrisonersOfColonyCount) * 1.6f);
+
+    private static float DaysOfFood(Map map) => map.resourceCounter.TotalHumanEdibleNutrition / Eaten(map);
+
+    private static int Silver(Map map) => Colony.Stock(map, ThingDefOf.Silver).Sum(thing => thing.stackCount);
 
     private static string Dangers(Map map)
     {

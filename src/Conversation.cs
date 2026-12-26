@@ -72,7 +72,7 @@ public sealed class Conversation
         (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality, weather), Protocol.SchemaFor(weather));
         master.AddOn.Offer(ref rules, ref schema);
         if (heard.Count > 0) (rules, schema) = (rules + Protocol.AnswerRulesFor(heard.Any(plea => !plea.Direct), heard.Any(plea => plea.Direct)), Protocol.WithAnswer(schema));
-        talk.Add(Briefing.Write(master, scan, map, out condensedUntil) + master.Prayers.Report(heard));
+        talk.Add(Briefing.Write(master, scan, map, out condensedUntil) + master.Prayers.Report(heard) + (service.Local ? Briefing.Reminder(master, map) : ""));
         Send();
     }
 
@@ -183,6 +183,8 @@ public sealed class Conversation
         int waiting = master.Plans.Count(item => item.rollKey == "" && !plan.Cancel.Contains(item.id));
         bool worldMoves = master.Plans.Any(item => !plan.Cancel.Contains(item.id) && Steps.MovesWorld(item.steps));
         var swayed = Steps.Swayed(master.Plans.Where(item => !plan.Cancel.Contains(item.id)).SelectMany(item => Json.Array(item.steps).OfType<JsonObject>())).ToHashSet();
+        var planned = master.Plans.Where(item => item.rollKey == "" && !plan.Cancel.Contains(item.id)).SelectMany(item => Steps.Times(Json.Array(item.steps), item.tick))
+            .Where(each => Json.Str(each.step, "do") == "event").Select(each => (Json.Str(each.step, "name"), each.tick)).ToList();
         int number = 0;
         foreach (var item in Json.List(answer, "events").Take(4))
         {
@@ -195,6 +197,7 @@ public sealed class Conversation
             if (waiting + plan.Events.Count >= MaxWaiting) check.Fail($"too many events are already waiting, at most {MaxWaiting}. Cancel some or leave this out");
             if (hours < 0 || hours > horizon) check.Fail($"in_hours must be from 0 to {horizon:0}");
             var steps = (item["steps"] as JsonArray)?.DeepClone() as JsonArray;
+            if (steps != null && Steps.RemovePlanned(steps, tick, planned) && Steps.DoNothing(steps.OfType<JsonObject>())) { Log.Message($"[Unwritten] Left out, because it is already planned: {title}"); continue; }
             if (steps is not { Count: > 0 }) check.Fail("has no steps");
             else Steps.CheckList(steps, check);
             worldMoves = check.WorldMoves;
