@@ -128,7 +128,7 @@ public partial class SelfTest
         Check(Master.Backup.defName == "Phoebe" && Master.Threats is [{ what: "RaidEnemy", by: "you", place: "home" }] && Master.ThreatsInAll == 1, $"the colony keeps its own backup storyteller and its threats: {Master.Backup.defName}, {Master.Threats.Count}");
         Check(Master.Personality.ReplaceLineEndings("\n") == "You are Bo.\n- Voice: \"dry\" (0)", "and the personality the player wrote: " + Master.Personality);
         var (normal, small) = (Catalog.Ours.portraitLargeTex, Catalog.Ours.portraitTinyTex);
-        Portrait.Show(Master.Portrait, true);
+        Portrait.Show(Master.Portrait);
         var cut = new Texture2D(2, 2);
         cut.LoadImage(File.ReadAllBytes(Path.Combine(GenFilePaths.SaveDataFolderPath, "UnwrittenPortraits", portrait)));
         Color32 upper = cut.GetPixel(290, 600), lower = cut.GetPixel(290, 20), side = cut.GetPixel(3, 20);
@@ -137,11 +137,12 @@ public partial class SelfTest
         Check(Catalog.Ours.portraitLargeTex != normal && Catalog.Ours.portraitTinyTex != small, "the storyteller screen gets the portrait");
         Color32 faded = Catalog.Ours.portraitLargeTex.GetPixel(40, 20), kept = Catalog.Ours.portraitLargeTex.GetPixel(290, 20), whole = Catalog.Ours.portraitTinyTex.GetPixel(40, 20);
         Check(faded.a == 0 && kept.a == 255 && whole.a == 255, $"only the large one is clear where the game writes its text: {faded}, {kept}, {whole}");
-        Portrait.Show("gone.png", true);
-        var plain = ContentFinder<Texture2D>.Get("Unwritten/Placeholder");
-        Check(plain != normal && Catalog.Ours.portraitLargeTex == plain && Catalog.Ours.portraitTinyTex == plain, "without a picture, a storyteller the player wrote has the placeholder");
-        Portrait.Show("", false);
-        Check(Catalog.Ours.portraitLargeTex == normal && Catalog.Ours.portraitTinyTex == small, "and the balanced one its normal portraits");
+        Portrait.Show("gone.png");
+        Check(Catalog.Ours.portraitLargeTex == normal && Catalog.Ours.portraitTinyTex == small, "with its picture gone, the muffalo is back");
+        (string saved, Master.Portrait) = (Master.Portrait, "");
+        Portrait.Show();
+        Check(Master.OwnPersonality != "" && Catalog.Ours.portraitLargeTex == normal && Catalog.Ours.portraitTinyTex == small, "and without one, a storyteller the player wrote is the muffalo too");
+        Master.Portrait = saved;
         string refused = "";
         try { Portrait.Add(broken); } catch (InvalidDataException e) { refused = e.Message; }
         Check(refused != "", "a file that is no picture is refused: " + refused);
@@ -258,7 +259,7 @@ public partial class SelfTest
         foreach (int _ in Shot("portrait-own")) yield return 0;
         (Master.Portrait, Master.OwnPersonality) = ("", "You are Bo.");
         foreach (int _ in Frames(10)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("portrait-placeholder");
+        ScreenshotTaker.TakeNonSteamShot("portrait-default");
         foreach (int _ in Frames(10)) yield return 0;
         Find.WindowStack.TryRemove(typeof(Page_SelectStorytellerInGame), false);
         Master.OwnPersonality = "";

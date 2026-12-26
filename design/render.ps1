@@ -1,11 +1,11 @@
-# Draws the Workshop preview, the mod icon and the placeholder portrait, with the Edge that comes with Windows.
+# Draws mod\About\Preview.png and ModIcon.png, with the Edge that comes with Windows.
 # The title is the mod's name in About.xml, up to a colon. ./design/render.ps1 -Title "Another name" tries a different one.
 param([string]$Title = ([xml](Get-Content "$PSScriptRoot\..\mod\About\About.xml" -Raw -Encoding utf8)).ModMetaData.name.Split(':')[0])
 $ErrorActionPreference = 'Stop'
 $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
-$mod = (Resolve-Path "$PSScriptRoot\..\mod").Path
-foreach ($picture in @(@('preview.html', 'About\Preview.png', '640,360'), @('icon.svg', 'About\ModIcon.png', '64,64'), @('placeholder.svg', 'Textures\Unwritten\Placeholder.png', '580,620'))) {
-    $png = "$mod\$($picture[1])"
+$about = (Resolve-Path "$PSScriptRoot\..\mod\About").Path
+foreach ($picture in @(@('preview.html', 'Preview.png', '640,360'), @('icon.svg', 'ModIcon.png', '64,64'))) {
+    $png = "$about\$($picture[1])"
     Remove-Item $png -ErrorAction SilentlyContinue
     $url = ([Uri]"$PSScriptRoot\$($picture[0])").AbsoluteUri + '#' + [Uri]::EscapeDataString($Title)
     Start-Process $edge -Wait -ArgumentList '--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files', '--default-background-color=00000000', "--window-size=$($picture[2])", '--virtual-time-budget=3000', "`"--screenshot=$png`"", "`"$url`""
