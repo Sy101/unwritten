@@ -699,6 +699,10 @@
   <Unwritten.Kidnapped>{0} wurde entführt</Unwritten.Kidnapped>
   <!-- EN: {0} was left behind -->
   <Unwritten.LeftBehind>{0} wurde zurückgelassen</Unwritten.LeftBehind>
+  <!-- EN: {0} joined the colony -->
+  <Unwritten.Joined>{0} gehört jetzt zur Kolonie</Unwritten.Joined>
+  <!-- EN: {0} came home -->
+  <Unwritten.CameHome>{0} ist heimgekehrt</Unwritten.CameHome>
 
   <!-- What the game wants to happen, and the AI allows, changes, delays or prevents. {0} = a name -->
   <!-- {1} = the kind of mental break, {2} = how bad it is -->
@@ -951,4 +955,16 @@
   <!-- {0} = a number -->
   <!-- EN: there are {0} camps near the colony already -->
   <Unwritten.EnoughCamps>In der Nähe der Kolonie gibt es schon {0} Lager</Unwritten.EnoughCamps>
+  <!-- {0} = a name -->
+  <!-- EN: {0} can't come home now -->
+  <Unwritten.CantComeHome>{0} kann jetzt nicht heimkehren</Unwritten.CantComeHome>
+  <!-- {0} = a name, {1} = a number -->
+  <!-- EN: {0} has not been gone for {1} days yet -->
+  <Unwritten.NotGoneLong>{0} ist noch keine {1} Tage fort</Unwritten.NotGoneLong>
+  <!-- EN: the colony has enough people for now -->
+  <Unwritten.EnoughPeople>Die Kolonie hat vorerst genug Leute</Unwritten.EnoughPeople>
+  <!-- EN: nobody like that could be found -->
+  <Unwritten.NobodyLikeThat>Es ließ sich niemand finden, der so ist</Unwritten.NobodyLikeThat>
+  <!-- EN: nobody can get to the colony -->
+  <Unwritten.NoWayHere>Niemand kann zur Kolonie gelangen</Unwritten.NoWayHere>
 </LanguageData>

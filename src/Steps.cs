@@ -77,6 +77,7 @@ public static partial class Steps
         ["settlement"] = new(CheckSettlement, RunSettlement),
         ["camp"] = new(CheckCamp, RunCamp),
         ["truce"] = new(CheckTruce, RunTruce),
+        ["person"] = new(CheckNewcomer, RunNewcomer),
         ["mood"] = new(CheckMood, RunMood),
         ["weather"] = new(CheckWeather, RunWeather),
         ["mental_break"] = new(CheckBreak, RunBreak),
@@ -93,6 +94,7 @@ public static partial class Steps
     public static void CheckList(JsonArray steps, Check check, int depth = 0)
     {
         if (depth > MaxDepth) { check.Fail("steps are nested too deeply"); return; }
+        if (depth == 0 && Most("person", steps.OfType<JsonObject>()) > 1) check.Fail("only one person may come in one event");
         string at = check.At;
         for (int i = 0; i < steps.Count; i++)
         {
@@ -104,7 +106,7 @@ public static partial class Steps
             check.At += $" ({kind})";
             block.Check(step, check);
             step.Remove("if_not");
-            if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp" or "truce") step["if_not"] = check.WhyNot;
+            if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp" or "truce" or "person") step["if_not"] = check.WhyNot;
             if (i < steps.Count - 1 && CanAsk(step))
                 check.Fail($"a {(kind == "chance" ? "chance that can end in a " : "")}letter with choices must be the last step in its list. Move the later steps into the choices");
             if (kind == "delay")
@@ -349,7 +351,7 @@ public static partial class Steps
             case "chance": return $"{step.Num("percent"):0}% chance {In(step, "steps")}{(step.List("otherwise").Any() ? " otherwise " + In(step, "otherwise") : "")}";
             case "letter": return about + (step.List("choices").Any() ? " with choices: " + string.Join("; ", step.List("choices").Select(choice => $"\"{choice.Said("label", 60)}\" {In(choice, "steps")}")) : "");
         }
-        foreach (string key in (string[])["action", "kind", "name", "faction", "trader", "animal", "leader", "who", "with", "to"])
+        foreach (string key in (string[])["action", "kind", "name", "faction", "trader", "animal", "leader", "who", "with", "to", "skill", "trait"])
             if (step.Str(key) is { Length: > 0 } value) about += " " + value;
         if (kind is "goodwill" or "mood") about += $" {step.Num("amount"):+0;-0;0}";
         else if (step.Num("amount") is { } amount) about += $" x{amount:0}";
@@ -710,7 +712,7 @@ public static partial class Steps
 
     private static IEnumerable<JsonObject> Costs(JsonObject choice) => choice.List("steps").Where(step => Kind(step) is "take_items" or "hand_over");
 
-    private static bool HasCatch(JsonObject choice) => choice.List("steps").Any(step => Kind(step) is not ("items" or "letter" or "delay"));
+    private static bool HasCatch(JsonObject choice) => choice.List("steps").Any(step => Kind(step) is not ("items" or "letter" or "delay" or "person"));
 
     public static (string cost, bool canPay) Price(JsonObject choice, Map map)
     {

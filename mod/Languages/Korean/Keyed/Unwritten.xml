@@ -699,6 +699,10 @@
   <Unwritten.Kidnapped>{0}(이)가 납치되었습니다</Unwritten.Kidnapped>
   <!-- EN: {0} was left behind -->
   <Unwritten.LeftBehind>{0}(이)가 뒤에 남겨졌습니다</Unwritten.LeftBehind>
+  <!-- EN: {0} joined the colony -->
+  <Unwritten.Joined>{0}(이)가 정착지에 합류했습니다</Unwritten.Joined>
+  <!-- EN: {0} came home -->
+  <Unwritten.CameHome>{0}(이)가 집으로 돌아왔습니다</Unwritten.CameHome>
 
   <!-- What the game wants to happen, and the AI allows, changes, delays or prevents. {0} = a name -->
   <!-- {1} = the kind of mental break, {2} = how bad it is -->
@@ -951,4 +955,16 @@
   <!-- {0} = a number -->
   <!-- EN: there are {0} camps near the colony already -->
   <Unwritten.EnoughCamps>정착지 주변에 이미 거점이 {0}곳 있습니다</Unwritten.EnoughCamps>
+  <!-- {0} = a name -->
+  <!-- EN: {0} can't come home now -->
+  <Unwritten.CantComeHome>{0}(은)는 지금 집으로 돌아올 수 없습니다</Unwritten.CantComeHome>
+  <!-- {0} = a name, {1} = a number -->
+  <!-- EN: {0} has not been gone for {1} days yet -->
+  <Unwritten.NotGoneLong>{0}(이)가 떠난 지 아직 {1}일이 되지 않았습니다</Unwritten.NotGoneLong>
+  <!-- EN: the colony has enough people for now -->
+  <Unwritten.EnoughPeople>정착지에는 당분간 사람이 충분합니다</Unwritten.EnoughPeople>
+  <!-- EN: nobody like that could be found -->
+  <Unwritten.NobodyLikeThat>그런 사람을 찾을 수 없었습니다</Unwritten.NobodyLikeThat>
+  <!-- EN: nobody can get to the colony -->
+  <Unwritten.NoWayHere>아무도 정착지에 올 수 없습니다</Unwritten.NoWayHere>
 </LanguageData>

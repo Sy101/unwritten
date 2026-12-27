@@ -388,6 +388,8 @@
   <Unwritten.Died>{0} died</Unwritten.Died>
   <Unwritten.Kidnapped>{0} was kidnapped</Unwritten.Kidnapped>
   <Unwritten.LeftBehind>{0} was left behind</Unwritten.LeftBehind>
+  <Unwritten.Joined>{0} joined the colony</Unwritten.Joined>
+  <Unwritten.CameHome>{0} came home</Unwritten.CameHome>
 
   <!-- What the game wants to happen, and the AI allows, changes, delays or prevents. {0} = a name -->
   <!-- {1} = the kind of mental break, {2} = how bad it is -->
@@ -535,4 +537,11 @@
   <Unwritten.LandUnsuited>the land near the colony does not suit a {0}</Unwritten.LandUnsuited>
   <!-- {0} = a number -->
   <Unwritten.EnoughCamps>there are {0} camps near the colony already</Unwritten.EnoughCamps>
+  <!-- {0} = a name -->
+  <Unwritten.CantComeHome>{0} can't come home now</Unwritten.CantComeHome>
+  <!-- {0} = a name, {1} = a number -->
+  <Unwritten.NotGoneLong>{0} has not been gone for {1} days yet</Unwritten.NotGoneLong>
+  <Unwritten.EnoughPeople>the colony has enough people for now</Unwritten.EnoughPeople>
+  <Unwritten.NobodyLikeThat>nobody like that could be found</Unwritten.NobodyLikeThat>
+  <Unwritten.NoWayHere>nobody can get to the colony</Unwritten.NoWayHere>
 </LanguageData>
