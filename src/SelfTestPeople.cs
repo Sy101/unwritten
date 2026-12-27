@@ -292,9 +292,11 @@ public partial class SelfTest
         bool others = Report().Contains("--- DICE");
         Set.service = "local";
         string[] drawn = PartOf(Report(), "DICE").Split('\n');
-        Set.service = service;
+        Set.unusualEvents = false;
+        bool off = !Report().Contains("--- DICE");
+        (Set.unusualEvents, Set.service) = (true, service);
         log.RemoveRange(lines, log.Count - lines);
-        Check(!others && drawn.Where(line => line.StartsWith("event ")).SequenceEqual(["event " + free.defName]) && drawn.Count(line => line.StartsWith("step ")) == 2 && drawn.Any(line => line.StartsWith("somebody: ")), "only a local model gets dice, and they leave out big threats and what came lately: " + string.Join(" | ", drawn));
+        Check(!others && off && drawn.Where(line => line.StartsWith("event ")).SequenceEqual(["event " + free.defName]) && drawn.Count(line => line.StartsWith("step ")) == 2 && drawn.Any(line => line.StartsWith("somebody: ")), "only a local model gets dice, unless the player switched them off, and they leave out big threats and what came lately: " + string.Join(" | ", drawn));
 
         const string Deal = """[{"do":"delay","hours":5},{"do":"letter","title":"A deal","text":"They want silver.","choices":[{"label":"Pay","if_not":"No.","steps":[{"do":"take_items","name":"Silver","amount":50},{"do":"chance","percent":60,"steps":[{"do":"event","name":"TraderCaravanArrival","strength":1}],"otherwise":[{"do":"goodwill","name":"Them","amount":-5}]}]},{"label":"Refuse","if_not":"","steps":[]}]}]""";
         var planned = Master.Schedule("The deal", Json.Array(Deal), NowTick + 60_000);

@@ -299,6 +299,10 @@
   <Unwritten.AskFirst>Спрашивать перед каждым запросом</Unwritten.AskFirst>
   <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
   <Unwritten.AskFirst.Tip>С подпиской включено с самого начала. Сам по себе мод ничего не отправляет ИИ: он ждёт, пока вы не нажмёте «Отправить» в пришедшем письме или на вкладке «Сюжет» либо не щёлкнете по оповещению справа на экране. На один план обычно нужно одно или два нажатия. Для главы второе нажатие не требуется. Если ничего не нажимать, то после завершения последнего плана историю поведёт запасной рассказчик.</Unwritten.AskFirst.Tip>
+  <!-- EN: Look for unusual events -->
+  <Unwritten.UnusualEvents>Искать необычные события</Unwritten.UnusualEvents>
+  <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
+  <Unwritten.UnusualEvents.Tip>ИИ пропускает очевидные идеи вроде торговцев и гостей и ищет события, которые подходят именно вашим людям и соседям. Для этого он часто сначала наводит справки, и каждый раз это ещё один запрос. Если выключить, запросов, скорее всего, будет меньше, но история станет немного обычнее и будет чаще повторяться.</Unwritten.UnusualEvents.Tip>
   <!-- EN: The most the AI is told about your colony -->
   <Unwritten.MostTold>Максимум сведений о поселении для ИИ</Unwritten.MostTold>
   <!-- EN: More detail gives it a better picture, but every plan costs more. -->

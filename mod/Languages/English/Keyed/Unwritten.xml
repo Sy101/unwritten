@@ -165,6 +165,8 @@
   <Unwritten.ProgramLocation.Tip>Leave this empty to let the mod find it.</Unwritten.ProgramLocation.Tip>
   <Unwritten.AskFirst>Ask me before each request</Unwritten.AskFirst>
   <Unwritten.AskFirst.Tip>On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out.</Unwritten.AskFirst.Tip>
+  <Unwritten.UnusualEvents>Look for unusual events</Unwritten.UnusualEvents>
+  <Unwritten.UnusualEvents.Tip>The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often.</Unwritten.UnusualEvents.Tip>
   <Unwritten.MostTold>The most the AI is told about your colony</Unwritten.MostTold>
   <Unwritten.MostTold.Tip>More detail gives it a better picture, but every plan costs more.</Unwritten.MostTold.Tip>
   <Unwritten.MostToldLocal.Tip>More detail gives it a better picture, but every plan costs more and needs a longer context length.</Unwritten.MostToldLocal.Tip>

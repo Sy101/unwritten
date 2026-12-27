@@ -10,6 +10,7 @@
 #   ./test.ps1 -Mods -WorkshopMods 2009463077,<id>,...   tries every event, item and storyteller of these mods. Harmony first, then in load order. Details in mods.txt and report.txt
 #   ./test.ps1 -Long    plays a developed colony for 30 days with the real Claude Code (uses your plan), and writes down how the story went
 #                       -Fake (free) -Days 30 -MaxCalls 90 -Difficulty Rough -Backup Cassandra -Seed 1 -Model sonnet -Effort low -Continue (goes on from the last save)
+#                       -Ordinary (with "Look for unusual events" switched off, to compare)
 #                       -Service codex -Model gpt-6.2-sol, also with -Live: another plan (codex or antigravity)
 #                       -Service local -Address http://localhost:11434/v1 -Model gemma4:12b   with a local model
 #   ./test.ps1 -Long -Continue -Compare "local|gemma4:12b|none","local|qwen3.5:9b|low" -Repeat 3
@@ -22,7 +23,7 @@ param(
     [string[]]$WorkshopMods = @('2009463077', '3730168769'), # Harmony, and Events Expanded: a mod with many events, to check that they are picked up.
     [switch]$Live, [ValidateSet('claude', 'codex', 'antigravity', 'local', IgnoreCase = $false)][string]$Service = 'claude', [string]$Model = 'sonnet', [string]$Effort = 'low', [int]$Plans = 3, [int]$MaxCalls = 6,
     [switch]$Custom, [string]$Idea = '', [switch]$Bench, [switch]$Languages, [switch]$Mods, [string]$Name = 'mods',
-    [switch]$Long, [switch]$Fake, [switch]$Continue, [string]$From = '', # The folder of the long run to continue. Without it the newest, which can be from another checkout.
+    [switch]$Long, [switch]$Fake, [switch]$Ordinary, [switch]$Continue, [string]$From = '', # The folder of the long run to continue. Without it the newest, which can be from another checkout.
     [int]$Days = 30, [int]$Seed = 1, [ValidateSet('Cassandra', 'Phoebe', 'Randy')][string]$Backup = 'Cassandra',
     [ValidateSet('Peaceful', 'Easy', 'Medium', 'Rough', 'Hard', 'Extreme')][string]$Difficulty = 'Rough',
     [string]$Address = 'http://localhost:11434/v1', [string[]]$Compare = @(), [int]$Repeat = 3, [string]$Prayer = 'We are tired and afraid. Please send us medicine, and let nobody die this week.',
@@ -167,7 +168,7 @@ $env:UNWRITTEN_LIVE_EFFORT = $Effort
 $env:UNWRITTEN_LIVE_PLANS = $Plans
 $env:UNWRITTEN_LIVE_CALLS = $MaxCalls
 $env:UNWRITTEN_LIVE_IDEA = $Idea
-$env:UNWRITTEN_LONG = @{ days = $Days; seed = $Seed; backup = $Backup; difficulty = $Difficulty; service = $Service; model = $Model; effort = $Effort; maxCalls = $MaxCalls; fake = [bool]$Fake; continue = [bool]$Continue; address = $Address; compare = @($Compare); repeat = $Repeat; prayer = $Prayer } | ConvertTo-Json -Compress
+$env:UNWRITTEN_LONG = @{ days = $Days; seed = $Seed; backup = $Backup; difficulty = $Difficulty; service = $Service; model = $Model; effort = $Effort; maxCalls = $MaxCalls; fake = [bool]$Fake; ordinary = [bool]$Ordinary; continue = [bool]$Continue; address = $Address; compare = @($Compare); repeat = $Repeat; prayer = $Prayer } | ConvertTo-Json -Compress
 # Started from inside a Claude Code session, the game would pass these on to the player's Claude Code.
 Get-ChildItem env: | Where-Object Name -Match '^CLAUDE' | ForEach-Object { Remove-Item "env:$($_.Name)" }
 

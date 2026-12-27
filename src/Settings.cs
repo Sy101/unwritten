@@ -18,6 +18,7 @@ public class Settings : ModSettings
 
     public bool welcomed;
     public bool aiOn = true;
+    public bool unusualEvents = true;
     public bool? askFirst; // Null until the player decides.
     public bool AskFirst => askFirst ?? Service.OnPlan;
     public string service = "claude";
@@ -165,6 +166,7 @@ public class Settings : ModSettings
     {
         Scribe_Values.Look(ref welcomed, "welcomed");
         Scribe_Values.Look(ref aiOn, "aiOn", true);
+        Scribe_Values.Look(ref unusualEvents, "unusualEvents", true);
         string ask = askFirst?.ToString();
         Scribe_Values.Look(ref ask, "askFirst");
         askFirst = bool.TryParse(ask, out bool asks) ? asks : null;
@@ -528,6 +530,7 @@ public class UnwrittenMod : Mod
         bool ask = settings.AskFirst;
         list.CheckboxLabeled(Say("Unwritten.AskFirst"), ref ask, Say("Unwritten.AskFirst.Tip"));
         if (ask != settings.AskFirst) settings.askFirst = ask;
+        list.CheckboxLabeled(Say("Unwritten.UnusualEvents"), ref settings.unusualEvents, Say("Unwritten.UnusualEvents.Tip"));
         list.GapLine();
 
         list.Label(Say("Unwritten.MostTold"), -1, new TipSignal(Say(service.Local ? "Unwritten.MostToldLocal.Tip" : "Unwritten.MostTold.Tip")));
