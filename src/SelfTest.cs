@@ -1450,7 +1450,7 @@ public partial class SelfTest(Game game) : GameComponent
         pile.Destroy();
         const string Pirates = """{"do":"event","name":"RaidEnemy","faction":"Pirates"}""", Tribe = """{"do":"event","name":"RaidEnemy","faction":"Tribe"}""";
         int Again(string steps, string before = Raid) => Steps.Repeats(Json.Array(steps), 0, [(JsonNode.Parse(before).AsObject(), Steps.Hours(10))]).Count;
-        Check((Again($"[{Raid},{gift}]"), Again($"[{Wait},{Raid}]"), Again($"[{gift}]"), Again($"[{Pirates}]"), Again($"[{Pirates}]", Tribe)) == (1, 0, 0, 1, 0), "an event that is already planned for that day is noticed, but not one of another faction");
+        Check((Again($"[{Raid},{gift}]"), Again($"[{Wait},{Raid}]"), Again($"[{gift}]"), Again($"[{Pirates}]"), Again($"[{Pirates}]", Tribe), Again($"[{Raid.Replace("event", "quest")}]")) == (1, 0, 0, 1, 0, 1), "an event that is already planned for that day is noticed, but not one of another faction");
         bool Tells(string steps) => Steps.OnlyTells(Json.List(new JsonObject { ["steps"] = Json.Array(steps) }, "steps"));
         Check(Tells($"[{LetterStep("A", "B")},{Wait}]") && !Tells($"[{gift}]") && !Tells($"[{AskStep("A", "B", Choice("C"))}]"), "a letter that only announces a repeated event goes with it, a gift or a question stays");
         var due = new Planned { id = -7, title = "Raid", tick = NowTick + Steps.Hours(10), steps = $"[{Raid}]" };

@@ -98,7 +98,12 @@ public static partial class Steps
         if (faction == null) { check.Fail(problem.English); return; }
         step["faction"] = faction.Name;
         // Small models also write the arrival here.
-        if (Colony.Match(step.Str("tactic"), DefDatabase<PawnsArrivalModeDef>.AllDefs, out _) is { } misplaced) { step["arrival"] ??= misplaced.defName; step.Remove("tactic"); }
+        if (Colony.Match(step.Str("tactic"), DefDatabase<RaidStrategyDef>.AllDefs, out _) == null && Colony.Match(step.Str("tactic"), DefDatabase<PawnsArrivalModeDef>.AllDefs, out _) is { } misplaced
+            && (step["arrival"] == null || Text.IsPlain(misplaced.defName, Text.Plain(step.Str("arrival")))))
+        {
+            step["arrival"] = misplaced.defName;
+            step.Remove("tactic");
+        }
         WayTo<RaidStrategyDef>(step, "tactic", check);
         WayTo<PawnsArrivalModeDef>(step, "arrival", check);
 

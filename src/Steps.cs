@@ -106,9 +106,8 @@ public static partial class Steps
         {
             check.At = $"{at} step {i + 1}";
             if (steps[i] is not JsonObject step) { check.Fail("not a step"); continue; }
+            EventNotQuest(step);
             string kind = Kind(step);
-            // Asking again costs a whole request, and small models often take an event for a quest.
-            if (kind == "quest" && Colony.Match(step.Str("name"), Catalog.Quests, out _) == null && Colony.Match(step.Str("name"), Catalog.Events, out _) != null) step["do"] = kind = "event";
             if (++check.Steps > MaxSteps) { check.Fail($"more than {MaxSteps} steps in one event"); break; }
             if (!Blocks.TryGetValue(kind, out var block)) { check.Fail($"unknown step \"{Text.Clean(kind, 30)}\""); continue; }
             check.At += $" ({kind})";
@@ -261,9 +260,18 @@ public static partial class Steps
         }
     }
 
+    // Asking again costs a whole request, and small models often take an event for a quest.
+    private static void EventNotQuest(JsonObject step)
+    {
+        if (Kind(step) == "quest" && Colony.Match(step.Str("name"), Catalog.Quests, out _) == null && Colony.Match(step.Str("name"), Catalog.Events, out _) != null) step["do"] = "event";
+    }
+
     // Small models like to plan the caravan again that is already on its way.
-    public static List<JsonObject> Repeats(JsonArray steps, int tick, List<(JsonObject step, int tick)> planned) =>
-        Times(steps, tick).Where(each => Kind(each.step) == "event" && planned.Any(other => Math.Abs(other.tick - each.tick) < GenDate.TicksPerDay && SameEvent(other.step, each.step))).Select(each => each.step).ToList();
+    public static List<JsonObject> Repeats(JsonArray steps, int tick, List<(JsonObject step, int tick)> planned)
+    {
+        foreach (var step in steps.OfType<JsonObject>()) EventNotQuest(step);
+        return Times(steps, tick).Where(each => Kind(each.step) == "event" && planned.Any(other => Math.Abs(other.tick - each.tick) < GenDate.TicksPerDay && SameEvent(other.step, each.step))).Select(each => each.step).ToList();
+    }
 
     private static bool SameEvent(JsonObject one, JsonObject other)
     {
@@ -618,7 +626,7 @@ public static partial class Steps
         }
         if (!IsFree((JsonObject)choices[^1])) check.Fail("the last choice must be free, without take_items, hand_over or needs");
         if (!Settings.Current.Service.Local) return; // Bigger models mean it when a choice only costs something, such as a tribute.
-        var idle = step.List("choices").Where(choice => DoNothing(choice.List("steps")) && !Captives(choice).Any()).ToList();
+        var idle = step.List("choices").Where(choice => DoNothing(choice.List("steps")) && (!Captives(choice).Any() || Costs(choice).Any(step => Kind(step) == "take_items"))).ToList();
         if (idle.Count > 1)
             check.Fail($"the choices {string.Join(" and ", idle.Select(choice => $"\"{choice.Str("label")}\""))} give the colony nothing. At most one choice may be without effect. Give the others steps that do what their label says, or leave the choices out");
     }

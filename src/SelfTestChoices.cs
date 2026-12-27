@@ -38,6 +38,7 @@ public partial class SelfTest
         string service = Set.service;
         Set.service = "local";
         Check(Deal("""{"do":"hand_over","who":"Raywolfen"}""") == "", "for a local model too, letting somebody go is a real choice");
+        Refused(Deal(TakeStep("silver", 1) + """,{"do":"hand_over","who":"Raywolfen"}"""), "give the colony nothing", "but not paying for it as well");
         Set.service = service;
         Refused(Problems(Hand(captive)), "only allowed inside a choice", "but not without the player's consent");
         Refused(Deal($$"""{"do":"chance","percent":50,"steps":[{{Hand(captive)}}]}"""), "see the price", "nor by chance");

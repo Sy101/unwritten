@@ -162,6 +162,7 @@ public partial class SelfTest
         Refused(Raid(knives, ""","tactic":"dancing" """), "so is one that doesn't exist", "is no tactic");
         var swapped = Json.Array($"[{Raid(knives, ""","tactic":"EdgeWalkIn" """)}]");
         Check(Mistakes(swapped, new Check(scan, Map)).Count == 0 && swapped[0]["tactic"] == null && swapped[0].AsObject().Str("arrival") == "EdgeWalkIn", "an arrival given as the tactic is still an arrival: " + swapped.ToJsonString());
+        Refused(Raid(knives, ""","tactic":"EdgeDrop","arrival":"CenterDrop" """), "but nobody guesses which of two arrivals is meant", "is no tactic");
         var hive = Faction.OfMechanoids;
         var earliest = hive.def.earliestRaidDays;
         hive.def.earliestRaidDays = 0;
