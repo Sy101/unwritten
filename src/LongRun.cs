@@ -1,17 +1,9 @@
 #if DEBUG
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
-using System.Threading.Tasks;
 using HarmonyLib;
-using RimWorld;
 using RimWorld.Planet;
-using Verse;
 
 namespace Unwritten;
 
@@ -61,29 +53,29 @@ public partial class SelfTest
     private static string LongFolder => GenFilePaths.SaveDataFolderPath;
     private static float DayNow => (Find.TickManager.TicksGame - run.startTick) / (float)GenDate.TicksPerDay;
     private static string When => $"day {Find.TickManager.TicksGame / (float)GenDate.TicksPerDay:0.0}";
-    private static int Option(string name, int usual) => (int)(Json.Num(LongOptions, name) ?? usual);
+    private static int Option(string name, int usual) => (int)(LongOptions.Num(name) ?? usual);
 
     private static int Pick(int count) => new Random(Gen.HashCombineInt(run.seed, run.picks++)).Next(count);
 
     private static IEnumerable<int> LongRun()
     {
         var total = Stopwatch.StartNew();
-        bool fake = Json.Bool(LongOptions, "fake");
+        bool fake = LongOptions.Bool("fake");
         int days = Option("days", 30);
         run.seed = Option("seed", 1);
         Prefs.AutosaveIntervalDays = 1000;
         Directory.CreateDirectory(plansFolder = Path.Combine(LongFolder, "plans"));
 
-        (Set.service, Set.address) = (Json.Str(LongOptions, "service"), Json.Str(LongOptions, "address"));
+        (Set.service, Set.address) = (LongOptions.Str("service"), LongOptions.Str("address"));
         if (fake) Set.program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM");
-        Set.model = Json.Str(LongOptions, "model");
-        Set.effort = Json.Str(LongOptions, "effort");
+        Set.model = LongOptions.Str("model");
+        Set.effort = LongOptions.Str("effort");
         Set.timeoutSeconds = Settings.Seconds(Set.effort);
         // A limit for the whole run. One per hour would stop a run in which a day takes a minute.
         (Set.callLimit, Set.callPeriod) = (Option("maxCalls", 60), Period.Week);
-        Master.Backup = DefDatabase<StorytellerDef>.GetNamed(Json.Str(LongOptions, "backup"));
+        Master.Backup = DefDatabase<StorytellerDef>.GetNamed(LongOptions.Str("backup"));
 
-        if (Json.Bool(LongOptions, "continue"))
+        if (LongOptions.Bool("continue"))
         {
             foreach (int _ in Load(LongSave)) yield return 0;
             run = JsonSerializer.Deserialize<RunState>(File.ReadAllText(Path.Combine(LongFolder, "state.json")), Whole);
@@ -91,11 +83,11 @@ public partial class SelfTest
         }
         else
         {
-            var difficulty = DefDatabase<DifficultyDef>.GetNamed(Json.Str(LongOptions, "difficulty"));
+            var difficulty = DefDatabase<DifficultyDef>.GetNamed(LongOptions.Str("difficulty"));
             (Find.Storyteller.difficultyDef, Find.Storyteller.difficulty) = (difficulty, new Difficulty(difficulty));
             BuildColony(Map);
             run.startTick = Find.TickManager.TicksGame;
-            run.setup = $"{(fake ? "Fake AI" : $"{Set.Service.Name}, {Set.model}, {Set.effort}")}. Difficulty {difficulty.defName}, backup {Json.Str(LongOptions, "backup")}, seed {run.seed}. Starts on {When}, {Map.Biome.label}.";
+            run.setup = $"{(fake ? "Fake AI" : $"{Set.Service.Name}, {Set.model}, {Set.effort}")}. Difficulty {difficulty.defName}, backup {LongOptions.Str("backup")}, seed {run.seed}. Starts on {When}, {Map.Biome.label}.";
         }
         if (LongOptions["compare"] is JsonArray { Count: > 0 } models)
         {
@@ -169,7 +161,7 @@ public partial class SelfTest
         Mood(sad, 0.01f);
         RollBreak(sad);
         Check(Master.Held.Count > 0, "a mental break waits for a decision");
-        Master.Prayers.Say(new Plea { way = Way.Prayer, who = Colony.Tag(Ours.Last()), tone = "begs for help", words = Json.Str(LongOptions, "prayer") });
+        Master.Prayers.Say(new Plea { way = Way.Prayer, who = Colony.Tag(Ours.Last()), tone = "begs for help", words = LongOptions.Str("prayer") });
 
         foreach (string entry in models)
         {
@@ -418,7 +410,7 @@ public partial class SelfTest
     [HarmonyPatch(typeof(Conversation), MethodType.Constructor, typeof(GameMaster), typeof(Scan), typeof(Map))]
     private static class FakeAnswers
     {
-        private static bool Prepare() => Long && Json.Bool(LongOptions, "fake");
+        private static bool Prepare() => Long && LongOptions.Bool("fake");
 
         private static void Prefix(Scan scan, Map map)
         {

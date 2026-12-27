@@ -1,11 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json.Nodes;
 using HarmonyLib;
-using RimWorld;
 using RimWorld.Planet;
-using Verse;
 using Verse.Sound;
 using static Unwritten.Phrase;
 
@@ -544,7 +538,7 @@ public class GameMaster : GameComponent
     }
 
     private static Phrase NewBreak(RollChoice choice) =>
-        DefDatabase<MentalBreakDef>.GetNamedSilentFail(Json.Str(choice.Step, "name")) is { } def ? Colony.NameOf(def, def.mentalState) : new Phrase("Unwritten.SomethingElse");
+        DefDatabase<MentalBreakDef>.GetNamedSilentFail(choice.Step.Str("name")) is { } def ? Colony.NameOf(def, def.mentalState) : new Phrase("Unwritten.SomethingElse");
 
     private void Release(HeldRoll roll, int when) =>
         Schedule(roll.what, [JsonNode.Parse(roll.step)], when, Math.Max(roll.kind == "mental_break" ? when : when + GenDate.TicksPerDay / 2, roll.since + MaxHoldTicks), roll.kind + ":" + roll.key);

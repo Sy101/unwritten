@@ -1,14 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Unwritten;
 
@@ -74,9 +67,9 @@ public static class WebAi
 
     public static JsonObject Read(string output)
     {
-        if (Json.Parse<JsonObject>(output) is not { } root || Json.List(root, "choices").FirstOrDefault()?["message"] is not JsonObject message) return null;
+        if (Json.Parse<JsonObject>(output) is not { } root || root.List("choices").FirstOrDefault()?["message"] is not JsonObject message) return null;
         // Mistral sends a list of parts when it has been reasoning.
-        return Json.Inside(message["content"] is JsonArray ? string.Concat(Json.List(message, "content").Select(part => Json.Str(part, "text"))) : Json.Str(message, "content"));
+        return Json.Inside(message["content"] is JsonArray ? string.Concat(message.List("content").Select(part => part.Str("text"))) : message.Str("content"));
     }
 
     private static Used UsedIn(string output, string model)
@@ -94,7 +87,7 @@ public static class WebAi
             if (key != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
             using var response = await Http.SendAsync(request, limit.Token);
             var root = Json.Parse<JsonObject>(await response.Content.ReadAsStringAsync(limit.Token)) ?? [];
-            return Json.List(root, "data").Select(each => Json.Str(each, "id")).Where(id => id != "").Order().Take(100).ToList();
+            return root.List("data").Select(each => each.Str("id")).Where(id => id != "").Order().Take(100).ToList();
         }
         catch (Exception) { return []; }
     }

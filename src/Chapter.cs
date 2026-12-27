@@ -1,9 +1,4 @@
-using System.Collections.Generic;
-using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading;
-using RimWorld;
-using Verse;
 using static Unwritten.Phrase;
 
 namespace Unwritten;
@@ -52,7 +47,7 @@ public sealed class ChapterWriter
         var reply = asked.Reply.Result; // Ask never throws.
         Settings.Current.Answered(service, reply);
         if (reply.Answer == null) { Problem = reply.Error; return true; }
-        string title = Text.ForPlayer(Conversation.Said(reply.Answer, "title", 60)), text = Text.ForPlayer(Conversation.Said(reply.Answer, "text", 12_000, lines: true));
+        string title = Text.ForPlayer(reply.Answer.Said("title", 60)), text = Text.ForPlayer(reply.Answer.Said("text", 12_000, lines: true));
         if (title == "" || text == "") Problem = new("Unwritten.NoChapterInAnswer");
         else Result = new LogLine { tick = tick, text = title + "\n" + text };
         return true;

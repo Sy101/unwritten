@@ -1,15 +1,8 @@
 #if DEBUG
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Text.Json.Nodes;
 using HarmonyLib;
-using RimWorld;
 using RimWorld.Planet;
-using Verse;
 using Verse.AI.Group;
 using static Unwritten.SelfTest;
 

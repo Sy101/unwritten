@@ -1,10 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json.Nodes;
-using RimWorld;
 using UnityEngine;
-using Verse;
 
 namespace Unwritten;
 
@@ -53,7 +47,7 @@ public static partial class Steps
         var ways = DefDatabase<RaidStrategyDef>.AllDefs.Where(tactic => tactic.Worker.CanUseWith(parms, PawnGroupKindDefOf.Combat))
             .SelectMany(tactic => (tactic.arriveModes ?? []).Where(arrival => arrival.Worker.CanUseWith(parms)).Select(arrival => (tactic, arrival))).ToList();
         if (ways.Count == 0) return new("Unwritten.NoWayToAttack", name);
-        string wantedTactic = Json.Str(step, "tactic"), wantedArrival = Json.Str(step, "arrival");
+        string wantedTactic = step.Str("tactic"), wantedArrival = step.Str("arrival");
         if (wantedTactic == "" && wantedArrival == "") return null;
         var fitting = ways.Where(way => (wantedTactic == "" || way.tactic.defName == wantedTactic) && (wantedArrival == "" || way.arrival.defName == wantedArrival)).ToList();
         if (fitting.Count == 0)
@@ -85,8 +79,8 @@ public static partial class Steps
 
     private static void CheckWho(JsonObject step, IncidentDef incident, Check check)
     {
-        string wanted = Json.Str(step, "faction");
-        foreach (string field in (string[])["faction", "tactic", "arrival"]) if (Json.Str(step, field) == "") step.Remove(field);
+        string wanted = step.Str("faction");
+        foreach (string field in (string[])["faction", "tactic", "arrival"]) if (step.Str(field) == "") step.Remove(field);
         bool way = step["tactic"] != null || step["arrival"] != null;
         if (way && (wanted == "" || incident.Worker is not IncidentWorker_RaidEnemy)) { check.Fail("tactic and arrival are only for enemy raids with a faction"); return; }
         if (wanted == "") return;
@@ -104,7 +98,7 @@ public static partial class Steps
         problem = WrongFaction(incident.Worker, faction);
         bool canChangeSides = !faction.defeated && !(faction.def.permanentEnemy && incident.Worker is not IncidentWorker_RaidEnemy);
         if (problem != null && canChangeSides && (!check.Soon || check.Swayed.Contains(faction.Name))) return;
-        var target = Colony.Place(Json.Str(step, "target"), check.Map);
+        var target = Colony.Place(step.Str("target"), check.Map);
         if (problem == null && check.Soon && target != null)
         {
             var parms = ParmsFor(incident, target, step, out float normal);
@@ -121,6 +115,6 @@ public static partial class Steps
         if (step[field] != null) Name(step, check, DefDatabase<T>.AllDefs, $"no {field} of a raid", field);
     }
 
-    public static IEnumerable<string> Swayed(IEnumerable<JsonObject> steps) => steps.SelectMany(step => Kind(step) == "goodwill" ? [Json.Str(step, "name")]
-        : Swayed(Branches(step).Concat(Json.List(step, "choices").SelectMany(choice => Json.List(choice, "steps")))));
+    public static IEnumerable<string> Swayed(IEnumerable<JsonObject> steps) => steps.SelectMany(step => Kind(step) == "goodwill" ? [step.Str("name")]
+        : Swayed(Branches(step).Concat(step.List("choices").SelectMany(choice => choice.List("steps")))));
 }

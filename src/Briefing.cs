@@ -1,11 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Text.Json.Nodes;
-using RimWorld;
 using RimWorld.Planet;
-using Verse;
 
 namespace Unwritten;
 
@@ -303,7 +297,7 @@ public static class Briefing
 
     public static string Lookup(JsonObject lookup, GameMaster master, Scan scan)
     {
-        string kind = Json.Str(lookup, "kind"), query = Text.Clean(Json.Str(lookup, "query"), 60);
+        string kind = lookup.Str("kind"), query = lookup.Said("query", 60);
         string result;
         try
         {

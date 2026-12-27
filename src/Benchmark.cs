@@ -1,13 +1,7 @@
 #if DEBUG
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Reflection;
-using System.Text.Json.Nodes;
 using HarmonyLib;
-using RimWorld;
-using Verse;
 
 namespace Unwritten;
 

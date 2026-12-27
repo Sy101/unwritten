@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace Unwritten;
 
 // Before adding a type, read its members: none may reach files, the internet or other programs, take a System.Type or run code by name.

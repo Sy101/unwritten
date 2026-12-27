@@ -1,12 +1,5 @@
 #if DEBUG
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text.Json.Nodes;
 using HarmonyLib;
-using RimWorld;
-using Verse;
 using Verse.AI.Group;
 
 namespace Unwritten;

@@ -1,12 +1,6 @@
 #if DEBUG
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json.Nodes;
 using HarmonyLib;
-using RimWorld;
 using RimWorld.Planet;
-using Verse;
 
 namespace Unwritten;
 

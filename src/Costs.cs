@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json.Nodes;
-
 namespace Unwritten;
 
 public sealed record Used(long Read, long Written, double? Dollars);
@@ -35,8 +30,8 @@ public static class Costs
         long read = Count(usage, "prompt_tokens"), written = Count(usage, "completion_tokens");
         if (read + written == 0) return null;
         // OpenRouter. With the player's own key for a company, that company's price comes on top.
-        if (Json.Num(usage, "cost") is { } cost)
-            return new Used(read, written, cost + (Json.Bool(usage, "is_byok") && usage["cost_details"] is JsonObject more ? Json.Num(more, "upstream_inference_cost") ?? 0 : 0));
+        if (usage.Num("cost") is { } cost)
+            return new Used(read, written, cost + (usage.Bool("is_byok") && usage["cost_details"] is JsonObject more ? more.Num("upstream_inference_cost") ?? 0 : 0));
         if (!Prices.TryGetValue(model, out var price)) return new Used(read, written, null);
         var details = usage["prompt_tokens_details"] as JsonObject ?? [];
         long cached = Math.Min(Count(details, "cached_tokens"), read), stored = Math.Min(Count(details, "cache_write_tokens"), read - cached);
@@ -53,9 +48,9 @@ public static class Costs
         var models = (answer["modelUsage"] as JsonObject ?? []).Select(each => each.Value).OfType<JsonObject>().ToList();
         long read = models.Sum(each => Count(each, "inputTokens") + Count(each, "cacheReadInputTokens") + Count(each, "cacheCreationInputTokens")), written = models.Sum(each => Count(each, "outputTokens"));
         if (read + written == 0) return null;
-        bool known = models.All(each => Json.Str(each, "costBasis") is "list" or "managed" && Json.Num(each, "costUSD") != null);
-        return new Used(read, written, known ? models.Sum(each => (double)Json.Num(each, "costUSD")) : null);
+        bool known = models.All(each => each.Str("costBasis") is "list" or "managed" && each.Num("costUSD") != null);
+        return new Used(read, written, known ? models.Sum(each => (double)each.Num("costUSD")) : null);
     }
 
-    private static long Count(JsonObject from, string key) => (long)Math.Max(0, Json.Num(from, key) ?? 0);
+    private static long Count(JsonObject from, string key) => (long)Math.Max(0, from.Num(key) ?? 0);
 }

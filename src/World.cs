@@ -1,10 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json.Nodes;
-using RimWorld;
 using RimWorld.Planet;
-using Verse;
 
 namespace Unwritten;
 
@@ -16,7 +10,7 @@ public static partial class Steps
 
     private static Outcome Tell(JsonObject step, LookTargets where = null, Faction about = null)
     {
-        SendLetter(Json.Str(step, "title"), Json.Str(step, "text"), Tone(step), where, about);
+        SendLetter(step.Str("title"), step.Str("text"), Tone(step), where, about);
         return Outcome.Done;
     }
 
@@ -29,11 +23,11 @@ public static partial class Steps
     private static Phrase FindRelation(JsonObject step, bool asItIs, out Faction one, out Faction other)
     {
         other = null;
-        one = Colony.Faction(Json.Str(step, "name"), out var problem);
-        if (one != null) other = Colony.Faction(Json.Str(step, "faction"), out problem);
+        one = Colony.Faction(step.Str("name"), out var problem);
+        if (one != null) other = Colony.Faction(step.Str("faction"), out problem);
         if (other == null) return problem;
         if (one == other) return "needs two different factions";
-        if (!Relations.TryGetValue(Json.Str(step, "to"), out var wanted)) return "\"to\" must be hostile, neutral or ally";
+        if (!Relations.TryGetValue(step.Str("to"), out var wanted)) return "\"to\" must be hostile, neutral or ally";
         string first = CleanName(one.Name), second = CleanName(other.Name);
         if (!one.CanChangeGoodwillFor(other, wanted.goodwill)) return new("Unwritten.NothingChangesThem", first, second);
         return asItIs && one.RelationKindWith(other) == wanted.kind ? new($"Unwritten.Already.{wanted.kind}", first, second) : null;
@@ -50,7 +44,7 @@ public static partial class Steps
     private static Outcome RunRelations(JsonObject step, Scene scene)
     {
         if (FindRelation(step, true, out var one, out var other) is { } problem) return scene.Fail(problem);
-        var (kind, goodwill) = Relations[Json.Str(step, "to")];
+        var (kind, goodwill) = Relations[step.Str("to")];
         one.TryAffectGoodwillWith(other, goodwill - one.GoodwillWith(other), canSendMessage: false, canSendHostilityLetter: false);
         return one.RelationKindWith(other) == kind ? Tell(step, null, one) : scene.Fail(new("Unwritten.RelationStayed", CleanName(one.Name), CleanName(other.Name)));
     }
@@ -60,24 +54,24 @@ public static partial class Steps
     private static Phrase FindSettlement(JsonObject step, bool asItIs, Map map, out Settlement place, out Faction owner, out PlanetTile tile)
     {
         (place, owner, tile) = (null, null, PlanetTile.Invalid);
-        string action = Json.Str(step, "action");
+        string action = step.Str("action");
         Phrase problem;
         if (action is not ("destroy" or "take" or "found")) return "action must be destroy, take or found";
         if (action != "found")
         {
-            place = Colony.Settlement(Json.Str(step, "name"), map, out problem);
+            place = Colony.Settlement(step.Str("name"), map, out problem);
             if (place == null) return problem;
             if (WhyKeep(place) is { } why) return new("Unwritten.HasToStay", CleanName(place.Name), why);
             tile = place.Tile;
         }
         if (action == "destroy") return null;
-        owner = Colony.Faction(Json.Str(step, "faction"), out problem);
+        owner = Colony.Faction(step.Str("faction"), out problem);
         if (owner == null) return problem;
         if (asItIs && owner == place?.Faction) return new("Unwritten.AlreadyBelongs", CleanName(place.Name), CleanName(owner.Name));
         if (owner.defeated || owner.temporary || !Settles(owner.def)) return new("Unwritten.NotOnTheGround", CleanName(owner.Name));
         if (action == "take") return null;
-        string name = Text.Plain(Json.Str(step, "name"));
-        if (name != "" && Find.WorldObjects.Settlements.Any(other => Text.Plain(other.Name) == name)) return new("Unwritten.NameTaken", CleanName(Json.Str(step, "name")));
+        string name = Text.Plain(step.Str("name"));
+        if (name != "" && Find.WorldObjects.Settlements.Any(other => Text.Plain(other.Name) == name)) return new("Unwritten.NameTaken", CleanName(step.Str("name")));
         if (Colony.Nearest(map, Colony.Settlements).Count(near => near.tiles <= Colony.NearTiles) >= MaxSettlementsNear) return new("Unwritten.EnoughSettlements");
         return FreeTile(map, out tile) ? null : new("Unwritten.NoFreePlace");
     }
@@ -110,7 +104,7 @@ public static partial class Steps
         bool asItIs = !check.WorldMoves;
         check.WorldMoves = true;
         if (FindSettlement(step, asItIs, check.Map, out var place, out var owner, out _) is { } problem) { check.Fail(problem.English); return; }
-        step["name"] = place?.Name ?? CleanName(Json.Str(step, "name"));
+        step["name"] = place?.Name ?? CleanName(step.Str("name"));
         if (owner != null) step["faction"] = owner.Name;
         CheckRare(check, Rare.Settlement);
     }
@@ -119,7 +113,7 @@ public static partial class Steps
     {
         if (FindSettlement(step, true, scene.Map, out var place, out var owner, out var tile) is { } problem) return scene.Fail(problem);
         // Names are matched loosely, so one with a similar name could take its place.
-        if (place != null && place.Name != Json.Str(step, "name")) return scene.Fail(new("Unwritten.NoLongerThere", CleanName(Json.Str(step, "name"))));
+        if (place != null && place.Name != step.Str("name")) return scene.Fail(new("Unwritten.NoLongerThere", CleanName(step.Str("name"))));
         scene.Master.lastSettlementTick = Find.TickManager.TicksGame;
         place?.Destroy();
         if (owner == null)
@@ -132,7 +126,7 @@ public static partial class Steps
         }
         // With only the owner changed, the old icon and the old trader's goods would stay.
         var home = SettleUtility.AddNewHome(tile, owner);
-        string name = Json.Str(step, "name");
+        string name = step.Str("name");
         if (name != "") home.Name = name;
         return Tell(step, home, owner);
     }
@@ -145,9 +139,9 @@ public static partial class Steps
     private static Phrase FindCamp(JsonObject step, Map map, out Faction owner, out SitePartDef part, out PlanetTile tile)
     {
         (part, tile) = (null, PlanetTile.Invalid);
-        string kind = Json.Str(step, "kind");
+        string kind = step.Str("kind");
         // The rules ask for "faction". CheckCamp moves it to "name", where saved plans have it.
-        owner = Colony.Faction(Json.Str(step, "faction") is { Length: > 0 } named ? named : Json.Str(step, "name"), out var problem);
+        owner = Colony.Faction(step.Str("faction") is { Length: > 0 } named ? named : step.Str("name"), out var problem);
         if (owner == null) return problem;
         if (kind is not ("bandit camp" or "outpost" or "work site")) return "kind must be bandit camp, outpost or work site";
         var faction = owner;

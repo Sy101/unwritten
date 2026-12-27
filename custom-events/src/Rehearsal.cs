@@ -1,18 +1,9 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 using HarmonyLib;
-using RimWorld;
-using Verse;
 
 namespace Unwritten;
 
@@ -169,9 +160,9 @@ public sealed class RehearsalRun(string source, string title, int mapId) : IDisp
     {
         string file = Path.Combine(folder, "report.json");
         var report = (File.Exists(file) ? JsonNode.Parse(File.ReadAllText(file)) : null) as JsonObject ?? [];
-        string stage = Json.Str(report, "stage");
-        Threat = Json.Bool(report, "threat");
-        if (stage != "") Log.Message($"[Unwritten] Rehearsal of \"{title}\" took {clock.Elapsed.TotalSeconds:0} s:\n{Json.Str(report, "story")}");
+        string stage = report.Str("stage");
+        Threat = report.Bool("threat");
+        if (stage != "") Log.Message($"[Unwritten] Rehearsal of \"{title}\" took {clock.Elapsed.TotalSeconds:0} s:\n{report.Str("story")}");
         if (report["problems"] is JsonArray problems) Problems.AddRange(problems.Select(problem => (string)problem));
         if (stage == "done" || Problems.Count > 0) return;
         if (stage is "" or "before" or "slow") Broken = "the hidden copy of the game did not work" + (late || stage == "slow" ? " in time" : "");

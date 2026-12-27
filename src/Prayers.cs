@@ -1,12 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Text.Json.Nodes;
 using HarmonyLib;
-using RimWorld;
 using UnityEngine;
-using Verse;
 using Verse.AI;
 using static Unwritten.Phrase;
 
@@ -127,7 +121,7 @@ public class Prayers : IExposable
     {
         if (plan.Heard.Count > 0)
         {
-            string text = plan.Answer == null ? "" : Json.Str(plan.Answer, "text"), choices = (plan.Answer?["choices"] as JsonArray)?.ToJsonString() ?? "[]";
+            string text = plan.Answer == null ? "" : plan.Answer.Str("text"), choices = (plan.Answer?["choices"] as JsonArray)?.ToJsonString() ?? "[]";
             foreach (var plea in plan.Heard) (plea.waiting, plea.answer) = (false, Colony.ForPlayer(text));
             bool prayed = plan.Heard.Any(plea => !plea.Direct);
             if (prayed) master.Record(text == "" ? "You ignored them" : $"You answered: {text}", told: true);

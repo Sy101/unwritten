@@ -1,13 +1,6 @@
-using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using RimWorld;
 using UnityEngine;
-using Verse;
 using static Unwritten.Phrase;
 
 namespace Unwritten;

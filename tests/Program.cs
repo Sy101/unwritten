@@ -1,18 +1,11 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.IO.Compression;
-using System.Linq;
 using System.Net;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Xml;
 using Unwritten;
 
@@ -137,7 +130,7 @@ static async Task<int> Checks()
     Check(Text.ForPlayer("Rose #12は眠る。#7さん, Rose #12s Bett") == "Roseは眠る。さん, Roses Bett", "and so are the numbers of people");
     Check(Text.EndsWithName("昨晚Rose", "Rose") && Text.EndsWithName("昨晚小明", "小明") && Text.EndsWithName("кровать Розы", "Роза") && Text.EndsWithName("Das Bett Roses", "Rose") && !Text.EndsWithName("a primrose", "Rose") && !Text.EndsWithName("Rose und", "Rose") && Text.EndsWithName("ask rose", "Rose") && !Text.EndsWithName("A meal for", "Ford") && !Text.EndsWithName("Sie spricht mit", "Mita") && !Text.EndsWithName("Dann", "Dan") && !Text.EndsWithName("x", ""), "a name before a number is known with another ending too");
     var odd = Object("""{"a":"x","b":3,"c":[1,{"d":true}]}""");
-    Check(Json.Str(odd, "b") == "" && Json.Num(odd, "a") == null && Json.Num(odd, "b") == 3 && Json.List(odd, "c").Count() == 1 && !Json.List(odd, "a").Any(), "wrong JSON types never throw");
+    Check(odd.Str("b") == "" && odd.Num("a") == null && odd.Num("b") == 3 && odd.List("c").Count() == 1 && !odd.List("a").Any(), "wrong JSON types never throw");
     // The game's own way to write and read a text in a save, on Windows.
     static string SaveAndLoad(string text)
     {
@@ -156,9 +149,9 @@ static async Task<int> Checks()
         Check(Json.Array(loaded).ToJsonString() == saved.ToJsonString(), $"line breaks survive saving and loading, round {round}");
     }
     var ours = new JsonObject { ["f"] = 2.5f, ["i"] = 7 };
-    Check(Json.Num(ours, "f") == 2.5f && Json.Num(ours, "i") == 7 && Json.Num(Object("""{"n":1e999}"""), "n") == null, "numbers we wrote ourselves can be read back");
+    Check(ours.Num("f") == 2.5f && ours.Num("i") == 7 && Json.Num(Object("""{"n":1e999}"""), "n") == null, "numbers we wrote ourselves can be read back");
     var written = Object("""{"a":"24","b":" -5.5 ","c":"24 hours","d":"1,5","e":"","f":"NaN","g":true,"h":[7]}""");
-    Check(Json.Num(written, "a") == 24 && Json.Num(written, "b") == -5.5f && "cdefghi".All(key => Json.Num(written, key.ToString()) == null), "a number written as text is read, but nothing that only looks like one");
+    Check(written.Num("a") == 24 && written.Num("b") == -5.5f && "cdefghi".All(key => written.Num(key.ToString()) == null), "a number written as text is read, but nothing that only looks like one");
     var personalities = Personalities();
     Check(personalities.Count == 5 && personalities.Values.All(text => text.Length is > 300 and <= 1500 && Protocol.RulesFor(text) is var rules && rules.Contains(text) && !rules.Contains("[PERSONALITY]")),
         "five storytellers have a personality, and it is in the rules");

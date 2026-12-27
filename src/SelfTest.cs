@@ -1,17 +1,9 @@
 #if DEBUG
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
 using System.Net;
 using System.Reflection;
-using System.Text.Json.Nodes;
-using System.Threading.Tasks;
 using HarmonyLib;
-using RimWorld;
 using RimWorld.Planet;
-using Verse;
 using Verse.AI;
 using Verse.AI.Group;
 
@@ -129,7 +121,6 @@ public partial class SelfTest(Game game) : GameComponent
     private static object FieldOf(string name, object of) => AccessTools.Field(of.GetType(), name).GetValue(of);
     private static void SetField(string name, object of, object value) => AccessTools.Field(of.GetType(), name).SetValue(of, value);
 
-    private static void CloseWindow<T>() => Find.WindowStack.TryRemove(typeof(T), false);
     private static void ShowSettings() => Find.WindowStack.Add(new Dialog_ModSettings(OurMod));
     private static void ShowStory() => Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
 
@@ -1485,7 +1476,7 @@ public partial class SelfTest(Game game) : GameComponent
         {
             var offer = JsonNode.Parse(step).AsObject();
             Mistakes([offer], new Check(scan, Map));
-            return (JsonArray)Json.List(offer, "choices").First()["steps"];
+            return (JsonArray)offer.List("choices").First()["steps"];
         }
         string Excuse(JsonArray steps) => Json.Str((JsonObject)steps[^1], "if_not");
         var promised = Checked(Offer(pay + ",", ""","if_not":"The <b>bridge</b> was out, Rose says." """));
@@ -1919,14 +1910,14 @@ public partial class SelfTest(Game game) : GameComponent
         Check(Steps.Strip(trade, fresh[1]) && trade.Count == 1 && !trade.ToJsonString().Contains("Rose"), "a reason that names the dead is replaced, and the event still comes");
         Check(rest.Contains("Steel") && rest.Contains("sun rose") && !rest.Contains("Rose"), "but the gift still comes: " + rest);
 
-        string Left(IEnumerable<JsonObject> choices) => string.Join("; ", choices.Select(choice => $"{Json.Str(choice, "label")}: {string.Join(", ", Json.List(choice, "steps").Select(step => Json.Str(step, "do")))}"));
+        string Left(IEnumerable<JsonObject> choices) => string.Join("; ", choices.Select(choice => $"{choice.Str("label")}: {string.Join(", ", choice.List("steps").Select(step => step.Str("do")))}"));
         var ways = Letter("Four ways") as ChoiceLetter_Story;
         string open = Left(Json.Array(ways?.choices).OfType<JsonObject>());
         Check(open == "Pay for a feast: take_items, items; Watch as the sun rose: ", "a choice that names the dead or did nothing else goes, one with another effect stays: " + open);
         Check(Letter("Too few") == null && Letter("Not free") == null && Master.Decisions.Count(line => line.text.Contains("Too few\" was withdrawn") || line.text.Contains("Not free\" was withdrawn")) == 2, "a letter without two choices or a free last one is withdrawn");
         JsonArray Coming(string title) => Json.Array(PlanTitled(title)?.steps);
-        string outer = Left(Coming("Question in a question").OfType<JsonObject>().SelectMany(step => Json.List(step, "choices")));
-        Check(!InPlans("Only a question") && Coming("Gift and question") is [JsonObject only] && Json.Str(only, "do") == "items" && outer == "Wait: items; No: ", "the same goes for planned letters, and for letters inside choices: " + outer);
+        string outer = Left(Coming("Question in a question").OfType<JsonObject>().SelectMany(step => step.List("choices")));
+        Check(!InPlans("Only a question") && Coming("Gift and question") is [JsonObject only] && only.Str("do") == "items" && outer == "Wait: items; No: ", "the same goes for planned letters, and for letters inside choices: " + outer);
         PlanList.RemoveAll(item => item.id == -8);
         if (ways != null) Find.LetterStack.RemoveLetter(ways);
 
@@ -2078,7 +2069,7 @@ public partial class SelfTest(Game game) : GameComponent
             string word = Ask($"{name} sky", Choice($"{name} you stay?", five), Choice($"Help {name} #{gone.thingIDNumber}", five), Choice("No"));
             var words = Json.Array($"[{word}]");
             Steps.Strip(words, gone);
-            Check(words is [JsonObject still] && Left(Json.List(still, "choices")) == $"{name} you stay?: items; No: ", $"\"{name}\" is only a person with a number: {words.ToJsonString()}");
+            Check(words is [JsonObject still] && Left(still.List("choices")) == $"{name} you stay?: items; No: ", $"\"{name}\" is only a person with a number: {words.ToJsonString()}");
             Check(!Steps.Names($"{name} #{namesake.thingIDNumber} sings. {name} is happy.", gone) && Steps.Names($"{name} #{namesake.thingIDNumber} misses {name} #{gone.thingIDNumber}.", gone) && Steps.Names($"{name} is ill", gone, evenIfWord: true), $"and the number tells two people called {name} apart");
             gone.Destroy();
             Call(namesake, "Rose", "Jones");

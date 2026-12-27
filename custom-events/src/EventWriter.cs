@@ -1,14 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Text;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
-using RimWorld;
-using Verse;
 
 namespace Unwritten;
 
@@ -167,19 +158,16 @@ public sealed class EventWriter
         if (!counted) draft.tries++; // Not before, because waiting may go on over many saves and loads.
         counted = true;
         string[] parts = [.. talk];
-        string text = string.Concat(parts);
         if (used != Chosen) failures = 0;
         used = Chosen;
-        var (service, program, address, key, (model, effort, timeout)) = used;
-        var sent = asked = ProblemReport.Sent(fixes > 0 ? "Correcting a custom event" : "Writing a custom event", service, program, model, effort, text);
-        asking = sent.Reply = Task.Run(() => service.Program != null
-            ? Programs.Ask(service, program, model, effort, rules, EventProtocol.WriterSchema, parts, timeout, cancel.Token, sent.Hear)
-            : WebAi.Ask(service.Name, address, key, model, effort, rules, EventProtocol.WriterSchema, text, timeout, cancel.Token, sent.Hear));
+        var (service, program, address, key, how) = used;
+        asked = Exchange.Start(fixes > 0 ? "Correcting a custom event" : "Writing a custom event", service, program, address, key, how, rules, EventProtocol.WriterSchema, parts, cancel.Token);
+        asking = asked.Reply;
     }
 
     private void Handle(JsonObject answer)
     {
-        string code = Json.Str(answer, "code").Trim();
+        string code = answer.Str("code").Trim();
         var wanted = (answer["look_up"] as JsonArray ?? []).OfType<JsonValue>().Select(value => value.TryGetValue(out string text) ? text : "").Where(text => text != "").Take(10).ToList();
         if (code == "" && wanted.Count > 0 && lookups++ < MaxLookups)
         {

@@ -1,16 +1,9 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Unwritten;
 
@@ -240,7 +233,7 @@ public static class Programs
                 var (output, _, _) = await Run(service, program, arguments, Questions, timeout, default, until: "\"id\":2"); // In an error, the id comes last.
                 var root = JsonNode.Parse(output)["result"]["rateLimits"];
                 limits = new[] { root["primary"], root["secondary"] }.OfType<JsonObject>().Select(each => new PlanLimit(
-                    Json.Num(each, "windowDurationMins") switch { 300 => FiveHours, 10080 => Weekly, { } minutes => new("Unwritten.DayLimit", $"{minutes / 1440:0.#}"), _ => new("Unwritten.PlanLimit") },
+                    each.Num("windowDurationMins") switch { 300 => FiveHours, 10080 => Weekly, { } minutes => new("Unwritten.DayLimit", $"{minutes / 1440:0.#}"), _ => new("Unwritten.PlanLimit") },
                     (int)each["usedPercent"], (long?)each["resetsAt"] is { } seconds ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null)).ToList();
             }
             else if (service.Id == "claude")
@@ -253,8 +246,8 @@ public static class Programs
                 foreach (var each in Json.List((JsonObject)JsonNode.Parse(output)["response"]["response"]["rate_limits"], "limits"))
                 {
                     string model = (string)each["scope"]?["model"]?["display_name"];
-                    var name = Json.Str(each, "kind") switch { "session" => FiveHours, "weekly_all" => Weekly, "weekly_scoped" when model != null => new Phrase("Unwritten.WeeklyLimitFor", model), _ => null };
-                    if (name != null && Json.Num(each, "percent") is { } percent) limits.Add(new PlanLimit(name, (int)percent, (DateTimeOffset?)each["resets_at"], model));
+                    var name = each.Str("kind") switch { "session" => FiveHours, "weekly_all" => Weekly, "weekly_scoped" when model != null => new Phrase("Unwritten.WeeklyLimitFor", model), _ => null };
+                    if (name != null && each.Num("percent") is { } percent) limits.Add(new PlanLimit(name, (int)percent, (DateTimeOffset?)each["resets_at"], model));
                 }
             }
             else return null; // shortcut: Antigravity's "agy usage --json" is not documented field by field, add it once its output has been seen.
@@ -299,8 +292,8 @@ public static class Programs
     public static AiReply ReadClaude(Phrase name, string output, string errors, int exitCode)
     {
         if (Json.Parse<JsonObject>(output) is not { } root) return Stopped(name, output, errors, exitCode);
-        if (root["structured_output"] is JsonObject answer && !Json.Bool(root, "is_error")) return new AiReply(answer, null, Used: Costs.OfClaude(root));
-        return Said(name, Json.Str(root, "result")) with { Used = Costs.OfClaude(root) };
+        if (root["structured_output"] is JsonObject answer && !root.Bool("is_error")) return new AiReply(answer, null, Used: Costs.OfClaude(root));
+        return Said(name, root.Str("result")) with { Used = Costs.OfClaude(root) };
     }
 
     private static AiReply ReadCodex(Phrase name, string output, string errors, int exitCode)
@@ -315,7 +308,7 @@ public static class Programs
         foreach (string line in output.Split('\n').Reverse())
         {
             if (Json.Parse<JsonObject>(line)?["result"] is not JsonObject result) continue;
-            string error = Json.Str(result, "error"), said = Json.Str(result, "response");
+            string error = result.Str("error"), said = result.Str("response");
             return error == "" && Json.Inside(said) is { } answer ? new AiReply(answer, null) : Said(name, error == "" ? said : error);
         }
         return Stopped(name, output, errors, exitCode);

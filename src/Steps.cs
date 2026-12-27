@@ -1,12 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using HarmonyLib;
-using RimWorld;
-using Verse;
 using static Unwritten.Phrase;
 
 namespace Unwritten;
@@ -131,12 +125,12 @@ public static partial class Steps
             }
             (check.Tick, check.Latest, check.Since, check.InChance) = (first, last, least, inChance);
             if (kind == "letter")
-                foreach (var choice in Json.List(step, "choices"))
+                foreach (var choice in step.List("choices"))
                 {
-                    check.At = $"{at} step {i + 1} choice \"{Json.Str(choice, "label")}\"";
+                    check.At = $"{at} step {i + 1} choice \"{choice.Str("label")}\"";
                     // What the player brings on themselves may come on top of others, but not several at once.
                     var before = (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot);
-                    string whyNot = Text.Clean(Json.Str(choice, "if_not"), 400, lines: true);
+                    string whyNot = choice.Said("if_not", 400, lines: true);
                     check.WhyNot = whyNot != "" ? whyNot : Costs(choice).Any() ? WhyNot : "";
                     (check.InChoice, check.InChance, check.Paid, check.Since, check.Rares, check.GiftValue) = (true, false, check.Paid || HasCatch(choice), (Check.LongAgo, Check.LongAgo), [], gifts);
                     if (choice["steps"] is JsonArray list) CheckList(list, check, depth + 1);
@@ -163,8 +157,8 @@ public static partial class Steps
             }
             if (kind == "chance")
             {
-                left.InsertRange(0, Json.List(step, Rand.Chance((Json.Num(step, "percent") ?? 50) / 100f) ? "steps" : "otherwise"));
-                Excuse(scene.Item.title, Json.Str(step, "if_not"), left);
+                left.InsertRange(0, step.List(Rand.Chance((step.Num("percent") ?? 50) / 100f) ? "steps" : "otherwise"));
+                Excuse(scene.Item.title, step.Str("if_not"), left);
                 continue;
             }
             Outcome outcome;
@@ -175,8 +169,8 @@ public static partial class Steps
             }
             catch (Exception e)
             {
-                Log.Warning($"[Unwritten] The step \"{kind} {Json.Str(step, "name")}\" failed and was skipped. {e}");
-                outcome = scene.Fail(new("Unwritten.StepBroke", $"{kind} {Json.Str(step, "name")}", Text.Clean(e.GetBaseException().Message, 100)));
+                Log.Warning($"[Unwritten] The step \"{kind} {step.Str("name")}\" failed and was skipped. {e}");
+                outcome = scene.Fail(new("Unwritten.StepBroke", $"{kind} {step.Str("name")}", Text.Clean(e.GetBaseException().Message, 100)));
             }
             if (outcome == Outcome.Later)
             {
@@ -186,12 +180,12 @@ public static partial class Steps
                     scene.Master.PlanRest(scene.Item, left, Hours(1), retry: true);
                     return;
                 }
-                string what = Label(kind) ?? $"{kind.Replace('_', ' ')} {Json.Str(step, "name")}".Trim();
+                string what = Label(kind) ?? $"{kind.Replace('_', ' ')} {step.Str("name")}".Trim();
                 outcome = scene.Fail(scene.WaitsFor == null ? new("Unwritten.MomentNeverCame", what) : new("Unwritten.MomentNeverCameBecause", what, scene.WaitsFor));
                 scene.Item.giveUpTick = Find.TickManager.TicksGame + GenDate.TicksPerDay / 2;
                 if (left.Count == 0) scene.Item.why = "";
             }
-            string whyNot = Json.Str(step, "if_not");
+            string whyNot = step.Str("if_not");
             if (outcome == Outcome.Failed) Excuse(scene.Item.title, whyNot, left);
             else if (whyNot != "" && kind != "goodwill") ForgetWhyNot(left); // Some goodwill doesn't replace the event that was promised with it.
             if ((Recorder.Asking || LongEventHandler.AnyEventNowOrWaiting) && left.Count > 0)
@@ -216,7 +210,7 @@ public static partial class Steps
 
     private static void SendWhyNot(Phrase title, string whyNot) => SendLetter(title, whyNot == WhyNot ? new Phrase("Unwritten.WhyNot") : whyNot, LetterDefOf.NegativeEvent);
 
-    private static bool MayStillCome(JsonObject step) => (Json.Str(step, "if_not") != "" && Kind(step) != "goodwill") || Branches(step).Any(MayStillCome);
+    private static bool MayStillCome(JsonObject step) => (step.Str("if_not") != "" && Kind(step) != "goodwill") || Branches(step).Any(MayStillCome);
 
     private const string WhyNot = "Not everything that was agreed came. Something must have happened on the way, and nobody out there can say what."; // Saved with the steps, so it stays English there.
 
@@ -231,7 +225,7 @@ public static partial class Steps
     public static bool Known(Planned item) => Json.Array(item.steps) is not [JsonObject step, ..] || Blocks.ContainsKey(Kind(step));
 
     private static string WhyNotOf(IEnumerable<JsonObject> steps) =>
-        steps.Select(step => Json.Str(step, "if_not") is var text && text != "" ? text : WhyNotOf(Branches(step))).FirstOrDefault(text => text != null);
+        steps.Select(step => step.Str("if_not") is var text && text != "" ? text : WhyNotOf(Branches(step))).FirstOrDefault(text => text != null);
 
     private static void ForgetWhyNot(IEnumerable<JsonObject> steps)
     {
@@ -248,7 +242,7 @@ public static partial class Steps
 
     private static bool SameEvent(JsonObject one, JsonObject other)
     {
-        bool Agree(string key) => Text.Plain(Json.Str(one, key)) is var a && Text.Plain(Json.Str(other, key)) is var b && (a == b || key != "name" && (a == "" || b == ""));
+        bool Agree(string key) => Text.Plain(one.Str(key)) is var a && Text.Plain(other.Str(key)) is var b && (a == b || key != "name" && (a == "" || b == ""));
         return Kind(one) == Kind(other) && Agree("name") && Agree("faction") && Agree("target");
     }
 
@@ -266,7 +260,7 @@ public static partial class Steps
         }
     }
 
-    private static string Kind(JsonObject step) => Json.Str(step, "do");
+    private static string Kind(JsonObject step) => step.Str("do");
 
     private static bool CanAsk(JsonObject step) => Kind(step) switch
     {
@@ -275,11 +269,11 @@ public static partial class Steps
 
     private static readonly string[] BranchNames = ["steps", "otherwise"];
 
-    private static IEnumerable<JsonObject> Branches(JsonObject step) => Json.List(step, "steps").Concat(Json.List(step, "otherwise"));
+    private static IEnumerable<JsonObject> Branches(JsonObject step) => step.List("steps").Concat(step.List("otherwise"));
 
     public static int Hours(float hours) => (int)(hours * GenDate.TicksPerHour);
 
-    private static int Hours(JsonObject step, float usual = 6) => Hours(Json.Num(step, "hours") ?? usual);
+    private static int Hours(JsonObject step, float usual = 6) => Hours(step.Num("hours") ?? usual);
 
     public static List<(Rare what, int tick)> RareTicks(JsonArray steps, ref int tick, ref int latest)
     {
@@ -289,7 +283,7 @@ public static partial class Steps
             string kind = Kind(step);
             int wait = kind == "delay" ? Hours(step) : 0;
             (tick, latest) = (tick + wait, latest + wait);
-            bool threat = kind == "event" ? DefDatabase<IncidentDef>.GetNamedSilentFail(Json.Str(step, "name")) is { } def && Catalog.IsBigThreat(def) : Label(kind) != null && Json.Bool(step, "threat");
+            bool threat = kind == "event" ? DefDatabase<IncidentDef>.GetNamedSilentFail(step.Str("name")) is { } def && Catalog.IsBigThreat(def) : Label(kind) != null && step.Bool("threat");
             if (threat || kind == "settlement")
             {
                 var what = threat ? Rare.BigThreat : Rare.Settlement;
@@ -313,16 +307,16 @@ public static partial class Steps
         bool changed = false;
         foreach (var step in steps.OfType<JsonObject>().ToList())
         {
-            string about = string.Join("\n", ((string[])["title", "text", "who", "with"]).Select(key => Json.Str(step, key)));
+            string about = string.Join("\n", ((string[])["title", "text", "who", "with"]).Select(key => step.Str(key)));
             if (Names(about, gone)) { steps.Remove(step); changed = true; continue; }
-            if (Names(Json.Str(step, "if_not"), gone)) (step["if_not"], changed) = (WhyNot, true);
+            if (Names(step.Str("if_not"), gone)) (step["if_not"], changed) = (WhyNot, true);
             foreach (string inner in BranchNames) if (step[inner] is JsonArray list) changed |= Strip(list, gone);
             if (step["choices"] is not JsonArray choices) continue;
             foreach (var choice in choices.OfType<JsonObject>().ToList())
             {
                 bool stripped = choice["steps"] is JsonArray list && Strip(list, gone);
                 changed |= stripped;
-                if (!Names(about + "\n" + Json.Str(choice, "label"), gone) && !(stripped && DoNothing(Json.List(choice, "steps")))) continue;
+                if (!Names(about + "\n" + choice.Str("label"), gone) && !(stripped && DoNothing(choice.List("steps")))) continue;
                 choices.Remove(choice);
                 changed = true;
             }
@@ -340,22 +334,22 @@ public static partial class Steps
 
     private static string Summary(IEnumerable<JsonObject> steps, int depth) => string.Join(", ", steps.Select(step =>
     {
-        string In(JsonObject from, string key) => depth == 0 ? "[...]" : $"[{(Json.List(from, key).Any() ? Summary(Json.List(from, key), depth - 1) : "nothing")}]";
-        string title = Json.Str(step, "title"), kind = Kind(step), about = kind + (title == "" ? "" : $" \"{title}\"");
+        string In(JsonObject from, string key) => depth == 0 ? "[...]" : $"[{(from.List(key).Any() ? Summary(from.List(key), depth - 1) : "nothing")}]";
+        string title = step.Str("title"), kind = Kind(step), about = kind + (title == "" ? "" : $" \"{title}\"");
         if (Label(kind) is { } label) return label;
         switch (kind)
         {
-            case "delay": return $"{Json.Num(step, "hours"):0.#}h later";
-            case "chance": return $"{Json.Num(step, "percent"):0}% chance {In(step, "steps")}{(Json.List(step, "otherwise").Any() ? " otherwise " + In(step, "otherwise") : "")}";
-            case "letter": return about + (Json.List(step, "choices").Any() ? " with choices: " + string.Join("; ", Json.List(step, "choices").Select(choice => $"\"{Text.Clean(Json.Str(choice, "label"), 60)}\" {In(choice, "steps")}")) : "");
+            case "delay": return $"{step.Num("hours"):0.#}h later";
+            case "chance": return $"{step.Num("percent"):0}% chance {In(step, "steps")}{(step.List("otherwise").Any() ? " otherwise " + In(step, "otherwise") : "")}";
+            case "letter": return about + (step.List("choices").Any() ? " with choices: " + string.Join("; ", step.List("choices").Select(choice => $"\"{choice.Said("label", 60)}\" {In(choice, "steps")}")) : "");
         }
         foreach (string key in (string[])["action", "kind", "name", "faction", "who", "with", "to"])
-            if (Json.Str(step, key) is { Length: > 0 } value) about += " " + value;
-        if (kind is "goodwill" or "mood") about += $" {Json.Num(step, "amount"):+0;-0;0}";
-        else if (Json.Num(step, "amount") is { } amount) about += $" x{amount:0}";
-        if (kind is "weather") about += $" for {Json.Num(step, "hours"):0}h";
-        if (Json.Num(step, "strength") is { } strength && strength != 1) about += $" strength {strength:0.#}";
-        return about + (Json.Str(step, "target") is { Length: > 0 } target && target != "home" ? " at " + target : "");
+            if (step.Str(key) is { Length: > 0 } value) about += " " + value;
+        if (kind is "goodwill" or "mood") about += $" {step.Num("amount"):+0;-0;0}";
+        else if (step.Num("amount") is { } amount) about += $" x{amount:0}";
+        if (kind is "weather") about += $" for {step.Num("hours"):0}h";
+        if (step.Num("strength") is { } strength && strength != 1) about += $" strength {strength:0.#}";
+        return about + (step.Str("target") is { Length: > 0 } target && target != "home" ? " at " + target : "");
     }));
 
     public static bool DoNothing(IEnumerable<JsonObject> steps) =>
@@ -385,7 +379,7 @@ public static partial class Steps
 
     private static float Range(JsonObject step, Check check, string key, float min, float max, float usual)
     {
-        float value = Json.Num(step, key) ?? usual;
+        float value = step.Num(key) ?? usual;
         if (value < min || value > max) check.Fail($"{key} must be from {min} to {max}");
         step[key] = value;
         return value;
@@ -393,17 +387,17 @@ public static partial class Steps
 
     private static void Words(JsonObject step, bool needed, Check check)
     {
-        step["title"] = Text.Clean(Json.Str(step, "title"), 60);
-        step["text"] = Text.Clean(Json.Str(step, "text"), 900, lines: true);
-        if (needed && (Json.Str(step, "title") == "" || Json.Str(step, "text") == "")) check.Fail("needs a title and a text");
+        step["title"] = step.Said("title", 60);
+        step["text"] = step.Said("text", 900, lines: true);
+        if (needed && (step.Str("title") == "" || step.Str("text") == "")) check.Fail("needs a title and a text");
     }
 
     private static string CleanName(string name) => Text.Clean(name, 40);
 
     private static T Name<T>(JsonObject step, Check check, IEnumerable<T> pool, string what, string key = "name") where T : Def
     {
-        var found = Colony.Match(Json.Str(step, key), pool, out string hint);
-        if (found == null) check.Fail($"\"{CleanName(Json.Str(step, key))}\" is {what}.{hint}");
+        var found = Colony.Match(step.Str(key), pool, out string hint);
+        if (found == null) check.Fail($"\"{CleanName(step.Str(key))}\" is {what}.{hint}");
         else step[key] = found.defName;
         return found;
     }
@@ -412,7 +406,7 @@ public static partial class Steps
 
     private static Pawn CheckPerson(JsonObject step, Check check, Predicate<Pawn> fits, string what, string key = "who")
     {
-        string who = Json.Str(step, key);
+        string who = step.Str(key);
         if (Text.Plain(who) is "random" or "")
         {
             step[key] = "random";
@@ -429,13 +423,13 @@ public static partial class Steps
 
     private static Pawn Someone(JsonObject step, Predicate<Pawn> fits, string key = "who")
     {
-        string who = Json.Str(step, key);
+        string who = step.Str(key);
         if (who == "random") return Here(fits).RandomElementWithFallback();
         var person = Colony.Person(who);
         return person != null && fits(person) ? person : null;
     }
 
-    private static T Def<T>(JsonObject step) where T : Def => DefDatabase<T>.GetNamed(Json.Str(step, "name"));
+    private static T Def<T>(JsonObject step) where T : Def => DefDatabase<T>.GetNamed(step.Str("name"));
 
     private static void CheckEvent(JsonObject step, Check check)
     {
@@ -448,7 +442,7 @@ public static partial class Steps
         var places = soon ? check.Scan.Events.Where(option => option.def == found).Select(option => option.place).ToList()
             : Colony.Places(check.Map).Where(place => found.TargetAllowed(place.target)).Select(place => place.key).ToList();
         if (places.Count == 0) { check.Fail($"{found.defName} has no place to happen"); return; }
-        string wanted = Json.Str(step, "target");
+        string wanted = step.Str("target");
         if (wanted != "" && !places.Contains(wanted)) check.Fail($"{found.defName} can't happen at \"{Text.Clean(wanted, 30)}\". Possible: {string.Join(", ", places)}");
         step["target"] = wanted != "" ? wanted : places[0];
         CheckWho(step, found, check);
@@ -473,12 +467,12 @@ public static partial class Steps
 
     // With fewer points than the game's own minimum, a raid can't pay for a single raider and silently fails.
     public static float Points(float normal, JsonObject step, float least = 0) =>
-        Math.Max(Math.Min(normal, least), Math.Clamp(normal * Math.Min(Json.Num(step, "strength") ?? 1, GameMaster.Current.Rhythm.MaxStrength), StorytellerUtility.GlobalPointsMin(), StorytellerUtility.GlobalPointsMax));
+        Math.Max(Math.Min(normal, least), Math.Clamp(normal * Math.Min(step.Num("strength") ?? 1, GameMaster.Current.Rhythm.MaxStrength), StorytellerUtility.GlobalPointsMin(), StorytellerUtility.GlobalPointsMax));
 
     public const float LeastStrength = 0.3f;
 
     private static void Strength(JsonObject step) =>
-        step["strength"] = Math.Clamp(Json.Num(step, "strength") ?? 1, LeastStrength, GameMaster.Current.Rhythm.MaxStrength);
+        step["strength"] = Math.Clamp(step.Num("strength") ?? 1, LeastStrength, GameMaster.Current.Rhythm.MaxStrength);
 
     private static readonly FieldInfo LastCheck = AccessTools.Field(typeof(IncidentWorker), "lastCheckCanRunTick");
 
@@ -500,13 +494,13 @@ public static partial class Steps
     private static Outcome RunEvent(JsonObject step, Scene scene)
     {
         var incident = Def<IncidentDef>(step);
-        var target = Colony.Place(Json.Str(step, "target"), scene.Map);
+        var target = Colony.Place(step.Str("target"), scene.Map);
         string label = incident.LabelCap;
         if (target == null) return scene.Fail(new("Unwritten.NoPlaceToHappen", label));
         if (Catalog.NobodyThere(incident, target) || (Catalog.IsBigThreat(incident) && scene.NoBigThreatNow(target))) return Outcome.Later;
 
         var parms = ParmsFor(incident, target, step, out float normal);
-        if (Json.Str(step, "faction") is { Length: > 0 } who && Catalog.TakesFaction(incident))
+        if (step.Str("faction") is { Length: > 0 } who && Catalog.TakesFaction(incident))
         {
             parms.faction = Comer(incident, who, out var gone);
             if (parms.faction == null) return scene.Fail(gone);
@@ -515,7 +509,7 @@ public static partial class Steps
             scene.WaitsFor = Hindrance(incident.Worker, parms, step, MostPoints(normal)) == null ? null : Hindrance(incident.Worker, parms, [], MostPoints(normal));
             if (scene.WaitsFor != null) return Outcome.Later;
         }
-        string title = Json.Str(step, "title"), text = Json.Str(step, "text");
+        string title = step.Str("title"), text = step.Str("text");
         if (!CanFire(incident.Worker, parms))
         {
             // Some events work out for themselves how many points they need, so normal strength may still do.
@@ -525,7 +519,7 @@ public static partial class Steps
             if (!CanFire(incident.Worker, parms)) return Outcome.Later;
         }
 
-        float share = normal > 0 ? parms.points / normal : Math.Min(Json.Num(step, "strength") ?? 1, GameMaster.Current.Rhythm.MaxStrength);
+        float share = normal > 0 ? parms.points / normal : Math.Min(step.Num("strength") ?? 1, GameMaster.Current.Rhythm.MaxStrength);
         var windows = Find.WindowStack.Windows.ToHashSet();
         using (Recorder.Watch("AI", title, text))
         using (OtherMods.Strength(parms, share))
@@ -570,22 +564,22 @@ public static partial class Steps
         if (step["choices"] is not JsonArray { Count: > 0 } choices) { step.Remove("choices"); return; }
         Range(step, check, "hours", 1, 72, 24);
         if (choices.Count is < 2 or > 4 || choices.Any(choice => choice is not JsonObject)) { check.Fail("needs 2 to 4 choices"); return; }
-        foreach (var choice in Json.List(step, "choices"))
+        foreach (var choice in step.List("choices"))
         {
-            choice["label"] = Text.Clean(Json.Str(choice, "label"), 120);
-            if (Json.Str(choice, "label") == "") check.Fail("every choice needs a label");
+            choice["label"] = choice.Said("label", 120);
+            if (choice.Str("label") == "") check.Fail("every choice needs a label");
         }
         if (Costs((JsonObject)choices[^1]).Any()) check.Fail("the last choice must be free, without take_items");
         if (!Settings.Current.Service.Local) return; // Bigger models mean it when a choice only costs something, such as a tribute.
-        var idle = Json.List(step, "choices").Where(choice => DoNothing(Json.List(choice, "steps"))).ToList();
+        var idle = step.List("choices").Where(choice => DoNothing(choice.List("steps"))).ToList();
         if (idle.Count > 1)
-            check.Fail($"the choices {string.Join(" and ", idle.Select(choice => $"\"{Json.Str(choice, "label")}\""))} give the colony nothing. At most one choice may be without effect. Give the others steps that do what their label says, or leave the choices out");
+            check.Fail($"the choices {string.Join(" and ", idle.Select(choice => $"\"{choice.Str("label")}\""))} give the colony nothing. At most one choice may be without effect. Give the others steps that do what their label says, or leave the choices out");
     }
 
     private static Outcome RunLetter(JsonObject step, Scene scene)
     {
         if (step["choices"] is not JsonArray choices) return Tell(step);
-        string title = Json.Str(step, "title"), text = Json.Str(step, "text");
+        string title = step.Str("title"), text = step.Str("text");
         var letter = (ChoiceLetter_Story)LetterMaker.MakeLetter(Colony.ForPlayer(title), Colony.ForPlayer(text), DefDatabase<LetterDef>.GetNamed("Unwritten_Choice"));
         letter.title = Colony.ForPlayer(title);
         letter.about = title + "\n" + text;
@@ -596,7 +590,7 @@ public static partial class Steps
         return Outcome.Done;
     }
 
-    private static LetterDef Tone(JsonObject step) => Json.Str(step, "tone") switch
+    private static LetterDef Tone(JsonObject step) => step.Str("tone") switch
     {
         "good" => LetterDefOf.PositiveEvent, "bad" => LetterDefOf.NegativeEvent, "threat" => LetterDefOf.ThreatSmall, _ => LetterDefOf.NeutralEvent,
     };
@@ -659,11 +653,11 @@ public static partial class Steps
         var spot = DropCellFinder.TradeDropSpot(scene.Map);
         DropPodUtility.DropThingsNear(spot, scene.Map, things, forbid: false);
         scene.Master.Record($"{things.Sum(thing => thing.stackCount)} {def.label} fell from the sky for the colony", told: true);
-        Messages.Message(Say("Unwritten.ArrivedInPods", (string)def.LabelCap, $"{Json.Num(step, "amount"):0}"), new TargetInfo(spot, scene.Map), MessageTypeDefOf.PositiveEvent);
+        Messages.Message(Say("Unwritten.ArrivedInPods", (string)def.LabelCap, $"{step.Num("amount"):0}"), new TargetInfo(spot, scene.Map), MessageTypeDefOf.PositiveEvent);
         return Outcome.Done;
     }
 
-    private static int Amount(JsonObject step) => (int)(Json.Num(step, "amount") ?? 1);
+    private static int Amount(JsonObject step) => (int)(step.Num("amount") ?? 1);
 
     private static void CheckTakeItems(JsonObject step, Check check)
     {
@@ -688,14 +682,14 @@ public static partial class Steps
         return Outcome.Done;
     }
 
-    private static IEnumerable<JsonObject> Costs(JsonObject choice) => Json.List(choice, "steps").Where(step => Kind(step) == "take_items");
+    private static IEnumerable<JsonObject> Costs(JsonObject choice) => choice.List("steps").Where(step => Kind(step) == "take_items");
 
-    private static bool HasCatch(JsonObject choice) => Json.List(choice, "steps").Any(step => Kind(step) is not ("items" or "letter" or "delay"));
+    private static bool HasCatch(JsonObject choice) => choice.List("steps").Any(step => Kind(step) is not ("items" or "letter" or "delay"));
 
     public static (string cost, bool canPay) Price(JsonObject choice, Map map)
     {
         var costs = Costs(choice)
-            .Select(step => (def: DefDatabase<ThingDef>.GetNamedSilentFail(Json.Str(step, "name")), amount: Amount(step)))
+            .Select(step => (def: DefDatabase<ThingDef>.GetNamedSilentFail(step.Str("name")), amount: Amount(step)))
             .Where(cost => cost.def != null).GroupBy(cost => cost.def).Select(group => (def: group.Key, amount: group.Sum(cost => cost.amount))).ToList();
         return (string.Join(", ", costs.Select(cost => $"{cost.amount} {cost.def.label}")),
             costs.All(cost => map != null && Colony.Stock(map, cost.def).Sum(thing => thing.stackCount) >= cost.amount));
@@ -731,7 +725,7 @@ public static partial class Steps
     private static Outcome RunIllness(JsonObject step, Scene scene)
     {
         var illness = Def<HediffDef>(step);
-        bool random = Json.Str(step, "who") == "random";
+        bool random = step.Str("who") == "random";
         var pawn = random ? Here(CanFallIll).InRandomOrder().FirstOrDefault(pawn => MakeIll(pawn, illness)) : Someone(step, CanFallIll);
         if (pawn == null) return scene.Fail(new("Unwritten.NobodyCouldGet", illness.label));
         if (!random && !MakeIll(pawn, illness)) return scene.Fail(new("Unwritten.CouldNotGet", pawn.LabelShort, illness.label));
@@ -743,7 +737,7 @@ public static partial class Steps
     private static void CheckGoodwill(JsonObject step, Check check)
     {
         float amount = Range(step, check, "amount", -25, 25, 5);
-        var faction = Colony.Faction(Json.Str(step, "name"), out var problem);
+        var faction = Colony.Faction(step.Str("name"), out var problem);
         if (faction == null) check.Fail(problem.English);
         else if (!faction.CanEverGiveGoodwillRewards) check.Fail($"{CleanName(faction.Name)} never changes its mind about anyone");
         else
@@ -766,9 +760,9 @@ public static partial class Steps
 
     private static Outcome RunGoodwill(JsonObject step, Scene scene)
     {
-        var faction = Colony.Faction(Json.Str(step, "name"));
+        var faction = Colony.Faction(step.Str("name"));
         int before = faction?.PlayerGoodwill ?? 0;
-        if (faction?.TryAffectGoodwillWith(Faction.OfPlayer, (int)(Json.Num(step, "amount") ?? 0)) != true) return scene.Fail(new("Unwritten.NoGoodwillChange"));
+        if (faction?.TryAffectGoodwillWith(Faction.OfPlayer, (int)(step.Num("amount") ?? 0)) != true) return scene.Fail(new("Unwritten.NoGoodwillChange"));
         if (faction.PlayerGoodwill == before) return scene.Fail(new("Unwritten.GoodwillStayed", CleanName(faction.Name), $"{before}"));
         scene.Master.Record($"Goodwill of {CleanName(faction.Name)} went from {before} to {faction.PlayerGoodwill}", told: true);
         return Outcome.Done;
@@ -776,26 +770,26 @@ public static partial class Steps
 
     private static void CheckMood(JsonObject step, Check check)
     {
-        if (Text.Plain(Json.Str(step, "who")) == "all") step["who"] = "all";
+        if (Text.Plain(step.Str("who")) == "all") step["who"] = "all";
         else CheckPerson(step, check, pawn => pawn.IsColonist, "a colonist");
         Range(step, check, "amount", -12, 12, 3);
         Range(step, check, "hours", 1, 120, 24);
-        step["text"] = Text.Clean(Json.Str(step, "text"), 60);
-        if (Json.Str(step, "text") == "") check.Fail("needs a text: the reason, in a few words");
+        step["text"] = step.Said("text", 60);
+        if (step.Str("text") == "") check.Fail("needs a text: the reason, in a few words");
     }
 
     private static Outcome RunMood(JsonObject step, Scene scene)
     {
-        bool everyone = Json.Str(step, "who") == "all";
+        bool everyone = step.Str("who") == "all";
         var pawns = everyone ? PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists.ToList() : [Someone(step, pawn => pawn.IsColonist)];
         pawns.RemoveAll(pawn => pawn?.needs?.mood == null);
         string whose = everyone ? $"all {pawns.Count} colonists" : pawns.Count > 0 ? Colony.Tag(pawns[0]) : "nobody, because they are gone";
-        scene.Master.Record($"Mood {Json.Num(step, "amount") ?? 0:+0.#;-0.#} for {Json.Num(step, "hours") ?? 24:0} hours for {whose}: {Json.Str(step, "text")}", told: pawns.Count > 0);
+        scene.Master.Record($"Mood {step.Num("amount") ?? 0:+0.#;-0.#} for {step.Num("hours") ?? 24:0} hours for {whose}: {step.Str("text")}", told: pawns.Count > 0);
         foreach (var pawn in pawns)
         {
             var thought = (Thought_Story)ThoughtMaker.MakeThought(DefDatabase<ThoughtDef>.GetNamed("Unwritten_StoryMood"));
-            thought.reason = Colony.ForPlayer(Json.Str(step, "text"));
-            thought.offset = Json.Num(step, "amount") ?? 0;
+            thought.reason = Colony.ForPlayer(step.Str("text"));
+            thought.offset = step.Num("amount") ?? 0;
             thought.durationTicksOverride = Hours(step, 24);
             pawn.needs.mood.thoughts.memories.TryGainMemory(thought);
         }
@@ -834,7 +828,7 @@ public static partial class Steps
     private static Outcome RunBreak(JsonObject step, Scene scene)
     {
         var def = Def<MentalBreakDef>(step);
-        bool random = Json.Str(step, "who") == "random";
+        bool random = step.Str("who") == "random";
         bool Unhappy(Pawn pawn) => Colony.MoodAllows(pawn) != MentalBreakIntensity.None;
         var pawn = Someone(step, pawn => !random || (Unhappy(pawn) && Rolls.CanBreak(pawn)));
         if (pawn == null) return !random ? Outcome.Failed : Someone(step, pawn => Unhappy(pawn) && Busy(pawn)) != null ? Outcome.Later : scene.Fail(new("Unwritten.NobodyBreaks"));
@@ -921,7 +915,7 @@ public static partial class Steps
     private static Outcome RunBreakdown(JsonObject step, Scene scene)
     {
         // "name" is only filled in by a held roll, which is about one machine, in whichever colony.
-        string wanted = Json.Str(step, "name");
+        string wanted = step.Str("name");
         var machine = (wanted == "" ? [scene.Map] : Find.Maps).SelectMany(map => map.listerBuildings.allBuildingsColonist).Select(building => building.GetComp<CompBreakdownable>())
             .Where(comp => comp is { BrokenDown: false } && (wanted == "" || comp.parent.ThingID == wanted)).RandomElementWithFallback();
         if (machine == null) return scene.Fail(new("Unwritten.NoMachineBroke"));
@@ -950,7 +944,7 @@ public class ChoiceLetter_Story : ChoiceLetter
             var options = new List<DiaOption>();
             foreach (var choice in Json.Array(choices).OfType<JsonObject>())
             {
-                string label = Json.Str(choice, "label");
+                string label = choice.Str("label");
                 var (cost, canPay) = Steps.Price(choice, Colony.HomeOf(mapId));
                 string shown = Colony.ForPlayer(label);
                 var option = new DiaOption(cost == "" ? shown : Say("Unwritten.Costs", shown, cost)) { resolveTree = true, action = () => Pick(label, choice) };

@@ -1,7 +1,3 @@
-using System.Collections.Generic;
-using RimWorld;
-using Verse;
-
 namespace Unwritten;
 
 // The game's own component picks its moments in advance, so its allies almost never meet a fight.
