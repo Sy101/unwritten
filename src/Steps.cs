@@ -18,7 +18,7 @@ public sealed class Check(Scan scan, Map map)
     public int Steps;
     public bool InChoice, InChance, Paid;
     public string WhyNot = "";
-    public float GiftValue;
+    public float GiftValue, PaidFor;
     public readonly int StartTick = Now;
     public int Tick = Now, Latest = Now;
     public List<(Rare what, int tick)> Rares = [];
@@ -70,6 +70,7 @@ public static partial class Steps
         ["letter"] = new(CheckLetter, RunLetter),
         ["items"] = new(CheckItems, RunItems),
         ["take_items"] = new(CheckTakeItems, RunTakeItems),
+        ["hand_over"] = new(CheckHandOver, RunHandOver),
         ["illness"] = new(CheckIllness, RunIllness),
         ["goodwill"] = new(CheckGoodwill, RunGoodwill),
         ["relations"] = new(CheckRelations, RunRelations),
@@ -113,28 +114,28 @@ public static partial class Steps
             // Only one branch happens, so they don't count against each other. What follows has to be fine after either.
             var (tick, latest, since, inChance) = (check.Tick, check.Latest, check.Since, check.InChance);
             var (first, last, least) = (int.MaxValue, latest, (threat: int.MaxValue, settlement: int.MaxValue));
-            var (gifts, mostGifts) = (check.GiftValue, check.GiftValue);
+            var (gifts, mostGifts, paid, leastPaid) = (check.GiftValue, check.GiftValue, check.PaidFor, check.PaidFor);
             check.InChance = true;
             foreach (string inner in BranchNames)
             {
-                (check.At, check.Tick, check.Latest, check.Since, check.GiftValue) = ($"{at} step {i + 1} {inner}", tick, latest, since, gifts);
+                (check.At, check.Tick, check.Latest, check.Since, check.GiftValue, check.PaidFor) = ($"{at} step {i + 1} {inner}", tick, latest, since, gifts, paid);
                 if (kind == "chance" && step[inner] is JsonArray list) CheckList(list, check, depth + 1);
                 else step.Remove(inner);
                 (first, last, least) = (Math.Min(first, check.Tick), Math.Max(last, check.Latest), (Math.Min(least.threat, check.Since.threat), Math.Min(least.settlement, check.Since.settlement)));
-                mostGifts = Math.Max(mostGifts, check.GiftValue);
+                (mostGifts, leastPaid) = (Math.Max(mostGifts, check.GiftValue), Math.Min(leastPaid, check.PaidFor));
             }
-            (check.Tick, check.Latest, check.Since, check.InChance) = (first, last, least, inChance);
+            (check.Tick, check.Latest, check.Since, check.InChance, check.PaidFor) = (first, last, least, inChance, leastPaid);
             if (kind == "letter")
                 foreach (var choice in step.List("choices"))
                 {
                     check.At = $"{at} step {i + 1} choice \"{choice.Str("label")}\"";
                     // What the player brings on themselves may come on top of others, but not several at once.
-                    var before = (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot);
+                    var before = (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot, check.PaidFor);
                     string whyNot = choice.Said("if_not", 400, lines: true);
                     check.WhyNot = whyNot != "" ? whyNot : Costs(choice).Any() ? WhyNot : "";
-                    (check.InChoice, check.InChance, check.Paid, check.Since, check.Rares, check.GiftValue) = (true, false, check.Paid || HasCatch(choice), (Check.LongAgo, Check.LongAgo), [], gifts);
+                    (check.InChoice, check.InChance, check.Paid, check.Since, check.Rares, check.GiftValue, check.PaidFor) = (true, false, check.Paid || HasCatch(choice), (Check.LongAgo, Check.LongAgo), [], gifts, PriceWorth(choice, check.Map));
                     if (choice["steps"] is JsonArray list) CheckList(list, check, depth + 1);
-                    (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot) = before;
+                    (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot, check.PaidFor) = before;
                     mostGifts = Math.Max(mostGifts, check.GiftValue);
                 }
             check.GiftValue = mostGifts;
@@ -314,14 +315,14 @@ public static partial class Steps
             if (step["choices"] is not JsonArray choices) continue;
             foreach (var choice in choices.OfType<JsonObject>().ToList())
             {
-                bool stripped = choice["steps"] is JsonArray list && Strip(list, gone);
+                bool wasPrice = Captives(choice).Any(step => Names(step.Str("who"), gone)), stripped = choice["steps"] is JsonArray list && Strip(list, gone);
                 changed |= stripped;
-                if (!Names(about + "\n" + choice.Str("label"), gone) && !(stripped && DoNothing(choice.List("steps")))) continue;
+                if (!wasPrice && !Names(about + "\n" + choice.Str("label"), gone) && !(stripped && DoNothing(choice.List("steps")))) continue;
                 choices.Remove(choice);
                 changed = true;
             }
             // What CheckLetter asks for has to hold for the rest too, or the player could be stuck with it.
-            if (choices.Count < 2 || Costs((JsonObject)choices[^1]).Any()) steps.Remove(step);
+            if (choices.Count < 2 || !IsFree((JsonObject)choices[^1])) steps.Remove(step);
         }
         return changed;
     }
@@ -353,7 +354,7 @@ public static partial class Steps
     }));
 
     public static bool DoNothing(IEnumerable<JsonObject> steps) =>
-        steps.All(step => Kind(step) is var kind && (kind is "take_items" or "delay" || (kind == "chance" && DoNothing(Branches(step)))));
+        steps.All(step => Kind(step) is var kind && (kind is "take_items" or "hand_over" or "delay" || (kind == "chance" && DoNothing(Branches(step)))));
 
     // With the same capitals, so that "the sun rose" is not about Rose.
     public static bool Names(string text, Pawn pawn, bool evenIfWord = false)
@@ -578,8 +579,9 @@ public static partial class Steps
         {
             choice["label"] = choice.Said("label", 120);
             if (choice.Str("label") == "") check.Fail("every choice needs a label");
+            CheckNeeds(choice, check);
         }
-        if (Costs((JsonObject)choices[^1]).Any()) check.Fail("the last choice must be free, without take_items");
+        if (!IsFree((JsonObject)choices[^1])) check.Fail("the last choice must be free, without take_items, hand_over or needs");
         if (!Settings.Current.Service.Local) return; // Bigger models mean it when a choice only costs something, such as a tribute.
         var idle = step.List("choices").Where(choice => DoNothing(choice.List("steps"))).ToList();
         if (idle.Count > 1)
@@ -641,9 +643,10 @@ public static partial class Steps
         if (item.IsMedicine && !check.Paid && check.Today && Colony.Medicine(check.Map) is var stock && stock >= PlentyOfMedicine * Colony.People().Count)
             check.Fail($"the colony already has {stock} medicine and needs no more. Leave the gift out, and let no text say that something is sent");
         if (amount > MaxStacks * item.stackLimit) check.Fail($"at most {MaxStacks * item.stackLimit} {item.label} can arrive at once");
-        check.GiftValue += Worth(item) * amount;
+        float worth = Worth(item) * amount, covered = Math.Min(worth, check.PaidFor);
+        (check.GiftValue, check.PaidFor) = (check.GiftValue + worth - covered, check.PaidFor - covered);
         if (check.GiftValue > GiftLimit(check.Map))
-            check.Fail($"gifts in this event are worth {check.GiftValue:0} silver, the limit is {GiftLimit(check.Map):0}. One {item.label} is worth {Worth(item):0.#}");
+            check.Fail($"gifts in this event are worth {check.GiftValue:0} silver{(check.InChoice ? " more than what is paid for them in the same choice" : "")}, the limit is {GiftLimit(check.Map):0}. One {item.label} is worth {Worth(item):0.#}");
     }
 
     private static Outcome RunItems(JsonObject step, Scene scene)
@@ -669,10 +672,15 @@ public static partial class Steps
 
     private static int Amount(JsonObject step) => (int)(step.Num("amount") ?? 1);
 
-    private static void CheckTakeItems(JsonObject step, Check check)
+    private static void CheckPrice(Check check)
     {
         if (!check.InChoice) check.Fail("only allowed inside a choice, so the player agrees to it");
         else if (check.InChance) check.Fail("not allowed inside chance, because the player has to see the price. Put it before the chance step");
+    }
+
+    private static void CheckTakeItems(JsonObject step, Check check)
+    {
+        CheckPrice(check);
         Name(step, check, Items, "not an item");
         Range(step, check, "amount", 1, 5000, 1);
     }
@@ -685,13 +693,13 @@ public static partial class Steps
         return Outcome.Done;
     }
 
-    private static IEnumerable<JsonObject> Costs(JsonObject choice) => choice.List("steps").Where(step => Kind(step) == "take_items");
+    private static IEnumerable<JsonObject> Costs(JsonObject choice) => choice.List("steps").Where(step => Kind(step) is "take_items" or "hand_over");
 
     private static bool HasCatch(JsonObject choice) => choice.List("steps").Any(step => Kind(step) is not ("items" or "letter" or "delay"));
 
     public static (string cost, bool canPay) Price(JsonObject choice, Map map)
     {
-        var costs = Costs(choice)
+        var costs = Costs(choice).Except(Captives(choice))
             .Select(step => (def: DefDatabase<ThingDef>.GetNamedSilentFail(step.Str("name")), amount: Amount(step)))
             .Where(cost => cost.def != null).GroupBy(cost => cost.def).Select(group => (def: group.Key, amount: group.Sum(cost => cost.amount))).ToList();
         return (costs.Select(cost => $"{cost.amount} {cost.def.label}").Listed(),
@@ -699,13 +707,11 @@ public static partial class Steps
     }
 
     // The whole price at once, or two letters could be paid with the same silver.
-    public static bool Pay(JsonObject choice, Scene scene)
+    public static void Pay(JsonObject choice, Scene scene)
     {
-        if (!Price(choice, scene.Map).canPay) return false;
         var costs = Costs(choice).ToList();
         foreach (var cost in costs) ((JsonArray)choice["steps"]).Remove(cost);
         RunList(new JsonArray([.. costs]), scene);
-        return true;
     }
 
     private static bool CanFallIll(Pawn pawn) => pawn.IsColonist || pawn.IsPrisonerOfColony;
@@ -950,10 +956,12 @@ public class ChoiceLetter_Story : ChoiceLetter
             foreach (var choice in Json.Array(choices).OfType<JsonObject>())
             {
                 string label = choice.Str("label");
-                var (cost, canPay) = Steps.Price(choice, Colony.HomeOf(mapId));
-                string shown = Colony.ForPlayer(label);
-                var option = new DiaOption(cost == "" ? shown : Say("Unwritten.Costs", shown, cost)) { resolveTree = true, action = () => Pick(label, choice) };
-                if (!canPay) option.Disable(Say("Unwritten.NotEnough"));
+                var map = Colony.HomeOf(mapId);
+                string shown = Colony.ForPlayer(label), cost = Steps.Price(choice, map).cost, captives = Steps.NamesOfCaptives(choice);
+                if (cost != "") shown = Say("Unwritten.Costs", shown, cost);
+                if (captives != "") shown = Say("Unwritten.HandsOver", shown, captives);
+                var option = new DiaOption(shown) { resolveTree = true, action = () => Pick(label, choice) };
+                if (Steps.CantPick(choice, map) is { } why) option.Disable(why.Shown);
                 options.Add(option);
             }
             options.Add(Option_Postpone);
@@ -966,9 +974,10 @@ public class ChoiceLetter_Story : ChoiceLetter
     public void Pick(string label, JsonObject choice)
     {
         var map = Colony.HomeOf(mapId);
-        if (!Steps.Pay(choice, new Scene(GameMaster.Current, map, new Planned { title = Title }))) { OpenLetter(); return; }
+        if (Steps.CantPick(choice, map) != null) { OpenLetter(); return; }
         answered = true;
-        Find.LetterStack.RemoveLetter(this);
+        Find.LetterStack.RemoveLetter(this); // Before paying, because letters about a prisoner are withdrawn once they are handed over.
+        Steps.Pay(choice, new Scene(GameMaster.Current, map, new Planned { title = Title }));
         GameMaster.Current?.Answered(Title, label, choice["steps"] as JsonArray, map?.uniqueID ?? mapId);
     }
 

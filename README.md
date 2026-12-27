@@ -91,7 +91,7 @@ Don't use `ollama pull` for this model. It then can't use the reasoning level, a
 1. Pick [one of the six AI storytellers](#storytellers), for a new colony or on the storyteller screen of a running game.
 2. On the same screen, pick the **difficulty** and a **backup storyteller** ([below](#difficulty-and-backup-storyteller)). You can change both at any time.
 3. Play as usual. The AI makes a plan about once per in-game day, and sooner after big moments such as a death or the end of a fight.
-4. Some letters let you choose. The price is on the choice, and the last choice is always free.
+4. Some letters let you choose. The price is on the choice: goods, or a prisoner you hand over. Some choices need a colonist with a certain skill. The last one is always free.
 5. Your people can turn to the storyteller ([below](#prayers-and-rituals)).
 6. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request. **Plan now** asks for a new plan.
 

@@ -613,6 +613,14 @@
   <Unwritten.Costs>{0} (비용: {1})</Unwritten.Costs>
   <!-- EN: not enough -->
   <Unwritten.NotEnough>부족함</Unwritten.NotEnough>
+  <!-- {0} = the choice, {1} = the prisoners who are given away, for example "Sven, Rose" -->
+  <!-- EN: {0} (hand over {1}) -->
+  <Unwritten.HandsOver>{0} (넘겨줄 사람: {1})</Unwritten.HandsOver>
+  <!-- EN: can't be handed over now -->
+  <Unwritten.CantHandOver>지금은 넘겨줄 수 없음</Unwritten.CantHandOver>
+  <!-- {0} = a skill and its least level, for example "Medical 8" -->
+  <!-- EN: needs a colonist with {0} -->
+  <Unwritten.NeedsSkill>필요한 정착민 기술: {0}</Unwritten.NeedsSkill>
   <!-- {0} = an item, {1} = how many -->
   <!-- EN: {0} x{1} arrived in drop pods. -->
   <Unwritten.ArrivedInPods>{0} x{1}: 낙하기로 도착했습니다.</Unwritten.ArrivedInPods>

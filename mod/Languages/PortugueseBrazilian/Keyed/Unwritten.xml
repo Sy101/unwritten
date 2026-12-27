@@ -613,6 +613,14 @@
   <Unwritten.Costs>{0} (custo: {1})</Unwritten.Costs>
   <!-- EN: not enough -->
   <Unwritten.NotEnough>insuficiente</Unwritten.NotEnough>
+  <!-- {0} = the choice, {1} = the prisoners who are given away, for example "Sven, Rose" -->
+  <!-- EN: {0} (hand over {1}) -->
+  <Unwritten.HandsOver>{0} (entregar {1})</Unwritten.HandsOver>
+  <!-- EN: can't be handed over now -->
+  <Unwritten.CantHandOver>a entrega não é possível agora</Unwritten.CantHandOver>
+  <!-- {0} = a skill and its least level, for example "Medical 8" -->
+  <!-- EN: needs a colonist with {0} -->
+  <Unwritten.NeedsSkill>é preciso um colono com {0}</Unwritten.NeedsSkill>
   <!-- {0} = an item, {1} = how many -->
   <!-- EN: {0} x{1} arrived in drop pods. -->
   <Unwritten.ArrivedInPods>Chegada em cápsulas de transporte: {0} x{1}.</Unwritten.ArrivedInPods>
