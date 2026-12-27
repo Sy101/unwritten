@@ -32,11 +32,13 @@ public static partial class Steps
 
     private static string NameOf(TraitDegreeData trait) => trait.untranslatedLabel.NullOrEmpty() ? trait.label : trait.untranslatedLabel;
 
-    private static (TraitDef def, TraitDegreeData data) FindTrait(string name, out string hint)
+    private static IEnumerable<(TraitDef def, TraitDegreeData data)> CommonTraits =>
+        DefDatabase<TraitDef>.AllDefs.Where(def => def.GetGenderSpecificCommonality(Gender.Male) > 0 || def.GetGenderSpecificCommonality(Gender.Female) > 0).SelectMany(def => def.degreeDatas.Select(data => (def, data)));
+
+    private static (TraitDef def, TraitDegreeData data) FindTrait(string name, IEnumerable<(TraitDef def, TraitDegreeData data)> pool, out string hint)
     {
         string plain = Text.Plain(name);
-        var all = DefDatabase<TraitDef>.AllDefs.Where(def => def.GetGenderSpecificCommonality(Gender.Male) > 0 || def.GetGenderSpecificCommonality(Gender.Female) > 0)
-            .SelectMany(def => def.degreeDatas.Select(data => (def, data))).ToList();
+        var all = pool.ToList();
         var found = plain == "" ? default : all.Find(trait => ((string[])[NameOf(trait.data), trait.data.label, trait.data.labelMale, trait.data.labelFemale, trait.def.degreeDatas.Count == 1 ? trait.def.defName : ""]).Any(each => Text.IsPlain(each, plain)));
         hint = found.def != null ? "" : "Closest: " + string.Join(", ", all.Select(trait => NameOf(trait.data)).OrderByDescending(each => Text.Likeness(each, name)).Take(5));
         return found;
@@ -84,7 +86,7 @@ public static partial class Steps
             Range(step, check, "amount", 1, MaxSkill, 8);
         }
         if (step["trait"] == null) return;
-        var trait = FindTrait(step.Str("trait"), out string hint);
+        var trait = FindTrait(step.Str("trait"), CommonTraits, out string hint);
         if (trait.def == null) check.Fail($"\"{Text.Clean(step.Str("trait"), 40)}\" is no trait. {hint}");
         else if (skill?.IsDisabled(trait.def.disabledWorkTags, trait.def.disabledWorkTypes ?? []) == true) check.Fail($"nobody who is {NameOf(trait.data)} can have the skill {skill.defName}");
         else step["trait"] = NameOf(trait.data);
@@ -136,7 +138,7 @@ public static partial class Steps
         string skillName = step.Str("skill"), traitName = step.Str("trait");
         var kind = KindFrom(home);
         var skill = DefDatabase<SkillDef>.GetNamedSilentFail(skillName);
-        var trait = FindTrait(traitName, out _);
+        var trait = FindTrait(traitName, CommonTraits, out _);
         if (kind == null || (skill == null && skillName != "") || (trait.def == null && traitName != "")) return null;
         var rivals = trait.def == null ? null : DefDatabase<TraitDef>.AllDefs.Where(other => other == trait.def || other.ConflictsWith(trait.def)).ToList();
         // Not the request's own validators and forced traits: those log errors after many tries, and know only degree 0.

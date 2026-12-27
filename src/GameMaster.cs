@@ -127,6 +127,7 @@ public class GameMaster : GameComponent
     public Fights Fights = new();
     public Prayers Prayers = new();
     public int lastSettlementTick = -1;
+    public Dictionary<int, int> changed = [];
     private string backup = Settings.Current.backup;
     private string personality = Settings.Current.personality;
     private string portrait = Settings.Current.portrait;
@@ -717,6 +718,7 @@ public class GameMaster : GameComponent
         Scribe_Deep.Look(ref Fights, "fights");
         Scribe_Deep.Look(ref Prayers, "prayers");
         Scribe_Values.Look(ref lastSettlementTick, "lastSettlementTick", -1);
+        Scribe_Collections.Look(ref changed, "changed", LookMode.Value, LookMode.Value);
         Scribe_Values.Look(ref backup, "backup", Settings.Current.backup, forceSave: true); // forceSave, because the default is a setting that can change later.
         Scribe_Values.Look(ref personality, "personality", "");
         Scribe_Values.Look(ref portrait, "portrait", "");
@@ -725,6 +727,7 @@ public class GameMaster : GameComponent
         if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
         Truces.RemoveAll(truce => truce.faction == null);
         breakHeldSince ??= [];
+        changed ??= [];
         if (problem?.English == "") problem = null;
         Fights ??= new Fights();
         Prayers ??= new Prayers();

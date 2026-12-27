@@ -81,6 +81,7 @@ public static partial class Steps
         ["mood"] = new(CheckMood, RunMood),
         ["weather"] = new(CheckWeather, RunWeather),
         ["end_condition"] = new(CheckEndCondition, RunEndCondition),
+        ["change"] = new(CheckChange, RunChange),
         ["mental_break"] = new(CheckBreak, RunBreak),
         ["inspiration"] = new(CheckInspiration, RunInspiration),
         ["party"] = new((_, _) => { }, RunParty),
@@ -96,6 +97,7 @@ public static partial class Steps
     {
         if (depth > MaxDepth) { check.Fail("steps are nested too deeply"); return; }
         if (depth == 0 && Most("person", steps.OfType<JsonObject>()) > 1) check.Fail("only one person may come in one event");
+        if (depth == 0 && Most("change", steps.OfType<JsonObject>()) > 1) check.Fail("only one change step can happen in one event");
         string at = check.At;
         for (int i = 0; i < steps.Count; i++)
         {
@@ -107,7 +109,7 @@ public static partial class Steps
             check.At += $" ({kind})";
             block.Check(step, check);
             step.Remove("if_not");
-            if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp" or "truce" or "person" or "end_condition") step["if_not"] = check.WhyNot;
+            if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp" or "truce" or "person" or "end_condition" or "change") step["if_not"] = check.WhyNot;
             if (i < steps.Count - 1 && CanAsk(step))
                 check.Fail($"a {(kind == "chance" ? "chance that can end in a " : "")}letter with choices must be the last step in its list. Move the later steps into the choices");
             if (kind == "delay")
@@ -219,7 +221,7 @@ public static partial class Steps
     private static bool MayStillCome(JsonObject step) => (step.Str("if_not") != "" && !IsExtra(Kind(step))) || Branches(step).Any(MayStillCome);
 
     // These don't replace the event that was promised with them.
-    private static bool IsExtra(string kind) => kind is "goodwill" or "truce" or "end_condition";
+    private static bool IsExtra(string kind) => kind is "goodwill" or "truce" or "end_condition" or "change";
 
     private const string WhyNot = "Not everything that was agreed came. Something must have happened on the way, and nobody out there can say what."; // Saved with the steps, so it stays English there.
 
@@ -354,7 +356,7 @@ public static partial class Steps
         }
         foreach (string key in (string[])["action", "kind", "name", "faction", "trader", "animal", "leader", "who", "with", "to", "skill", "trait"])
             if (step.Str(key) is { Length: > 0 } value) about += " " + value;
-        if (kind is "goodwill" or "mood") about += $" {step.Num("amount"):+0;-0;0}";
+        if (kind is "goodwill" or "mood" || (kind == "change" && step["amount"] != null)) about += $" {step.Num("amount"):+0;-0;0}";
         else if (step.Num("amount") is { } amount) about += $" x{amount:0}";
         if (kind is "weather" or "truce") about += $" for {step.Num("hours"):0}h";
         if (step.Num("strength") is { } strength && strength != 1) about += $" strength {strength:0.#}";

@@ -995,6 +995,7 @@ public partial class SelfTest(Game game) : GameComponent
         yield return WhoStays();
         yield return OddEvents();
         yield return EndingConditions();
+        yield return LastingChanges();
 
         yield return TwoColonies();
         yield return PlansAndMemory();
