@@ -985,6 +985,7 @@ public partial class SelfTest(Game game) : GameComponent
 
         yield return EveryBlock();
         Feelings();
+        LetterLinks();
         yield return WhatTheAiKnows();
 
         yield return RicherChoices();

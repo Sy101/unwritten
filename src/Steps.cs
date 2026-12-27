@@ -602,11 +602,14 @@ public static partial class Steps
 
     private static Outcome RunLetter(JsonObject step, Scene scene)
     {
-        if (step["choices"] is not JsonArray choices) return Tell(step);
-        string title = step.Str("title"), text = step.Str("text");
+        string title = step.Str("title"), text = step.Str("text"), words = title + "\n" + text;
+        LookTargets where = WhoIsNamed(words) is { } pawn ? new(pawn) : null;
+        var about = FactionNamed(words);
+        if (step["choices"] is not JsonArray choices) return Tell(step, where, about);
         var letter = (ChoiceLetter_Story)LetterMaker.MakeLetter(Colony.ForPlayer(title), Colony.ForPlayer(text), DefDatabase<LetterDef>.GetNamed("Unwritten_Choice"));
         letter.title = Colony.ForPlayer(title);
-        letter.about = title + "\n" + text;
+        letter.about = words;
+        (letter.lookTargets, letter.relatedFaction) = (where, about);
         letter.choices = choices.ToJsonString();
         letter.mapId = scene.Map.uniqueID;
         letter.StartTimeout(Hours(step, 24));
@@ -980,9 +983,12 @@ public class ChoiceLetter_Story : ChoiceLetter
                 if (Steps.CantPick(choice, map) is { } why) option.Disable(why.Shown);
                 options.Add(option);
             }
+            bool stuck = options.All(option => option.disabled);
+            // Not when its time is up: the jump closes the window, and the letter would be gone unanswered.
+            if (!LastTickBeforeTimeout && lookTargets.TryGetPrimaryTarget().Thing is Pawn pawn && Steps.InSight(pawn)) options.Add(Option_JumpToLocationAndPostpone);
             options.Add(Option_Postpone);
             // When its time runs out, the game opens it and it can't be postponed any more. The player would be stuck.
-            if (options.SkipLast(1).All(option => option.disabled)) options.Add(Option_Close);
+            if (stuck) options.Add(Option_Close);
             return options;
         }
     }
