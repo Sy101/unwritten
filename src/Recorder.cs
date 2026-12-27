@@ -387,7 +387,16 @@ public static class Recorder
         if (!pawn.RaceProps.Humanlike) return;
         if (!pawn.IsColonist && pawn.Faction != Faction.OfPlayer)
         {
-            if (pawn.HostFaction == Faction.OfPlayer && what != AdaptationEvent.Downed) master.Forget(pawn);
+            if (pawn.HostFaction != Faction.OfPlayer || what == AdaptationEvent.Downed) return;
+            // Whoever escaped or left still counts as a prisoner or guest for the game.
+            if (what == AdaptationEvent.Died && IsAway(pawn))
+            {
+                master.Forget(pawn);
+                return;
+            }
+            string cause = pawn.health.hediffSet.hediffs.Find(hediff => hediff.CauseDeathNow())?.def.label;
+            string fate = what == AdaptationEvent.Died ? "died" + (cause == null ? "" : " of " + cause) : what == AdaptationEvent.Kidnapped ? "was kidnapped" : "was left behind";
+            Gone(master, pawn, $"{fate}, as a {(pawn.IsPrisoner ? "prisoner" : "guest")}");
             return;
         }
         if (what == AdaptationEvent.Downed)

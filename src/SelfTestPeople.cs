@@ -146,6 +146,18 @@ public partial class SelfTest
         Master.Schedule("Guest story", Json.Array($"[{LetterStep("Guest", $"{Colony.Tag(guest)} sings.")}]"), NowTick + 60_000);
         guest.Kill(null);
         Check(!InPlans("Guest story") && Look("#" + guest.thingIDNumber).Contains("DEAD."), "what was planned about a guest who died is withdrawn, and the dead can still be looked up");
+        string ToldAbout(Pawn pawn) => string.Join("; ", log.Where(line => line.text.StartsWith(Colony.Tag(pawn) + " ")).Select(line => line.text.Substring(Colony.Tag(pawn).Length + 1)));
+        Pawn starved = Pirate(), taken = Pirate(), escaped = Pirate();
+        foreach (var captive in (Pawn[])[starved, taken, escaped]) captive.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner);
+        var (chronicled, nextPlan) = (Master.Chronicle.Count, Master.NextPlanTick);
+        HealthUtility.AdjustSeverity(starved, HediffDefOf.Malnutrition, 1);
+        Find.FactionManager.AllFactionsVisible.First(faction => faction != taken.Faction && !faction.IsPlayer).kidnapped.Kidnap(taken, null);
+        visitor.Kill(null);
+        escaped.ExitMap(true, Rot4.North);
+        escaped.Kill(null);
+        Check((ToldAbout(guest), ToldAbout(starved), ToldAbout(taken), ToldAbout(visitor), ToldAbout(escaped)) == ("died, as a guest", "died of malnutrition, as a prisoner", "was kidnapped, as a prisoner", "", "escaped"),
+            $"the AI is told once how a guest or a prisoner was lost, but not of a visitor or of what happens to them far away: {ToldAbout(guest)} / {ToldAbout(starved)} / {ToldAbout(taken)} / {ToldAbout(visitor)} / {ToldAbout(escaped)}");
+        Check((Master.Chronicle.Count, Master.NextPlanTick) == (chronicled, nextPlan), "but it is no milestone like the death of a colonist, and brings no new plan");
 
         int alreadyMade = made.Count;
         Pawn Young(DevelopmentalStage stage)
