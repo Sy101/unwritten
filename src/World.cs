@@ -14,7 +14,7 @@ public static partial class Steps
     private const int MaxCampsNear = 3;
     private const int LeastTiles = 7; // Below 5, the game makes the player pay goodwill for living too close.
 
-    private static Outcome Tell(JsonObject step, LookTargets where, Faction about)
+    private static Outcome Tell(JsonObject step, LookTargets where = null, Faction about = null)
     {
         SendLetter(Json.Str(step, "title"), Json.Str(step, "text"), Tone(step), where, about);
         return Outcome.Done;
@@ -34,7 +34,7 @@ public static partial class Steps
         if (other == null) return problem;
         if (one == other) return "needs two different factions";
         if (!Relations.TryGetValue(Json.Str(step, "to"), out var wanted)) return "\"to\" must be hostile, neutral or ally";
-        Phrase first = Text.Clean(one.Name, 40), second = Text.Clean(other.Name, 40);
+        string first = CleanName(one.Name), second = CleanName(other.Name);
         if (!one.CanChangeGoodwillFor(other, wanted.goodwill)) return new("Unwritten.NothingChangesThem", first, second);
         return asItIs && one.RelationKindWith(other) == wanted.kind ? new($"Unwritten.Already.{wanted.kind}", first, second) : null;
     }
@@ -52,7 +52,7 @@ public static partial class Steps
         if (FindRelation(step, true, out var one, out var other) is { } problem) return scene.Fail(problem);
         var (kind, goodwill) = Relations[Json.Str(step, "to")];
         one.TryAffectGoodwillWith(other, goodwill - one.GoodwillWith(other), canSendMessage: false, canSendHostilityLetter: false);
-        return one.RelationKindWith(other) == kind ? Tell(step, null, one) : scene.Fail(new("Unwritten.RelationStayed", Text.Clean(one.Name, 40), Text.Clean(other.Name, 40)));
+        return one.RelationKindWith(other) == kind ? Tell(step, null, one) : scene.Fail(new("Unwritten.RelationStayed", CleanName(one.Name), CleanName(other.Name)));
     }
 
     public static bool MovesWorld(string steps) => steps.Contains("\"do\":\"relations\"") || steps.Contains("\"do\":\"settlement\"");
@@ -67,17 +67,17 @@ public static partial class Steps
         {
             place = Colony.Settlement(Json.Str(step, "name"), map, out problem);
             if (place == null) return problem;
-            if (WhyKeep(place) is { } why) return new("Unwritten.HasToStay", Text.Clean(place.Name, 40), why);
+            if (WhyKeep(place) is { } why) return new("Unwritten.HasToStay", CleanName(place.Name), why);
             tile = place.Tile;
         }
         if (action == "destroy") return null;
         owner = Colony.Faction(Json.Str(step, "faction"), out problem);
         if (owner == null) return problem;
-        if (asItIs && owner == place?.Faction) return new("Unwritten.AlreadyBelongs", Text.Clean(place.Name, 40), Text.Clean(owner.Name, 40));
-        if (owner.defeated || owner.temporary || !Settles(owner.def)) return new("Unwritten.NotOnTheGround", Text.Clean(owner.Name, 40));
+        if (asItIs && owner == place?.Faction) return new("Unwritten.AlreadyBelongs", CleanName(place.Name), CleanName(owner.Name));
+        if (owner.defeated || owner.temporary || !Settles(owner.def)) return new("Unwritten.NotOnTheGround", CleanName(owner.Name));
         if (action == "take") return null;
         string name = Text.Plain(Json.Str(step, "name"));
-        if (name != "" && Find.WorldObjects.Settlements.Any(other => Text.Plain(other.Name) == name)) return new("Unwritten.NameTaken", Text.Clean(Json.Str(step, "name"), 40));
+        if (name != "" && Find.WorldObjects.Settlements.Any(other => Text.Plain(other.Name) == name)) return new("Unwritten.NameTaken", CleanName(Json.Str(step, "name")));
         if (Colony.Nearest(map, Colony.Settlements).Count(near => near.tiles <= Colony.NearTiles) >= MaxSettlementsNear) return new("Unwritten.EnoughSettlements");
         return FreeTile(map, out tile) ? null : new("Unwritten.NoFreePlace");
     }
@@ -110,7 +110,7 @@ public static partial class Steps
         bool asItIs = !check.WorldMoves;
         check.WorldMoves = true;
         if (FindSettlement(step, asItIs, check.Map, out var place, out var owner, out _) is { } problem) { check.Fail(problem.English); return; }
-        step["name"] = place?.Name ?? Text.Clean(Json.Str(step, "name"), 40);
+        step["name"] = place?.Name ?? CleanName(Json.Str(step, "name"));
         if (owner != null) step["faction"] = owner.Name;
         CheckRare(check, Rare.Settlement);
     }
@@ -119,7 +119,7 @@ public static partial class Steps
     {
         if (FindSettlement(step, true, scene.Map, out var place, out var owner, out var tile) is { } problem) return scene.Fail(problem);
         // Names are matched loosely, so one with a similar name could take its place.
-        if (place != null && place.Name != Json.Str(step, "name")) return scene.Fail(new("Unwritten.NoLongerThere", Text.Clean(Json.Str(step, "name"), 40)));
+        if (place != null && place.Name != Json.Str(step, "name")) return scene.Fail(new("Unwritten.NoLongerThere", CleanName(Json.Str(step, "name"))));
         scene.Master.lastSettlementTick = Find.TickManager.TicksGame;
         place?.Destroy();
         if (owner == null)
@@ -157,7 +157,7 @@ public static partial class Steps
         var parts = possible.Where(def => CampKind(def) == kind).ToList();
         if (parts.Count == 0)
         {
-            Phrase name = Text.Clean(owner.Name, 40), problems = possible.Count == 0 ? new("Unwritten.NoCamps", name, Camp(kind))
+            Phrase name = CleanName(owner.Name), problems = possible.Count == 0 ? new("Unwritten.NoCamps", name, Camp(kind))
                 : new("Unwritten.OtherCamps", name, Camp(kind), possible.Select(CampKind).Distinct().Select(Camp).Aggregate((some, more) => new("Unwritten.List", some, more)));
             return DefDatabase<SitePartDef>.AllDefs.Any(def => CampKind(def) == kind) ? problems : new("Unwritten.WithReason", problems, new Phrase("Unwritten.NoSuchCamps", Camp(kind)));
         }
@@ -186,7 +186,7 @@ public static partial class Steps
     {
         if (FindCamp(step, scene.Map, out var owner, out var part, out var tile) is { } problem) return scene.Fail(problem);
         var site = SiteMaker.MakeSite(part, tile, owner, threatPoints: Points(StorytellerUtility.DefaultSiteThreatPointsNow(), step, part.minThreatPoints));
-        site.GetComponent<TimeoutComp>().StartTimeout(Hours(Json.Num(step, "hours") ?? 360));
+        site.GetComponent<TimeoutComp>().StartTimeout(Hours(step, 360));
         Find.WorldObjects.Add(site);
         return Tell(step, site, owner);
     }

@@ -11,21 +11,15 @@ namespace Unwritten;
 // The game never asks whether a faction it is given can come: a friend sent to raid is silently replaced by somebody else.
 public static partial class Steps
 {
-    private static bool OnRightSide(IncidentWorker worker, Faction faction) => worker switch
-    {
-        IncidentWorker_RaidEnemy => faction.HostileTo(Faction.OfPlayer),
-        IncidentWorker_RaidFriendly => faction.PlayerRelationKind == FactionRelationKind.Ally,
-        _ => !faction.HostileTo(Faction.OfPlayer),
-    };
-
     private static Phrase WrongFaction(IncidentWorker worker, Faction faction)
     {
-        string name = Text.Clean(faction.Name, 40);
-        return faction.defeated ? new("Unwritten.Defeated", name)
-            : OnRightSide(worker, faction) ? null
-            : worker is IncidentWorker_RaidEnemy ? new("Unwritten.NotHostile", name)
-            : worker is IncidentWorker_RaidFriendly ? new("Unwritten.NotAlly", name)
-            : new("Unwritten.NotInPeace", name);
+        string problem = faction.defeated ? "Unwritten.Defeated" : worker switch
+        {
+            IncidentWorker_RaidEnemy => faction.HostileTo(Faction.OfPlayer) ? null : "Unwritten.NotHostile",
+            IncidentWorker_RaidFriendly => faction.PlayerRelationKind == FactionRelationKind.Ally ? null : "Unwritten.NotAlly",
+            _ => faction.HostileTo(Faction.OfPlayer) ? "Unwritten.NotInPeace" : null,
+        };
+        return problem == null ? null : new(problem, CleanName(faction.Name));
     }
 
     private static Phrase Hindrance(IncidentWorker worker, IncidentParms parms, JsonObject step, float mostPoints)
@@ -35,14 +29,14 @@ public static partial class Steps
         catch (Exception e)
         {
             Log.WarningOnce($"[Unwritten] {worker.def.defName} failed while checking who can come. {e}", worker.def.shortHash ^ 0x51A4);
-            return new("Unwritten.CantComeNow", Text.Clean(parms.faction.Name, 40));
+            return new("Unwritten.CantComeNow", CleanName(parms.faction.Name));
         }
     }
 
     private static Phrase FindHindrance(IncidentWorker worker, IncidentParms parms, JsonObject step, float mostPoints)
     {
         var faction = parms.faction;
-        string name = Text.Clean(faction.Name, 40);
+        string name = CleanName(faction.Name);
         if (parms.target is not Map map) return new("Unwritten.OnlyToMaps", name);
         if (!((IncidentWorker_PawnsArrive)worker).FactionCanBeGroupSource(faction, parms))
         {
@@ -86,7 +80,7 @@ public static partial class Steps
     {
         var parms = StorytellerUtility.DefaultParmsNow(incident.category, target);
         parms.faction = faction;
-        return WrongFaction(incident.Worker, faction) == null && Hindrance(incident.Worker, parms, new JsonObject(), MostPoints(parms.points)) == null;
+        return WrongFaction(incident.Worker, faction) == null && Hindrance(incident.Worker, parms, [], MostPoints(parms.points)) == null;
     }
 
     private static void CheckWho(JsonObject step, IncidentDef incident, Check check)
@@ -118,18 +112,15 @@ public static partial class Steps
             problem = Hindrance(incident.Worker, parms, step, MostPoints(normal));
         }
         if (problem == null) return;
-        var others = Find.FactionManager.AllFactionsVisible.Where(other => other != faction && !other.IsPlayer && other.HasName && CanCome(incident, other, target ?? check.Map)).Take(6).Select(other => Text.Clean(other.Name, 40)).ToList();
+        var others = Colony.Factions.Where(other => other != faction && CanCome(incident, other, target ?? check.Map)).Take(6).Select(other => CleanName(other.Name)).ToList();
         check.Fail($"{problem}. {(others.Count > 0 ? "Who could come now: " + string.Join(", ", others) : "No faction you can name could come now")}");
     }
 
     private static void WayTo<T>(JsonObject step, string field, Check check) where T : Def
     {
-        string wanted = Json.Str(step, field);
-        if (wanted == "") return;
-        if (Colony.Match(wanted, DefDatabase<T>.AllDefs, out string hint) is { } found) step[field] = found.defName;
-        else check.Fail($"\"{Text.Clean(wanted, 40)}\" is no {field} of a raid.{hint}");
+        if (step[field] != null) Name(step, check, DefDatabase<T>.AllDefs, $"no {field} of a raid", field);
     }
 
-    public static IEnumerable<string> Swayed(IEnumerable<JsonObject> steps) => steps.SelectMany(step => Json.Str(step, "do") == "goodwill" ? [Json.Str(step, "name")]
+    public static IEnumerable<string> Swayed(IEnumerable<JsonObject> steps) => steps.SelectMany(step => Kind(step) == "goodwill" ? [Json.Str(step, "name")]
         : Swayed(Branches(step).Concat(Json.List(step, "choices").SelectMany(choice => Json.List(choice, "steps")))));
 }

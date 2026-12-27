@@ -119,7 +119,7 @@ public class Prayers : IExposable
         var before = all.Where(plea => !plea.waiting && plea.Direct == direct).TakeLast(direct ? 8 : 4).ToList();
         if (before.Count > 0) text.Append("Before that:\n");
         foreach (var plea in before)
-            text.Append($"{Briefing.Day(plea.tick)}, {(plea.Direct ? "the player" : plea.who == "" ? "the colony" : plea.who)}{(plea.Direct ? "" : $" ({plea.tone}{(plea.with == "" ? "" : ", " + plea.with)})")}: «{Text.Clean(plea.words, 200)}» You: {(plea.answer == "" ? "silence" : Text.Clean(plea.answer, 300))}\n");
+            text.Append($"{Briefing.Day(plea.tick)}, {(plea.Direct ? "the player" : $"{(plea.who == "" ? "the colony" : plea.who)} ({plea.tone}{(plea.with == "" ? "" : ", " + plea.with)})")}: «{Text.Clean(plea.words, 200)}» You: {(plea.answer == "" ? "silence" : Text.Clean(plea.answer, 300))}\n");
         return text.ToString();
     }
 
@@ -129,8 +129,9 @@ public class Prayers : IExposable
         {
             string text = plan.Answer == null ? "" : Json.Str(plan.Answer, "text"), choices = (plan.Answer?["choices"] as JsonArray)?.ToJsonString() ?? "[]";
             foreach (var plea in plan.Heard) (plea.waiting, plea.answer) = (false, Colony.ForPlayer(text));
-            if (plan.Heard.Any(plea => !plea.Direct)) master.Record(text == "" ? "You ignored them" : $"You answered: {text}", told: true);
-            if (plan.Heard.Any(plea => !plea.Direct) || choices != "[]") SendLetter(text, choices, plan.MapId, plan.Heard[0].who);
+            bool prayed = plan.Heard.Any(plea => !plea.Direct);
+            if (prayed) master.Record(text == "" ? "You ignored them" : $"You answered: {text}", told: true);
+            if (prayed || choices != "[]") SendLetter(text, choices, plan.MapId, plan.Heard[0].who);
         }
         if (all.Any(plea => plea.waiting && plea.Direct)) master.PlanNow(byPlayer: true);
         else if (Waiting.Count > 0 && plan.Heard.Any(plea => plea.Direct)) master.PlanSoon();
@@ -194,8 +195,9 @@ public class Prayers : IExposable
                 if (ritual.Map?.IsPlayerHome != true || master.Prayers.WhyNot(ritual: true) != null) return;
                 var letter = (Letter_Listening)LetterMaker.MakeLetter(DefDatabase<LetterDef>.GetNamed("Unwritten_Listening"));
                 letter.Label = Listens.Shown;
-                letter.with = $"{Text.Clean(ritual.Ritual.LabelCap, 60)}, {Text.Clean(__result.label, 30)}, quality {quality:P0}, {ritual.lord.ownedPawns.Count} people";
-                letter.what = Phrase.Say("Unwritten.ListensNow", Text.Clean(ritual.Ritual.LabelCap, 60), Text.Clean(__result.label, 30).ToLowerInvariant(), Name);
+                string name = Text.Clean(ritual.Ritual.LabelCap, 60), outcome = Text.Clean(__result.label, 30);
+                letter.with = $"{name}, {outcome}, quality {quality:P0}, {ritual.lord.ownedPawns.Count} people";
+                letter.what = Phrase.Say("Unwritten.ListensNow", name, outcome.ToLowerInvariant(), Name);
                 letter.disappearAtTick = Find.TickManager.TicksGame + GenDate.TicksPerDay / 2;
                 Find.LetterStack.ReceiveLetter(letter, delayTicks: 60); // After the game's own letter on how it went.
             }

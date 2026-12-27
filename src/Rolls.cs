@@ -19,27 +19,29 @@ public static class Rolls
     private static bool Taking(string kind) =>
         !Releasing && GameMaster.Current is { AiInCharge: true } && !Settings.Current.leftToGame.Contains(kind);
 
-    public static bool Hold(string kind, string key, Func<(JsonObject step, Phrase what)?> describe)
+    private static bool Try(Func<bool> take)
     {
-        try
-        {
-            if (!Taking(kind) || describe() is not { } roll) return false;
-            roll.step["do"] = kind;
-            return GameMaster.Current.Hold(kind, key, roll.step, roll.what);
-        }
+        try { return take(); }
         catch (Exception e)
         {
-            Broke(e);
+            Log.WarningOnce("[Unwritten] A dice hook failed, the game rolls as usual. " + e, 0x51A1);
             return false;
         }
     }
+
+    public static bool Hold(string kind, string key, Func<(JsonObject step, Phrase what)?> describe) => Try(() =>
+    {
+        if (!Taking(kind) || describe() is not { } roll) return false;
+        roll.step["do"] = kind;
+        return GameMaster.Current.Hold(kind, key, roll.step, roll.what);
+    });
 
     private static bool HoldPerson(string kind, Pawn pawn, Func<(JsonObject, Phrase)?> describe) =>
         Colony.IsOurs(pawn) && Hold(kind, pawn.thingIDNumber.ToString(), describe);
 
     private static JsonObject Who(Pawn pawn) => new() { ["who"] = "#" + pawn.thingIDNumber };
 
-    private static void Broke(Exception e) => Log.WarningOnce("[Unwritten] A dice hook failed, the game rolls as usual. " + e, 0x51A1);
+    private static JsonObject Who(Pawn pawn, string key, string value) => new() { ["who"] = "#" + pawn.thingIDNumber, [key] = value };
 
     // Each patch on its own: if a game update or another mod breaks one, only that kind goes back to the game.
     public static void PatchAll(string id, Assembly from)
@@ -75,18 +77,8 @@ public static class Rolls
         return true;
     }
 
-    public static bool StartPlannedWeather(Map map)
-    {
-        try
-        {
-            return Taking("weather") && map.weatherDecider.ForcedWeather == null && GameMaster.Current.NextWeather(map) is { def: not null } next && StartWeather(map, next.def, next.ticks);
-        }
-        catch (Exception e)
-        {
-            Broke(e);
-            return false;
-        }
-    }
+    public static bool StartPlannedWeather(Map map) => Try(() =>
+        Taking("weather") && map.weatherDecider.ForcedWeather == null && GameMaster.Current.NextWeather(map) is { def: not null } next && StartWeather(map, next.def, next.ticks));
 
     [HarmonyPatch(typeof(WeatherDecider), nameof(WeatherDecider.StartNextWeather))]
     private static class WeatherHook
@@ -106,15 +98,8 @@ public static class Rolls
 
         private static bool Prefix(MentalBreaker __instance, Pawn ___pawn, ref bool __result)
         {
-            bool held = HoldPerson("mental_break", ___pawn, () =>
-            {
-                if (!CanBreak(___pawn)) return null;
-                if (!__instance.TryGetRandomMentalBreak((MentalBreakIntensity)Intensity.Invoke(__instance, null), out var def)) return null;
-                var step = Who(___pawn);
-                step["name"] = def.defName;
-                return (step, new("Unwritten.About.Break", Colony.Tag(___pawn), Colony.NameOf(def, def.mentalState), new Phrase($"Unwritten.Intensity.{def.intensity}")));
-            });
-            if (!held) return true;
+            if (!HoldPerson("mental_break", ___pawn, () => CanBreak(___pawn) && __instance.TryGetRandomMentalBreak((MentalBreakIntensity)Intensity.Invoke(__instance, null), out var def)
+                ? (Who(___pawn, "name", def.defName), new("Unwritten.About.Break", Colony.Tag(___pawn), Colony.NameOf(def, def.mentalState), new Phrase($"Unwritten.Intensity.{def.intensity}"))) : null)) return true;
             __result = false;
             return false;
         }
@@ -138,12 +123,8 @@ public static class Rolls
     {
         private static bool Prefix(InspirationHandler __instance, InspirationDef def, ref bool __result)
         {
-            if (!InspirationRoll.Rolling || !HoldPerson("inspiration", __instance.pawn, () =>
-            {
-                var step = Who(__instance.pawn);
-                step["name"] = def.defName;
-                return (step, new("Unwritten.About.Inspiration", Colony.Tag(__instance.pawn), Colony.NameOf(def)));
-            })) return true;
+            if (!InspirationRoll.Rolling || !HoldPerson("inspiration", __instance.pawn,
+                () => (Who(__instance.pawn, "name", def.defName), new("Unwritten.About.Inspiration", Colony.Tag(__instance.pawn), Colony.NameOf(def))))) return true;
             __result = false;
             return false;
         }
@@ -197,12 +178,8 @@ public static class Rolls
     {
         private static bool Prefix(Pawn ___pawn, Pawn otherPawn)
         {
-            if (!SocialFightRoll.Rolling || !Colony.IsOurs(otherPawn) || !HoldPerson("social_fight", ___pawn, () =>
-            {
-                var step = Who(___pawn);
-                step["with"] = "#" + otherPawn.thingIDNumber;
-                return (step, new("Unwritten.About.Fight", Colony.Tag(___pawn), Colony.Tag(otherPawn)));
-            })) return true;
+            if (!SocialFightRoll.Rolling || !Colony.IsOurs(otherPawn) || !HoldPerson("social_fight", ___pawn,
+                () => (Who(___pawn, "with", "#" + otherPawn.thingIDNumber), new("Unwritten.About.Fight", Colony.Tag(___pawn), Colony.Tag(otherPawn))))) return true;
             SocialFightRoll.Held = true;
             return false;
         }
@@ -225,12 +202,7 @@ public static class Rolls
             if (IllnessRoll.Rolling is not { } giver || !Colony.IsOurs(pawn) || !Catalog.IllnessGivers.TryGetValue(hediff, out var random) || random != giver) return true;
             var body = pawn.health.hediffSet;
             if (partsToAffect != null && !body.GetNotMissingParts().Any(part => partsToAffect.Contains(part.def) && !body.HasHediff(hediff, part) && !body.PartOrAnyAncestorHasDirectlyAddedParts(part))) return true;
-            if (!HoldPerson("illness", pawn, () =>
-            {
-                var step = Who(pawn);
-                step["name"] = hediff.defName;
-                return (step, new("Unwritten.About.Illness", Colony.Tag(pawn), Colony.NameOf(hediff)));
-            })) return true;
+            if (!HoldPerson("illness", pawn, () => (Who(pawn, "name", hediff.defName), new("Unwritten.About.Illness", Colony.Tag(pawn), Colony.NameOf(hediff))))) return true;
             __result = false;
             return false;
         }

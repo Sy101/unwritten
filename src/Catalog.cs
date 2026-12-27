@@ -108,7 +108,7 @@ public static class Catalog
 
     private static IEnumerable<IncidentDef> StartedBy(StorytellerDef storyteller) =>
         storyteller.comps.SelectMany(comp => comp.GetType().GetFields().Where(field => field.FieldType == typeof(IncidentDef))
-            .Select(field => (IncidentDef)field.GetValue(comp))).Where(incident => incident != null);
+            .Select(field => field.GetValue(comp))).OfType<IncidentDef>();
 
     // The game's raids and visitors keep a faction they are given, but a mod's event built on them may put in another.
     public static bool TakesFaction(IncidentDef def)
@@ -152,15 +152,15 @@ public static class Catalog
         string line = def.defName;
         string label = Text.Clean(def.label, 50);
         if (label != "" && !Text.Plain(def.defName).EndsWith(Text.Plain(label), StringComparison.Ordinal)) line += " - " + label;
-        if (def is IncidentDef incident)
+        var incident = def as IncidentDef;
+        if (incident != null)
         {
-            line += incident.category == IncidentCategoryDefOf.ThreatBig ? " [big threat]"
+            line += IsBigThreat(incident) ? " [big threat]"
                 : incident.category == IncidentCategoryDefOf.ThreatSmall ? " [small threat]"
                 : incident.diseaseIncident != null ? " [disease]" : "";
             if (TakesFaction(incident)) line += " [faction]";
-            if (!FromTheGame(def)) line += $" (mod: {Text.Clean(def.modContentPack?.Name, 40)}) {Text.Clean(incident.letterText, 90)}";
         }
-        else if (!FromTheGame(def)) line += $" (mod: {Text.Clean(def.modContentPack?.Name, 40)})";
+        if (!FromTheGame(def)) line += $" (mod: {Text.Clean(def.modContentPack.Name, 40)}) {Text.Clean(incident?.letterText, 90)}";
         return line.Trim();
     }
 
