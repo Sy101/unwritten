@@ -12,11 +12,10 @@ public static class WebAi
     public static async Task<AiReply> Ask(Service service, string address, string key, string model, string effort, string rules, string schema, IReadOnlyList<string> talk, TimeSpan timeout, CancellationToken cancel, Action<string> heard = null)
     {
         var name = service.Name;
-        // These reuse only what ends at a mark or a message, so without a mark the rules are paid in full with every plan. Older OpenAI models refuse it.
-        bool openAi = service.Id == "openai" && service.Models.Any(each => each.id == model);
-        bool routed = service.Id == "openrouter" && (model.Contains("anthropic/") || model.Contains("openai/"));
+        // Claude reuses only what ends at a mark, GPT only what ends with a message.
+        bool claude = service.Id == "openrouter" && model.Contains("anthropic/"), gpt = service.Id == "openai" || service.Id == "openrouter" && model.Contains("openai/");
         // Only for these, because some open models refuse two messages in a row from the same side. For the line breaks see Programs.Ask.
-        string[] parts = openAi || routed ? [.. talk.Select(part => part.TrimEnd('\n'))] : [string.Concat(talk)];
+        string[] parts = claude || gpt ? [.. talk.Select(part => part.TrimEnd('\n'))] : [string.Concat(talk)];
         // Errors end up in the save file, so the key must never be in them.
         string WithoutKey(string text) => key == "" ? text : text.Replace(key, "(key)");
         string Clean(string text) => Text.Clean(WithoutKey(text), 200);
@@ -37,10 +36,10 @@ public static class WebAi
                 var messages = new JsonArray(new JsonObject
                 {
                     ["role"] = "system",
-                    ["content"] = openAi ? Marked(system, "prompt_cache_breakpoint", """{"mode":"explicit"}""") : routed ? Marked(system, "cache_control", """{"type":"ephemeral","ttl":"1h"}""") : system,
+                    ["content"] = claude ? Marked(system, """{"type":"ephemeral","ttl":"1h"}""") : system,
                 });
                 foreach (string part in parts) messages.Add(new JsonObject { ["role"] = "user", ["content"] = part });
-                if (routed) messages[^1]["content"] = Marked(parts[^1], "cache_control", """{"type":"ephemeral"}""");
+                if (claude) messages[^1]["content"] = Marked(parts[^1], """{"type":"ephemeral"}""");
                 var body = new JsonObject { ["model"] = model, ["messages"] = messages };
                 // The same for everybody, because each account has its own cache.
                 if (service.Id == "mistral") body["prompt_cache_key"] = "unwritten";
@@ -76,7 +75,7 @@ public static class WebAi
         }
     }
 
-    private static JsonArray Marked(string text, string mark, string how) => [new JsonObject { ["type"] = "text", ["text"] = text, [mark] = JsonNode.Parse(how) }];
+    private static JsonArray Marked(string text, string how) => [new JsonObject { ["type"] = "text", ["text"] = text, ["cache_control"] = JsonNode.Parse(how) }];
 
     public static JsonObject Read(string output)
     {

@@ -384,13 +384,11 @@ static async Task<int> Checks()
         ? $"{each["role"]}:{string.Join(",", ((JsonObject)marked.Single()).Where(field => field.Key is not ("type" or "text")).Select(field => field.Key + field.Value.ToJsonString()))}" : $"{each["role"]}"));
     var local = await SentTo("local", "qwen3:8b");
     Check(Shape(local) == "system user" && (string)local["messages"][1]["content"] == "Héllo\n\n\nmore" && local.Count == 4, "a local model gets one text, however long the talk is");
-    var openAi = await SentTo("openai", "gpt-6.2-sol");
-    Check(Shape(openAi) == """system:prompt_cache_breakpoint{"mode":"explicit"} user user""" && ((string)openAi["messages"][0]["content"][0]["text"]).StartsWith("RULES") && (string)openAi["messages"][1]["content"] == "Héllo" && (string)openAi["messages"][2]["content"] == "\n\nmore", "OpenAI is told where the rules end, and gets what was added as its own message: " + Shape(openAi));
-    Check(Shape(await SentTo("openai", "gpt-5-mini")) == "system user", "but not with a typed model, because older ones refuse that");
-    Check((string)(await SentTo("mistral", "mistral-large-4-0"))["prompt_cache_key"] == "unwritten", "Mistral reuses only with a key");
-    foreach (string model in (string[])["~anthropic/claude-sonnet-latest", "~openai/gpt-sol-latest"])
-        Check(await SentTo("openrouter", model) is { } routed && (string)routed["session_id"] == "unwritten" && Shape(routed) == """system:cache_control{"type":"ephemeral","ttl":"1h"} user user:cache_control{"type":"ephemeral"}""", "OpenRouter is told what to keep for " + model);
-    Check(Shape(await SentTo("openrouter", "~google/gemini-helium-latest")) == "system user", "but not for other models");
+    foreach (var (service, model) in new[] { ("openai", "gpt-6.2-sol"), ("openrouter", "~openai/gpt-sol-latest") })
+        Check(await SentTo(service, model) is { } gpt && Shape(gpt) == "system user user" && (string)gpt["messages"][1]["content"] == "Héllo" && (string)gpt["messages"][2]["content"] == "\n\nmore", $"GPT gets what was added as its own message, so that it can reuse the report: {service}");
+    Check((string)(await SentTo("mistral", "mistral-large-4-0"))["prompt_cache_key"] == "unwritten", "Mistral reuses more with a key");
+    Check(await SentTo("openrouter", "~anthropic/claude-sonnet-latest") is { } claude && (string)claude["session_id"] == "unwritten" && Shape(claude) == """system:cache_control{"type":"ephemeral","ttl":"1h"} user user:cache_control{"type":"ephemeral"}""", "Claude is told what to keep");
+    Check(Shape(await SentTo("openrouter", "~google/gemini-helium-latest")) == "system user", "but not other models");
     var listing = WebAi.Models(address, "");
     var asked = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
     asked.Response.Close(Encoding.UTF8.GetBytes("""{"data":[{"id":"qwen3:8b"},{"id":5},{"id":"mistral"}]}"""), false);
