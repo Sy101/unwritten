@@ -815,6 +815,8 @@
   <Unwritten.GoodwillStayed>{0} 세력의 우호도가 {1}에 머물렀습니다</Unwritten.GoodwillStayed>
   <!-- EN: the weather did not turn -->
   <Unwritten.WeatherStayed>날씨가 바뀌지 않았습니다</Unwritten.WeatherStayed>
+  <!-- EN: {0} can't be ended, because it is permanent, belongs to a quest or the scenario, or something keeps causing it -->
+  <Unwritten.ConditionStays>{0}(은)는 끝낼 수 없습니다. 영구적이거나, 퀘스트 또는 시나리오에 속하거나, 무언가가 계속 일으키고 있습니다</Unwritten.ConditionStays>
   <!-- EN: nobody could have a breakdown -->
   <Unwritten.NobodyBreaks>정신이상을 일으킬 수 있는 사람이 없었습니다</Unwritten.NobodyBreaks>
   <!-- {0} = a name -->

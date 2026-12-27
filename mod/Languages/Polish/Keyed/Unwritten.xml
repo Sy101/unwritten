@@ -815,6 +815,8 @@
   <Unwritten.GoodwillStayed>przychylność frakcji {0} pozostała bez zmian: {1}</Unwritten.GoodwillStayed>
   <!-- EN: the weather did not turn -->
   <Unwritten.WeatherStayed>pogoda się nie zmieniła</Unwritten.WeatherStayed>
+  <!-- EN: {0} can't be ended, because it is permanent, belongs to a quest or the scenario, or something keeps causing it -->
+  <Unwritten.ConditionStays>tego nie można zakończyć: {0}. Jest trwałe, należy do zadania lub scenariusza albo coś wciąż to wywołuje</Unwritten.ConditionStays>
   <!-- EN: nobody could have a breakdown -->
   <Unwritten.NobodyBreaks>nikt nie mógł się załamać</Unwritten.NobodyBreaks>
   <!-- {0} = a name -->

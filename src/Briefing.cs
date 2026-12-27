@@ -49,6 +49,7 @@ public static class Briefing
         Part(text, "QUESTS", Late(() => InFairOrder(scan.Quests)).Select(Catalog.Describe), 3000, 50, settings.questsListed);
         if (!settings.leftToGame.Contains("weather"))
             Part(text, $"WEATHER ({Safely("the weather", () => $"now: {map.weatherManager.curWeather.defName}, for {Rolls.WeatherHoursLeft(map)} more hours")})", Late(() => Rolls.PossibleWeather(map)).Select(def => def.defName), 1000);
+        Part(text, "CONDITIONS YOU CAN END", Late(() => Steps.ConditionsToEnd(map)), 1000);
         Part(text, "ILLNESSES", Catalog.Illnesses.Keys.Select(def => def.defName), 3000);
 
         if (settings.unusualEvents && settings.Service.Local) Part(text, "DICE (picked at random. Build your plan around the one that fits this story best, instead of the usual traders and visitors. If none fits, forget them)", Late(() => Dice(master, scan)), 600);

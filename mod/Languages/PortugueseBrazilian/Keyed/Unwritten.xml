@@ -815,6 +815,8 @@
   <Unwritten.GoodwillStayed>a boa vontade da facção {0} continuou em {1}</Unwritten.GoodwillStayed>
   <!-- EN: the weather did not turn -->
   <Unwritten.WeatherStayed>o clima não mudou</Unwritten.WeatherStayed>
+  <!-- EN: {0} can't be ended, because it is permanent, belongs to a quest or the scenario, or something keeps causing it -->
+  <Unwritten.ConditionStays>não é possível acabar com isto: {0}. É permanente, pertence a uma missão ou ao cenário, ou algo continua causando isso</Unwritten.ConditionStays>
   <!-- EN: nobody could have a breakdown -->
   <Unwritten.NobodyBreaks>ninguém pôde ter um colapso</Unwritten.NobodyBreaks>
   <!-- {0} = a name -->

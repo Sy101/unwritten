@@ -815,6 +815,8 @@
   <Unwritten.GoodwillStayed>Der Ruf bei der Fraktion {0} blieb bei {1}</Unwritten.GoodwillStayed>
   <!-- EN: the weather did not turn -->
   <Unwritten.WeatherStayed>Das Wetter schlug nicht um</Unwritten.WeatherStayed>
+  <!-- EN: {0} can't be ended, because it is permanent, belongs to a quest or the scenario, or something keeps causing it -->
+  <Unwritten.ConditionStays>Das lässt sich nicht beenden: {0}. Es ist dauerhaft, gehört zu einer Quest oder zum Szenario, oder etwas löst es immer wieder aus</Unwritten.ConditionStays>
   <!-- EN: nobody could have a breakdown -->
   <Unwritten.NobodyBreaks>Niemand konnte einen Nervenzusammenbruch bekommen</Unwritten.NobodyBreaks>
   <!-- {0} = a name -->

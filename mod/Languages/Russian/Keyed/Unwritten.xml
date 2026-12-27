@@ -815,6 +815,8 @@
   <Unwritten.GoodwillStayed>репутация у фракции {0} осталась прежней: {1}</Unwritten.GoodwillStayed>
   <!-- EN: the weather did not turn -->
   <Unwritten.WeatherStayed>погода не изменилась</Unwritten.WeatherStayed>
+  <!-- EN: {0} can't be ended, because it is permanent, belongs to a quest or the scenario, or something keeps causing it -->
+  <Unwritten.ConditionStays>это нельзя прекратить: {0}. Оно постоянное, относится к заданию или сценарию, или что-то продолжает его вызывать</Unwritten.ConditionStays>
   <!-- EN: nobody could have a breakdown -->
   <Unwritten.NobodyBreaks>нервный срыв никому не грозит</Unwritten.NobodyBreaks>
   <!-- {0} = a name -->
