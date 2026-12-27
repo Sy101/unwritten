@@ -750,6 +750,24 @@
   <Unwritten.CancelledAbout>Событие «{0}» отменено: оно было связано с персонажем {1}.</Unwritten.CancelledAbout>
   <!-- EN: The letter "{0}" was withdrawn, because it was about {1}. -->
   <Unwritten.LetterWithdrawn>Письмо «{0}» отозвано: оно было связано с персонажем {1}.</Unwritten.LetterWithdrawn>
+  <!-- A truce: a hostile faction promises not to raid. {0} = the faction, also in the next ones -->
+  <!-- EN: Truce with {0} -->
+  <Unwritten.TruceBegins>Перемирие: {0}</Unwritten.TruceBegins>
+  <!-- {1} = a date with the hour, {2} = a time such as "3 days" -->
+  <!-- EN: {0} will not raid your colony until {1} ({2} from now). Caravans, and raids from quests you accepted, are not covered. The truce is over at once if you attack one of their settlements or camps. -->
+  <Unwritten.TruceBegins.Text>Фракция {0} не будет совершать налёты на ваше поселение до этого срока: {1} (длительность: {2}). Это не касается караванов и налётов из принятых вами заданий. Перемирие сразу закончится, если вы нападёте на одно из её поселений или на один из её лагерей.</Unwritten.TruceBegins.Text>
+  <!-- EN: Truce broken -->
+  <Unwritten.TruceBroken>Перемирие нарушено</Unwritten.TruceBroken>
+  <!-- EN: You attacked {0}, so the truce is over. They can raid your colony again. -->
+  <Unwritten.TruceBroken.Text>Вы напали на фракцию {0}, поэтому перемирие окончено. Она снова может совершать налёты на ваше поселение.</Unwritten.TruceBroken.Text>
+  <!-- EN: The truce with {0} is over. -->
+  <Unwritten.TruceOver>Перемирие с фракцией {0} окончено.</Unwritten.TruceOver>
+  <!-- {1} = a time such as "3 days" -->
+  <!-- EN: Truce with {0}. Time left: {1}. -->
+  <Unwritten.TruceLeft>Перемирие с фракцией {0}. Осталось: {1}.</Unwritten.TruceLeft>
+  <!-- {0} = the title of a planned event, {1} = the faction -->
+  <!-- EN: "{0}" was cancelled, because there is a truce with {1}. -->
+  <Unwritten.CancelledByTruce>Событие «{0}» отменено: с фракцией {1} действует перемирие.</Unwritten.CancelledByTruce>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <!-- EN: "{0}": {1} -->
   <Unwritten.EventProblem>«{0}»: {1}</Unwritten.EventProblem>
@@ -842,6 +860,17 @@
   <!-- {1} = internal names of raid tactics -->
   <!-- EN: {0} can't attack like that now. Possible: {1} -->
   <Unwritten.NotLikeThat>фракция {0} сейчас не может напасть таким способом. Доступные способы: {1}</Unwritten.NotLikeThat>
+  <!-- {1} = a number of hours, also in the next one -->
+  <!-- EN: there is a truce with {0}. Hours left: {1} -->
+  <Unwritten.TruceHolds>с фракцией {0} действует перемирие. Осталось часов: {1}</Unwritten.TruceHolds>
+  <!-- EN: the last truce with {0} was too recent. Hours until a new one is possible: {1} -->
+  <Unwritten.TruceTooSoon>с последнего перемирия с фракцией {0} прошло слишком мало времени. Часов до возможного нового: {1}</Unwritten.TruceTooSoon>
+  <!-- EN: {0} never makes a truce -->
+  <Unwritten.NoTruceEver>фракция {0} никогда не заключает перемирий</Unwritten.NoTruceEver>
+  <!-- EN: {0} is not hostile to the player, so there is no need for a truce -->
+  <Unwritten.NoTruceNeeded>фракция {0} не враждебна игроку, поэтому перемирие не нужно</Unwritten.NoTruceNeeded>
+  <!-- EN: fighters of {0} were still around -->
+  <Unwritten.StillFighting>бойцы фракции {0} всё ещё были здесь</Unwritten.StillFighting>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>нет фракции с названием «{0}».</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->

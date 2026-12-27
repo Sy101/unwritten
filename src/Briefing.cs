@@ -73,7 +73,7 @@ public static class Briefing
             - The player's people: {Names(false)}. Prisoners: {Names(true)}. Everybody else is an outsider or gone.
             - In store: {medicine} medicine ({(medicine >= Steps.PlentyOfMedicine * people.Count ? "more than enough" : medicine >= 2 * people.Count ? "enough for now" : "too little")}), {Silver(map)} silver, food for {food:0.#} days ({(food >= 4 ? "enough" : "too little")}). Don't send what they have enough of, and don't write that it is missing.
             - Already planned, so don't plan it again: {(planned == "" ? "nothing" : planned)}
-            - First decide the steps. Then write the texts from these steps alone. If no step sends an item, a visitor or a raid, no text may say that it comes. Nobody can promise that no one will die or that no danger comes.
+            - First decide the steps. Then write the texts from these steps alone. If no step sends an item, a visitor or a raid, no text may say that it comes. Nobody can promise that no one will die or that no danger comes; only a truce step keeps a faction from raiding.
             - A choice must do what its label says. items gives to the colony, take_items takes from it. A choice that takes something must also give something back.
             - Use only people, places, factions and events from the report. Texts never speak of rules, steps, ids or numbers of hours.
             """;
@@ -247,6 +247,7 @@ public static class Briefing
         if (allowed)
             yield return $"- Big threats: {rhythm.Big(map)}, the first from day {rhythm.FirstDay:0.#} on, at least {GameMaster.ThreatGapDays:0.#} {(GameMaster.ThreatGapDays == 1 ? "day" : "days")} apart at this difficulty, at strength {(rhythm.Strength.TrueMin == rhythm.Strength.TrueMax ? "" : $"{rhythm.Strength.TrueMin:0.#} to ")}{rhythm.Strength.TrueMax:0.#}.";
         yield return $"- Small threats: {rhythm.Small(map)}.";
+        if (Truce.Running is { } truce) yield return $"Truce with {truce.Name}: no raid of theirs on the colony for {Conversation.Hours(truce.end - Now)} more hours, unless the player attacks them.";
         var ticks = master.ThreatTicks(map);
         yield return ticks.Count == 0 ? "No big threat so far." : $"Last big threat: {Days(Now - ticks.Max())} days ago. In the last {rhythm.CycleDays:0.#} days: {ticks.Count(tick => Now - tick < rhythm.CycleDays * GenDate.TicksPerDay)}. In all: {Math.Max(master.ThreatsInAll, ticks.Count)}.";
         foreach (var threat in master.Threats.TakeLast(5)) yield return $"- {Days(Now - threat.tick)} days ago: {threat.what}, {threat.place}, sent by {threat.by}";

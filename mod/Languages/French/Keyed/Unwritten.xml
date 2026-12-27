@@ -750,6 +750,24 @@
   <Unwritten.CancelledAbout>L'événement « {0} » a été annulé, car il concernait {1}.</Unwritten.CancelledAbout>
   <!-- EN: The letter "{0}" was withdrawn, because it was about {1}. -->
   <Unwritten.LetterWithdrawn>La notification « {0} » a été retirée, car elle concernait {1}.</Unwritten.LetterWithdrawn>
+  <!-- A truce: a hostile faction promises not to raid. {0} = the faction, also in the next ones -->
+  <!-- EN: Truce with {0} -->
+  <Unwritten.TruceBegins>Trêve : {0}</Unwritten.TruceBegins>
+  <!-- {1} = a date with the hour, {2} = a time such as "3 days" -->
+  <!-- EN: {0} will not raid your colony until {1} ({2} from now). Caravans, and raids from quests you accepted, are not covered. The truce is over at once if you attack one of their settlements or camps. -->
+  <Unwritten.TruceBegins.Text>La faction {0} ne lancera aucun raid sur votre colonie jusqu'au {1} (durée : {2}). Les caravanes et les raids liés aux quêtes que vous avez acceptées ne sont pas couverts. La trêve prend fin aussitôt si vous attaquez l'une de ses colonies ou l'un de ses camps.</Unwritten.TruceBegins.Text>
+  <!-- EN: Truce broken -->
+  <Unwritten.TruceBroken>Trêve rompue</Unwritten.TruceBroken>
+  <!-- EN: You attacked {0}, so the truce is over. They can raid your colony again. -->
+  <Unwritten.TruceBroken.Text>Vous avez attaqué la faction {0}, la trêve est donc terminée. Elle peut de nouveau lancer des raids sur votre colonie.</Unwritten.TruceBroken.Text>
+  <!-- EN: The truce with {0} is over. -->
+  <Unwritten.TruceOver>La trêve avec la faction {0} est terminée.</Unwritten.TruceOver>
+  <!-- {1} = a time such as "3 days" -->
+  <!-- EN: Truce with {0}. Time left: {1}. -->
+  <Unwritten.TruceLeft>Trêve avec la faction {0}. Temps restant : {1}.</Unwritten.TruceLeft>
+  <!-- {0} = the title of a planned event, {1} = the faction -->
+  <!-- EN: "{0}" was cancelled, because there is a truce with {1}. -->
+  <Unwritten.CancelledByTruce>L'événement « {0} » a été annulé, car une trêve est en cours avec la faction {1}.</Unwritten.CancelledByTruce>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <!-- EN: "{0}": {1} -->
   <Unwritten.EventProblem>« {0} » : {1}</Unwritten.EventProblem>
@@ -842,6 +860,17 @@
   <!-- {1} = internal names of raid tactics -->
   <!-- EN: {0} can't attack like that now. Possible: {1} -->
   <Unwritten.NotLikeThat>la faction {0} ne peut pas attaquer ainsi pour le moment. Possibilités : {1}</Unwritten.NotLikeThat>
+  <!-- {1} = a number of hours, also in the next one -->
+  <!-- EN: there is a truce with {0}. Hours left: {1} -->
+  <Unwritten.TruceHolds>une trêve est en cours avec la faction {0}. Heures restantes : {1}</Unwritten.TruceHolds>
+  <!-- EN: the last truce with {0} was too recent. Hours until a new one is possible: {1} -->
+  <Unwritten.TruceTooSoon>la dernière trêve avec la faction {0} est trop récente. Heures avant qu'une nouvelle soit possible : {1}</Unwritten.TruceTooSoon>
+  <!-- EN: {0} never makes a truce -->
+  <Unwritten.NoTruceEver>la faction {0} ne conclut jamais de trêve</Unwritten.NoTruceEver>
+  <!-- EN: {0} is not hostile to the player, so there is no need for a truce -->
+  <Unwritten.NoTruceNeeded>la faction {0} ne vous est pas hostile, une trêve est donc inutile</Unwritten.NoTruceNeeded>
+  <!-- EN: fighters of {0} were still around -->
+  <Unwritten.StillFighting>des combattants de la faction {0} étaient encore présents</Unwritten.StillFighting>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>aucune faction ne s'appelle « {0} ».</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->

@@ -62,7 +62,7 @@ public class MainTabWindow_Story : MainTabWindow
             Messages.Message(Say("Unwritten.WillPlan"), MessageTypeDefOf.NeutralEvent, historical: false);
         }
 
-        string details = Details(master);
+        string details = Details(master) + (Truce.Running is { } truce ? "\n" + Say("Unwritten.TruceLeft", truce.Name, (truce.end - Find.TickManager.TicksGame).ToStringTicksToPeriod()) : "");
         float y = 38, detailsHeight = Verse.Text.CalcHeight(details, inRect.width);
         Widgets.Label(new Rect(0, y, inRect.width, detailsHeight), details);
         y += detailsHeight;

@@ -108,6 +108,7 @@ public class GameMaster : GameComponent
     private List<Planned> plans = [];
     private List<HeldRoll> held = [];
     public List<SkyPlan> Sky = [];
+    public List<Truce> Truces = [];
     private List<LogLine> log = [];
     private List<LogLine> chronicle = []; // Only what the AI reads. The player's own is the history.
     private List<LogLine> history = [];
@@ -225,6 +226,7 @@ public class GameMaster : GameComponent
         if (AddOn.Alone) return;
         int now = Now;
         if (now % 60 == 7) RunDue();
+        if (now % 250 == 19) Truce.Tend(this);
         if (!Active) { LetRollsGo(); return; }
         if (scan != null) ScanTick();
         if (now % 250 == 11) { TendHeldRolls(); TendSky(); }
@@ -432,6 +434,16 @@ public class GameMaster : GameComponent
         };
         plans.Add(item);
         return item;
+    }
+
+    public void StartTruce(Faction faction, int end)
+    {
+        Truces.Add(new Truce { faction = faction, end = end });
+        foreach (var item in plans.Where(item => !item.promised && Steps.RaidsBefore(item, faction, end)).ToList())
+        {
+            plans.Remove(item);
+            Note(new("Unwritten.CancelledByTruce", item.title, Text.Clean(faction.Name, 40)));
+        }
     }
 
     private void RunDue()
@@ -685,6 +697,7 @@ public class GameMaster : GameComponent
         Look(ref plans, "plans");
         Look(ref held, "held");
         Look(ref Sky, "sky");
+        Look(ref Truces, "truces");
         Look(ref log, "log");
         Look(ref chronicle, "chronicle");
         history ??= chronicle; // Older saves have only the chronicle.
@@ -710,6 +723,7 @@ public class GameMaster : GameComponent
         Look(ref threats, "threats");
         Scribe_Values.Look(ref threatsInAll, "threatsInAll", -1);
         if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
+        Truces.RemoveAll(truce => truce.faction == null);
         breakHeldSince ??= [];
         if (problem?.English == "") problem = null;
         Fights ??= new Fights();

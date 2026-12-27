@@ -276,7 +276,7 @@ A planned event is a list of steps. Choices and chances hold their own steps:
 | `Defences.cs`, `Fights.cs` | How strong the colony is, and a record of each fight |
 | `Character.cs` | One line about everybody for the report, and the whole file of one person for a lookup |
 | `Protocol.cs` | The rules the AI gets, and the JSON schema of its answer |
-| `Steps.cs`, `World.cs`, `Arrivals.cs` | The building blocks: a check and a run for each. `Arrivals.cs` is about who comes with an event |
+| `Steps.cs`, `World.cs`, `Arrivals.cs`, `Truces.cs` | The building blocks: a check and a run for each. `Arrivals.cs` is about who comes with an event, `Truces.cs` also keeps the raids away |
 | `Catalog.cs` | Finds every event and quest, and which can happen now |
 | `OtherMods.cs` | Lets the code of other mods work with our storyteller: the rules of a backup storyteller, and the strength of events that measure the colony themselves |
 | `AlliedHelp.cs` | Allies who help in a fight |
@@ -317,7 +317,7 @@ Mostly, you do nothing. The AI picks from what is loaded:
 - **Who comes:** if your event's worker builds on the game's `IncidentWorker_RaidEnemy`, `IncidentWorker_RaidFriendly` or `IncidentWorker_NeutralGroup`, the AI can choose the faction. It asks your `FactionCanBeGroupSource` first. An event whose own code sets `parms.faction` keeps doing that, and the AI can't choose.
 - **Quests:** any `QuestScriptDef` the game may pick at random, or that is epic.
 - **Weather and illnesses** are listed too, and the AI can look up **items**. Your **mental breaks and inspirations** work, but the AI mostly hears of them only when the game rolls one.
-- **Incidents your mod starts itself** always go ahead. If they run through `IncidentWorker.TryExecute` or send a letter, the AI is told and plans around them.
+- **Incidents your mod starts itself** always go ahead, except a raid on the colony by a faction that has agreed to a truce. If they run through `IncidentWorker.TryExecute` or send a letter, the AI is told and plans around them.
 
 Any other event with a base chance of 0 is left out, because its mod normally starts it.
 

@@ -750,6 +750,24 @@
   <Unwritten.CancelledAbout>“{0}”已取消，因为它与{1}有关。</Unwritten.CancelledAbout>
   <!-- EN: The letter "{0}" was withdrawn, because it was about {1}. -->
   <Unwritten.LetterWithdrawn>信件“{0}”已撤回，因为它与{1}有关。</Unwritten.LetterWithdrawn>
+  <!-- A truce: a hostile faction promises not to raid. {0} = the faction, also in the next ones -->
+  <!-- EN: Truce with {0} -->
+  <Unwritten.TruceBegins>与{0}停战</Unwritten.TruceBegins>
+  <!-- {1} = a date with the hour, {2} = a time such as "3 days" -->
+  <!-- EN: {0} will not raid your colony until {1} ({2} from now). Caravans, and raids from quests you accepted, are not covered. The truce is over at once if you attack one of their settlements or camps. -->
+  <Unwritten.TruceBegins.Text>{0}在{1}之前不会袭击你的殖民地（时长：{2}）。远行队以及你已接受的任务所引发的袭击不在此列。如果你攻击其任何定居点或营地，停战将立即结束。</Unwritten.TruceBegins.Text>
+  <!-- EN: Truce broken -->
+  <Unwritten.TruceBroken>停战被打破</Unwritten.TruceBroken>
+  <!-- EN: You attacked {0}, so the truce is over. They can raid your colony again. -->
+  <Unwritten.TruceBroken.Text>你攻击了{0}，停战就此结束。对方可以再次袭击你的殖民地。</Unwritten.TruceBroken.Text>
+  <!-- EN: The truce with {0} is over. -->
+  <Unwritten.TruceOver>与{0}的停战已结束。</Unwritten.TruceOver>
+  <!-- {1} = a time such as "3 days" -->
+  <!-- EN: Truce with {0}. Time left: {1}. -->
+  <Unwritten.TruceLeft>与{0}停战中。剩余时间：{1}。</Unwritten.TruceLeft>
+  <!-- {0} = the title of a planned event, {1} = the faction -->
+  <!-- EN: "{0}" was cancelled, because there is a truce with {1}. -->
+  <Unwritten.CancelledByTruce>“{0}”已取消，因为目前与{1}处于停战中。</Unwritten.CancelledByTruce>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <!-- EN: "{0}": {1} -->
   <Unwritten.EventProblem>“{0}”：{1}</Unwritten.EventProblem>
@@ -842,6 +860,17 @@
   <!-- {1} = internal names of raid tactics -->
   <!-- EN: {0} can't attack like that now. Possible: {1} -->
   <Unwritten.NotLikeThat>{0}现在无法以这种方式进攻。可行的方式：{1}</Unwritten.NotLikeThat>
+  <!-- {1} = a number of hours, also in the next one -->
+  <!-- EN: there is a truce with {0}. Hours left: {1} -->
+  <Unwritten.TruceHolds>目前与{0}处于停战中。剩余小时数：{1}</Unwritten.TruceHolds>
+  <!-- EN: the last truce with {0} was too recent. Hours until a new one is possible: {1} -->
+  <Unwritten.TruceTooSoon>距离与{0}的上次停战太近。距离可再次停战的小时数：{1}</Unwritten.TruceTooSoon>
+  <!-- EN: {0} never makes a truce -->
+  <Unwritten.NoTruceEver>{0}从不停战</Unwritten.NoTruceEver>
+  <!-- EN: {0} is not hostile to the player, so there is no need for a truce -->
+  <Unwritten.NoTruceNeeded>{0}未与玩家敌对，因此无需停战</Unwritten.NoTruceNeeded>
+  <!-- EN: fighters of {0} were still around -->
+  <Unwritten.StillFighting>{0}的战斗人员仍在场</Unwritten.StillFighting>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>没有名为“{0}”的派系。</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->

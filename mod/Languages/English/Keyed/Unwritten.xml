@@ -418,6 +418,17 @@
   <!-- {1} = somebody who died or left -->
   <Unwritten.CancelledAbout>"{0}" was cancelled, because it was about {1}.</Unwritten.CancelledAbout>
   <Unwritten.LetterWithdrawn>The letter "{0}" was withdrawn, because it was about {1}.</Unwritten.LetterWithdrawn>
+  <!-- A truce: a hostile faction promises not to raid. {0} = the faction, also in the next ones -->
+  <Unwritten.TruceBegins>Truce with {0}</Unwritten.TruceBegins>
+  <!-- {1} = a date with the hour, {2} = a time such as "3 days" -->
+  <Unwritten.TruceBegins.Text>{0} will not raid your colony until {1} ({2} from now). Caravans, and raids from quests you accepted, are not covered. The truce is over at once if you attack one of their settlements or camps.</Unwritten.TruceBegins.Text>
+  <Unwritten.TruceBroken>Truce broken</Unwritten.TruceBroken>
+  <Unwritten.TruceBroken.Text>You attacked {0}, so the truce is over. They can raid your colony again.</Unwritten.TruceBroken.Text>
+  <Unwritten.TruceOver>The truce with {0} is over.</Unwritten.TruceOver>
+  <!-- {1} = a time such as "3 days" -->
+  <Unwritten.TruceLeft>Truce with {0}. Time left: {1}.</Unwritten.TruceLeft>
+  <!-- {0} = the title of a planned event, {1} = the faction -->
+  <Unwritten.CancelledByTruce>"{0}" was cancelled, because there is a truce with {1}.</Unwritten.CancelledByTruce>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <Unwritten.EventProblem>"{0}": {1}</Unwritten.EventProblem>
   <!-- {0} = the internal name of a step, for example "event RaidEnemy", also in the next two. {1} = an error message -->
@@ -472,6 +483,12 @@
   <Unwritten.NoWayToAttack>{0} has no way to attack here now</Unwritten.NoWayToAttack>
   <!-- {1} = internal names of raid tactics -->
   <Unwritten.NotLikeThat>{0} can't attack like that now. Possible: {1}</Unwritten.NotLikeThat>
+  <!-- {1} = a number of hours, also in the next one -->
+  <Unwritten.TruceHolds>there is a truce with {0}. Hours left: {1}</Unwritten.TruceHolds>
+  <Unwritten.TruceTooSoon>the last truce with {0} was too recent. Hours until a new one is possible: {1}</Unwritten.TruceTooSoon>
+  <Unwritten.NoTruceEver>{0} never makes a truce</Unwritten.NoTruceEver>
+  <Unwritten.NoTruceNeeded>{0} is not hostile to the player, so there is no need for a truce</Unwritten.NoTruceNeeded>
+  <Unwritten.StillFighting>fighters of {0} were still around</Unwritten.StillFighting>
   <Unwritten.NoSuchFaction>no faction is called "{0}".</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->
   <Unwritten.DidYouMean>Did you mean: {0}?</Unwritten.DidYouMean>

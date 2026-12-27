@@ -76,6 +76,7 @@ public static partial class Steps
         ["relations"] = new(CheckRelations, RunRelations),
         ["settlement"] = new(CheckSettlement, RunSettlement),
         ["camp"] = new(CheckCamp, RunCamp),
+        ["truce"] = new(CheckTruce, RunTruce),
         ["mood"] = new(CheckMood, RunMood),
         ["weather"] = new(CheckWeather, RunWeather),
         ["mental_break"] = new(CheckBreak, RunBreak),
@@ -103,7 +104,7 @@ public static partial class Steps
             check.At += $" ({kind})";
             block.Check(step, check);
             step.Remove("if_not");
-            if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp") step["if_not"] = check.WhyNot;
+            if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp" or "truce") step["if_not"] = check.WhyNot;
             if (i < steps.Count - 1 && CanAsk(step))
                 check.Fail($"a {(kind == "chance" ? "chance that can end in a " : "")}letter with choices must be the last step in its list. Move the later steps into the choices");
             if (kind == "delay")
@@ -141,6 +142,7 @@ public static partial class Steps
             check.GiftValue = mostGifts;
         }
         check.At = at;
+        CheckTrucesKept(steps, check);
     }
 
     public static void RunList(JsonArray steps, Scene scene)
@@ -188,7 +190,7 @@ public static partial class Steps
             }
             string whyNot = step.Str("if_not");
             if (outcome == Outcome.Failed) Excuse(scene.Item.title, whyNot, left);
-            else if (whyNot != "" && kind != "goodwill") ForgetWhyNot(left); // Some goodwill doesn't replace the event that was promised with it.
+            else if (whyNot != "" && !IsExtra(kind)) ForgetWhyNot(left);
             if ((Recorder.Asking || LongEventHandler.AnyEventNowOrWaiting) && left.Count > 0)
             {
                 scene.Master.PlanRest(scene.Item, left, 1, retry: false); // The game stands still until the player has answered, or the map of the event is there.
@@ -211,7 +213,10 @@ public static partial class Steps
 
     private static void SendWhyNot(Phrase title, string whyNot) => SendLetter(title, whyNot == WhyNot ? new Phrase("Unwritten.WhyNot") : whyNot, LetterDefOf.NegativeEvent);
 
-    private static bool MayStillCome(JsonObject step) => (step.Str("if_not") != "" && Kind(step) != "goodwill") || Branches(step).Any(MayStillCome);
+    private static bool MayStillCome(JsonObject step) => (step.Str("if_not") != "" && !IsExtra(Kind(step))) || Branches(step).Any(MayStillCome);
+
+    // These don't replace the event that was promised with them.
+    private static bool IsExtra(string kind) => kind is "goodwill" or "truce";
 
     private const string WhyNot = "Not everything that was agreed came. Something must have happened on the way, and nobody out there can say what."; // Saved with the steps, so it stays English there.
 
@@ -348,7 +353,7 @@ public static partial class Steps
             if (step.Str(key) is { Length: > 0 } value) about += " " + value;
         if (kind is "goodwill" or "mood") about += $" {step.Num("amount"):+0;-0;0}";
         else if (step.Num("amount") is { } amount) about += $" x{amount:0}";
-        if (kind is "weather") about += $" for {step.Num("hours"):0}h";
+        if (kind is "weather" or "truce") about += $" for {step.Num("hours"):0}h";
         if (step.Num("strength") is { } strength && strength != 1) about += $" strength {strength:0.#}";
         return about + (step.Str("target") is { Length: > 0 } target && target != "home" ? " at " + target : "");
     }));
@@ -505,7 +510,7 @@ public static partial class Steps
         {
             parms.faction = Comer(incident, who, out var gone);
             if (parms.faction == null) return scene.Fail(gone);
-            if (WrongFaction(incident.Worker, parms.faction) is { } wrong) return scene.Fail(wrong);
+            if ((WrongFaction(incident.Worker, parms.faction) ?? KeptAway(incident.Worker, parms.faction, target, Now)) is { } wrong) return scene.Fail(wrong);
             // Coming in another way than planned is better than not at all.
             scene.WaitsFor = Hindrance(incident.Worker, parms, step, MostPoints(normal)) == null ? null : Hindrance(incident.Worker, parms, [], MostPoints(normal));
             if (scene.WaitsFor != null) return Outcome.Later;
