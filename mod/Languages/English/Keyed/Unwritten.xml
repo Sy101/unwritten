@@ -489,6 +489,14 @@
   <Unwritten.NoTruceEver>{0} never makes a truce</Unwritten.NoTruceEver>
   <Unwritten.NoTruceNeeded>{0} is not hostile to the player, so there is no need for a truce</Unwritten.NoTruceNeeded>
   <Unwritten.StillFighting>fighters of {0} were still around</Unwritten.StillFighting>
+  <!-- {0} = a kind of trader -->
+  <Unwritten.TraderCantCome>no such trader can come now: {0}</Unwritten.TraderCantCome>
+  <!-- {0} = a kind of animal -->
+  <Unwritten.AnimalCantCome>these animals don't fit the strength of the event or the weather here: {0}</Unwritten.AnimalCantCome>
+  <!-- {0} = a name, {1} = a faction -->
+  <Unwritten.LeaderCantCome>{0}, the leader of {1}, can't come in person</Unwritten.LeaderCantCome>
+  <!-- {0} = a faction -->
+  <Unwritten.TooWeakForLeader>a raid by {0} is too weak here to bring their leader</Unwritten.TooWeakForLeader>
   <Unwritten.NoSuchFaction>no faction is called "{0}".</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->
   <Unwritten.DidYouMean>Did you mean: {0}?</Unwritten.DidYouMean>

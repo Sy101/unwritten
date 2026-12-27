@@ -871,6 +871,18 @@
   <Unwritten.NoTruceNeeded>фракция {0} не враждебна игроку, поэтому перемирие не нужно</Unwritten.NoTruceNeeded>
   <!-- EN: fighters of {0} were still around -->
   <Unwritten.StillFighting>бойцы фракции {0} всё ещё были здесь</Unwritten.StillFighting>
+  <!-- {0} = a kind of trader -->
+  <!-- EN: no such trader can come now: {0} -->
+  <Unwritten.TraderCantCome>такой торговец сейчас не может прийти: {0}</Unwritten.TraderCantCome>
+  <!-- {0} = a kind of animal -->
+  <!-- EN: these animals don't fit the strength of the event or the weather here: {0} -->
+  <Unwritten.AnimalCantCome>эти животные не подходят к силе события или к здешней погоде: {0}</Unwritten.AnimalCantCome>
+  <!-- {0} = a name, {1} = a faction -->
+  <!-- EN: {0}, the leader of {1}, can't come in person -->
+  <Unwritten.LeaderCantCome>{0} возглавляет фракцию {1}, но не может прийти лично</Unwritten.LeaderCantCome>
+  <!-- {0} = a faction -->
+  <!-- EN: a raid by {0} is too weak here to bring their leader -->
+  <Unwritten.TooWeakForLeader>налёт фракции {0} здесь слишком слаб, чтобы с ним пришёл её лидер</Unwritten.TooWeakForLeader>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>нет фракции с названием «{0}».</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->
