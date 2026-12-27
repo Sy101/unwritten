@@ -1,7 +1,6 @@
 #if DEBUG
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
@@ -15,11 +14,13 @@ public partial class SelfTest
 {
     private const int Look = 102 + 251; // The game rates the danger anew only after 101 ticks, and the mod looks every 250.
 
-    private static IEnumerable<int> FightRecords()
+    private static IEnumerable<int> FightRecords() => InTurn(FightParts());
+
+    private static IEnumerable<IEnumerable<int>> FightParts()
     {
         // With the AI in charge, the stand-in sends no raid into this.
         Say(Answer());
-        foreach (int _ in PlanRound()) yield return 0;
+        yield return PlanRound();
         ((List<Planned>)Master.Plans).Clear();
         Pawn New(PawnKindDef kind, Faction faction, IntVec3 spot, Map map = null)
         {
@@ -31,9 +32,10 @@ public partial class SelfTest
         // Any other cell can be in the fog, where the game sees no danger.
         IntVec3 Edge(Map map = null) => RCellFinder.TryFindRandomPawnEntryCell(out var cell, map ?? Map, 0) ? cell : CellFinder.RandomEdgeCell(map ?? Map);
         var center = Map.mapPawns.FreeColonistsSpawned.First().Position;
+        List<Pawn> Ours(int count) => Enumerable.Range(0, count).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList();
         List<Pawn> Attack(Faction faction, string kind, int count, IntVec3 spot, Map map = null)
         {
-            var group = Enumerable.Range(0, count).Select(_ => New(DefDatabase<PawnKindDef>.GetNamed(kind), faction, spot, map)).ToList();
+            var group = Enumerable.Range(0, count).Select(_ => New(PawnKindDef.Named(kind), faction, spot, map)).ToList();
             LordMaker.MakeNewLord(faction, new LordJob_AssaultColony(faction, canKidnap: false, canSteal: false), map ?? Map, group);
             Freeze();
             return group;
@@ -41,7 +43,7 @@ public partial class SelfTest
         var all = (List<Fight>)Master.Fights.All;
         void Clear()
         {
-            foreach (var pawn in Map.mapPawns.AllPawnsSpawned.Where(pawn => pawn.HostileTo(Faction.OfPlayer) || PrisonBreakUtility.IsPrisonBreaking(pawn)).ToList()) pawn.Destroy();
+            DestroyPawns(Map, pawn => pawn.HostileTo(Faction.OfPlayer) || PrisonBreakUtility.IsPrisonBreaking(pawn));
             all.Clear();
             ((List<Arrival>)AccessTools.Field(typeof(Fights), "arrivals").GetValue(Master.Fights)).Clear();
         }
@@ -84,10 +86,10 @@ public partial class SelfTest
         turrets[0].GetComp<CompPowerTrader>().PowerOn = true;
         PlaceNear(ThingDefOf.Shell_HighExplosive, 7, center, Map).SetForbidden(false, false);
         string defences = string.Join("\n", Defences.Report(Map));
-        Check(defences.Contains(" can fight") && defences.Contains("2 assault rifles") && defences.Contains("1 longsword") && defences.Contains(" unarmed") && defences.Contains(Colony.Tag(guards[0]) + " shooting 20"), "the report knows who can fight, with what, and who is best");
-        Check(defences.Contains("3 mini-turrets, 1 working (2 without power)") && defences.Contains("1 mortar") && defences.Contains("7 high-explosive shell") && defences.Contains("Traps: 1 ") && defences.Contains("For the wounded: "), "and the turrets, mortars, traps and medicine");
+        Check(HasAll(defences, " can fight", "2 assault rifles", "1 longsword", " unarmed", Colony.Tag(guards[0]) + " shooting 20"), "the report knows who can fight, with what, and who is best");
+        Check(HasAll(defences, "3 mini-turrets, 1 working (2 without power)", "1 mortar", "7 high-explosive shell", "Traps: 1 ", "For the wounded: "), "and the turrets, mortars, traps and medicine");
         string armed = Defences.Lookup(Colony.Tag(guards[0])).Split('\n')[0];
-        Check(armed.Contains("assault rifle (good)") && armed.Contains("flak vest") && !armed.Contains(Colony.Tag(guards[1])) && Defences.Lookup("").Length <= 2500, "the lookup has each fighter: " + armed);
+        Check(HasAll(armed, "assault rifle (good)", "flak vest") && !armed.Contains(Colony.Tag(guards[1])) && Defences.Lookup("").Length <= 2500, "the lookup has each fighter: " + armed);
 
         Check((Fight.Judge(8, 0, 0, 8, 0), Fight.Judge(8, 0, 1, 7, 0), Fight.Judge(8, 1, 0, 7, 0), Fight.Judge(8, 0, 0, 8, 0.1f), Fight.Judge(8, 2, 0, 6, 0), Fight.Judge(8, 0, 6, 2, 0), Fight.Judge(8, 4, 0, 4, 0), Fight.Judge(1, 0, 1, 0, 0), Fight.Judge(3, 0, 0, 0, 0))
             == (Verdict.Easy, Verdict.Easy, Verdict.Costly, Verdict.Costly, Verdict.Narrow, Verdict.Narrow, Verdict.Lost, Verdict.Lost, Verdict.Easy), "easy, costly, narrow and lost fights are told apart");
@@ -97,15 +99,15 @@ public partial class SelfTest
         (parms.faction, parms.points, parms.raidStrategy, parms.raidArrivalMode, parms.forced) = (enemy, 500, RaidStrategyDefOf.ImmediateAttack, PawnsArrivalModeDefOf.EdgeWalkIn, true);
         bool came = IncidentDefOf.RaidEnemy.Worker.TryExecute(parms);
         Freeze();
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         int raiders = Map.mapPawns.SpawnedPawnsInFaction(enemy).Count;
         var fight = all.FirstOrDefault();
         string going = Master.Fights.Report().FirstOrDefault() ?? "";
-        Check(came && all.Count == 1 && fight.foes.Count == raiders && going.StartsWith("GOING ON NOW at home") && going.Contains($"{raiders} of {Text.Clean(enemy.Name, 40)}") && going.Contains("immediate attack, edge walk in") && fight.points > 0, $"a fight that is going on is in the report: {going}");
+        Check(came && all.Count == 1 && fight.foes.Count == raiders && going.StartsWith("GOING ON NOW at home") && HasAll(going, $"{raiders} of {Text.Clean(enemy.Name, 40)}", "immediate attack, edge walk in") && fight.points > 0, $"a fight that is going on is in the report: {going}");
         Slay(Map.mapPawns.SpawnedPawnsInFaction(enemy)[0]);
         string before = fight.Line;
         GameDataSaveLoader.SaveGame("unwritten");
-        foreach (int _ in Load("unwritten")) yield return 0;
+        yield return Load("unwritten");
         all = (List<Fight>)Master.Fights.All;
         enemy = PermanentEnemy();
         fight = all.FirstOrDefault();
@@ -119,26 +121,26 @@ public partial class SelfTest
         Lose(left[0], "Leg"); // Some raiders heal so fast that hurt legs carry them again before the check.
         foreach (var pawn in left.Skip(1)) Slay(pawn);
         int logged = Master.Log.Count;
-        foreach (int _ in Ticks(1300)) yield return 0;
+        yield return Ticks(1300);
         Check(all.Count == 1 && fight.over && fight.foes?.Count == raiders && fight.Fates == $"1 downed, {raiders - 1} killed" && LastLog().StartsWith($"Fight at home, {fight.Verdict.ToString().ToLowerInvariant()}. Ours: ") && Master.Log.Skip(logged).Count(line => line.text.StartsWith("Fight ")) == 1
             && !Master.Log.Any(line => line.text == "The fighting is over."), $"a beaten raid, whose people are found again after loading: {LastLog()} {all.Count} fights, {string.Join(" / ", all.Select(one => one.Line))}, log {string.Join(" / ", Master.Log.Skip(logged).Select(line => line.text))}");
         left[0].health.RemoveAllHediffs();
         Freeze();
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         Check(!left[0].Downed && all.Count == 1, $"one who gets up after the fight starts no new one: downed {left[0].Downed}, {all.Count} fights");
         left[0].guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner);
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         Check(fight.foes == null && fight.Line.Contains($"{raiders - 1} killed, 1 captured"), "who is captured after the fight still counts: " + fight.Line);
         left[0].Destroy();
 
         var first = Attack(enemy, "Mercenary_Gunner", 3, Edge());
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         TileFinder.TryFindNewSiteTile(out var tile);
         var camp = (MapParent)WorldObjectMaker.MakeWorldObject(WorldObjectDefOf.Camp);
         camp.Tile = tile;
         Find.WorldObjects.Add(camp);
         var field = GetOrGenerateMapUtility.GetOrGenerateMap(tile, new IntVec3(75, 1, 75), WorldObjectDefOf.Camp);
-        foreach (var pawn in field.mapPawns.AllPawnsSpawned.ToList()) pawn.Destroy();
+        DestroyPawns(field, _ => true);
         var traveller = New(PawnKindDefOf.Colonist, Faction.OfPlayer, Edge(field), field);
         var bandits = Attack(enemy, "Drifter", 2, Edge(field), field);
         var machines = Attack(Faction.OfMechanoids, "Mech_Scyther", 2, Edge());
@@ -147,13 +149,13 @@ public partial class SelfTest
         turrets[1].Destroy(DestroyMode.Deconstruct);
         Slay(guards[3]);
         HealthUtility.DamageLegsUntilIncapableOfMoving(guards[2], allowBleedingWounds: false);
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         var (home, away) = (all.Find(one => one.home && !one.over), all.Find(one => !one.home));
         Check(home != null && away != null && all.Count == 3 && home.foes.Count == 5 && away.foes.Count == 2 && home.Attackers.Contains("2 mechanoids: 2 scythers") && away.place == "at a caravan's camp" && !away.own.Any(loss => loss.harm >= Harm.Killed),
             $"a fight on another map and a second wave: {string.Join(" / ", all.Select(one => one.Line))}");
         foreach (var pawn in bandits) Slay(pawn);
         foreach (var pawn in first.Concat(machines)) Slay(pawn);
-        foreach (int _ in Ticks(1300)) yield return 0;
+        yield return Ticks(1300);
         Check(home.over && home.Fates == "5 killed" && home.own.Any(loss => loss.name == Colony.Tag(guards[3]) && loss.harm == Harm.Killed) && home.own.Any(loss => loss.name == Colony.Tag(guards[2]) && loss.harm == Harm.Downed) && (home.buildings, home.turrets) == (1, 1) && home.worth > 0 && home.Verdict != Verdict.Easy,
             "own losses are counted, a turret taken down by ourselves is not: " + home.Line);
         Check(away.over && away.Fates == "2 killed" && !away.own.Any(loss => guards.Any(guard => guard.thingIDNumber == loss.id)), "and the other fight keeps to itself: " + away.Line);
@@ -162,47 +164,47 @@ public partial class SelfTest
         if (!camp.Destroyed) camp.Destroy();
 
         var cowards = Attack(enemy, "Drifter", 4, Edge());
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         Slay(cowards[0]);
         foreach (var pawn in cowards.Skip(1)) pawn.mindState.mentalStateHandler.TryStartMentalState(MentalStateDefOf.PanicFlee, forced: true, forceWake: true);
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         Check(!all[^1].over, "while they run, the fight is not over yet");
         foreach (var pawn in cowards.Skip(1).Where(pawn => pawn.Spawned)) pawn.ExitMap(false, Rot4.North);
-        foreach (int _ in Ticks(1300)) yield return 0;
+        yield return Ticks(1300);
         Check(all.Count == 4 && all[^1].over && all[^1].Fates == "1 killed, 3 fled" && LastLog().Contains("1 killed, 3 fled"), "enemies who ran away: " + all[^1].Line);
 
         int fights = all.Count;
-        var squirrel = New(DefDatabase<PawnKindDef>.GetNamed("Squirrel"), null, Edge());
+        var squirrel = New(PawnKindDef.Named("Squirrel"), null, Edge());
         squirrel.mindState.mentalStateHandler.TryStartMentalState(MentalStateDefOf.Manhunter, forced: true);
         Freeze();
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         bool noticed = all.Count == fights + 1;
         Check(noticed && !Master.Fights.Report().Any(line => line.StartsWith("GOING ON")), "a mad squirrel is not in the report");
         Slay(squirrel);
-        foreach (int _ in Ticks(1300)) yield return 0;
+        yield return Ticks(1300);
         Check(all.Count == fights, "and leaves nothing behind");
         var prisoner = New(PawnKindDefOf.Pirate, enemy, Edge());
         prisoner.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner);
         LordMaker.MakeNewLord(enemy, new LordJob_PrisonBreak(prisoner.Position, prisoner.Position, -1), Map, [prisoner]);
         prisoner.stances.stunner.StunFor(100_000, null);
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         Check(all[^1].Attackers.StartsWith("1 of our prisoners breaking out"), "a prison break is a fight: " + all[^1].Line);
         prisoner.Destroy();
-        foreach (int _ in Ticks(2300)) yield return 0;
+        yield return Ticks(2300);
 
         string report = Briefing.Write(Master, new Scan(), Map, out _);
         string Section(string title) => report.Split($"\n--- {title}")[1].Split("\n--- ")[0];
         string detail = Master.Fights.Lookup(""), some = Master.Fights.Lookup("scyther");
         Check(detail.Contains("Kinds: ") && detail.Length <= 2500 && some.Contains("mechanoids") && !some.Contains("3 fled") && Master.Fights.Lookup("nonsense") == "nothing found", "fights can be looked up, all or by a word");
         Check(Section("DEFENCES").Length < 1900 && Section("FIGHTS").Length < 2500, $"both parts are short: {Section("DEFENCES").Length} and {Section("FIGHTS").Length} characters");
-        File.WriteAllText(Path.Combine(GenFilePaths.SaveDataFolderPath, "fights.txt"), $"{defences}\n\n--- DEFENCES{Section("DEFENCES")}\n--- FIGHTS{Section("FIGHTS")}\n--- lookup fights\n{detail}\n\n--- lookup defences\n{Defences.Lookup("")}\n\n--- log\n{string.Join("\n", Master.Log.Where(line => line.text.StartsWith("Fight ")).Select(line => line.text))}\n");
+        SaveText("fights.txt", $"{defences}\n\n--- DEFENCES{Section("DEFENCES")}\n--- FIGHTS{Section("FIGHTS")}\n--- lookup fights\n{detail}\n\n--- lookup defences\n{Defences.Lookup("")}\n\n--- log\n{string.Join("\n", Master.Log.Where(line => line.text.StartsWith("Fight ")).Select(line => line.text))}\n");
         var worst = all.Find(one => one.Verdict != Verdict.Easy);
         for (int i = 0; i < 50; i++) all.Insert(0, new Fight { over = true, attackers = "2 of Nobody", fates = "2 killed", place = "at home", start = i, lastDanger = i, had = 5, least = 5, wealth = 100, worth = i < 2 ? 50 : 0 });
         int total = all.Count;
         var last = Attack(enemy, "Drifter", 1, Edge());
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         Slay(last[0]);
-        foreach (int _ in Ticks(1300)) yield return 0;
+        yield return Ticks(1300);
         string rest = Master.Fights.Report().Last();
         Check(all.Count == 40 && worst != null && rest.StartsWith($"{total + 1 - 5} fights before: ") && rest.Contains(" costly"), $"a long history stays short: {all.Count} kept, {rest}");
         Clear();
@@ -215,24 +217,24 @@ public partial class SelfTest
         }
 
         GameDataSaveLoader.SaveGame("before losses"); // Loaded at the end, so the next tests get the same people back.
-        var hurt = Enumerable.Range(0, 5).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList();
+        var hurt = Ours(5);
         last = Attack(enemy, "Drifter", 1, Edge());
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         foreach (var pawn in hurt) pawn.TakeDamage(new DamageInfo(DamageDefOf.Blunt, 2, hitPart: pawn.RaceProps.body.corePart));
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         Slay(last[0]);
-        foreach (int _ in Ticks(300)) yield return 0;
+        yield return Ticks(300);
         fight = all[0];
         bool ended = !fight.over;
         HealthUtility.TryAnesthetize(hurt[4]);
         ended &= hurt[4].Downed;
-        foreach (int _ in Ticks(2000)) yield return 0;
+        yield return Ticks(2000);
         ended &= fight.over;
         HealthUtility.TryAnesthetize(hurt[0]);
         HealthUtility.AdjustSeverity(hurt[1], HediffDefOf.Plague, 1);
         Slay(hurt[2]);
         HealthUtility.AdjustSeverity(hurt[3], HediffDefOf.BloodLoss, 1);
-        string later = string.Join(", ", hurt.Select(pawn => fight.own.Find(loss => loss.id == pawn.thingIDNumber)?.harm));
+        string later = Commas(hurt.Select(pawn => fight.own.Find(loss => loss.id == pawn.thingIDNumber)?.harm));
         Check(ended && hurt[0].Downed && hurt.Skip(1).Take(3).All(pawn => pawn.Dead) && later == "Hurt, Hurt, Hurt, Killed, Hurt", $"after a fight, only a death that can come from it still counts, not an illness or a later wound, and anaesthesia never does: {later}");
         Clear();
 
@@ -244,19 +246,19 @@ public partial class SelfTest
             foreach (var slave in slaves) if (!SlaveRebellionUtility.IsRebelling(slave)) SlaveRebellionUtility.StartSlaveRebellion(slave, true);
             Freeze();
             defences = string.Join("\n", Defences.Report(Map));
-            foreach (int _ in Ticks(Look)) yield return 0;
+            yield return Ticks(Look);
             HealthUtility.DamageLegsUntilIncapableOfMoving(slaves[0], allowBleedingWounds: false);
-            foreach (int _ in Ticks(Look)) yield return 0;
+            yield return Ticks(Look);
             foreach (var slave in slaves) Slay(slave);
-            foreach (int _ in Ticks(1300)) yield return 0;
+            yield return Ticks(1300);
             fight = all.FirstOrDefault();
             Check(defences.Contains("2 in revolt") && fight?.over == true && fight.Attackers.StartsWith("2 of our slaves in revolt") && fight.Fates == "2 killed" && fight.had == loyal && fight.Verdict == Verdict.Easy && !fight.own.Any(loss => slaves.Any(slave => slave.thingIDNumber == loss.id)),
                 $"slaves in revolt are enemies, not defenders or losses, {loyal} loyal: {fight?.Detail}");
             Clear();
         }
 
-        var team = Enumerable.Range(0, 9).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList();
-        var pacifists = Enumerable.Range(0, 2).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList();
+        var team = Ours(9);
+        var pacifists = Ours(2);
         foreach (var pawn in pacifists)
         {
             pawn.story.Adulthood = DefDatabase<BackstoryDef>.AllDefs.First(story => story.slot == BackstorySlot.Adulthood && story.workDisables.HasFlag(WorkTags.Violent));
@@ -265,7 +267,7 @@ public partial class SelfTest
         var child = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, forceGenerateNewPawn: true, fixedBiologicalAge: 8, canGeneratePawnRelations: false, developmentalStages: DevelopmentalStage.Child));
         GenSpawn.Spawn(child, CellFinder.RandomClosewalkCellNear(center, Map, 6), Map);
         Attack(enemy, "Drifter", 1, Edge());
-        foreach (int _ in Ticks(Look)) yield return 0;
+        yield return Ticks(Look);
         GameDataSaveLoader.SaveGame("fight going on");
         Pawn Now(Pawn old) => Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == old.thingIDNumber);
         void Down(Pawn old) => HealthUtility.DamageLegsUntilIncapableOfMoving(Now(old), allowBleedingWounds: false);
@@ -289,27 +291,27 @@ public partial class SelfTest
             ("one of two who stayed is downed, the other hides in a casket", [team[0], team[1]], null, () => { Hide(team[1]); Down(team[0]); }, Verdict.Lost),
         })
         {
-            foreach (int _ in Load("fight going on")) yield return 0;
+            yield return Load("fight going on");
             Freeze();
             early?.Invoke();
-            foreach (int _ in Ticks(Look)) yield return 0;
+            yield return Ticks(Look);
             if (stay != null)
             {
                 CaravanExitMapUtility.ExitMapAndCreateCaravan(Map.mapPawns.FreeColonistsSpawned.Where(pawn => !stay.Any(old => old.thingIDNumber == pawn.thingIDNumber)).ToList(), Faction.OfPlayer, Map.Tile, Map.Tile, PlanetTile.Invalid, false);
-                foreach (int _ in Ticks(Look)) yield return 0;
+                yield return Ticks(Look);
                 GameDataSaveLoader.SaveGame("unwritten");
-                foreach (int _ in Load("unwritten")) yield return 0;
+                yield return Load("unwritten");
                 Freeze();
             }
             fight = Master.Fights.All[0];
             late?.Invoke();
-            foreach (int _ in Ticks(Look)) yield return 0;
+            yield return Ticks(Look);
             Check(!fight.over && fight.own.Any(loss => loss.harm == Harm.Downed) && fight.Verdict == verdict, $"{what}: {fight.Detail}");
         }
-        foreach (int _ in Load("before losses")) yield return 0;
+        yield return Load("before losses");
         // The end of a fight asks for a new plan, which must not start in the next tests.
         Say(Answer());
-        foreach (int _ in PlanRound()) yield return 0;
+        yield return PlanRound();
     }
 }
 #endif

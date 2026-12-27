@@ -35,13 +35,13 @@ public partial class SelfTest
 
     private static IEnumerable<int> Click(string text)
     {
-        if (!Shows(text)) { Check(false, $"\"{text}\" is there to click: {string.Join(" | ", drawn.Select(each => each.text))}"); yield break; }
+        if (!Shows(text)) { Check(false, $"\"{text}\" is there to click: {string.Join(" | ", drawn.Select(each => each.text))}"); return []; }
         var spot = drawn.First(each => each.text == text).where.center;
         var place = new Vector2(spot.x, Screen.height - 1 - spot.y);
         inputs.Enqueue(() => InputSystem.QueueMouseMove(place));
         inputs.Enqueue(() => InputSystem.QueueMouseButton(0, true, place));
         inputs.Enqueue(() => InputSystem.QueueMouseButton(0, false, place));
-        foreach (int _ in Entered()) yield return 0;
+        return Entered();
     }
 
     private static IEnumerable<int> Press(Key key, int times)
@@ -51,86 +51,84 @@ public partial class SelfTest
             inputs.Enqueue(() => InputSystem.QueueKeyChange(key, true));
             inputs.Enqueue(() => InputSystem.QueueKeyChange(key, false));
         }
-        foreach (int _ in Entered()) yield return 0;
+        return Entered();
     }
 
     private static IEnumerable<int> Type(string text)
     {
         foreach (char letter in text) inputs.Enqueue(() => InputSystem.QueueTextInput(letter));
-        foreach (int _ in Entered()) yield return 0;
+        return Entered();
     }
 
-    private static IEnumerable<int> OpenSettings(UnwrittenMod.Page page)
+    private static IEnumerable<int> OpenSettings(UnwrittenMod.Page page = UnwrittenMod.Page.AI)
     {
         UnwrittenMod.Instance.page = page;
         Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
-        foreach (int _ in Frames(30)) yield return 0;
+        return Frames(30);
     }
 
     private static IEnumerable<int> CloseSettings()
     {
-        Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false);
-        foreach (int _ in Frames(5)) yield return 0;
+        CloseWindow<Dialog_ModSettings>();
+        return Frames(5);
     }
 
     private static IEnumerable<int> SettingsTest()
     {
         var harmony = new Harmony("Sy101.Unwritten.Input");
         var dispatch = AccessTools.TypeByName("RimWorldWaylith.Imgui.ImguiDispatch");
-        harmony.Patch(AccessTools.Method(dispatch, "DispatchInput"), prefix: new HarmonyMethod(typeof(SelfTest), nameof(NextInput)));
-        harmony.Patch(AccessTools.Method(dispatch, "Draw"), prefix: new HarmonyMethod(typeof(SelfTest), nameof(NewDrawing)));
-        harmony.Patch(AccessTools.Method(typeof(Widgets), "ButtonTextWorker"), prefix: new HarmonyMethod(typeof(SelfTest), nameof(SeeButton)));
-        harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.TextField), [typeof(Rect), typeof(string)]), prefix: new HarmonyMethod(typeof(SelfTest), nameof(SeeField)));
-        foreach (int _ in RequestLimit()) yield return 0;
-        foreach (int _ in ModelNames()) yield return 0;
-        foreach (int _ in LateModels()) yield return 0;
+        harmony.Patch(AccessTools.Method(dispatch, "DispatchInput"), new(NextInput));
+        harmony.Patch(AccessTools.Method(dispatch, "Draw"), new(NewDrawing));
+        harmony.Patch(AccessTools.Method(typeof(Widgets), "ButtonTextWorker"), new(SeeButton));
+        harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.TextField), [typeof(Rect), typeof(string)]), new(SeeField));
+        foreach (int _ in InTurn(RequestLimit().Concat(ModelNames()).Concat(LateModels()))) yield return 0;
         harmony.UnpatchAll(harmony.Id);
         foreach (int _ in SavingFails()) yield return 0;
         foreach (int _ in PrayButton()) yield return 0;
     }
 
-    private static IEnumerable<int> RequestLimit()
+    private static IEnumerable<IEnumerable<int>> RequestLimit()
     {
         Set.callLimit = 40;
-        foreach (int _ in OpenSettings(UnwrittenMod.Page.AI)) yield return 0;
-        foreach (int _ in Click("field 40")) yield return 0;
-        foreach (int _ in Press(Key.Backspace, 1)) yield return 0;
+        yield return OpenSettings();
+        yield return Click("field 40");
+        yield return Press(Key.Backspace, 1);
         Check(Shows("field 4") && Set.callLimit == 40, $"a half-typed request limit doesn't count yet: {Set.callLimit}");
-        foreach (int _ in Press(Key.Backspace, 1)) yield return 0;
+        yield return Press(Key.Backspace, 1);
         Check(Shows("field ") && Set.callLimit == 40, $"nor does an empty box: {Set.callLimit}");
-        foreach (int _ in CloseSettings()) yield return 0;
-        foreach (int _ in OpenSettings(UnwrittenMod.Page.AI)) yield return 0;
+        yield return CloseSettings();
+        yield return OpenSettings();
         Check(Shows("field 40") && Set.callLimit == 40, $"opened again, the box shows the limit that applies: {Set.callLimit}");
         ScreenshotTaker.TakeNonSteamShot("settings-limit");
-        foreach (int _ in Frames(20)) yield return 0;
+        yield return Frames(20);
 
-        foreach (int _ in Click("field 40")) yield return 0;
-        foreach (int _ in Press(Key.Backspace, 2)) yield return 0;
-        foreach (int _ in Type("25")) yield return 0;
-        foreach (int _ in Click("field 25")) yield return 0;
+        yield return Click("field 40");
+        yield return Press(Key.Backspace, 2);
+        yield return Type("25");
+        yield return Click("field 25");
         int whileTyping = Set.callLimit;
         UnwrittenMod.Instance.page = UnwrittenMod.Page.Advanced;
-        foreach (int _ in Frames(5)) yield return 0;
-        foreach (int _ in CloseSettings()) yield return 0;
+        yield return Frames(5);
+        yield return CloseSettings();
         Check(whileTyping == 40 && Set.callLimit == 25, $"a typed limit counts once the settings are closed: {whileTyping}, then {Set.callLimit}");
         Set.callLimit = 1000;
     }
 
-    private static IEnumerable<int> ModelNames()
+    private static IEnumerable<IEnumerable<int>> ModelNames()
     {
         foreach (string typed in (string[])["", "model(1)"])
         {
             Set.model = typed;
-            foreach (int _ in OpenSettings(UnwrittenMod.Page.AI)) yield return 0;
+            yield return OpenSettings();
             Check(Shows("button Newest Sonnet") && Set.Model == "sonnet", $"instead of the model name \"{typed}\" the AI page shows the one that is used: {string.Join(" | ", drawn.Select(each => each.text))}");
             ScreenshotTaker.TakeNonSteamShot("settings-model-" + (typed == "" ? "empty" : "invalid"));
-            foreach (int _ in Frames(20)) yield return 0;
-            foreach (int _ in CloseSettings()) yield return 0;
+            yield return Frames(20);
+            yield return CloseSettings();
         }
         Set.model = "sonnet";
     }
 
-    private static IEnumerable<int> LateModels()
+    private static IEnumerable<IEnumerable<int>> LateModels()
     {
         int port;
         using (var any = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0)) { any.Start(); port = ((System.Net.IPEndPoint)any.LocalEndpoint).Port; }
@@ -141,19 +139,19 @@ public partial class SelfTest
         (Set.service, Set.model, Set.address) = ("local", "qwen3:8b", address);
         foreach (string meanwhile in (string[])["nothing", "closed", "another address"])
         {
-            foreach (int _ in OpenSettings(UnwrittenMod.Page.AI)) yield return 0;
+            yield return OpenSettings();
             var asked = server.GetContextAsync();
-            foreach (int _ in Click("button qwen3:8b")) yield return 0;
-            while (!asked.IsCompleted) yield return 0;
-            if (meanwhile == "closed") foreach (int _ in CloseSettings()) yield return 0;
+            yield return Click("button qwen3:8b");
+            while (!asked.IsCompleted) yield return [0];
+            if (meanwhile == "closed") yield return CloseSettings();
             if (meanwhile == "another address") Set.address = "http://localhost:1";
-            foreach (int _ in Frames(5)) yield return 0;
+            yield return Frames(5);
             asked.Result.Response.Close(System.Text.Encoding.UTF8.GetBytes("""{"object":"list","data":[{"id":"qwen3:8b"},{"id":"gemma3:12b"}]}"""), false);
-            for (var clock = Stopwatch.StartNew(); clock.Elapsed.TotalSeconds < 1;) yield return 0;
-            if (meanwhile == "closed") foreach (int _ in OpenSettings(UnwrittenMod.Page.Story)) yield return 0;
+            for (var clock = Stopwatch.StartNew(); clock.Elapsed.TotalSeconds < 1;) yield return [0];
+            if (meanwhile == "closed") yield return OpenSettings(UnwrittenMod.Page.Story);
             Check(Find.WindowStack.IsOpen<FloatMenu>() == (meanwhile == "nothing"), $"a late list of models only comes up where it was asked for. Meanwhile: {meanwhile}");
-            Find.WindowStack.TryRemove(typeof(FloatMenu), false);
-            foreach (int _ in CloseSettings()) yield return 0;
+            CloseWindow<FloatMenu>();
+            yield return CloseSettings();
             Set.address = address;
         }
         server.Stop();
@@ -184,11 +182,11 @@ public partial class SelfTest
         Check(File.ReadAllText(file) == before, "and the file stays as it was");
         Check(Log.Messages.Any(message => message.text.Contains("could not be saved")) && !Log.Messages.Any(message => message.text.Contains("sk-test-0123456789wxyz") && message.text.Contains("saved")), "the log says so, without what is in the file");
         Set.Write();
-        var loaded = LoadedModManager.ReadModSettings<Settings>(UnwrittenMod.Instance.Content.FolderName, nameof(UnwrittenMod));
-        Check(loaded.CallsUsed == Set.CallsUsed && loaded.Usage.English == Set.Usage.English && loaded.keys.Count == Set.keys.Count && Files().Length == 1, $"the next time it is saved whole, with nothing left beside it: {string.Join(", ", Files().Select(Path.GetFileName))}");
+        var loaded = SavedSettings();
+        Check(loaded.CallsUsed == Set.CallsUsed && loaded.Usage.English == Set.Usage.English && loaded.keys.Count == Set.keys.Count && Files().Length == 1, $"the next time it is saved whole, with nothing left beside it: {Commas(Files().Select(Path.GetFileName))}");
 
         var harmony = new Harmony("Sy101.Unwritten.Saving");
-        harmony.Patch(AccessTools.Method(typeof(ScribeSaver), nameof(ScribeSaver.FinalizeSaving)), prefix: new HarmonyMethod(typeof(SelfTest), nameof(SeeUnsaved)));
+        harmony.Patch(AccessTools.Method(typeof(ScribeSaver), nameof(ScribeSaver.FinalizeSaving)), new(SeeUnsaved));
         (settingsFile, unsaved, before) = (file, null, File.ReadAllText(file));
         Set.Write();
         harmony.UnpatchAll(harmony.Id);
@@ -227,7 +225,7 @@ public partial class SelfTest
         Check(missing && Icon() != normal, "a missing portrait is back once the same picture is chosen again");
 
         var harmony = new Harmony("Sy101.Unwritten.Picture");
-        harmony.Patch(AccessTools.Method(typeof(Portrait), nameof(Portrait.Show), [typeof(string)]), prefix: new HarmonyMethod(typeof(SelfTest), nameof(Break)));
+        harmony.Patch(AccessTools.Method(typeof(Portrait), nameof(Portrait.Show), [typeof(string)]), new(Break));
         Check(Icon() != null, "a picture that can't be read doesn't cost a colonist their buttons");
         harmony.UnpatchAll(harmony.Id);
         Master.Portrait = "";

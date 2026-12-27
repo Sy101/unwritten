@@ -53,15 +53,17 @@ public partial class SelfTest
     }
 
     // The names of the game's own things stay English here, because they can't be changed while it runs.
-    private static IEnumerable<int> EveryLanguage()
+    private static IEnumerable<int> EveryLanguage() => InTurn(LanguageParts());
+
+    private static IEnumerable<IEnumerable<int>> LanguageParts()
     {
         var harmony = new Harmony("Sy101.Unwritten.Languages");
-        harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), [typeof(Rect), typeof(string)]), new HarmonyMethod(typeof(SelfTest), nameof(Fits)));
+        harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), [typeof(Rect), typeof(string)]), new(Fits));
         var (finish, active, before) = (Phrase.Finish, LanguageDatabase.activeLanguage, (Set.service, Set.model, Set.program, Set.serviceChosen, Set.talk, Set.effort));
         Phrase.Finish = text => { string shown = finish(text); said.Add(shown); return shown; };
         Set.talk = true;
         var window = UnwrittenMod.Instance;
-        var tested = AccessTools.Field(typeof(UnwrittenMod), "tested");
+        void MarkTested() => AccessTools.Field(typeof(UnwrittenMod), "tested").SetValue(window, AccessTools.Method(typeof(UnwrittenMod), "Tested").Invoke(null, [Set]));
         AccessTools.Field(typeof(UnwrittenMod), "lookAgain").SetValue(window, float.MaxValue);
         foreach (string folder in Directory.GetDirectories(Path.Combine(window.Content.RootDir, "Languages")).Select(Path.GetFileName))
         {
@@ -81,13 +83,13 @@ public partial class SelfTest
                 {
                     (Set.service, Set.model, Set.serviceChosen) = (service.Id, service.DefaultModel, service.Id != "local");
                     window.test = works ? Task.FromResult<Phrase>(null) : null;
-                    tested.SetValue(window, AccessTools.Method(typeof(UnwrittenMod), "Tested").Invoke(null, [Set]));
-                    foreach (int _ in Frames(3)) yield return 0;
+                    MarkTested();
+                    yield return Frames(3);
                     if (welcome.height > welcome.Room) tall.Add($"welcome {service.Id} {welcome.height:0} of {welcome.Room:0}");
                 }
             (Set.service, Set.model) = ("claude", "sonnet");
             window.test = null;
-            foreach (int _ in See(folder, "welcome")) yield return 0;
+            yield return See(folder, "welcome");
             welcome.Close(false);
 
             Find.WindowStack.Add(new Dialog_ModSettings(window));
@@ -99,28 +101,28 @@ public partial class SelfTest
                     if (state is "works" or "signed out")
                     {
                         window.test = Task.FromResult(state == "works" ? null : service.Program != null ? Programs.NotSignedIn(service) : new Phrase("Unwritten.TimedOut", service.Name, "120"));
-                        tested.SetValue(window, AccessTools.Method(typeof(UnwrittenMod), "Tested").Invoke(null, [Set]));
+                        MarkTested();
                     }
-                    foreach (int _ in Frames(3)) yield return 0;
+                    yield return Frames(3);
                     if (window.height > 528) tall.Add($"AI settings {service.Id} {state} {window.height:0}");
                 }
             (Set.service, Set.model, Set.program, window.test) = ("claude", "sonnet", before.program, null);
             foreach (var page in Enum.GetValues<UnwrittenMod.Page>())
             {
                 window.page = page;
-                foreach (int _ in See(folder, $"settings-{page}")) yield return 0;
+                yield return See(folder, $"settings-{page}");
                 if (window.height > 528) tall.Add($"{page} settings {window.height:0}");
             }
             foreach (var effort in Settings.Efforts)
             {
                 Set.effort = effort.id;
-                foreach (int _ in Frames(2)) yield return 0;
+                yield return Frames(2);
             }
             window.page = UnwrittenMod.Page.AI;
             window.PickService(Set, Service.Get("codex"));
-            foreach (int _ in See(folder, "risk")) yield return 0;
-            Find.WindowStack.TryRemove(typeof(Dialog_MessageBox), false);
-            Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false);
+            yield return See(folder, "risk");
+            CloseWindow<Dialog_MessageBox>();
+            CloseWindow<Dialog_ModSettings>();
 
             FillStory();
             said.UnionWith(Master.Decisions.Select(line => MainTabWindow_Story.When(line.tick)));
@@ -129,7 +131,7 @@ public partial class SelfTest
                 MainTabWindow_Story.page = page;
                 Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
                 MainTabWindow_Story.spoilers = true;
-                foreach (int _ in See(folder, $"story-{page}")) yield return 0;
+                yield return See(folder, $"story-{page}");
                 Find.MainTabsRoot.EscapeCurrentTab(false);
             }
             Verse.Text.Font = GameFont.Medium;
@@ -141,7 +143,7 @@ public partial class SelfTest
             foreach (var dialog in new Window[] { new Dialog_Personality(Master), new Dialog_Plea(Map.mapPawns.FreeColonists.First()), new Dialog_Plea(null, new Letter_Listening { what = Phrase.Say("Unwritten.ListensNow", "Funeral", "good", Prayers.Name) }), new Page_SelectStorytellerInGame() })
             {
                 Find.WindowStack.Add(dialog);
-                foreach (int _ in See(folder, $"{dialog.GetType().Name}{(dialog is Dialog_Plea && what++ % 2 == 1 ? "-ritual" : "")}")) yield return 0;
+                yield return See(folder, $"{dialog.GetType().Name}{(dialog is Dialog_Plea && what++ % 2 == 1 ? "-ritual" : "")}");
                 dialog.Close(false);
             }
             Check(cut.Count == 0 && tall.Count == 0, $"in {folder} everything fits: {string.Join(" | ", tall.Concat(cut))}");

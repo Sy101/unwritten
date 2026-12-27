@@ -29,6 +29,17 @@ public partial class SelfTest
         foreach (int _ in Frames(20)) yield return 0;
     }
 
+    private static IEnumerable<int> InTurn(IEnumerable<IEnumerable<int>> parts) => parts.SelectMany(part => part);
+    private static bool CloseWindow<T>() => Find.WindowStack.TryRemove(typeof(T), false);
+    private static List<Letter> AllLetters => Find.LetterStack.LettersListForReading;
+    private static void DestroyPawns(Map map, Func<Pawn, bool> which) { foreach (var pawn in map.mapPawns.AllPawnsSpawned.Where(which).ToList()) pawn.Destroy(); }
+    private static Scene SceneUntil(string title, int wait = 0, bool promised = false) => new(Master, Map, new Planned { title = title, promised = promised, giveUpTick = Find.TickManager.TicksGame + wait });
+    private static string NewestDecision => Master.Decisions[^1].text;
+    private static void SaveText(string file, string text) => File.WriteAllText(Path.Combine(GenFilePaths.SaveDataFolderPath, file), text);
+    private static bool HasAll(string text, params string[] wanted) => wanted.All(text.Contains);
+    private static string Commas<T>(IEnumerable<T> all) => string.Join(", ", all);
+    private static string DefNames(IEnumerable<Def> defs) => Commas(defs.Select(def => def.defName));
+
     private static IEnumerable<int> PrayersAlone()
     {
         bool live = OnlyPrayers == "live";
@@ -39,7 +50,9 @@ public partial class SelfTest
         foreach (int _ in PrayersTest(live)) yield return 0;
     }
 
-    private static IEnumerable<int> PrayersTest(bool live = false)
+    private static IEnumerable<int> PrayersTest(bool live = false) => InTurn(PrayerParts(live));
+
+    private static IEnumerable<IEnumerable<int>> PrayerParts(bool live)
     {
         var before = Find.Storyteller.def;
         var prayers = Master.Prayers;
@@ -59,21 +72,21 @@ public partial class SelfTest
             if (!live) Check(LastReport.Contains("=== SPOKEN TO YOU ==="), $"{name}: what was said is in the report");
             var last = prayers.All.Last();
             talk.Add($"## {name} ({Prayers.Name})\n{last.who} {last.tone} {last.with}\n> {last.words}\n\n{last.answer}\n\nPLANNED: {string.Join("; ", Master.Plans.Select(item => $"{item.title} ({item.why}): {Steps.Summary(Json.Array(item.steps))}"))}");
-            if (Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Answer>().LastOrDefault() is not { } letter) { Check(name == "talk", $"{name}: the answer is a letter"); yield break; }
+            if (AllLetters.OfType<ChoiceLetter_Answer>().LastOrDefault() is not { } letter) { Check(name == "talk", $"{name}: the answer is a letter"); yield break; }
             if (letter.choices == "[]")
             {
                 Master.Forget(one);
-                Check(Find.LetterStack.LettersListForReading.Contains(letter), $"{name}: a plain answer stays when somebody dies");
+                Check(AllLetters.Contains(letter), $"{name}: a plain answer stays when somebody dies");
             }
             letter.OpenLetter();
             foreach (int _ in Shot($"prayer-{name}-answer")) yield return 0;
-            Check(Find.WindowStack.TryRemove(typeof(Dialog_Answer), false), $"{name}: the answer opens with the portrait");
+            Check(CloseWindow<Dialog_Answer>(), $"{name}: the answer opens with the portrait");
             letter.Choices.Last(option => !option.disabled).action?.Invoke();
-            if (Find.LetterStack.LettersListForReading.Contains(letter)) Find.LetterStack.RemoveLetter(letter);
+            if (AllLetters.Contains(letter)) Find.LetterStack.RemoveLetter(letter);
         }
         void NextDay() { foreach (var plea in prayers.All) plea.tick -= GenDate.TicksPerDay; }
 
-        foreach (var letter in Find.LetterStack.LettersListForReading.ToList()) Find.LetterStack.RemoveLetter(letter);
+        foreach (var letter in AllLetters.ToList()) Find.LetterStack.RemoveLetter(letter);
 
         Tell("Unwritten_Drusilla");
         Find.Selector.ClearSelection();
@@ -97,18 +110,18 @@ public partial class SelfTest
             }
         }
         else Check(Prays(), "without Ideology, everyone can pray");
-        foreach (int _ in Shot("prayer-button")) yield return 0;
+        yield return Shot("prayer-button");
         var window = new Dialog_Plea(one) { words = "Please, we are hungry and afraid. Send us food, and let no one come for us this week." };
         Find.WindowStack.Add(window);
-        foreach (int _ in Shot("prayer-prayer-window")) yield return 0;
+        yield return Shot("prayer-prayer-window");
         window.Send();
-        foreach (int _ in Ticks(300)) yield return 0;
+        yield return Ticks(300);
         Check(one.CurJobDef?.defName == "Unwritten_Pray" && prayers.Waiting.Count == 0, "they kneel first: " + one.CurJobDef);
         Check(prayers.WhyNot()?.Contains("praying already") == true, "and meanwhile nobody else can start");
-        foreach (int _ in Ticks(GenDate.TicksPerHour)) yield return 0;
+        yield return Ticks(GenDate.TicksPerHour);
         Check(prayers.Waiting.Count == 1 && prayers.WhyNot() != null, "then the prayer waits for the next plan, and nobody can add another");
         Fake("""{"text":"How sweetly you beg. I shall think of you tonight."}""");
-        foreach (int _ in Answered("prayer")) yield return 0;
+        yield return Answered("prayer");
         Check(prayers.WhyNot()?.Contains("once a day") == true, "only one prayer a day");
         NextDay();
 
@@ -118,9 +131,9 @@ public partial class SelfTest
         window = new Dialog_Plea(one) { tone = 1, words = "We have a little silver. What would medicine cost us?" };
         Find.WindowStack.Add(window);
         window.Send();
-        foreach (int _ in Ticks(GenDate.TicksPerHour + 300)) yield return 0;
+        yield return Ticks(GenDate.TicksPerHour + 300);
         Fake("""{"text":"Something for something, dear.","choices":[{"label":"Pay her","if_not":"","steps":[{"do":"take_items","name":"silver","amount":20},{"do":"items","name":"herbal medicine","amount":4}]},{"label":"Thank her and leave it","if_not":"","steps":[]}]}""");
-        foreach (int _ in Answered("deal")) yield return 0;
+        yield return Answered("deal");
         NextDay();
 
         if (ModsConfig.IdeologyActive)
@@ -129,7 +142,7 @@ public partial class SelfTest
             WakeAll();
             var spot = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.RitualSpot), one.Position, Map, WipeMode.Vanish);
             spot.SetFaction(Faction.OfPlayer);
-            Letter_Listening Ear() => Find.LetterStack.LettersListForReading.OfType<Letter_Listening>().FirstOrDefault();
+            Letter_Listening Ear() => AllLetters.OfType<Letter_Listening>().FirstOrDefault();
             // The religion of a test game is random, so it gets a ritual that needs no roles.
             var ideo = Faction.OfPlayer.ideos.PrimaryIdeo;
             var ritual = (Precept_Ritual)PreceptMaker.MakePrecept(DefDatabase<PreceptDef>.GetNamed("Festival"));
@@ -142,26 +155,26 @@ public partial class SelfTest
             chances.RemoveAll(outcome => !outcome.Positive); // Three people often bore each other, and then nobody listens.
             ritual.behavior.TryExecuteOn(spot, one, ritual, null, roles, playerForced: true);
             Check(one.GetLord()?.LordJob is LordJob_Ritual, $"the ritual starts. {ritual.behavior.CanStartRitualNow(spot, ritual)}");
-            foreach (int _ in Ticks(2000)) yield return 0;
+            yield return Ticks(2000);
             Find.Selector.ClearSelection();
             Find.CameraDriver.JumpToCurrentMapLoc(spot.Position);
             foreach (var pawn in Map.mapPawns.FreeColonistsSpawned) pawn.Drawer.tweener = new PawnTweener(pawn);
-            foreach (int _ in Shot("prayer-ritual")) yield return 0;
-            for (int i = 0; i < 200 && one.GetLord() != null; i++) foreach (int _ in Ticks(100)) yield return 0;
-            foreach (int _ in Ticks(100)) yield return 0;
+            yield return Shot("prayer-ritual");
+            for (int i = 0; i < 200 && one.GetLord() != null; i++) yield return Ticks(100);
+            yield return Ticks(100);
             chances.Clear();
             chances.AddRange(all);
-            Check(Ear() != null, "a ritual that went well opens an ear. " + string.Join(", ", Find.LetterStack.LettersListForReading.Select(letter => letter.Label.ToString())));
+            Check(Ear() != null, "a ritual that went well opens an ear. " + Commas(AllLetters.Select(letter => letter.Label.ToString())));
             if (Ear() is { } ear)
             {
                 ear.OpenLetter();
                 window = Find.WindowStack.WindowOfType<Dialog_Plea>();
                 (window.tone, window.words) = (2, "We have lived to see another season. Give us a sign that our story means something.");
-                foreach (int _ in Shot("prayer-ritual-window")) yield return 0;
+                yield return Shot("prayer-ritual-window");
                 window.Send();
                 Check(Ear() == null && prayers.Waiting.Count == 1, "and what they say there reaches the storyteller");
                 Fake("""{"text":"I heard you. The winter will remember your names."}""");
-                foreach (int _ in Answered("ritual")) yield return 0;
+                yield return Answered("ritual");
             }
             NextDay();
         }
@@ -173,35 +186,35 @@ public partial class SelfTest
         {
             prayers.Say(new Plea { way = Way.Direct, words = words });
             Fake("""{"text":"An order! How delightful. Nobody has tried that before lunch."}""");
-            foreach (int _ in Answered("talk")) yield return 0;
+            yield return Answered("talk");
         }
         if (!live)
         {
             prayers.Say(new Plea { way = Way.Prayer, who = "Somebody", tone = "begs for help", words = "A prayer in between." });
             prayers.Say(new Plea { way = Way.Direct, words = "And a chat." });
-            Say(Answer("[]", ",\"answer\":{\"text\":\"Only to you.\",\"choices\":[{\"label\":\"Yes\",\"steps\":[],\"if_not\":\"\"},{\"label\":\"No\",\"steps\":[],\"if_not\":\"\"}]}"));
-            foreach (int _ in PlanRound()) yield return 0;
+            Fake("""{"text":"Only to you.","choices":[{"label":"Yes","steps":[],"if_not":""},{"label":"No","steps":[],"if_not":""}]}""");
+            yield return PlanRound();
             Check(LastReport.Contains("And a chat.") && !LastReport.Contains("«A prayer in between.»") && prayers.Waiting is [{ words: "A prayer in between." }], "a chat and a prayer never share an answer");
-            Say(Answer("[]", ",\"answer\":{\"text\":\"Now to them.\"}"));
-            foreach (int _ in PlanRound()) yield return 0;
+            Fake("""{"text":"Now to them."}""");
+            yield return PlanRound();
             Check(prayers.Waiting.Count == 0 && prayers.All.Last(plea => !plea.Direct).answer == "Now to them.", "and the prayer is answered after it");
             Check(Master.Log.Any(line => line.told && line.text.Contains(" turned to you (prayer) and ")) && Master.Log.Any(line => line.told && line.text == "You answered: Now to them.") && Master.Log.Any(line => line.text.Contains("Only to you.")) && !Master.Log.Any(line => line.told && line.text.Contains("Only to you.")), "a chapter can tell of a prayer and its answer, but not of a chat, even one with a deal");
 
             NextDay();
-            foreach (var letter in Find.LetterStack.LettersListForReading.ToList()) Find.LetterStack.RemoveLetter(letter);
+            foreach (var letter in AllLetters.ToList()) Find.LetterStack.RemoveLetter(letter);
             prayers.Say(new Plea { way = Way.Prayer, who = Colony.Tag(one), tone = "begs for help", words = "Again, please." });
             Say(JsonNode.Parse("""{"lookups":[],"events":[],"rolls":[],"notes":"","reason":"","answer":{"text":"","ignore":true}}"""));
             int asked = Asked;
-            foreach (int _ in PlanRound()) yield return 0;
-            var silent = Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Answer>().SingleOrDefault();
+            yield return PlanRound();
+            var silent = AllLetters.OfType<ChoiceLetter_Answer>().SingleOrDefault();
             Check(Asked == asked + 1 && Master.Problem == null && prayers.Waiting.Count == 0 && silent?.Label.ToString() == $"{Prayers.Name} ignored {one.LabelShort}", $"it can ignore them, and the player hears of it: {silent?.Label} {Master.Problem}");
             silent?.OpenLetter();
-            foreach (int _ in Shot("prayer-ignored")) yield return 0;
-            Find.WindowStack.TryRemove(typeof(Dialog_Answer), false);
+            yield return Shot("prayer-ignored");
+            CloseWindow<Dialog_Answer>();
         }
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
         Tell("Unwritten_Muffalo"); // The longest name, which needs more lines than a short answer.
-        foreach (int _ in Shot("prayer-talk")) yield return 0;
+        yield return Shot("prayer-talk");
         Tell("Unwritten_Jasper");
         Find.WindowStack.WindowOfType<MainTabWindow_Story>().OnAcceptKeyPressed();
         Check(Find.WindowStack.IsOpen<MainTabWindow_Story>(), "Enter leaves the Story tab open, because it sends the message");
@@ -209,16 +222,16 @@ public partial class SelfTest
         MainTabWindow_Story.page = MainTabWindow_Story.Page.Decisions;
         UnwrittenMod.Instance.page = UnwrittenMod.Page.Story;
         Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
-        foreach (int _ in Shot("prayer-settings")) yield return 0;
-        Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false);
+        yield return Shot("prayer-settings");
+        CloseWindow<Dialog_ModSettings>();
         UnwrittenMod.Instance.page = UnwrittenMod.Page.AI;
         Set.talk = false;
-        File.WriteAllText(Path.Combine(GenFilePaths.SaveDataFolderPath, "prayers.md"), string.Join("\n\n", talk));
+        SaveText("prayers.md", string.Join("\n\n", talk));
 
         int count = prayers.All.Count;
         string answers = string.Join("|", prayers.All.Select(plea => plea.answer));
         GameDataSaveLoader.SaveGame("unwritten-prayers");
-        foreach (int _ in Load("unwritten-prayers")) yield return 0;
+        yield return Load("unwritten-prayers");
         Check(Master.Prayers.All.Count == count && string.Join("|", Master.Prayers.All.Select(plea => plea.answer)).ReplaceLineEndings("") == answers.ReplaceLineEndings(""), "prayers and answers survive saving and loading");
         Tell(before.defName);
     }
