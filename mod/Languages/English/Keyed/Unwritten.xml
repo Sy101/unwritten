@@ -453,6 +453,8 @@
   <Unwritten.NobodyCouldGet>nobody could get {0}</Unwritten.NobodyCouldGet>
   <!-- {0} = a name, {1} = an illness -->
   <Unwritten.CouldNotGet>{0} could not get {1}</Unwritten.CouldNotGet>
+  <!-- {0} = a name -->
+  <Unwritten.NoChange>{0} could not change like that any more</Unwritten.NoChange>
   <Unwritten.NoGoodwillChange>the goodwill change was not possible</Unwritten.NoGoodwillChange>
   <!-- {0} = a faction, {1} = a number -->
   <Unwritten.GoodwillStayed>the goodwill of {0} stayed at {1}</Unwritten.GoodwillStayed>

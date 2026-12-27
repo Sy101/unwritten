@@ -808,6 +808,8 @@
   <!-- {0} = a name, {1} = an illness -->
   <!-- EN: {0} could not get {1} -->
   <Unwritten.CouldNotGet>{0} konnte nicht daran erkranken: {1}</Unwritten.CouldNotGet>
+  <!-- EN: {0} could not change like that any more -->
+  <Unwritten.NoChange>{0} konnte sich nicht mehr so verändern</Unwritten.NoChange>
   <!-- EN: the goodwill change was not possible -->
   <Unwritten.NoGoodwillChange>Der Ruf ließ sich nicht ändern</Unwritten.NoGoodwillChange>
   <!-- {0} = a faction, {1} = a number -->
