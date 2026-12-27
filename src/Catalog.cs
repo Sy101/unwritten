@@ -155,9 +155,15 @@ public static class Catalog
                 : incident.diseaseIncident != null ? " [disease]" : "";
             if (TakesFaction(incident)) line += " [faction]";
         }
-        if (!FromTheGame(def)) line += $" (mod: {Text.Clean(def.modContentPack.Name, 40)}) {Text.Clean(incident?.letterText, 90)}";
+        if (!FromTheGame(def)) line += $" (mod: {Text.Clean(def.modContentPack.Name, 40)}) {About(def)}";
         return line.Trim();
     }
+
+    private static string About(Def def) => Text.Clean(Briefing.Safely($"what {def.defName} is about", () => def is IncidentDef incident
+        ? incident.letterText ?? QuestText(incident.questScriptDef) ?? incident.gameCondition?.description ?? def.description
+        : QuestText(def as QuestScriptDef) ?? def.description), 200);
+
+    private static string QuestText(QuestScriptDef quest) => quest?.questDescriptionRules?.Rules.FirstOrDefault(rule => rule.keyword == "questDescription")?.Generate();
 
     public static bool FromTheGame(Def def) => def.modContentPack == null || def.modContentPack.IsOfficialMod;
 }
