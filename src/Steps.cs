@@ -730,7 +730,8 @@ public static partial class Steps
     private static void CheckGoodwill(JsonObject step, Check check)
     {
         float amount = Range(step, check, "amount", -25, 25, 5);
-        var faction = Colony.Faction(step.Str("name"), out var problem);
+        // The rules ask for "name", but Sonnet often writes "faction", as in an event.
+        var faction = Colony.Faction(step.Str("name") is { Length: > 0 } named ? named : step.Str("faction"), out var problem);
         if (faction == null) check.Fail(problem.English);
         else if (!faction.CanEverGiveGoodwillRewards) check.Fail($"{CleanName(faction.Name)} never changes its mind about anyone");
         else
@@ -740,6 +741,7 @@ public static partial class Steps
             if (faction.defeated || (now && !GoodwillMoves(faction, (int)amount)))
                 check.Fail($"what {CleanName(faction.Name)} thinks of the player is {faction.PlayerGoodwill} and can't change by {amount:0} now");
             step["name"] = faction.Name;
+            step.Remove("faction");
             check.Swayed.Add(faction.Name);
         }
     }
