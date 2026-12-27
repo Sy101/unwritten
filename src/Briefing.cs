@@ -51,6 +51,7 @@ public static class Briefing
             Part(text, $"WEATHER ({Safely("the weather", () => $"now: {map.weatherManager.curWeather.defName}, for {Rolls.WeatherHoursLeft(map)} more hours")})", Late(() => Rolls.PossibleWeather(map)).Select(def => def.defName), 1000);
         Part(text, "ILLNESSES", Catalog.Illnesses.Keys.Select(def => def.defName), 3000);
 
+        if (settings.Service.Local) Part(text, "DICE (picked at random. Build your plan around the one that fits this story best, instead of the usual traders and visitors. If none fits, forget them)", Late(() => Dice(master, scan)), 600);
         text.Append(Safely("YOUR TURN", () => YourTurn(master, map)) ?? "\n=== YOUR TURN ===\nPlan the next hours.");
         return text.ToString();
     }
@@ -285,6 +286,19 @@ public static class Briefing
     {
         var places = scan.Events.ToLookup(option => option.def, option => option.place);
         return InFairOrder(places.Select(each => each.Key)).Select(def => Catalog.Describe(def) + (showPlaces && !places[def].SequenceEqual(["home"]) ? $" (target: {places[def].Listed()})" : ""));
+    }
+
+    private static readonly string[] DiceSteps = ["letter with choices", "illness", "relations", "camp", "mood", "goodwill", "inspiration", "party", "social_fight", "breakdown", "chance"];
+
+    // Small models send the same few events, whatever the rules say. Dice in the report of a big one only make its events fit worse.
+    private static IEnumerable<string> Dice(GameMaster master, Scan scan)
+    {
+        int from = Find.TickManager.TicksGame - 10 * GenDate.TicksPerDay;
+        bool Lately(string name) => master.Log.Any(line => line.tick >= from && (line.text.StartsWith($"[{name},") || line.text.StartsWith($"[{name} by ")));
+        return scan.Events.Select(option => option.def).Distinct().InRandomOrder().Where(def => !Catalog.IsBigThreat(def) && !Lately(def.defName)).Take(2).Select(def => "event " + def.defName)
+            .Concat(scan.Quests.InRandomOrder().Where(def => !Lately("quest " + def.defName)).Take(1).Select(def => "quest " + def.defName))
+            .Concat(DiceSteps.InRandomOrder().Take(2).Select(step => "step " + step))
+            .Concat(Colony.People().InRandomOrder().Take(1).Select(pawn => "somebody: " + Colony.Tag(pawn)));
     }
 
     private static IEnumerable<T> InFairOrder<T>(IEnumerable<T> defs) where T : Def => defs.OrderBy(def => Catalog.FromTheGame(def) ? 0f : Rand.Range(-0.5f, 1f)).ThenBy(_ => Rand.Value);
