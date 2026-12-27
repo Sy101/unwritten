@@ -1365,6 +1365,7 @@ public partial class SelfTest(Game game) : GameComponent
             var kept = stubborn.Result?.Events.SingleOrDefault();
             Check(sent.Count == 2 && sent[1].Contains("already planned for that time") && kept?.Steps.Count == 1 && Json.Str(kept.Steps[0].AsObject(), "do") == "items", $"a repeated event is sent back, and if it comes again only the rest of the plan happens: {kept?.Title}, {kept?.Steps.ToJsonString()} {stubborn.Problem}");
         }
+        Set.keys.Remove("local");
         (Set.service, Set.model, Set.address) = aiBefore;
         ((List<Planned>)Master.Plans).Remove(due);
 
