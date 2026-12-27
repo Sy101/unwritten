@@ -984,6 +984,7 @@ public partial class SelfTest(Game game) : GameComponent
         yield return BrokenReports();
 
         yield return EveryBlock();
+        Feelings();
         yield return WhatTheAiKnows();
 
         yield return RicherChoices();
@@ -1283,9 +1284,11 @@ public partial class SelfTest(Game game) : GameComponent
         Due("Deal");
         Due("Gift");
 
+        string felt = FeelBeforeSaving(home);
         GameDataSaveLoader.SaveGame("unwritten-two");
         yield return Load("unwritten-two");
         (home, away) = (Find.Maps.Find(map => map.uniqueID == homeId), Find.Maps.Find(map => map.uniqueID == awayId));
+        Check(felt.Contains("Hid the food -15 for 180000") && FeelingsIn(home) == felt, $"what people think of each other is saved: {felt} / {FeelingsIn(home)}");
 
         var deal = (ChoiceLetter_Story)Letter("A deal");
         Check(Colony.Home == away && deal.mapId == homeId && Steel(home) == had && Steel(away) == 0 && !deal.Choices.First().disabled, $"after loading, the letter still asks the first colony, which can pay: {deal.mapId}, steel {Steel(home)} and {Steel(away)}");

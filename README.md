@@ -276,7 +276,7 @@ A planned event is a list of steps. Choices and chances hold their own steps:
 | `Defences.cs`, `Fights.cs` | How strong the colony is, and a record of each fight |
 | `Character.cs` | One line about everybody for the report, and the whole file of one person for a lookup |
 | `Protocol.cs` | The rules the AI gets, and the JSON schema of its answer |
-| `Steps.cs`, `World.cs`, `Arrivals.cs`, `Truces.cs`, `EventFields.cs` | The building blocks: a check and a run for each. `Arrivals.cs` is about who comes with an event, `Truces.cs` also keeps the raids away, `EventFields.cs` about its trader, animal or leader |
+| `Steps.cs`, `World.cs`, `Arrivals.cs`, `Truces.cs`, `EventFields.cs`, `Feelings.cs` | The building blocks: a check and a run for each. `Arrivals.cs` is about who comes with an event, `Truces.cs` also keeps the raids away, `EventFields.cs` about its trader, animal or leader, `Feelings.cs` about what people think of each other |
 | `Catalog.cs` | Finds every event and quest, and which can happen now |
 | `OtherMods.cs` | Lets the code of other mods work with our storyteller: the rules of a backup storyteller, and the strength of events that measure the colony themselves |
 | `AlliedHelp.cs` | Allies who help in a fight |

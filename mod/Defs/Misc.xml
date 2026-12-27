@@ -58,4 +58,16 @@
       </li>
     </stages>
   </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>Unwritten_StoryOpinion</defName>
+    <thoughtClass>Unwritten.Thought_StoryOpinion</thoughtClass>
+    <durationDays>1</durationDays>
+    <stackLimit>300</stackLimit>
+    <stages>
+      <li>
+        <label>story event</label>
+      </li>
+    </stages>
+  </ThoughtDef>
 </Defs>

@@ -4,4 +4,6 @@
   <Unwritten_StoryMood.stages.story_event.label>événement du récit</Unwritten_StoryMood.stages.story_event.label>
   <!-- EN: Something happened that I keep thinking about. -->
   <Unwritten_StoryMood.stages.story_event.description>Il s'est passé quelque chose qui ne me sort pas de la tête.</Unwritten_StoryMood.stages.story_event.description>
+  <!-- EN: story event -->
+  <Unwritten_StoryOpinion.stages.story_event.label>événement du récit</Unwritten_StoryOpinion.stages.story_event.label>
 </LanguageData>

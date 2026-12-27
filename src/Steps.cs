@@ -793,16 +793,20 @@ public static partial class Steps
 
     private static void CheckMood(JsonObject step, Check check)
     {
-        if (Text.Plain(step.Str("who")) == "all") step["who"] = "all";
+        bool feeling = step.Str("with") != "";
+        if (feeling) CheckFeeling(step, check);
+        else if (Text.Plain(step.Str("who")) == "all") step["who"] = "all";
         else CheckPerson(step, check, pawn => pawn.IsColonist, "a colonist");
-        Range(step, check, "amount", -12, 12, 3);
-        Range(step, check, "hours", 1, 120, 24);
+        int most = feeling ? 20 : 12;
+        Range(step, check, "amount", -most, most, 3);
+        Range(step, check, "hours", 1, feeling ? 360 : 120, 24);
         step["text"] = step.Said("text", 60);
         if (step.Str("text") == "") check.Fail("needs a text: the reason, in a few words");
     }
 
     private static Outcome RunMood(JsonObject step, Scene scene)
     {
+        if (step.Str("with") != "") return RunFeeling(step, scene);
         bool everyone = step.Str("who") == "all";
         var pawns = everyone ? PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists.ToList() : [Someone(step, pawn => pawn.IsColonist)];
         pawns.RemoveAll(pawn => pawn?.needs?.mood == null);

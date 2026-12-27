@@ -78,6 +78,7 @@ Steps ("do" picks the kind, other fields as listed):
   relations, settlement and camp happen out of sight. Each needs a title and a text, optional tone, and sends that letter itself with a link to the place, so add no letter step for it. The game picks the spot for a new settlement or camp, and what a work site produces: do not name either in the text.
 - truce: faction (hostile to the player, not mechanoids), hours (24 to 120). It sends no raid to the colony until then, unless the player attacks it. Caravans and accepted quests are not covered. One at a time. The player is told the end. No other step keeps a promise of peace.
 - mood: who, amount from -12 to 12, hours (1 to 120), text (the reason as the colonist feels it, a few words).
+  Optional with: a second person. Then it changes what who thinks of them instead (opinions run from -100 to 100), one way only: amount from -20 to 20, hours (1 to 360). Both by name, never "random" or "all".
 - weather: name from WEATHER, hours (1 to 72).
 - mental_break: who, name. Only for someone whose mood is already below their break limit.
 - inspiration: who, name.
