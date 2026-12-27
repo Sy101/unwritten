@@ -124,6 +124,30 @@ public partial class SelfTest
         Check(few.Count == 0 && LastDecision.Contains("sends nobody for less than"), "nor does anybody else come: " + Names(few));
         foreach (var (kind, power) in kinds) kind.combatPower = power;
 
+        IncidentDefOf.VisitorGroup.minRefireDays = 1;
+        Calm();
+        Map.StoryState.lastFireTicks[IncidentDefOf.VisitorGroup] = NowTick - GenDate.TicksPerDay / 2;
+        RunSteps("Again", Event("VisitorGroup", south, ""","target":"home" """));
+        Check(LastDecision.EndsWith("the last one was too recent (days it needs in between: 1)"), "visitors who come too soon after others say so: " + LastDecision);
+        IncidentDefOf.VisitorGroup.minRefireDays = 0;
+
+        Strength(100);
+        var groups = knives.def.pawnGroupMakers.Where(maker => maker.kindDef == PawnGroupKindDefOf.Combat).ToDictionary(maker => maker, maker => maker.commonality);
+        float dearest = PawnGroupMakerUtility.MaxPawnCost(knives, 100, RaidStrategyDefOf.ImmediateAttack, PawnGroupKindDefOf.Combat);
+        var costly = groups.Keys.First(maker => maker.options.Min(option => option.Cost) is var cost && cost > dearest && cost < 80);
+        foreach (var maker in groups.Keys) if (maker != costly) maker.commonality = 0;
+        Calm();
+        string weak = Raid(knives, ""","tactic":"ImmediateAttack","arrival":"EdgeWalkIn","target":"home","title":"Weak knives","text":"They come." """);
+        RunSteps("Weak raid", weak, 60_000);
+        string waiting = PlanTitled("Weak raid")?.steps ?? "[]";
+        Unplan("Weak raid");
+        RunSteps("Weak raid", weak);
+        Check(LastDecision.EndsWith("could not happen"), "a weak raid for which nobody is ever found says so: " + LastDecision);
+        foreach (var (maker, commonality) in groups) maker.commonality = maker == costly ? 0 : commonality;
+        var second = Come(waiting.Trim('[', ']'));
+        costly.commonality = groups[costly];
+        Check(second.SequenceEqual([knives]) && Letter("Weak knives") != null, $"a weak raid for which the game picks only people who cost too much is tried again: {waiting}, {Names(second)}, {LastDecision}");
+
         Strength(2000);
         var siege = Come(Raid(knives, ""","tactic":"siege","arrival":"EdgeWalkIn" """));
         Check(siege.SequenceEqual([knives]) && Map.lordManager.lords.Any(lord => lord.faction == knives && lord.LordJob is LordJob_Siege), $"a siege is a siege: {Names(siege)}, {Commas(Map.lordManager.lords.Select(lord => lord.LordJob.GetType().Name))}, {LastDecision}");

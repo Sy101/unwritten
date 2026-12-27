@@ -755,6 +755,8 @@
   <Unwritten.MomentNeverCameBecause>{0}にふさわしい時が訪れず、スキップされました：{1}</Unwritten.MomentNeverCameBecause>
   <!-- EN: it was too close to another big threat, or there was still danger -->
   <Unwritten.TooCloseToThreat>別の大きな脅威と近すぎるか、まだ危険が残っていました</Unwritten.TooCloseToThreat>
+  <!-- EN: the last one was too recent (days it needs in between: {0}) -->
+  <Unwritten.TooSoonAgain>前回から十分な日数が経っていませんでした（必要な日数：{0}）</Unwritten.TooSoonAgain>
   <!-- {0} = an event of the game, for example "Raid" -->
   <!-- EN: {0} no longer has a place to happen -->
   <Unwritten.NoPlaceToHappen>{0}が起こる場所がなくなりました</Unwritten.NoPlaceToHappen>

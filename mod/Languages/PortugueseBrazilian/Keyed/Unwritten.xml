@@ -755,6 +755,8 @@
   <Unwritten.MomentNeverCameBecause>o momento certo para {0} nunca chegou, então isso foi pulado: {1}</Unwritten.MomentNeverCameBecause>
   <!-- EN: it was too close to another big threat, or there was still danger -->
   <Unwritten.TooCloseToThreat>estava perto demais de outra grande ameaça, ou ainda havia perigo</Unwritten.TooCloseToThreat>
+  <!-- EN: the last one was too recent (days it needs in between: {0}) -->
+  <Unwritten.TooSoonAgain>a última vez foi recente demais (dias necessários de intervalo: {0})</Unwritten.TooSoonAgain>
   <!-- {0} = an event of the game, for example "Raid" -->
   <!-- EN: {0} no longer has a place to happen -->
   <Unwritten.NoPlaceToHappen>{0} não tem mais onde acontecer</Unwritten.NoPlaceToHappen>
