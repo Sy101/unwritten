@@ -9,8 +9,14 @@ public static class WebAi
 {
     private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
 
-    public static async Task<AiReply> Ask(Phrase name, string address, string key, string model, string effort, string rules, string schema, string message, TimeSpan timeout, CancellationToken cancel, Action<string> heard = null)
+    public static async Task<AiReply> Ask(Service service, string address, string key, string model, string effort, string rules, string schema, IReadOnlyList<string> talk, TimeSpan timeout, CancellationToken cancel, Action<string> heard = null)
     {
+        var name = service.Name;
+        // These reuse only what ends at a mark or a message, so without a mark the rules are paid in full with every plan. Older OpenAI models refuse it.
+        bool openAi = service.Id == "openai" && service.Models.Any(each => each.id == model);
+        bool routed = service.Id == "openrouter" && (model.Contains("anthropic/") || model.Contains("openai/"));
+        // Only for these, because some open models refuse two messages in a row from the same side. For the line breaks see Programs.Ask.
+        string[] parts = openAi || routed ? [.. talk.Select(part => part.TrimEnd('\n'))] : [string.Concat(talk)];
         // Errors end up in the save file, so the key must never be in them.
         string WithoutKey(string text) => key == "" ? text : text.Replace(key, "(key)");
         string Clean(string text) => Text.Clean(WithoutKey(text), 200);
@@ -27,13 +33,18 @@ public static class WebAi
             Phrase refused = null;
             foreach (var attempt in attempts)
             {
-                var body = new JsonObject
+                string system = Protocol.InText(rules, schema);
+                var messages = new JsonArray(new JsonObject
                 {
-                    ["model"] = model,
-                    ["messages"] = new JsonArray(
-                        new JsonObject { ["role"] = "system", ["content"] = Protocol.InText(rules, schema) },
-                        new JsonObject { ["role"] = "user", ["content"] = message }),
-                };
+                    ["role"] = "system",
+                    ["content"] = openAi ? Marked(system, "prompt_cache_breakpoint", """{"mode":"explicit"}""") : routed ? Marked(system, "cache_control", """{"type":"ephemeral","ttl":"1h"}""") : system,
+                });
+                foreach (string part in parts) messages.Add(new JsonObject { ["role"] = "user", ["content"] = part });
+                if (routed) messages[^1]["content"] = Marked(parts[^1], "cache_control", """{"type":"ephemeral"}""");
+                var body = new JsonObject { ["model"] = model, ["messages"] = messages };
+                // The same for everybody, because each account has its own cache.
+                if (service.Id == "mistral") body["prompt_cache_key"] = "unwritten";
+                if (service.Id == "openrouter") body["session_id"] = "unwritten";
                 if (attempt.effort != null) body["reasoning_effort"] = attempt.effort;
                 if (attempt.json) body["response_format"] = new JsonObject { ["type"] = "json_object" };
                 using var request = new HttpRequestMessage(HttpMethod.Post, address.TrimEnd('/') + "/chat/completions") { Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json") };
@@ -45,7 +56,7 @@ public static class WebAi
                 {
                     var used = UsedIn(text, model);
                     // Ollama silently drops the start of a report that is too long. A token is 3 to 5 characters, so with more than 7 something is missing.
-                    if (used?.Read > 0 && rules.Length + schema.Length + message.Length > 7 * used.Read) return new AiReply(null, WithHint(new("Unwritten.ReadOnlyPart", name)), Used: used);
+                    if (used?.Read > 0 && rules.Length + schema.Length + parts.Sum(part => part.Length) > 7 * used.Read) return new AiReply(null, WithHint(new("Unwritten.ReadOnlyPart", name)), Used: used);
                     var unusable = new Phrase("Unwritten.NoUsableAnswer", name);
                     return Read(text) is { } answer ? new AiReply(answer, null, Used: used) : new AiReply(null, ErrorIn(text) is { Length: > 0 } error ? new("Unwritten.NextSentence", unusable, Clean(error)) : WithHint(unusable), Used: used);
                 }
@@ -64,6 +75,8 @@ public static class WebAi
             return new AiReply(null, new("Unwritten.CouldNotReach", name, Clean(e.Message)));
         }
     }
+
+    private static JsonArray Marked(string text, string mark, string how) => [new JsonObject { ["type"] = "text", ["text"] = text, [mark] = JsonNode.Parse(how) }];
 
     public static JsonObject Read(string output)
     {

@@ -25,9 +25,10 @@ static async Task<int> AskReal(string id, string model, string effort, string re
     string rules = Protocol.RulesFor(Environment.GetEnvironmentVariable("UNWRITTEN_PERSONALITY") is { Length: > 0 } name ? Personalities()[name] : Protocol.Balanced) + (custom ? EventProtocol.CustomRules : "") + (prayed || written ? Protocol.AnswerRulesFor(prayed, written) : "");
     string schema = custom ? EventProtocol.WithCustom(Protocol.Schema) : Protocol.Schema;
     if (prayed || written) schema = Protocol.WithAnswer(schema);
+    string[] talk = Regex.Split(text, @"(?=\n\n=== (?:YOU ASKED|YOUR PLAN))");
     var reply = service.Program != null
-        ? await Programs.Ask(service, Programs.Find(service.Program, ""), model, effort, rules, schema, Regex.Split(text, @"(?=\n\n=== (?:YOU ASKED|YOUR PLAN))"), TimeSpan.FromSeconds(600), default)
-        : await WebAi.Ask(service.Name, address, Environment.GetEnvironmentVariable("UNWRITTEN_KEY") ?? "", model, effort, rules, schema, text, TimeSpan.FromSeconds(600), default);
+        ? await Programs.Ask(service, Programs.Find(service.Program, ""), model, effort, rules, schema, talk, TimeSpan.FromSeconds(600), default)
+        : await WebAi.Ask(service, address, Environment.GetEnvironmentVariable("UNWRITTEN_KEY") ?? "", model, effort, rules, schema, talk, TimeSpan.FromSeconds(600), default);
     Console.OutputEncoding = new UTF8Encoding(false);
     Console.WriteLine($"{clock.Elapsed.TotalSeconds:0} s\n{reply.Error}{reply.Answer}");
     return reply.Error == null ? 0 : 1;
@@ -325,12 +326,13 @@ static async Task<int> Checks()
     using var server = new HttpListener();
     int port;
     using (var any = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0)) { any.Start(); port = ((IPEndPoint)any.LocalEndpoint).Port; }
-    string address = $"http://localhost:{port}/v1";
+    string address = $"http://localhost:{port}/v1", asks = "local", chosen = "some/model:1";
+    string[] spoken = ["Héllo"];
     server.Prefixes.Add(address + "/");
     server.Start();
     async Task<(AiReply reply, JsonObject[] sent, string auth)> Web(string effort, string key, double seconds, params (int code, string body)[] answers)
     {
-        var asking = WebAi.Ask("Testco", address + "/", key, "some/model:1", effort, "RULES", """{"type":"object"}""", "Héllo", TimeSpan.FromSeconds(seconds), default, text => heard = text);
+        var asking = WebAi.Ask(Service.Get(asks) with { Name = "Testco" }, address + "/", key, chosen, effort, "RULES", """{"type":"object"}""", spoken, TimeSpan.FromSeconds(seconds), default, text => heard = text);
         var sent = new JsonObject[answers.Length];
         string auth = null;
         for (int i = 0; i < answers.Length; i++)
@@ -371,6 +373,24 @@ static async Task<int> Checks()
     Check(reply.Used is { Read: 3, Dollars: null }, "and it still counts");
     web = await Web("low", Key, 20, (400, Refusal), (200, """{"usage":{"prompt_tokens":30,"completion_tokens":4,"cost":0.5},"choices":[]}"""));
     Check(web.reply is { Answer: null, Used: { Read: 30, Written: 4, Dollars: 0.5 } }, "an answer that is no good still costs, one that was refused doesn't");
+    async Task<JsonObject> SentTo(string service, string model)
+    {
+        (asks, chosen, spoken) = (service, model, ["Héllo\n", "\n\nmore"]);
+        var request = (await Web("low", Key, 20, (200, Says("{}")))).sent[0];
+        (asks, chosen, spoken) = ("local", "some/model:1", ["Héllo"]);
+        return request;
+    }
+    static string Shape(JsonObject sent) => string.Join(" ", ((JsonArray)sent["messages"]).Select(each => each["content"] is JsonArray marked
+        ? $"{each["role"]}:{string.Join(",", ((JsonObject)marked.Single()).Where(field => field.Key is not ("type" or "text")).Select(field => field.Key + field.Value.ToJsonString()))}" : $"{each["role"]}"));
+    var local = await SentTo("local", "qwen3:8b");
+    Check(Shape(local) == "system user" && (string)local["messages"][1]["content"] == "Héllo\n\n\nmore" && local.Count == 4, "a local model gets one text, however long the talk is");
+    var openAi = await SentTo("openai", "gpt-6.2-sol");
+    Check(Shape(openAi) == """system:prompt_cache_breakpoint{"mode":"explicit"} user user""" && ((string)openAi["messages"][0]["content"][0]["text"]).StartsWith("RULES") && (string)openAi["messages"][1]["content"] == "Héllo" && (string)openAi["messages"][2]["content"] == "\n\nmore", "OpenAI is told where the rules end, and gets what was added as its own message: " + Shape(openAi));
+    Check(Shape(await SentTo("openai", "gpt-5-mini")) == "system user", "but not with a typed model, because older ones refuse that");
+    Check((string)(await SentTo("mistral", "mistral-large-4-0"))["prompt_cache_key"] == "unwritten", "Mistral reuses only with a key");
+    foreach (string model in (string[])["~anthropic/claude-sonnet-latest", "~openai/gpt-sol-latest"])
+        Check(await SentTo("openrouter", model) is { } routed && (string)routed["session_id"] == "unwritten" && Shape(routed) == """system:cache_control{"type":"ephemeral","ttl":"1h"} user user:cache_control{"type":"ephemeral"}""", "OpenRouter is told what to keep for " + model);
+    Check(Shape(await SentTo("openrouter", "~google/gemini-helium-latest")) == "system user", "but not for other models");
     var listing = WebAi.Models(address, "");
     var asked = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
     asked.Response.Close(Encoding.UTF8.GetBytes("""{"data":[{"id":"qwen3:8b"},{"id":5},{"id":"mistral"}]}"""), false);
@@ -419,6 +439,7 @@ static void CostsAddUp()
     Web("DeepSeek at the weekend", "deepseek-flash", Deep, 10000, 1000, 0.001512, weekend);
     Web("Mistral", "mistral-large-4-0", """{"prompt_tokens":77,"completion_tokens":1114,"total_tokens":1191}""", 77, 1114, 0.0023933);
     Web("Qwen, from the cache", "qwen3.7-plus", """{"prompt_tokens":3019,"completion_tokens":104,"total_tokens":3123,"prompt_tokens_details":{"cached_tokens":2048}}""", 3019, 104, 0.00071864);
+    Web("Qwen Flash, from the cache", "qwen3.8-flash", """{"prompt_tokens":10000,"completion_tokens":1000,"prompt_tokens_details":{"cached_tokens":6000}}""", 10000, 1000, 0.001166);
     Web("OpenRouter says it itself", "~openai/gpt-sol-latest", """{"prompt_tokens":194,"completion_tokens":2,"total_tokens":196,"cost":0.95,"cost_details":{"upstream_inference_cost":19},"is_byok":false}""", 194, 2, 0.95);
     Web("OpenRouter with the player's own key", "x/y", """{"prompt_tokens":194,"completion_tokens":2,"total_tokens":196,"cost":0.95,"cost_details":{"upstream_inference_cost":19},"is_byok":true}""", 194, 2, 19.95);
     Web("a free model costs nothing", "x/y:free", """{"prompt_tokens":194,"completion_tokens":2,"cost":0}""", 194, 2, 0);
