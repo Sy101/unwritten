@@ -1,5 +1,4 @@
 #if DEBUG
-using HarmonyLib;
 using RimWorld.Planet;
 using Verse.AI.Group;
 
@@ -9,24 +8,17 @@ public partial class SelfTest
 {
     private const int Look = 102 + 251; // The game rates the danger anew only after 101 ticks, and the mod looks every 250.
 
-    private static IEnumerable<int> FightRecords() => InTurn(FightParts());
-
-    private static IEnumerable<IEnumerable<int>> FightParts()
+    private static IEnumerable FightRecords()
     {
         // With the AI in charge, the stand-in sends no raid into this.
-        Say(Answer());
-        yield return PlanRound();
-        ((List<Planned>)Master.Plans).Clear();
-        Pawn New(PawnKindDef kind, Faction faction, IntVec3 spot, Map map = null)
-        {
-            var pawn = kind.RaceProps.Humanlike ? PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction, forceGenerateNewPawn: true, fixedBiologicalAge: 30, canGeneratePawnRelations: false, mustBeCapableOfViolence: true)) : PawnGenerator.GeneratePawn(kind, faction);
-            GenSpawn.Spawn(pawn, CellFinder.RandomClosewalkCellNear(spot, map ?? Map, 6), map ?? Map);
-            return pawn;
-        }
+        yield return QuietPlan();
+        PlanList.Clear();
+        Pawn New(PawnKindDef kind, Faction faction, IntVec3 spot, Map map = null) => SpawnNear(kind.RaceProps.Humanlike
+            ? PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction, forceGenerateNewPawn: true, fixedBiologicalAge: 30, canGeneratePawnRelations: false, mustBeCapableOfViolence: true)) : PawnGenerator.GeneratePawn(kind, faction), spot, 6, map);
         void Freeze() { foreach (var pawn in Find.Maps.SelectMany(map => map.mapPawns.AllPawnsSpawned).Where(pawn => pawn.HostileTo(Faction.OfPlayer)).ToList()) pawn.stances.stunner.StunFor(100_000, null); }
         // Any other cell can be in the fog, where the game sees no danger.
         IntVec3 Edge(Map map = null) => RCellFinder.TryFindRandomPawnEntryCell(out var cell, map ?? Map, 0) ? cell : CellFinder.RandomEdgeCell(map ?? Map);
-        var center = Map.mapPawns.FreeColonistsSpawned.First().Position;
+        var center = OurPeople.First().Position;
         List<Pawn> Ours(int count) => Enumerable.Range(0, count).Select(_ => New(PawnKindDefOf.Colonist, Faction.OfPlayer, center)).ToList();
         List<Pawn> Attack(Faction faction, string kind, int count, IntVec3 spot, Map map = null)
         {
@@ -40,7 +32,7 @@ public partial class SelfTest
         {
             DestroyPawns(Map, pawn => pawn.HostileTo(Faction.OfPlayer) || PrisonBreakUtility.IsPrisonBreaking(pawn));
             all.Clear();
-            ((List<Arrival>)AccessTools.Field(typeof(Fights), "arrivals").GetValue(Master.Fights)).Clear();
+            ((List<Arrival>)FieldOf("arrivals", Master.Fights)).Clear();
         }
         static void Slay(Pawn pawn) => pawn.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 9999, 999, hitPart: pawn.RaceProps.body.corePart));
         static void Lose(Pawn pawn, string part)
@@ -107,7 +99,7 @@ public partial class SelfTest
         enemy = PermanentEnemy();
         fight = all.FirstOrDefault();
         Check(fight?.Line == before && !fight.over && before.Contains("1 killed"), $"a fight survives saving and loading in its middle: {fight?.Line}");
-        guards = guards.Select(old => Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == old.thingIDNumber)).ToList();
+        guards = guards.ConvertAll(SameOne);
         center = guards[0].Position;
         Freeze();
         var left = Map.mapPawns.SpawnedPawnsInFaction(enemy).OrderByDescending(pawn => pawn.RaceProps.Humanlike).ToList(); // Raiders can bring animals, but the first one is captured later.
@@ -155,8 +147,7 @@ public partial class SelfTest
             "own losses are counted, a turret taken down by ourselves is not: " + home.Line);
         Check(away.over && away.Fates == "2 killed" && !away.own.Any(loss => guards.Any(guard => guard.thingIDNumber == loss.id)), "and the other fight keeps to itself: " + away.Line);
         traveller.Destroy();
-        Current.Game.DeinitAndRemoveMap(field, false);
-        if (!camp.Destroyed) camp.Destroy();
+        RemovePlace(field);
 
         var cowards = Attack(enemy, "Drifter", 4, Edge());
         yield return Ticks(Look);
@@ -187,7 +178,7 @@ public partial class SelfTest
         prisoner.Destroy();
         yield return Ticks(2300);
 
-        string report = Briefing.Write(Master, new Scan(), Map, out _);
+        string report = ReportOf(new());
         string Section(string title) => report.Split($"\n--- {title}")[1].Split("\n--- ")[0];
         string detail = Master.Fights.Lookup(""), some = Master.Fights.Lookup("scyther");
         Check(detail.Contains("Kinds: ") && detail.Length <= 2500 && some.Contains("mechanoids") && !some.Contains("3 fled") && Master.Fights.Lookup("nonsense") == "nothing found", "fights can be looked up, all or by a word");
@@ -237,7 +228,7 @@ public partial class SelfTest
         {
             var slaves = Enumerable.Range(0, 2).Select(_ => New(PawnKindDefOf.Pirate, enemy, Edge())).ToList();
             foreach (var slave in slaves) slave.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Slave);
-            int loyal = Map.mapPawns.FreeColonistsSpawned.Count(pawn => !slaves.Contains(pawn) && Defences.WhyNot(pawn) == null);
+            int loyal = OurPeople.Count(pawn => !slaves.Contains(pawn) && Defences.WhyNot(pawn) == null);
             foreach (var slave in slaves) if (!SlaveRebellionUtility.IsRebelling(slave)) SlaveRebellionUtility.StartSlaveRebellion(slave, true);
             Freeze();
             defences = string.Join("\n", Defences.Report(Map));
@@ -259,17 +250,15 @@ public partial class SelfTest
             pawn.story.Adulthood = DefDatabase<BackstoryDef>.AllDefs.First(story => story.slot == BackstorySlot.Adulthood && story.workDisables.HasFlag(WorkTags.Violent));
             pawn.Notify_DisabledWorkTypesChanged();
         }
-        var child = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, forceGenerateNewPawn: true, fixedBiologicalAge: 8, canGeneratePawnRelations: false, developmentalStages: DevelopmentalStage.Child));
-        GenSpawn.Spawn(child, CellFinder.RandomClosewalkCellNear(center, Map, 6), Map);
+        var child = SpawnNear(PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, forceGenerateNewPawn: true, fixedBiologicalAge: 8, canGeneratePawnRelations: false, developmentalStages: DevelopmentalStage.Child)), center, 6);
         Attack(enemy, "Drifter", 1, Edge());
         yield return Ticks(Look);
         GameDataSaveLoader.SaveGame("fight going on");
-        Pawn Now(Pawn old) => Map.mapPawns.FreeColonistsSpawned.Find(pawn => pawn.thingIDNumber == old.thingIDNumber);
-        void Down(Pawn old) => HealthUtility.DamageLegsUntilIncapableOfMoving(Now(old), allowBleedingWounds: false);
+        void Down(Pawn old) => HealthUtility.DamageLegsUntilIncapableOfMoving(SameOne(old), allowBleedingWounds: false);
         void Hide(Pawn old)
         {
             var casket = (Building_Casket)GenSpawn.Spawn(ThingMaker.MakeThing(ThingDef.Named("CryptosleepCasket")), center, Map);
-            var pawn = Now(old);
+            var pawn = SameOne(old);
             pawn.DeSpawn();
             casket.TryAcceptThing(pawn);
         }
@@ -279,9 +268,9 @@ public partial class SelfTest
             ("a child is downed and everybody able is at home", null, null, () => Down(child), Verdict.Easy),
             ("two of three who stayed are downed", [team[0], team[1], team[2]], null, () => { Down(team[0]); Down(team[1]); }, Verdict.Easy),
             ("one is downed, then all others leave", [team[0]], () => Down(team[0]), null, Verdict.Easy),
-            ("one of two who stayed is downed, the other has a breakdown", [team[0], team[1]], null, () => { Down(team[0]); Now(team[1]).mindState.mentalStateHandler.TryStartMentalState(DefDatabase<MentalStateDef>.GetNamed("Wander_Sad"), forced: true, forceWake: true); }, Verdict.Easy),
+            ("one of two who stayed is downed, the other has a breakdown", [team[0], team[1]], null, () => { Down(team[0]); SameOne(team[1]).mindState.mentalStateHandler.TryStartMentalState(DefDatabase<MentalStateDef>.GetNamed("Wander_Sad"), forced: true, forceWake: true); }, Verdict.Easy),
             ("the only one who stayed is downed", [team[0]], null, () => Down(team[0]), Verdict.Lost),
-            ("the only one who stayed was too hurt to fight before, and is downed", [team[0]], () => Lose(Now(team[0]), "Hand"), () => Down(team[0]), Verdict.Lost),
+            ("the only one who stayed was too hurt to fight before, and is downed", [team[0]], () => Lose(SameOne(team[0]), "Hand"), () => Down(team[0]), Verdict.Lost),
             ("two pacifists stayed and are downed", [.. pacifists], null, () => { Down(pacifists[0]); Down(pacifists[1]); }, Verdict.Lost),
             ("one of two who stayed is downed, the other hides in a casket", [team[0], team[1]], null, () => { Hide(team[1]); Down(team[0]); }, Verdict.Lost),
         })
@@ -292,7 +281,7 @@ public partial class SelfTest
             yield return Ticks(Look);
             if (stay != null)
             {
-                CaravanExitMapUtility.ExitMapAndCreateCaravan(Map.mapPawns.FreeColonistsSpawned.Where(pawn => !stay.Any(old => old.thingIDNumber == pawn.thingIDNumber)).ToList(), Faction.OfPlayer, Map.Tile, Map.Tile, PlanetTile.Invalid, false);
+                CaravanExitMapUtility.ExitMapAndCreateCaravan(OurPeople.Where(pawn => !stay.Any(old => old.thingIDNumber == pawn.thingIDNumber)).ToList(), Faction.OfPlayer, Map.Tile, Map.Tile, PlanetTile.Invalid, false);
                 yield return Ticks(Look);
                 GameDataSaveLoader.SaveGame("unwritten");
                 yield return Load("unwritten");
@@ -305,8 +294,7 @@ public partial class SelfTest
         }
         yield return Load("before losses");
         // The end of a fight asks for a new plan, which must not start in the next tests.
-        Say(Answer());
-        yield return PlanRound();
+        yield return QuietPlan();
     }
 }
 #endif

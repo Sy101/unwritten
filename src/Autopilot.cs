@@ -73,7 +73,7 @@ public partial class SelfTest
 
     private static void BuildColony(Map map)
     {
-        Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + StartDay * GenDate.TicksPerDay);
+        Find.TickManager.DebugSetTicksGame(NowTick + StartDay * GenDate.TicksPerDay);
         // What a real colony has by then without losses: nothing in the first 30 days, then one a day.
         Find.StoryWatcher.watcherAdaptation.Debug_OffsetAdaptDays(StartDay - Find.Storyteller.def.adaptDaysGameStartGraceDays);
 
@@ -129,7 +129,7 @@ public partial class SelfTest
 
     private static Thing Put(Map map, string name, IntVec3 cell, Rot4 turned = default, ThingDef stuff = null)
     {
-        var def = DefDatabase<ThingDef>.GetNamed(name);
+        var def = ThingDef.Named(name);
         var thing = ThingMaker.MakeThing(def, def.MadeFromStuff ? stuff ?? GenStuff.DefaultStuffFor(def) : null);
         thing.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Normal, null);
         thing.SetFaction(Faction.OfPlayer);
@@ -138,7 +138,7 @@ public partial class SelfTest
 
     private static void Construct(Map map)
     {
-        var stone = DefDatabase<ThingDef>.GetNamed("BlocksGranite");
+        var stone = ThingDef.Named("BlocksGranite");
         int top = Blueprint.Length - 1;
         bool Inside(int column, int row) => row >= 22 || (row >= 15 && column <= 13);
 
@@ -195,7 +195,7 @@ public partial class SelfTest
         var rice = new Zone_Growing(map.zoneManager);
         map.zoneManager.RegisterZone(rice);
         foreach (var cell in field) rice.AddCell(cell);
-        rice.SetPlantDefToGrow(DefDatabase<ThingDef>.GetNamed("Plant_Rice"));
+        rice.SetPlantDefToGrow(ThingDef.Named("Plant_Rice"));
         foreach (var cell in field.Where((_, i) => i % 3 != 0)) ((Plant)GenSpawn.Spawn(rice.GetPlantDefToGrow(), cell, map)).Growth = 0.2f + 0.7f * (cell.x - run.baseX - 28) / 12;
         foreach (var cell in Base.ExpandedBy(3).Cells) map.areaManager.Home[cell] = true;
         Find.PlaySettings.autoRebuild = true;
@@ -242,7 +242,7 @@ public partial class SelfTest
             Arm(pawn, roles[i].gun);
             foreach (string name in roles[i].vest ? (string[])["Apparel_FlakVest", "Apparel_SimpleHelmet"] : ["Apparel_SimpleHelmet"])
             {
-                var def = DefDatabase<ThingDef>.GetNamed(name);
+                var def = ThingDef.Named(name);
                 var worn = (Apparel)ThingMaker.MakeThing(def, def.MadeFromStuff ? ThingDefOf.Steel : null);
                 pawn.apparel.Wear(worn, false);
                 pawn.outfits.forcedHandler.SetForced(worn, true);
@@ -263,7 +263,7 @@ public partial class SelfTest
 
     private static void Arm(Pawn pawn, string gun)
     {
-        var weapon = (ThingWithComps)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed(gun));
+        var weapon = (ThingWithComps)ThingMaker.MakeThing(ThingDef.Named(gun));
         weapon.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Normal, null);
         pawn.equipment.AddEquipment(weapon);
     }
@@ -296,7 +296,7 @@ public partial class SelfTest
 
     private static void Give(Map map, string name, int count)
     {
-        var def = DefDatabase<ThingDef>.GetNamed(name);
+        var def = ThingDef.Named(name);
         var near = def.IsWithinCategory(ThingCategoryDefOf.Foods) ? At(4, 27) : At(8, 19);
         var room = near.GetRoom(map);
         while (count > 0)
@@ -311,7 +311,7 @@ public partial class SelfTest
     private static void Defend()
     {
         var map = LongMap;
-        int now = Find.TickManager.TicksGame;
+        int now = NowTick;
         var threats = map.attackTargetsCache.TargetsHostileToColony.Where(target => target.Thing.Spawned && GenHostility.IsActiveThreatToPlayer(target)).Select(target => target.Thing).ToList();
         if (threats.Count == 0)
         {
@@ -327,7 +327,7 @@ public partial class SelfTest
             (fightStart, lastNear, fightDown, fightLost, mostEnemies, shotsTaken) = (now, now, run.wentDown, run.lost.Count, 0, 0);
             run.fights++;
             var cause = run.events.LastOrDefault(each => each.Kind != "" && DayNow - each.Day < 1.5f);
-            fightWith = $"{cause?.Short ?? "no threat of the last day"}; {string.Join(", ", threats.GroupBy(threat => threat.def.label).Select(group => $"{group.Count()} {group.Key}"))}";
+            fightWith = $"{cause?.Short ?? "no threat of the last day"}; {Commas(threats.GroupBy(threat => threat.def.label).Select(group => $"{group.Count()} {group.Key}"))}";
         }
         mostEnemies = Math.Max(mostEnemies, threats.Count);
         if (near) lastNear = now;
@@ -438,7 +438,7 @@ public partial class SelfTest
         }
     }
 
-    private static readonly AccessTools.FieldRef<DiaOption, string> OptionText = AccessTools.FieldRefAccess<DiaOption, string>("text");
+    internal static readonly AccessTools.FieldRef<DiaOption, string> OptionText = AccessTools.FieldRefAccess<DiaOption, string>("text");
 
     private static void CloseQuestions()
     {
@@ -454,7 +454,7 @@ public partial class SelfTest
         AcceptQuests();
         int people = map.mapPawns.FreeColonistsAndPrisonersCount;
         if (FoodDays(map) < 2) Help(map, "RawRice", 60 * people, "less than two days of food");
-        int Stock(string name) => Colony.Stock(map, DefDatabase<ThingDef>.GetNamed(name)).Sum(thing => thing.stackCount);
+        int Stock(string name) => Stocked(map, ThingDef.Named(name));
         if (Stock("MedicineIndustrial") + Stock("MedicineHerbal") < 6) Help(map, "MedicineIndustrial", 15, "medicine was running out");
         if (Stock("Steel") < 100) Help(map, "Steel", 300, "steel for repairs was running out");
         if (Stock("ComponentIndustrial") < 4) Help(map, "ComponentIndustrial", 8, "components for repairs were running out");
@@ -480,7 +480,7 @@ public partial class SelfTest
     private static void AnswerLetters()
     {
         string[] notAnswers = ["PostponeLetter", "JumpToLocation", "ViewRelatedQuest", "Close"];
-        foreach (var letter in Find.LetterStack.LettersListForReading.OfType<ChoiceLetter>().ToList())
+        foreach (var letter in LetterList.OfType<ChoiceLetter>().ToList())
         {
             if (letter is ChoiceLetter_Story or ChoiceLetter_AcceptJoiner or ChoiceLetter_AcceptVisitors or ChoiceLetter_RansomDemand or ChoiceLetter_AcceptCreepJoiner)
             {
@@ -491,7 +491,7 @@ public partial class SelfTest
                 run.answers.Add($"{When}: \"{Text.Clean(letter.Label.Resolve(), 60)}\": {Text.Clean(OptionText(chosen), 100)} ({options.Count} possible)");
                 chosen.action();
             }
-            else if (letter is not ChoiceLetter_BabyBirth && Find.TickManager.TicksGame - letter.arrivalTick > GenDate.TicksPerDay / 2) Find.LetterStack.RemoveLetter(letter);
+            else if (letter is not ChoiceLetter_BabyBirth && NowTick - letter.arrivalTick > GenDate.TicksPerDay / 2) Find.LetterStack.RemoveLetter(letter);
         }
     }
 

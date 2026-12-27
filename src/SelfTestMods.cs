@@ -24,7 +24,7 @@ public partial class SelfTest
     }
 
     private static void Note(string line) => Found.AppendLine(line);
-    private static bool OfMod(Def def) => !Catalog.FromTheGame(def) && def.modContentPack != UnwrittenMod.Instance.Content;
+    private static bool OfMod(Def def) => !Catalog.FromTheGame(def) && def.modContentPack != OurMod.Content;
     private static List<T> OfMods<T>() where T : Def => DefDatabase<T>.AllDefs.Where(OfMod).ToList();
     private static string From(Def def) => Text.Clean(def.modContentPack.Name, 30);
     private static string Short(Exception e) => $"{e.GetBaseException().GetType().Name}: {Text.Clean(e.GetBaseException().Message, 120)}";
@@ -33,7 +33,7 @@ public partial class SelfTest
     {
         var scan = new Scan();
         // The game remembers an event's last answer for the rest of the tick.
-        Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + 1);
+        Find.TickManager.DebugSetTicksGame(NowTick + 1);
         while (!scan.Tick()) { }
         return scan;
     }
@@ -45,19 +45,19 @@ public partial class SelfTest
         Steps.CheckList(steps, check);
         if (check.Errors.Count > 0) return "refused: " + string.Join("; ", check.Errors);
         int told = Master.Decisions.Count;
-        var item = new Planned { title = "Mod test", promised = true, tick = Find.TickManager.TicksGame, giveUpTick = Find.TickManager.TicksGame, mapId = Map.uniqueID };
+        var item = new Planned { title = "Mod test", promised = true, tick = NowTick, giveUpTick = NowTick, mapId = Map.uniqueID };
         Rolls.Releasing = true;
         try { Steps.RunList(steps, new Scene(Master, Map, item)); }
         finally { Rolls.Releasing = false; }
         return Master.Decisions.Count > told ? "failed: " + string.Join("; ", Master.Decisions.Skip(told).Select(line => line.text)) : null;
     }
 
-    private static IEnumerable<int> ModScript()
+    private static IEnumerable ModScript()
     {
         var harmony = new Harmony("Sy101.Unwritten.ModTest");
         harmony.Patch(AccessTools.Method(typeof(Log), nameof(Log.Error), [typeof(string)]), new(NoteError));
         harmony.Patch(AccessTools.Method(typeof(Log), nameof(Log.Warning), [typeof(string)]), new(NoteWarning));
-        Set.program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM");
+        Set.program = FakeProgram;
         Set.callLimit = 1000;
         Set.aiOn = false;
         Note("LOADED: " + Commas(LoadedModManager.RunningMods.Select(mod => mod.Name)));
@@ -65,12 +65,12 @@ public partial class SelfTest
         IncidentWorker_Broken.CheckBreaks = false;
         BuildColony(Map);
         AddFactions();
-        foreach (int _ in Ticks(300)) yield return 0;
+        yield return Ticks(300);
         Note($"COLONY: {Map.Biome.defName}, {Map.mapTemperature.OutdoorTemp:0} C, {DefNames(Map.TileInfo.Mutators)}, {StorytellerUtility.DefaultThreatPointsNow(Map):0} points, wealth {Map.wealthWatcher.WealthTotal:0}. {NewErrors()}");
 
-        foreach (var part in (IEnumerable<IEnumerable<int>>[])[ModReport(), ModEvents(), ModQuests(), ModItems(), ModFactions(), ModOthers(), ModStorytellers(), ModKidnapped()])
+        foreach (var part in (IEnumerable[])[ModReport(), ModEvents(), ModQuests(), ModItems(), ModFactions(), ModOthers(), ModStorytellers(), ModKidnapped()])
         {
-            using var steps = InTurn(part).GetEnumerator();
+            using var steps = Scripts.Play(part).GetEnumerator();
             while (true)
             {
                 bool more;
@@ -98,12 +98,10 @@ public partial class SelfTest
         }
     }
 
-    private static IEnumerable<int> OddEvents() => InTurn(OddParts());
-
-    private static IEnumerable<IEnumerable<int>> OddParts()
+    private static IEnumerable OddEvents()
     {
         var odd = IncidentDef.Named("UnwrittenTest_Odd");
-        int tick = Find.TickManager.TicksGame;
+        int tick = NowTick;
         bool Known(float chance)
         {
             IncidentWorker_Odd.Chance = chance;
@@ -115,14 +113,14 @@ public partial class SelfTest
         Check(!Catalog.Events.Any(def => def.defName == "UnwrittenTest_AnyQuest"), "an event that brings just any quest is not for the AI, which picks quests by name");
 
         void Run(string name, float strength = 1) => Steps.RunList([new JsonObject { ["do"] = "event", ["name"] = name, ["target"] = "home", ["strength"] = strength, ["title"] = "Odd title", ["text"] = "Odd text." }], SceneUntil("Odd", promised: true));
-        int Told() => AllLetters.Count(letter => letter.Label.Resolve() == "Odd title");
+        int Told() => LetterList.Count(letter => letter.Label.Resolve() == "Odd title");
         void Remove(params string[] labels) { foreach (string label in labels) if (Letter(label) is { } extra) Find.LetterStack.RemoveLetter(extra); }
         void Ask(string words, string option, Action action = null) => Find.WindowStack.Add(new Dialog_NodeTree(new DiaNode(words) { options = { new DiaOption(option) { action = action, resolveTree = true } } }));
-        void Forget() { foreach (var letter in AllLetters.Where(letter => letter.Label.Resolve() == "Odd title").ToList()) Find.LetterStack.RemoveLetter(letter); }
+        void Forget() { foreach (var letter in LetterList.Where(letter => letter.Label.Resolve() == "Odd title").ToList()) Find.LetterStack.RemoveLetter(letter); }
 
         IncidentWorker_Odd.Does = null;
         Run(odd.defName);
-        Check(Told() == 0 && NewestDecision.Contains("nothing came of it") && !Master.Log.TakeLast(3).Any(line => line.text.Contains("[UnwrittenTest_Odd")), "an event that did nothing is not told as if it had happened: " + NewestDecision);
+        Check(Told() == 0 && LastDecision.Contains("nothing came of it") && !Master.Log.TakeLast(3).Any(line => line.text.Contains("[UnwrittenTest_Odd")), "an event that did nothing is not told as if it had happened: " + LastDecision);
         IncidentWorker_Odd.Does = _ => GenSpawn.Spawn(ThingDefOf.Steel, Map.Center, Map);
         Run(odd.defName);
         Check(Told() == 1, "one that does something without a letter still is");
@@ -135,20 +133,20 @@ public partial class SelfTest
             using (Log.LockMessages()) Run(odd.defName);
         }
         var script = new QuestScriptDef { defName = "UnwrittenTest_Quest", root = new QuestNode_Broken(), autoAccept = true };
-        odd.modContentPack = UnwrittenMod.Instance.Content;
+        odd.modContentPack = OurMod.Content;
         foreach (bool throws in (bool[])[true, false])
         {
             QuestNode_Broken.Throws = throws;
             Quest quest = null;
-            int written = Written(), letters = AllLetters.Count;
+            int written = Written(), letters = LetterList.Count;
             Break(_ => QuestUtility.SendLetterQuestAvailable(quest = QuestUtility.GenerateQuestAndMakeAvailable(script, 100)));
-            Check(quest != null && !Find.QuestManager.Contains(quest) && AllLetters.Count == letters && Written() == written && NewestDecision.Contains("because of an error in it") && StorytellerUtilityPopulation.AdjustedPopulationIncludingQuests >= 0,
-                $"a quest that breaks while it is made{(throws ? "" : ", without a word,")} is neither told nor left behind: {NewestDecision}");
+            Check(quest != null && !Find.QuestManager.Contains(quest) && LetterList.Count == letters && Written() == written && LastDecision.Contains("because of an error in it") && StorytellerUtilityPopulation.AdjustedPopulationIncludingQuests >= 0,
+                $"a quest that breaks while it is made{(throws ? "" : ", without a word,")} is neither told nor left behind: {LastDecision}");
             Check(!Known(1), "and its event is not offered again");
             Catalog.Broken.Clear();
         }
         Break(_ => Log.Error("nobody can get in"));
-        Check(Told() == 0 && NewestDecision.Contains("because of an error in it") && Known(1), "one that did nothing but write an error down can be tried again: " + NewestDecision);
+        Check(Told() == 0 && LastDecision.Contains("because of an error in it") && Known(1), "one that did nothing but write an error down can be tried again: " + LastDecision);
         odd.modContentPack = null;
         var foreign = Quest.MakeRaw();
         foreign.AddPart(new QuestPart_PawnsArrive { pawns = [null] });
@@ -183,7 +181,7 @@ public partial class SelfTest
             yield return Frames(5);
             var window = Find.WindowStack.Windows.OfType<Dialog_NodeTree>().FirstOrDefault();
             int early = Told();
-            if (window != null) AccessTools.Method(typeof(DiaOption), "Activate").Invoke(((DiaNode)AccessTools.Field(typeof(Dialog_NodeTree), "curNode").GetValue(window)).options[0], null);
+            if (window != null) AccessTools.Method(typeof(DiaOption), "Activate").Invoke(((DiaNode)FieldOf("curNode", window)).options[0], null);
             Find.TickManager.TickManagerUpdate(); // Time goes on and somebody starts a job, which must not count as something the event did.
             Find.UniqueIDsManager.GetNextJobID();
             yield return Frames(5);
@@ -222,7 +220,7 @@ public partial class SelfTest
                 Run(odd.defName);
                 Find.LetterStack.ReceiveLetter("Between", "Other facts.", LetterDefOf.NeutralEvent);
                 bool early = Told() > 0;
-                while (LongEventHandler.AnyEventNowOrWaiting) yield return [0];
+                while (LongEventHandler.AnyEventNowOrWaiting) yield return 0;
                 Find.LetterStack.ReceiveLetter("Afterwards", "Other facts.", LetterDefOf.NeutralEvent);
                 string text = (Letter("Odd title") as ChoiceLetter)?.Text.Resolve() ?? "";
                 Check(!early && Told() == (later == "broken" ? 0 : 1) && text.Contains("Mod facts") == (later == "letter") && !text.Contains("Other"), $"when an event goes on after loading ({later}), the AI's words come then, once: {early}, {Told()}. {text.Replace('\n', ' ')}");
@@ -252,22 +250,20 @@ public partial class SelfTest
         Find.Storyteller.difficulty.threatScale = 5;
         Steps.RunList(Json.Array($$"""[{"do":"event","name":"ManhunterAmbush","target":"caravan{{caravan.ID}}","title":"Odd title","text":"Odd text."},{"do":"letter","title":"Odd rest","text":"The rest."}]"""), SceneUntil("Odd", 60_000, promised: true));
         bool first = Told() == 0 && Letter("Odd rest") == null;
-        while (LongEventHandler.AnyEventNowOrWaiting) yield return [0];
+        while (LongEventHandler.AnyEventNowOrWaiting) yield return 0;
         var ambush = Letter("Odd title") as ChoiceLetter;
-        Check(first && Told() == 1 && ambush.def != LetterDefOf.NeutralEvent && Letter("Odd rest") == null && Master.Plans.Any(item => item.steps.Contains("Odd rest")), $"an ambush on a caravan is one letter, and what follows it waits: {first}, {Told()}, {ambush?.def}, {NewestDecision}");
-        ((List<Planned>)Master.Plans).RemoveAll(item => item.steps.Contains("Odd rest"));
+        Check(first && Told() == 1 && ambush.def != LetterDefOf.NeutralEvent && Letter("Odd rest") == null && Master.Plans.Any(item => item.steps.Contains("Odd rest")), $"an ambush on a caravan is one letter, and what follows it waits: {first}, {Told()}, {ambush?.def}, {LastDecision}");
+        PlanList.RemoveAll(item => item.steps.Contains("Odd rest"));
         Find.Storyteller.difficulty.threatScale = scale;
         if (travellers[0].Map is { } field)
         {
             Current.Game.CurrentMap = home;
-            var place = field.Parent;
             DestroyPawns(field, _ => true);
-            Current.Game.DeinitAndRemoveMap(field, false);
-            if (!place.Destroyed) place.Destroy();
+            RemovePlace(field);
         }
         Forget();
 
-        var one = Map.mapPawns.FreeColonistsSpawned.First();
+        var one = OurPeople.First();
         var skill = one.skills.skills.First(skill => !skill.TotallyDisabled);
         var before = skill.passion;
         var harmony = new Harmony("Sy101.Unwritten.OddTest");
@@ -279,7 +275,7 @@ public partial class SelfTest
         harmony.UnpatchAll(harmony.Id);
         Check(skills.Contains("(dread, learns at 20% speed)"), "a passion of a mod is described as the mod does: " + skills);
 
-        var (backup, own) = (Master.Backup, new StorytellerDef { defName = "UnwrittenTest_Teller", label = "test", listVisible = false, comps = [], modContentPack = UnwrittenMod.Instance.Content });
+        var (backup, own) = (Master.Backup, new StorytellerDef { defName = "UnwrittenTest_Teller", label = "test", listVisible = false, comps = [], modContentPack = OurMod.Content });
         DefDatabase<StorytellerDef>.Add(own);
         Check(OtherMods.DefOf(Find.Storyteller) == Find.Storyteller.def, "with a backup of the game, mods see our storyteller");
         Master.Backup = own;
@@ -289,7 +285,7 @@ public partial class SelfTest
 
         var timer = Find.Storyteller.storytellerComps.FirstOrDefault(comp => comp is StorytellerComp_OnOffCycle or StorytellerComp_RandomMain);
         float asked = timer?.GenerateParms(IncidentCategoryDefOf.ThreatBig, Map).points ?? 0, normal = StorytellerUtility.DefaultThreatPointsNow(Map);
-        int now = Find.TickManager.TicksGame, sent = 0;
+        int now = NowTick, sent = 0;
         for (int i = 0; i < 300; i++)
         {
             Find.TickManager.DebugSetTicksGame(now + i * Storyteller.CheckInterval);
@@ -302,13 +298,13 @@ public partial class SelfTest
     private static bool OddLabel(Passion passion, ref string __result) { if (passion <= Passion.Major) return true; __result = "dread"; return false; }
     private static bool OddFactor(Passion passion, ref float __result) { if (passion <= Passion.Major) return true; __result = 0.2f; return false; }
 
-    private static IEnumerable<IEnumerable<int>> ModReport()
+    private static IEnumerable ModReport()
     {
         var clock = Stopwatch.StartNew();
         var scan = FullScan();
         double scanned = clock.Elapsed.TotalMilliseconds;
         clock.Restart();
-        string report = Briefing.Write(Master, scan, Map, out _);
+        string report = ReportOf(scan);
         SaveText("report.txt", report);
         var events = scan.Events.Select(option => option.def).Distinct().Where(OfMod).ToList();
         var missing = events.Where(def => !report.Contains("\n" + def.defName)).ToList();
@@ -318,7 +314,7 @@ public partial class SelfTest
         var things = OfMods<ThingDef>().Where(Steps.IsItem).ToList();
         lost = things.Where(def => !Search("items", def, scan)).Select(def => $"{def.defName} ({def.label})").ToList();
         Check(lost.Count == 0, $"the AI finds all {things.Count} mod items by name, except {lost.Count}: {Commas(lost.Take(30))}");
-        yield return [0];
+        yield return 0;
     }
 
     private static bool Search(string kind, Def def, Scan scan) =>
@@ -331,7 +327,7 @@ public partial class SelfTest
         catch (Exception e) { return "breaks: " + Short(e); }
     }
 
-    private static IEnumerable<IEnumerable<int>> ModEvents()
+    private static IEnumerable ModEvents()
     {
         Note("\n=== EVENTS ===");
         int good = 0, all = 0;
@@ -376,7 +372,7 @@ public partial class SelfTest
                 if (scan.Has(def)) changed += " [as if in an old, rich colony at war with this mod's factions]";
             }
             var pawns = Map.mapPawns.AllPawnsSpawned.ToHashSet();
-            var letters = AllLetters.ToHashSet();
+            var letters = LetterList.ToHashSet();
             NewErrors();
             float points = StorytellerUtility.DefaultThreatPointsNow(Map);
             string problem = !scan.Has(def) ? "not possible now" : Play(scan, new JsonObject { ["do"] = "event", ["name"] = def.defName, ["strength"] = 0.5, ["title"] = "AI title", ["text"] = "AI text." });
@@ -384,7 +380,7 @@ public partial class SelfTest
             yield return Ticks(300);
             var came = Map.mapPawns.AllPawnsSpawned.Where(pawn => !pawns.Contains(pawn)).ToList();
             string who = Commas(came.GroupBy(pawn => pawn.kindDef.defName + (pawn.Faction == null ? "" : " of " + pawn.Faction.def.defName)).Select(group => $"{group.Count()} {group.Key}"));
-            string sent = Commas(AllLetters.Where(letter => !letters.Contains(letter)).Select(letter => $"\"{Text.Clean(letter.Label.Resolve(), 50)}\""));
+            string sent = Commas(LetterList.Where(letter => !letters.Contains(letter)).Select(letter => $"\"{Text.Clean(letter.Label.Resolve(), 50)}\""));
             string errors = NewErrors();
             if (problem == null && errors == "") good++;
             Note($"{(problem == null ? "HAPPENED " : "NO       ")} {about}{changed}: {problem} came: {who} (power {came.Where(pawn => pawn.HostileTo(Faction.OfPlayer)).Sum(pawn => pawn.kindDef.combatPower):0} of {points:0} points at half strength); letters: {sent}{(windows == "" ? "" : "; opened " + windows)}{(errors == "" ? "" : "; ERRORS: " + errors)}");
@@ -409,18 +405,18 @@ public partial class SelfTest
     private static IEnumerable<TileMutatorDef> Mutators(IncidentDef def) => (def.modExtensions ?? []).SelectMany(extension =>
         AccessTools.Field(extension.GetType(), "requiredTileMutations")?.GetValue(extension) as List<TileMutatorDef> ?? []);
 
-    private static IEnumerable<int> Quiet()
+    private static IEnumerable Quiet()
     {
         foreach (var window in Find.WindowStack.Windows.Where(window => window is Dialog_NodeTree or FloatMenu).ToList()) Find.WindowStack.TryRemove(window, false);
         DestroyPawns(Map, pawn => pawn.Faction != Faction.OfPlayer && !pawn.IsPrisonerOfColony);
         foreach (var condition in Map.gameConditionManager.ActiveConditions.ToList()) condition.End();
         foreach (var fire in Map.listerThings.ThingsOfDef(ThingDefOf.Fire).ToList()) fire.Destroy();
-        foreach (var pawn in Map.mapPawns.FreeColonistsSpawned) HealthUtility.FixWorstHealthCondition(pawn);
+        foreach (var pawn in OurPeople) HealthUtility.FixWorstHealthCondition(pawn);
         NoThreats();
         return Ticks(60);
     }
 
-    private static IEnumerable<IEnumerable<int>> ModQuests()
+    private static IEnumerable ModQuests()
     {
         Note("\n=== QUESTS ===");
         foreach (var def in OfMods<QuestScriptDef>())
@@ -439,7 +435,7 @@ public partial class SelfTest
     private static string WhyNoItem(ThingDef def) => !def.EverHaulable ? "can't be carried" : def.IsCorpse ? "corpse" : def.destroyOnDrop ? "vanishes when dropped" : def.Minifiable ? "furniture"
         : def.tradeability == Tradeability.None ? "can't be traded" : def.BaseMarketValue <= 0 ? "worth nothing" : "other";
 
-    private static IEnumerable<IEnumerable<int>> ModItems()
+    private static IEnumerable ModItems()
     {
         Note("\n=== ITEMS ===");
         yield return Quiet();
@@ -458,7 +454,7 @@ public partial class SelfTest
         foreach (var batch in items.Chunk(30))
         {
             var again = new List<ThingDef>();
-            var before = batch.ToDictionary(def => def, def => Colony.Stock(Map, def).Sum(thing => thing.stackCount));
+            var before = batch.ToDictionary(def => def, def => Stocked(Map, def));
             foreach (var def in batch)
             {
                 NewErrors();
@@ -472,7 +468,7 @@ public partial class SelfTest
             {
                 if (Lying(def) < before[def] + 2) again.Add(def);
                 Order("take_items", def, 5000, "Price");
-                int left = Colony.Stock(Map, def).Sum(thing => thing.stackCount);
+                int left = Stocked(Map, def);
                 if (left > 0) notTaken.Add($"{def.defName} {left}");
                 Clear(def);
             }
@@ -496,7 +492,7 @@ public partial class SelfTest
         Note($"SAME NAME AS ANOTHER ITEM ({wrongName.Count}): {string.Join("; ", wrongName)}");
     }
 
-    private static IEnumerable<IEnumerable<int>> ModFactions()
+    private static IEnumerable ModFactions()
     {
         Note("\n=== FACTIONS ===");
         yield return Quiet();
@@ -520,7 +516,7 @@ public partial class SelfTest
         }
     }
 
-    private static IEnumerable<IEnumerable<int>> ModOthers()
+    private static IEnumerable ModOthers()
     {
         Note("\n=== OTHER CONTENT ===");
         void List<T>(string what, Func<T, bool> usable = null) where T : Def
@@ -539,7 +535,7 @@ public partial class SelfTest
         List<TraderKindDef>("Traders, only as the game picks them");
         Note($"Creatures and people, only through events: {OfMods<PawnKindDef>().Count}");
 
-        var one = Map.mapPawns.FreeColonistsSpawned.First();
+        var one = OurPeople.First();
         NewErrors();
         foreach (var weapon in OfMods<ThingDef>().Where(def => def.IsWeapon && def.equipmentType == EquipmentType.Primary).Take(200))
         {
@@ -559,8 +555,8 @@ public partial class SelfTest
         Note("Visitors: " + Play(visit, new JsonObject { ["do"] = "event", ["name"] = "VisitorGroup" }));
         if (Find.WindowStack.Windows.OfType<Dialog_NodeTree>().FirstOrDefault() is { } asked)
         {
-            var node = (DiaNode)AccessTools.Field(typeof(Dialog_NodeTree), "curNode").GetValue(asked);
-            Note("The mod asks the player first: " + string.Join(" / ", node.options.Select(option => OptionText(option))) + ". Letters so far: " + Commas(AllLetters.TakeLast(2).Select(letter => letter.Label.Resolve())));
+            var node = (DiaNode)FieldOf("curNode", asked);
+            Note("The mod asks the player first: " + string.Join(" / ", node.options.Select(option => OptionText(option))) + ". Letters so far: " + Commas(LetterList.TakeLast(2).Select(letter => letter.Label.Resolve())));
             node.options[0].action?.Invoke();
             Find.WindowStack.TryRemove(asked, false);
         }
@@ -580,7 +576,7 @@ public partial class SelfTest
         return __result = false;
     }
 
-    private static IEnumerable<IEnumerable<int>> ModStorytellers()
+    private static IEnumerable ModStorytellers()
     {
         Note("\n=== STORYTELLERS AS BACKUP ===");
         var tellers = OfMods<StorytellerDef>();
@@ -590,7 +586,7 @@ public partial class SelfTest
         yield return Quiet();
         var harmony = new Harmony("Sy101.Unwritten.ModTest.Count");
         harmony.Patch(AccessTools.Method(typeof(Storyteller), nameof(Storyteller.TryFire)), new(OnlyCount) { priority = Priority.First });
-        int now = Find.TickManager.TicksGame;
+        int now = NowTick;
         foreach (var def in options)
         {
             NewErrors();
@@ -602,7 +598,7 @@ public partial class SelfTest
             {
                 Find.TickManager.DebugSetTicksGame(now + i * Storyteller.CheckInterval);
                 stand.Run(Master);
-                if (i % 300 == 0) yield return [0];
+                if (i % 300 == 0) yield return 0;
             }
             Find.TickManager.DebugSetTicksGame(now);
             string own = Commas(def.comps.Select(comp => comp.GetType()).Where(type => type.Assembly != typeof(StorytellerDef).Assembly).Select(type => type.Name).Distinct().Concat((def.modExtensions ?? []).Select(extension => extension.GetType().Name)));
@@ -624,15 +620,10 @@ public partial class SelfTest
         if (tellers.FirstOrDefault(options.Contains) is { } chosen)
         {
             Master.Backup = chosen;
-            Find.WindowStack.Add(new Page_SelectStorytellerInGame());
-            yield return Frames(90);
-            ScreenshotTaker.TakeNonSteamShot("backup-chosen");
-            yield return Frames(20);
+            ShowStorytellers();
+            yield return Shot("backup-chosen", 90);
             Find.WindowStack.Add(new FloatMenu(options.Select(def => new FloatMenuOption(def.LabelCap, () => Master.Backup = def)).ToList()) { vanishIfMouseDistant = false });
-            yield return Frames(30);
-            ScreenshotTaker.TakeNonSteamShot("backup-menu");
-            yield return Frames(20);
-            CloseWindow<FloatMenu>();
+            yield return ShotThenClose<FloatMenu>("backup-menu", 30);
             CloseWindow<Page_SelectStorytellerInGame>();
             GameDataSaveLoader.SaveGame("unwritten-mods");
             Master.Backup = StorytellerDefOf.Cassandra;
@@ -642,13 +633,13 @@ public partial class SelfTest
         }
     }
 
-    private static IEnumerable<IEnumerable<int>> ModKidnapped()
+    private static IEnumerable ModKidnapped()
     {
         Note("\n=== AFTER A KIDNAPPING ===");
         List<IncidentDef> Sleeping() => OfMods<IncidentDef>().Where(def => !Catalog.Events.Contains(def) && !Catalog.Broken.Contains(def) && Briefing.Safely(def.defName, () => def.Worker.BaseChanceThisGame) > 0).ToList();
         var before = Sleeping();
         var enemy = Find.FactionManager.AllFactionsVisible.First(faction => faction.HostileTo(Faction.OfPlayer) && faction.def.humanlikeFaction);
-        var victim = Map.mapPawns.FreeColonistsSpawned.Last();
+        var victim = OurPeople.Last();
         victim.DeSpawn();
         enemy.kidnapped.Kidnap(victim, null);
         yield return Ticks(60);

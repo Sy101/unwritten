@@ -1,5 +1,4 @@
 #if DEBUG
-using HarmonyLib;
 
 namespace Unwritten;
 
@@ -19,7 +18,7 @@ public partial class SelfTest
         protected override string GetLetterLabel(IncidentParms parms) => "Loud " + parms.faction.Name;
     }
 
-    private static IEnumerable<int> WhoComes()
+    private static IEnumerable WhoComes()
     {
         foreach (var condition in Map.gameConditionManager.ActiveConditions.ToList()) condition.End();
         IncidentDef[] visits = [IncidentDefOf.RaidEnemy, IncidentDefOf.RaidFriendly, IncidentDefOf.TraderCaravanArrival, IncidentDefOf.VisitorGroup, IncidentDefOf.TravelerGroup];
@@ -29,8 +28,8 @@ public partial class SelfTest
             foreach (var def in visits) Map.StoryState.lastFireTicks.Remove(def);
             DestroyPawns(Map, pawn => pawn.Faction is { IsPlayer: false } && !pawn.IsPrisonerOfColony);
             foreach (var pod in Map.listerThings.AllThings.Where(thing => thing is Skyfaller or ActiveTransporter).ToList()) pod.Destroy();
-            AccessTools.Field(typeof(DangerWatcher), "lastUpdateTick").SetValue(Map.dangerWatcher, -10000);
-            AccessTools.Field(typeof(DangerWatcher), "lastColonistHarmedTick").SetValue(Map.dangerWatcher, -10000);
+            SetField("lastUpdateTick", Map.dangerWatcher, -10000);
+            SetField("lastColonistHarmedTick", Map.dangerWatcher, -10000);
         }
         Faction Called(string name) => Find.FactionManager.AllFactionsVisible.First(faction => faction.Name == name);
         var (north, south, knives) = (Called("Northern Pact"), Called("Southern League"), Called("Red Knives"));
@@ -49,15 +48,10 @@ public partial class SelfTest
         var scan = new Scan();
         while (!scan.Tick()) yield return 0;
 
-        string Event(string name, Faction who, string more = "") => $$"""{"do":"event","name":"{{name}}","faction":"{{who?.Name}}"{{more}}}""";
+        string Event(string name, Faction who, string more = "") => EventStep(name, $",\"faction\":\"{who?.Name}\"{more}");
         string Raid(Faction who, string more = "") => Event("RaidEnemy", who, more);
-        const string Later = """{"do":"delay","hours":30},""";
-        string Problems(string steps)
-        {
-            var check = new Check(scan, Map) { At = "test" };
-            Steps.CheckList(Json.Array($"[{steps}]"), check);
-            return string.Join("; ", check.Errors);
-        }
+        string later = DelayStep(30) + ",";
+        string Problems(string steps) => string.Join("; ", Mistakes(Json.Array($"[{steps}]"), new Check(scan, Map)));
         void Refused(string steps, string what, params string[] because)
         {
             string problems = Problems(steps);
@@ -67,8 +61,7 @@ public partial class SelfTest
         {
             Calm();
             var steps = Json.Array($"[{step}]");
-            var check = new Check(scan, Map) { At = "test", InChoice = true };
-            Steps.CheckList(steps, check);
+            Mistakes(steps, new Check(scan, Map) { InChoice = true });
             var here = Map.mapPawns.AllPawnsSpawned.ToHashSet();
             Steps.RunList(steps, SceneUntil(title));
             return Map.mapPawns.AllPawnsSpawned.Where(pawn => !here.Contains(pawn)).Select(pawn => pawn.Faction).Distinct().ToList();
@@ -80,7 +73,7 @@ public partial class SelfTest
         Check(visits.All(takes.Contains) && !takes.Any(def => def.Worker is IncidentWorker_OrbitalTraderArrival or IncidentWorker_Ambush or IncidentWorker_CaravanDemand or IncidentWorker_CaravanMeeting
             or IncidentWorker_CaravanArrivalTributeCollector or IncidentWorker_PsychicRitualSiege or IncidentWorker_ShamblerAssault), "events that let the AI choose who comes: " + DefNames(takes));
         Check(Catalog.TakesFaction(new IncidentDef { workerClass = typeof(LouderRaiders) }) && !Catalog.TakesFaction(new IncidentDef { workerClass = typeof(OwnRaiders) }), "so do raids of other mods, but not those that bring their own people");
-        Refused(Later + Event("OrbitalTraderArrival", south), "an event that ignores the faction is refused", "leave faction out", "TraderCaravanArrival");
+        Refused(later + Event("OrbitalTraderArrival", south), "an event that ignores the faction is refused", "leave faction out", "TraderCaravanArrival");
 
         foreach (var raiders in (Faction[])[north, knives, north])
         {
@@ -92,30 +85,29 @@ public partial class SelfTest
             var came = Come(Event(visit, south));
             Check(came.Contains(south) && came.All(faction => faction == south || faction == null) && LastEvent() == $"[{visit} by Southern League, started by you]", $"{visit} by a chosen faction: {Names(came)}, {LastEvent()}, {Master.Decisions.LastOrDefault()?.text}");
         }
-        var any = Come("""{"do":"event","name":"TraderCaravanArrival"}""").Find(faction => faction != null);
+        var any = Come(EventStep("TraderCaravanArrival")).Find(faction => faction != null);
         Check(any != null && LastEvent() == $"[TraderCaravanArrival by {any.Name}, started by you]", "the log names them too when the game picked them: " + LastEvent());
 
         Calm();
         Check(Problems(Raid(north)) == "" && Problems(Event("TraderCaravanArrival", south)) == "", $"who can come is accepted: {Problems(Raid(north))} {Problems(Event("TraderCaravanArrival", south))}");
         Refused(Raid(south), "a raid by someone who isn't hostile is refused", "Southern League is not hostile", "Who could come now: ");
         Refused(Event("TraderCaravanArrival", north), "so is trade with an enemy", "Northern Pact is hostile", "Who could come now: ");
-        Refused(Later + Event("RaidFriendly", south) + "," + Event("VisitorGroup", knives), "and a visit by those who are always hostile, however late", "Red Knives is hostile");
+        Refused(later + Event("RaidFriendly", south) + "," + Event("VisitorGroup", knives), "and a visit by those who are always hostile, however late", "Red Knives is hostile");
         string insult = """{"do":"goodwill","name":"Southern League","amount":-25}""";
-        Check(Problems(insult + "," + Raid(south)) == "" && Problems(Later + Raid(south)) == "" && Problems(insult.Replace("Southern League", "Northern Pact") + "," + Raid(south)) != "",
+        Check(Problems(insult + "," + Raid(south)) == "" && Problems(later + Raid(south)) == "" && Problems(insult.Replace("Southern League", "Northern Pact") + "," + Raid(south)) != "",
             "unless the player may have fallen out with them by then: " + Problems(insult + "," + Raid(south)));
         Refused(Event("ResourcePodCrash", null, ""","tactic":"Siege" """), "a tactic is only for raids", "only for enemy raids");
         var bearable = south.def.allowedArrivalTemperatureRange;
         south.def.allowedArrivalTemperatureRange = new FloatRange(300, 400);
         Refused(Event("VisitorGroup", south), "nobody comes when it is too cold for them", "too hot or too cold here for Southern League");
         var frozen = Come(Event("VisitorGroup", south));
-        Check(frozen.Count == 0 && NewestDecision.Contains("never came, so it was skipped: it is too hot or too cold"), "also not later, and the reason is written down: " + NewestDecision);
+        Check(frozen.Count == 0 && LastDecision.Contains("never came, so it was skipped: it is too hot or too cold"), "also not later, and the reason is written down: " + LastDecision);
         south.def.allowedArrivalTemperatureRange = bearable;
 
         SetTie(north, FactionRelationKind.Neutral);
-        var nobody = Come("""{"do":"letter","title":"x","text":"x"},""" + Raid(north, ""","title":"Revenge of the north","text":"They are here." """), "Peace");
-        Check(nobody.Count == 0 && Letter("Revenge of the north") == null && Letter("Peace") == null && NewestDecision.Contains("Northern Pact is not hostile"), $"a faction that made peace doesn't raid, and nobody comes under its name: {Names(nobody)}, {NewestDecision}");
-        var steps = Json.Array($"[{Raid(north, ""","target":"home","if_not":"The north has laid down its arms." """)}]");
-        Steps.RunList(steps, SceneUntil("Hired enemies", 60_000));
+        var nobody = Come(LetterStep("x", "x") + "," + Raid(north, ""","title":"Revenge of the north","text":"They are here." """), "Peace");
+        Check(nobody.Count == 0 && Letter("Revenge of the north") == null && Letter("Peace") == null && LastDecision.Contains("Northern Pact is not hostile"), $"a faction that made peace doesn't raid, and nobody comes under its name: {Names(nobody)}, {LastDecision}");
+        RunSteps("Hired enemies", Raid(north, ""","target":"home","if_not":"The north has laid down its arms." """), 60_000);
         Check(Letter("Hired enemies") is ChoiceLetter { Text: var told } && told.Resolve() == "The north has laid down its arms.", "and the player hears why, if they paid for it");
         SetTie(north, FactionRelationKind.Hostile);
 
@@ -129,36 +121,36 @@ public partial class SelfTest
         Calm();
         Refused(Raid(north), "but not more than the colony may get", "Northern Pact sends nobody for less than", "Who could come now: ");
         few = Come(Raid(north));
-        Check(few.Count == 0 && NewestDecision.Contains("sends nobody for less than"), "nor does anybody else come: " + Names(few));
+        Check(few.Count == 0 && LastDecision.Contains("sends nobody for less than"), "nor does anybody else come: " + Names(few));
         foreach (var (kind, power) in kinds) kind.combatPower = power;
 
         Strength(2000);
         var siege = Come(Raid(knives, ""","tactic":"siege","arrival":"EdgeWalkIn" """));
-        Check(siege.SequenceEqual([knives]) && Map.lordManager.lords.Any(lord => lord.faction == knives && lord.LordJob is LordJob_Siege), $"a siege is a siege: {Names(siege)}, {Commas(Map.lordManager.lords.Select(lord => lord.LordJob.GetType().Name))}, {NewestDecision}");
+        Check(siege.SequenceEqual([knives]) && Map.lordManager.lords.Any(lord => lord.faction == knives && lord.LordJob is LordJob_Siege), $"a siege is a siege: {Names(siege)}, {Commas(Map.lordManager.lords.Select(lord => lord.LordJob.GetType().Name))}, {LastDecision}");
         Come(Raid(knives, ""","arrival":"CenterDrop" """));
         Check(Map.listerThings.AllThings.Any(thing => thing is DropPodIncoming) && LastEvent().Contains("Red Knives"), "and those who drop from the sky do");
         Calm();
         Refused(Raid(knives, ""","tactic":"Siege","arrival":"CenterDrop" """), "a way that doesn't go together is refused", "can't attack like that now", "Siege with ");
         int raids = Master.Log.Count(line => line.text.StartsWith("[RaidEnemy by Red Knives"));
         Come(Raid(knives, ""","tactic":"Siege","arrival":"CenterDrop" """));
-        Check(Master.Log.Count(line => line.text.StartsWith("[RaidEnemy by Red Knives")) == raids + 1, "but when it was planned long before, they come in another way: " + NewestDecision);
+        Check(Master.Log.Count(line => line.text.StartsWith("[RaidEnemy by Red Knives")) == raids + 1, "but when it was planned long before, they come in another way: " + LastDecision);
         Calm();
         Refused(Raid(knives, ""","tactic":"dancing" """), "so is one that doesn't exist", "is no tactic");
         var hive = Faction.OfMechanoids;
         var earliest = hive.def.earliestRaidDays;
         hive.def.earliestRaidDays = 0;
-        var machines = Come("""{"do":"event","name":"RaidEnemy","faction":"mechanoids","arrival":"EdgeWalkIn"}""");
-        Check(machines.SequenceEqual([hive]), $"mechanoids can be sent too: {Names(machines)}, {NewestDecision}");
+        var machines = Come(EventStep("RaidEnemy", ""","faction":"mechanoids","arrival":"EdgeWalkIn" """));
+        Check(machines.SequenceEqual([hive]), $"mechanoids can be sent too: {Names(machines)}, {LastDecision}");
         Calm();
-        Check(Briefing.Write(Master, scan, Map, out _).Split('\n').Any(line => line.StartsWith(Text.Clean(hive.Name, 40) + " (") && line.EndsWith("always hostile; can raid")), "and the report says so");
+        Check(ReportOf(scan).Split('\n').Any(line => line.StartsWith(Text.Clean(hive.Name, 40) + " (") && line.EndsWith("always hostile; can raid")), "and the report says so");
         hive.def.earliestRaidDays = earliest;
         Master.RecordThreat("test", PastThreat.ByAi, Map);
-        Steps.RunList(Json.Array($"[{Raid(knives, ""","target":"home" """)}]"), SceneUntil("Held back"));
-        Check(NewestDecision.Contains("too close to another big threat"), "a raid that is dropped because of another one says so: " + NewestDecision);
+        RunSteps("Held back", Raid(knives, ""","target":"home" """));
+        Check(LastDecision.Contains("too close to another big threat"), "a raid that is dropped because of another one says so: " + LastDecision);
         Calm();
         Strength(300);
 
-        string report = Briefing.Write(Master, scan, Map, out _);
+        string report = ReportOf(scan);
         string factions = report.Split("\n--- FACTIONS")[1].Split("\n--- ")[0];
         string Row(Faction faction) => factions.Split('\n').FirstOrDefault(line => line.StartsWith(faction.Name + " (")) ?? "";
         Check(Row(north).EndsWith("; can raid") && Row(knives).EndsWith("; can raid") && Row(south).EndsWith("; can visit, trade"), "the report says who could come for what:" + factions);

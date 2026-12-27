@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text;
 using HarmonyLib;
 
@@ -28,6 +29,15 @@ public class AddOn
 
     public virtual string Progress => "";
     public virtual IEnumerable<(string when, string text)> Upcoming => [];
+}
+
+internal static class Scripts
+{
+    // As in Unity: a script that comes out of a script is played to its end, and anything else waits for the next frame.
+    internal static IEnumerable<int> Play(IEnumerable script)
+    {
+        foreach (object step in script) foreach (int _ in step is IEnumerable part ? Play(part) : [0]) yield return 0;
+    }
 }
 
 // Letters of an add-on that is gone stay as ordinary ones, instead of an error for each.

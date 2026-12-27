@@ -18,20 +18,19 @@ public partial class SelfTest
         if (shortened || (line ? Verse.Text.CalcSize(label).x > rect.width : Verse.Text.CalcHeight(label, rect.width) > rect.height + 2)) cut.Add(label);
     }
 
-    private static IEnumerable<int> See(string folder, string what) => OnlyLanguages ? Shot($"{folder}-{what}") : Frames(4);
+    private static IEnumerable See(string folder, string what) => OnlyLanguages ? Shot($"{folder}-{what}") : Frames(4);
 
     private static void FillStory()
     {
-        int now = Find.TickManager.TicksGame;
+        int now = NowTick;
         string rose = Colony.Tag(Map.mapPawns.FreeColonists.First()), osei = Colony.Tag(Map.mapPawns.FreeColonists.Last());
         Phrase rage = new("Unwritten.About.Break", rose, Colony.NameOf(MentalBreakDefOf.Berserk, MentalStateDefOf.Berserk), new Phrase("Unwritten.Intensity.Extreme")), fight = new("Unwritten.About.Fight", rose, osei);
         Fill(Master.Decisions, new("Unwritten.Allowed", fight), new("Unwritten.Changed", Colony.NameOf(MentalStateDefOf.Berserk), rage), new("Unwritten.Dropped", IncidentDefOf.TraderCaravanArrival.LabelCap.ToString()),
             new("Unwritten.NoNewPlan", new Phrase("Unwritten.TimedOut", "Claude Code", "120")));
         Fill(Master.History, new("Unwritten.Married", rose, osei), new("Unwritten.HadChild", rose), new("Unwritten.Kidnapped", osei));
-        var plans = (List<Planned>)Master.Plans;
-        plans.Clear();
-        plans.Add(new Planned { id = -1, title = IncidentDefOf.TraderCaravanArrival.LabelCap.ToString(), tick = now + 7 * GenDate.TicksPerHour, giveUpTick = int.MaxValue });
-        plans.Add(new Planned { id = -2, title = IncidentDefOf.RaidEnemy.LabelCap.ToString(), tick = now + 3 * GenDate.TicksPerDay, giveUpTick = int.MaxValue });
+        PlanList.Clear();
+        PlanList.Add(new Planned { id = -1, title = IncidentDefOf.TraderCaravanArrival.LabelCap.ToString(), tick = now + 7 * GenDate.TicksPerHour, giveUpTick = int.MaxValue });
+        PlanList.Add(new Planned { id = -2, title = IncidentDefOf.RaidEnemy.LabelCap.ToString(), tick = now + 3 * GenDate.TicksPerDay, giveUpTick = int.MaxValue });
         var held = (List<HeldRoll>)Master.Held;
         held.Clear();
         held.Add(new HeldRoll { id = -1, kind = "mental_break", what = rage, since = now });
@@ -46,19 +45,16 @@ public partial class SelfTest
     }
 
     // The names of the game's own things stay English here, because they can't be changed while it runs.
-    private static IEnumerable<int> EveryLanguage() => InTurn(LanguageParts());
-
-    private static IEnumerable<IEnumerable<int>> LanguageParts()
+    private static IEnumerable EveryLanguage()
     {
         var harmony = new Harmony("Sy101.Unwritten.Languages");
         harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), [typeof(Rect), typeof(string)]), new(Fits));
         var (finish, active, before) = (Phrase.Finish, LanguageDatabase.activeLanguage, (Set.service, Set.model, Set.program, Set.serviceChosen, Set.talk, Set.effort));
         Phrase.Finish = text => { string shown = finish(text); said.Add(shown); return shown; };
         Set.talk = true;
-        var window = UnwrittenMod.Instance;
-        void MarkTested() => AccessTools.Field(typeof(UnwrittenMod), "tested").SetValue(window, AccessTools.Method(typeof(UnwrittenMod), "Tested").Invoke(null, [Set]));
-        AccessTools.Field(typeof(UnwrittenMod), "lookAgain").SetValue(window, float.MaxValue);
-        foreach (string folder in Directory.GetDirectories(Path.Combine(window.Content.RootDir, "Languages")).Select(Path.GetFileName))
+        void MarkTested() => SetField("tested", OurMod, AccessTools.Method(typeof(UnwrittenMod), "Tested").Invoke(null, [Set]));
+        SetField("lookAgain", OurMod, float.MaxValue);
+        foreach (string folder in Directory.GetDirectories(Path.Combine(OurMod.Content.RootDir, "Languages")).Select(Path.GetFileName))
         {
             var language = LanguageDatabase.AllLoadedLanguages.First(each => each.LegacyFolderName == folder || each.folderName == folder);
             language.LoadMetadata();
@@ -75,17 +71,17 @@ public partial class SelfTest
                 foreach (var service in Service.All)
                 {
                     (Set.service, Set.model, Set.serviceChosen) = (service.Id, service.DefaultModel, service.Id != "local");
-                    window.test = works ? Task.FromResult<Phrase>(null) : null;
+                    OurMod.test = works ? Task.FromResult<Phrase>(null) : null;
                     MarkTested();
                     yield return Frames(3);
                     if (welcome.height > welcome.Room) tall.Add($"welcome {service.Id} {welcome.height:0} of {welcome.Room:0}");
                 }
-            (Set.service, Set.model) = ("claude", "sonnet");
-            window.test = null;
+            UseAi("claude", "sonnet");
+            OurMod.test = null;
             yield return See(folder, "welcome");
             welcome.Close(false);
 
-            Find.WindowStack.Add(new Dialog_ModSettings(window));
+            ShowSettings();
             foreach (var service in Service.All)
                 foreach (string state in new[] { "", "nothing", "signed out", "works" })
                 {
@@ -93,39 +89,39 @@ public partial class SelfTest
                     (Set.service, Set.model, Set.program) = (service.Id, service.DefaultModel, state == "nothing" ? @"C:\nowhere\x.exe" : before.program);
                     if (state is "works" or "signed out")
                     {
-                        window.test = Task.FromResult(state == "works" ? null : service.Program != null ? Programs.NotSignedIn(service) : new Phrase("Unwritten.TimedOut", service.Name, "120"));
+                        OurMod.test = Task.FromResult(state == "works" ? null : service.Program != null ? Programs.NotSignedIn(service) : new Phrase("Unwritten.TimedOut", service.Name, "120"));
                         MarkTested();
                     }
                     yield return Frames(3);
-                    if (window.height > 528) tall.Add($"AI settings {service.Id} {state} {window.height:0}");
+                    if (OurMod.height > 528) tall.Add($"AI settings {service.Id} {state} {OurMod.height:0}");
                 }
-            (Set.service, Set.model, Set.program, window.test) = ("claude", "sonnet", before.program, null);
+            (Set.service, Set.model, Set.program, OurMod.test) = ("claude", "sonnet", before.program, null);
             foreach (var page in Enum.GetValues<UnwrittenMod.Page>())
             {
-                window.page = page;
+                OurMod.page = page;
                 yield return See(folder, $"settings-{page}");
-                if (window.height > 528) tall.Add($"{page} settings {window.height:0}");
+                if (OurMod.height > 528) tall.Add($"{page} settings {OurMod.height:0}");
             }
             foreach (var effort in Settings.Efforts)
             {
                 Set.effort = effort.id;
                 yield return Frames(2);
             }
-            window.page = UnwrittenMod.Page.AI;
-            window.PickService(Set, Service.Get("codex"));
+            OurMod.page = UnwrittenMod.Page.AI;
+            OurMod.PickService(Set, Service.Get("codex"));
             yield return See(folder, "risk");
             CloseWindow<Dialog_MessageBox>();
-            CloseWindow<Dialog_ModSettings>();
+            CloseSettings();
 
             FillStory();
             said.UnionWith(Master.Decisions.Select(line => MainTabWindow_Story.When(line.tick)));
             foreach (var page in Enum.GetValues<MainTabWindow_Story.Page>())
             {
                 MainTabWindow_Story.page = page;
-                Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
+                ShowStory();
                 MainTabWindow_Story.spoilers = true;
                 yield return See(folder, $"story-{page}");
-                Find.MainTabsRoot.EscapeCurrentTab(false);
+                CloseStory();
             }
             Verse.Text.Font = GameFont.Medium;
             foreach (string state in new[] { "Off", "WaitingForYou", "Planning", "InCharge", "Away", "Waiting" })

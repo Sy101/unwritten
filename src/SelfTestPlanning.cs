@@ -1,106 +1,95 @@
 #if DEBUG
 using System.Xml.Linq;
-using HarmonyLib;
 
 namespace Unwritten;
 
 public partial class SelfTest
 {
-    private static IEnumerable<int> PlansAndMemory() => InTurn(PlanningParts());
-
-    private static IEnumerable<IEnumerable<int>> PlanningParts()
+    private static IEnumerable PlansAndMemory()
     {
-        var plans = (List<Planned>)Master.Plans;
-        plans.Clear();
-        static string Tale(string title) => $$"""{"do":"letter","title":"{{title}}","text":"It happened."}""";
-        const string Later = """{"do":"delay","hours":1}""";
-        int now = Find.TickManager.TicksGame;
+        PlanList.Clear();
+        static string Tale(string title) => LetterStep(title, "It happened.");
+        string later = DelayStep(1);
+        int now = NowTick;
 
-        int id = Master.Schedule("Two parts", Json.Array($"[{Tale("Part one")},{Later},{Tale("Part two")}]"), now).id;
+        int id = Master.Schedule("Two parts", Json.Array($"[{Tale("Part one")},{later},{Tale("Part two")}]"), now).id;
         yield return Ticks(120);
-        Check(Letter("Part one") != null && plans is [{ title.English: "Two parts" } rest] && rest.id == id, $"the next part of an event keeps its id: {id}, {Commas(plans.Select(item => item.id))}");
-        if (plans.Count > 0)
+        Check(Letter("Part one") != null && PlanList is [{ title.English: "Two parts" } rest] && rest.id == id, $"the next part of an event keeps its id: {id}, {Commas(PlanList.Select(item => item.id))}");
+        if (PlanList.Count > 0)
         {
-            var again = plans[0];
-            plans.Clear();
+            var again = PlanList[0];
+            PlanList.Clear();
             Master.PlanRest(again, Json.Array($"[{Tale("Part two")}]").OfType<JsonObject>(), GenDate.TicksPerHour, retry: true);
         }
         var cancel = Answer("[]", $$""","cancel":[{{id}}]""");
         Say(cancel);
         yield return PlanRound();
-        Check(plans.Count == 0 && Master.Log[^1].text == "You cancelled \"Two parts\"", $"and so does one that is tried again, so the AI can still cancel it: {plans.Count} left, {Master.Log[^1].text}");
+        Check(PlanList.Count == 0 && Master.Log[^1].text == "You cancelled \"Two parts\"", $"and so does one that is tried again, so the AI can still cancel it: {PlanList.Count} left, {Master.Log[^1].text}");
 
         Master.Sky.Clear();
         Master.Sky.Add(new SkyPlan { mapId = -77, weather = "Clear", ticks = 1000 });
         Master.Sky.Add(new SkyPlan { mapId = Map.uniqueID, weather = "Clear", ticks = 1000 });
-        AccessTools.Field(typeof(WeatherDecider), "curWeatherDuration").SetValue(Map.weatherDecider, 10 * GenDate.TicksPerDay);
+        SetField("curWeatherDuration", Map.weatherDecider, 10 * GenDate.TicksPerDay);
         yield return Ticks(251);
         Check(Master.Sky.Count == 1 && Master.Sky[0].mapId == Map.uniqueID, $"weather planned for a place that is gone is dropped: {Master.Sky.Count} left");
         string sky = $$"""{"name":"{{Map.weatherManager.curWeather.defName}}","hours":5}""", weather = $$""","weather":[{{sky}},{{sky}}]""";
-        string Sent() => File.ReadAllText(Directory.GetFiles(Fake, "args-*.txt").Order().Last());
         Set.leftToGame.Add("weather");
         yield return Ticks(251);
         int waiting = Master.Sky.Count, asked = Asked;
         Say(Answer("[]", weather));
         yield return PlanRound();
         Check(waiting == 0 && Master.Sky.Count == 0 && Asked == asked + 1 && Master.Problem == null, $"weather left to the game: what waited is gone, and nothing is taken from an answer: {waiting}, {Master.Sky.Count}, {Master.Problem}");
-        Check(!LastReport.Contains("--- WEATHER") && !Sent().Contains("- weather:") && !Sent().Contains("\"weather\"") && !Sent().Contains("\\\"weather"), "and the AI is neither told nor asked about it");
+        Check(!LastReport.Contains("--- WEATHER") && !LastArguments.Contains("- weather:") && !LastArguments.Contains("\"weather\"") && !LastArguments.Contains("\\\"weather"), "and the AI is neither told nor asked about it");
         var scan = new Scan();
-        while (!scan.Tick()) yield return [0];
-        string Refused()
-        {
-            var check = new Check(scan, Map) { At = "test" };
-            Steps.CheckList(Json.Array($$"""[{"do":"weather","name":"{{Map.weatherManager.curWeather.defName}}","hours":5}]"""), check);
-            return string.Join("; ", check.Errors);
-        }
+        while (!scan.Tick()) yield return 0;
+        string Refused() => string.Join("; ", Mistakes(Json.Array($$"""[{"do":"weather","name":"{{Map.weatherManager.curWeather.defName}}","hours":5}]"""), new Check(scan, Map)));
         string refused = Refused();
         Set.leftToGame.Remove("weather");
         Check(refused.Contains("leaves the weather to the game") && Refused() == "", $"nor may an event of its own change it: {refused} / {Refused()}");
         Say(Answer("[]", weather));
         yield return PlanRound();
-        Check(Master.Sky.Count > 0 && LastReport.Contains("--- WEATHER") && Sent().Contains("- weather:"), $"otherwise it is asked for as before: {Master.Sky.Count}");
+        Check(Master.Sky.Count > 0 && LastReport.Contains("--- WEATHER") && LastArguments.Contains("- weather:"), $"otherwise it is asked for as before: {Master.Sky.Count}");
 
-        var talk = AccessTools.Field(typeof(GameMaster), "talk");
-        IEnumerable<int> Asking()
+        IEnumerable Asking()
         {
             Master.PlanNow();
-            for (int i = 0; i < 6000 && talk.GetValue(Master) == null; i++) foreach (int _ in Ticks(1)) yield return 0;
+            for (int i = 0; i < 6000 && Talk(Master) == null; i++) yield return Ticks(1);
         }
         Say(Answer("[]"));
         yield return Asking();
-        Find.WindowStack.Add(new Page_SelectStorytellerInGame());
+        ShowStorytellers();
         Tell("Cassandra");
         yield return Frames(10);
         bool thinking = Master.Thinking;
         Tell(Catalog.Ours.defName);
         CloseWindow<Page_SelectStorytellerInGame>();
-        while (Master.Thinking) yield return [0];
+        while (Master.Thinking) yield return 0;
         Check(thinking && Master.Problem == null, "reading about another storyteller stops no plan: " + Master.Problem);
 
         yield return Asking();
-        var reply = (Task)AccessTools.Field(typeof(Conversation), "waiting").GetValue(talk.GetValue(Master));
-        now = Find.TickManager.TicksGame;
-        plans.Clear();
-        Master.Answered("A bargain", "Pay", Json.Array($"[{Tale("As promised")},{Later},{Tale("The rest of it")}]"));
+        var reply = (Task)FieldOf("waiting", Talk(Master));
+        now = NowTick;
+        PlanList.Clear();
+        Master.Answered("A bargain", "Pay", Json.Array($"[{Tale("As promised")},{later},{Tale("The rest of it")}]"));
         Master.Schedule("Not promised", Json.Array($"[{Tale("Not promised")}]"), now, now + 60);
         ((List<HeldRoll>)Master.Held).Add(new HeldRoll { id = -5, kind = "illness", key = "test", step = Tale("Weeks later"), what = "A test roll", since = now });
-        Find.WindowStack.Add(new Page_SelectStorytellerInGame());
+        ShowStorytellers();
         Tell("Cassandra");
         yield return Frames(5);
         bool before = Master.Thinking;
         CloseWindow<Page_SelectStorytellerInGame>();
         yield return Frames(5);
         Check(before && !Master.Thinking, "but once the page is closed, the other storyteller is the choice");
-        while (!reply.IsCompleted) yield return [0];
+        while (!reply.IsCompleted) yield return 0;
         yield return Ticks(GenDate.TicksPerHour + 200);
-        Check(Letter("As promised") != null && Letter("The rest of it") != null && Letter("Not promised") == null, $"what the player was promised still comes then, and nothing else: {Commas(plans.Select(item => item.title))}");
+        Check(Letter("As promised") != null && Letter("The rest of it") != null && Letter("Not promised") == null, $"what the player was promised still comes then, and nothing else: {Commas(PlanList.Select(item => item.title))}");
         Check(Master.Held.Count == 0 && Master.Log.Any(line => line.text.StartsWith("Back to the game's dice, because another storyteller") && line.text.EndsWith("A test roll")), $"held rolls go back to the game's dice: {Master.Held.Count}");
         Tell(Catalog.Ours.defName);
         yield return Ticks(300);
         Check(Letter("Weeks later") == null && Letter("Not promised") == null, "and don't come once the AI is back");
 
         var chronicle = (List<LogLine>)Master.Chronicle;
-        var history = (List<LogLine>)Master.History;
+        var history = HistoryList;
         var (chronicleBefore, historyBefore) = (chronicle.ToList(), history.ToList());
         chronicle.Clear();
         history.Clear();

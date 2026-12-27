@@ -51,13 +51,13 @@ public partial class SelfTest
     private static (int went, int deaths, int won, int requests, long sent, double waited) dayStart;
 
     private static string LongFolder => GenFilePaths.SaveDataFolderPath;
-    private static float DayNow => (Find.TickManager.TicksGame - run.startTick) / (float)GenDate.TicksPerDay;
-    private static string When => $"day {Find.TickManager.TicksGame / (float)GenDate.TicksPerDay:0.0}";
+    private static float DayNow => (NowTick - run.startTick) / (float)GenDate.TicksPerDay;
+    private static string When => $"day {NowTick / (float)GenDate.TicksPerDay:0.0}";
     private static int Option(string name, int usual) => (int)(LongOptions.Num(name) ?? usual);
 
     private static int Pick(int count) => new Random(Gen.HashCombineInt(run.seed, run.picks++)).Next(count);
 
-    private static IEnumerable<int> LongRun()
+    private static IEnumerable LongRun()
     {
         var total = Stopwatch.StartNew();
         bool fake = LongOptions.Bool("fake");
@@ -67,7 +67,7 @@ public partial class SelfTest
         Directory.CreateDirectory(plansFolder = Path.Combine(LongFolder, "plans"));
 
         (Set.service, Set.address) = (LongOptions.Str("service"), LongOptions.Str("address"));
-        if (fake) Set.program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM");
+        if (fake) Set.program = FakeProgram;
         Set.model = LongOptions.Str("model");
         Set.effort = LongOptions.Str("effort");
         Set.timeoutSeconds = Settings.Seconds(Set.effort);
@@ -77,7 +77,7 @@ public partial class SelfTest
 
         if (LongOptions.Bool("continue"))
         {
-            foreach (int _ in Load(LongSave)) yield return 0;
+            yield return Load(LongSave);
             run = JsonSerializer.Deserialize<RunState>(File.ReadAllText(Path.Combine(LongFolder, "state.json")), Whole);
             run.setup += $"\nContinued on {When} for {days} more days.";
         }
@@ -86,12 +86,12 @@ public partial class SelfTest
             var difficulty = DefDatabase<DifficultyDef>.GetNamed(LongOptions.Str("difficulty"));
             (Find.Storyteller.difficultyDef, Find.Storyteller.difficulty) = (difficulty, new Difficulty(difficulty));
             BuildColony(Map);
-            run.startTick = Find.TickManager.TicksGame;
+            run.startTick = NowTick;
             run.setup = $"{(fake ? "Fake AI" : $"{Set.Service.Name}, {Set.model}, {Set.effort}")}. Difficulty {difficulty.defName}, backup {LongOptions.Str("backup")}, seed {run.seed}. Starts on {When}, {Map.Biome.label}.";
         }
         if (LongOptions["compare"] is JsonArray { Count: > 0 } models)
         {
-            foreach (int _ in Compare(models.Select(each => (string)each).ToList(), Option("repeat", 3))) yield return 0;
+            yield return Compare(models.Select(each => (string)each).ToList(), Option("repeat", 3));
             yield break;
         }
         float until = DayNow + days;
@@ -104,7 +104,7 @@ public partial class SelfTest
         while (true)
         {
             if (Find.CurrentMap != LongMap) Current.Game.CurrentMap = LongMap;
-            while (Shots.TryDequeue(out var shot)) foreach (int _ in Shoot(shot)) yield return 0;
+            while (Shots.TryDequeue(out var shot)) yield return Shoot(shot);
             if (DayNow >= until) break;
             if (Ours.Count == 0) { end = "nobody is left"; break; }
             if (Set.AtLimit && !Master.Thinking && !Master.AiInCharge) { end = $"the {Set.callLimit} requests of -MaxCalls are used and the last plan has run out"; break; }
@@ -122,7 +122,7 @@ public partial class SelfTest
             while (clock.ElapsedMilliseconds < 150 && Talk(Master) == null && Shots.Count == 0 && !LongEventHandler.AnyEventNowOrWaiting && DayNow < until && Ours.Count > 0)
             {
                 Find.TickManager.DoSingleTick();
-                int now = Find.TickManager.TicksGame;
+                int now = NowTick;
                 if (now % 30 == 0) Safely(Defend);
                 if (now % 250 == 0) Safely(Watch);
                 if (now % 250 == 0 && fightStart < 0) Safely(Nurse);
@@ -137,7 +137,7 @@ public partial class SelfTest
         }
 
         if (DayNow > nextDay - 1 + 0.1f) EndDay(nextDay);
-        foreach (int _ in Shoot(($"day-{(int)DayNow:000}-end", BaseCenter, 27))) yield return 0;
+        yield return Shoot(($"day-{(int)DayNow:000}-end", BaseCenter, 27));
         SaveRun();
         string summary = Summary($"It ended on {When} after {DayNow:0.0} days, because {end}. This took {total.Elapsed.TotalMinutes:0.0} minutes.");
         File.WriteAllText(Path.Combine(LongFolder, "summary.md"), summary);
@@ -148,14 +148,14 @@ public partial class SelfTest
     }
 
     // -Compare: every model plans for the same moment of the same colony, with a mental break to decide and a prayer to answer. The plans are checked, but never happen.
-    private static IEnumerable<int> Compare(List<string> models, int repeat)
+    private static IEnumerable Compare(List<string> models, int repeat)
     {
         Directory.CreateDirectory(plansFolder = Path.Combine(LongFolder, $"compare-{DateTime.Now:yyyy-MM-dd_HH-mm-ss}"));
         (Set.callLimit, run.requests) = (Settings.MaxCallLimit, 0);
         var sad = Ours.First(pawn => pawn.Spawned && !pawn.Downed);
         Set.aiOn = false; // Or the colony's own planning starts while time passes, and answers first.
         var scan = new Scan();
-        while (!scan.Tick()) foreach (int _ in Ticks(1)) yield return 0;
+        while (!scan.Tick()) yield return Ticks(1);
         Set.aiOn = true;
         WakeAll();
         Mood(sad, 0.01f);
@@ -199,14 +199,14 @@ public partial class SelfTest
         }
     }
 
-    private static IEnumerable<int> Shoot((string name, IntVec3 at, float size) shot)
+    private static IEnumerable Shoot((string name, IntVec3 at, float size) shot)
     {
         CloseQuestions();
         Find.CameraDriver.SetRootPosAndSize(shot.at.ToVector3Shifted(), shot.size);
         foreach (var pawn in LongMap.mapPawns.AllPawnsSpawned) pawn.Drawer.tweener.ResetTweenedPosToRoot(); // The game counts as paused, and would draw them where they were.
-        foreach (int _ in Frames(25)) yield return 0;
+        yield return Frames(25);
         ScreenshotTaker.TakeNonSteamShot(shot.name);
-        foreach (int _ in Frames(10)) yield return 0;
+        yield return Frames(10);
     }
 
     private static void Append(string file, IEnumerable<string> lines) => File.AppendAllLines(Path.Combine(LongFolder, file), lines);
@@ -224,13 +224,13 @@ public partial class SelfTest
             wealth = (int)LongMap.wealthWatcher.WealthTotal, points = (int)StorytellerUtility.DefaultThreatPointsNow(LongMap),
             big = Threats("big"), small = Threats("small"),
             deaths = run.lost.Count - dayStart.deaths, fightsWon = run.won - dayStart.won, requests = run.requests - dayStart.requests, sent = run.sent - dayStart.sent, waited = run.waited - dayStart.waited,
-            inCharge = string.Join(", ", InCharge.OrderByDescending(each => each.Value).Select(each => $"{each.Key} {100 * each.Value / moments}%")),
+            inCharge = Commas(InCharge.OrderByDescending(each => each.Value).Select(each => $"{each.Key} {100 * each.Value / moments}%")),
         });
         dayStart = (run.wentDown, run.lost.Count, run.won, run.requests, run.sent, run.waited);
         InCharge.Clear();
         File.WriteAllLines(Path.Combine(LongFolder, "days.csv"), DayTable(";", text => text.Replace(';', ',')));
 
-        int now = Find.TickManager.TicksGame;
+        int now = NowTick;
         string Line(LogLine line) => $"{line.tick / (float)GenDate.TicksPerDay:0.00} {line.text}";
         Append("log.txt", Master.Log.Where(line => line.tick > run.writtenUntil && line.tick <= now).Select(Line));
         Append("decisions.txt", Master.Decisions.Where(line => line.tick > run.writtenUntil && line.tick <= now).Select(Line));
@@ -274,7 +274,7 @@ public partial class SelfTest
         static string Gaps(IEnumerable<EventRow> threats)
         {
             var gaps = threats.Skip(1).Zip(threats, (later, earlier) => later.Day - earlier.Day).ToList();
-            return gaps.Count == 0 ? "fewer than two came" : string.Join(", ", gaps.Select(gap => $"{gap:0.0}")) + $" (shortest {gaps.Min():0.0}, average {gaps.Average():0.0})";
+            return gaps.Count == 0 ? "fewer than two came" : Commas(gaps.Select(gap => $"{gap:0.0}")) + $" (shortest {gaps.Min():0.0}, average {gaps.Average():0.0})";
         }
         text.Append($"- Colonists at the end: {Ours.Count}. Lost: {run.lost.Count}. Went down: {run.wentDown} times.\n")
             .Append($"- Big threats: {big.Count}, small ones: {run.events.Count(each => each.Kind == "small")}, other events: {run.events.Count(each => each.Kind == "")}. Fights: {run.fights}, won: {run.won}.\n")
@@ -386,10 +386,10 @@ public partial class SelfTest
                 .. plan.Weather.Select(sky => $"WEATHER {sky.Name} {sky.Hours:0} h"),
                 .. plan.Rolls.Select(roll => $"ROLL {roll.Id} {roll.Action} {roll.Hours:0} h {roll.Step?.ToJsonString()} {roll.Why}"),
             ];
-            if (plan.Cancel.Count > 0) lines.Add("CANCEL " + string.Join(", ", plan.Cancel));
+            if (plan.Cancel.Count > 0) lines.Add("CANCEL " + Commas(plan.Cancel));
             if (plan.ChronicleAdd != "") lines.Add("CHRONICLE " + plan.ChronicleAdd);
             if (plan.ChronicleRewrite != "") lines.Add("CHRONICLE REWRITTEN " + plan.ChronicleRewrite);
-            lines.Add("STILL PLANNED " + string.Join(" | ", __instance.Plans.Select(item => $"{Conversation.Hours(item.tick - Find.TickManager.TicksGame)} h {item.title}")));
+            lines.Add("STILL PLANNED " + string.Join(" | ", __instance.Plans.Select(item => $"{Conversation.Hours(item.tick - NowTick)} h {item.title}")));
             File.WriteAllLines(Path.Combine(LongFolder, "plans", $"{run.requests:000}-accepted.txt"), lines);
             Append("notes.txt", [$"=== {When} ===", plan.Notes]);
         }
@@ -414,7 +414,7 @@ public partial class SelfTest
 
         private static void Prefix(Scan scan, Map map)
         {
-            if (Pick(4) == 0) Say(JsonNode.Parse("""{"lookups":[{"kind":"events","query":"raid"}],"events":[],"rolls":[],"notes":"","reason":""}"""));
+            if (Pick(4) == 0) SayLookup("events", "raid");
             Say(FakePlan(scan, map));
         }
     }
@@ -426,7 +426,7 @@ public partial class SelfTest
         JsonObject Event(IncidentDef def, float strength = 1) => new() { ["do"] = "event", ["name"] = def.defName, ["target"] = "home", ["strength"] = strength };
         var home = scan.Events.Where(found => found.place == "home").Select(found => found.def).ToList();
 
-        int wait = Math.Max(2, Conversation.Hours(Master.AllowedTick(map, Rare.BigThreat) - Find.TickManager.TicksGame) + 1);
+        int wait = Math.Max(2, Conversation.Hours(Master.AllowedTick(map, Rare.BigThreat) - NowTick) + 1);
         if (wait < 24 && home.Contains(IncidentDefOf.RaidEnemy) && Pick(2) == 0) Add("Raid", wait, Event(IncidentDefOf.RaidEnemy, 0.8f + 0.1f * Pick(5)));
         var small = home.Where(def => def.category == IncidentCategoryDefOf.ThreatSmall).ToList();
         if (small.Count > 0 && Pick(4) == 0) Add("Small threat", 5 + Pick(15), Event(small[Pick(small.Count)]));

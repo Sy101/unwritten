@@ -2,7 +2,6 @@
 using System.Collections;
 using System.Diagnostics;
 using HarmonyLib;
-using RimWorld.Planet;
 using Verse.AI.Group;
 using static Unwritten.SelfTest;
 
@@ -15,8 +14,6 @@ public static class CustomTest
     private static Map Map => Find.CurrentMap;
     private static CustomEventsSettings Own => CustomEventsSettings.Current;
 
-    private static int Now => Find.TickManager.TicksGame;
-    private static int Asked => Directory.GetFiles(Fake, "prompt-*.txt").Length;
 
     private const string Asks = "public class Event : StoryEvent { public override void Start() => Ask(\"Still there?\", \"y\", \"Yes\"); }";
 
@@ -29,26 +26,20 @@ public static class CustomTest
     }
 
     private static void Write(string code, string lookups = "[]") => Say(new JsonObject { ["look_up"] = JsonNode.Parse(lookups), ["code"] = code });
-    private static void Propose(string title, string idea = "x", int days = 9) => Workshop.Add(new Draft { id = Master.NextId(), title = title, idea = idea, due = Now + days * GenDate.TicksPerDay });
-    private static void Later() => Find.TickManager.DebugSetTicksGame(Now + 6 * GenDate.TicksPerHour);
-
-    private static IEnumerable Shot(string name)
-    {
-        yield return Frames(40);
-        ScreenshotTaker.TakeNonSteamShot(name);
-        yield return Frames(20);
-    }
+    private static void Propose(string title, string idea = "x", int days = 9) => Workshop.Add(new Draft { id = Master.NextId(), title = title, idea = idea, due = NowTick + days * GenDate.TicksPerDay });
+    private static void GiveUpDrafts() => Workshop.Cancel([.. Workshop.Drafts.Select(draft => draft.id)]);
+    private static void Later() => Find.TickManager.DebugSetTicksGame(NowTick + 6 * GenDate.TicksPerHour);
 
     public static void Prepare()
     {
         string[] arguments = Environment.GetCommandLineArgs();
         if (arguments.Any(each => each.StartsWith("-unwritten"))) Own.welcomed = true;
-        if (arguments.Contains("-unwrittenlive") && Idea != "") SelfTest.Other = () => Rehearsal.Play(LiveIdea());
-        else if (arguments.Contains("-unwrittencustom")) SelfTest.Other = () => Rehearsal.Play(Saved != null ? WithAddOn() : CustomEvents());
+        if (arguments.Contains("-unwrittenlive") && Idea != "") Other = LiveIdea;
+        else if (arguments.Contains("-unwrittencustom")) Other = Saved != null ? WithAddOn : CustomEvents;
         if (!Rehearsal.On || Environment.GetEnvironmentVariable("UNWRITTEN_NOISE") is not { } noise) return;
         Noise = noise.Split(' ');
         LoseTime();
-        new Harmony("Unwritten.CustomTest").Patch(AccessTools.Method(typeof(TickManager), nameof(TickManager.DoSingleTick)), postfix: new HarmonyMethod(typeof(CustomTest), nameof(MakeNoise)));
+        new Harmony("Unwritten.CustomTest").Patch(AccessTools.Method(typeof(TickManager), nameof(TickManager.DoSingleTick)), postfix: new(MakeNoise));
     }
 
     private static string[] Noise;
@@ -63,7 +54,7 @@ public static class CustomTest
     // Plays the colony, other mods and a slow computer in the hidden copy.
     private static void MakeNoise()
     {
-        int passed = Now - int.Parse(Noise[1]);
+        int passed = NowTick - int.Parse(Noise[1]);
         if (Noise[0] == "slow")
         {
             if (passed == 3000) LoseTime();
@@ -91,41 +82,32 @@ public static class CustomTest
             LordMaker.MakeNewLord(foes, new LordJob_DefendPoint(spot), map, raid); // Without one they leave at once.
         }
         if (passed == 7000) GenSpawn.Spawn(Leaders().ElementAt(1), CellFinder.RandomEdgeCell(map), map);
-        if (passed == 8000) GenPlace.TryPlaceThing(Gold(300), map.Center, map, ThingPlaceMode.Near);
+        if (passed == 8000) PlaceNear(ThingDefOf.Gold, 300, map.Center, map);
     }
 
     private static IEnumerable<Pawn> Leaders() => Find.FactionManager.AllFactionsVisible.Where(faction => faction.HostileTo(Faction.OfPlayer) && faction.def.humanlikeFaction && faction.leader is { Spawned: false }).Select(faction => faction.leader);
 
-    private static Thing Gold(int count)
-    {
-        var gold = ThingMaker.MakeThing(ThingDefOf.Gold);
-        gold.stackCount = count;
-        return gold;
-    }
-
     private static IEnumerable CustomEvents()
     {
-        Set.program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM");
+        Set.program = FakeProgram;
         (Set.callLimit, Set.timeoutSeconds, Own.customModel, Own.repairModel, Own.repairEffort) = (1000, 5, "claude-haiku-5-5", "claude-sonnet-5-6", "high");
         (Set.service, Own.service) = ("claude-key", "claude-key");
-        Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", "api_key");
+        Login("api_key");
         Set.Key = "sk-not-for-the-copy";
 
         (Set.welcomed, Own.welcomed) = (false, false);
         yield return Frames(40);
         bool waits = Find.WindowStack.IsOpen<Dialog_Welcome>() && !Find.WindowStack.IsOpen<Dialog_CustomEvents>();
-        Find.WindowStack.TryRemove(typeof(Dialog_Welcome), false);
+        CloseWindow<Dialog_Welcome>();
         yield return Frames(40);
         var notice = Find.WindowStack.WindowOfType<Dialog_CustomEvents>();
         Check(waits && notice != null && notice.height > 100 && notice.height <= notice.Room, $"the add-on's window comes after the welcome, and its text fits: {notice?.height:0} of {notice?.Room:0}");
-        ScreenshotTaker.TakeNonSteamShot("custom-welcome");
-        yield return Frames(20);
+        yield return Shot("custom-welcome", 0);
         notice?.Close(false);
         yield return Frames(5);
         Check(!Find.WindowStack.IsOpen<Dialog_CustomEvents>() && LoadedModManager.ReadModSettings<CustomEventsSettings>(CustomEventsMod.Instance.Content.FolderName, nameof(CustomEventsMod)).welcomed, "once closed, it never comes again");
 
-        Say(Answer());
-        yield return PlanRound();
+        yield return QuietPlan();
         Check(!File.ReadAllText(Path.Combine(Fake, "args-01.txt")).Contains("in_days") && !LastReport.Contains("CUSTOM EVENTS"), "switched off, custom events are not offered");
         Own.customEvents = true;
         Own.Write();
@@ -149,7 +131,7 @@ public static class CustomTest
         Write(Code("", "public override void EveryHour() { if (HoursPassed > 30) Letter(Kept<Pawn>(\"nobody\").LabelShort, \"x\"); }"));
         Write("```csharp\nusing System;\n" + EventProtocol.WriterExample + "\n```");
         yield return PlanRound();
-        Check(Workshop.Drafts.Count == 1 && Workshop.Drafts[0].due - Now > 2.9f * GenDate.TicksPerDay, "the idea is taken, and never for sooner than three days");
+        Check(Workshop.Drafts.Count == 1 && Workshop.Drafts[0].due - NowTick > 2.9f * GenDate.TicksPerDay, "the idea is taken, and never for sooner than three days");
         Set.callLimit = Set.CallsUsed + 1;
         yield return Frames(5);
         Check(Workshop.Status.StartsWith("waiting: half") && Asked == 3, "half of the requests are left for planning: " + Workshop.Status);
@@ -175,7 +157,7 @@ public static class CustomTest
         Set.service = now;
         yield return Frames(5);
         Check(Workshop.AwaitsClick, "and then it waits again");
-        Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", "none"); // A refused request uses up none of the answers below.
+        Login("none"); // A refused request uses up none of the answers below.
         Master.Click();
         yield return Frames(5);
         Check(!Workshop.AwaitsClick, "and goes on after it: " + Workshop.Status);
@@ -208,7 +190,7 @@ public static class CustomTest
         }
         Check(lost.Contains("was not found") && Workshop.Status.Contains("not signed in"), $"a program that is corrected meanwhile is used: {lost}, then {Workshop.Status}");
         Check(Workshop.Drafts.Count == 1 && Workshop.Status.Contains("not signed in"), "signed out, an idea waits and is not given up: " + Workshop.Status);
-        Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", "api_key");
+        Login("api_key");
         Later();
         yield return Frames(5);
         Check(Workshop.Drafts.Count == 1 && Workshop.Drafts[0].tries == 1, "a request that is sent does");
@@ -219,25 +201,23 @@ public static class CustomTest
             if (!shown && Workshop.Status == "in rehearsal" && !LongEventHandler.AnyEventNowOrWaiting)
             {
                 shown = true;
-                Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
                 (MainTabWindow_Story.page, MainTabWindow_Story.spoilers) = (MainTabWindow_Story.Page.Plans, true);
-                yield return Shot("custom-rehearsal");
-                Find.MainTabsRoot.EscapeCurrentTab(false);
+                yield return StoryShot("custom-rehearsal");
                 string own = GenFilePaths.ConfigFolderPath, copy = Path.Combine(Path.GetTempPath(), "Unwritten-rehearsal-" + Environment.ProcessId, "Config");
                 int With(string folder) => Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Count(file => File.ReadAllText(file).Contains(Set.Key));
                 Check(With(own) == 1 + strange.Length && With(copy) == 0, $"API keys are not copied for the rehearsal: {With(own)} files with one, {With(copy)} copied");
-                Check(Directory.GetFiles(copy, "Mod_*_CustomEventsMod.xml").Any(file => File.ReadAllText(file).Contains("<customEvents>True<")), "but the settings of a mod that can't go online are: " + string.Join(", ", Directory.GetFiles(copy).Select(Path.GetFileName)));
+                Check(Directory.GetFiles(copy, "Mod_*_CustomEventsMod.xml").Any(file => File.ReadAllText(file).Contains("<customEvents>True<")), "but the settings of a mod that can't go online are: " + Commas(Directory.GetFiles(copy).Select(Path.GetFileName)));
                 foreach (string name in strange) File.Delete(Path.Combine(own, name));
             }
             yield return 0;
         }
-        var prompts = Directory.GetFiles(Fake, "prompt-*.txt").Order().Skip(1).Select(File.ReadAllText).ToList();
+        var prompts = FakeFiles("prompt").Skip(1).Select(File.ReadAllText).ToList();
         string Prompt(int index) => prompts.ElementAtOrDefault(index) ?? "";
         Check(prompts.Count > 6 && Set.UsageDetails.Contains($": {(prompts.Count + 1) * 12_000:N0} tokens sent"), $"every request for a custom event is in the cost: {prompts.Count + 1} requests. {Set.Usage} {Set.UsageDetails}");
         Check(Prompt(2).Split("=== IDEA ===").Length == 2 && Prompt(2).Contains("Gold (gold)"), "back with the first service, the talk goes on where the other one left it");
         Check(Prompt(3).Contains("static Pawn GeneratePawn(") && Prompt(3).Contains("Steel (steel)") && Prompt(3).Contains("not an allowed type"), "lookups show what the game offers, and nothing else");
         Check(Prompt(4).Contains("System.IO.File.Delete is not allowed"), "forbidden code is sent back");
-        Check(UsedModels().Skip(3).Take(3).SequenceEqual(["claude-haiku-5-5 medium", "claude-haiku-5-5 medium", "claude-sonnet-5-6 high"]), "writing and fixing each use their own model and reasoning level: " + string.Join(", ", UsedModels()));
+        Check(UsedModels().Skip(3).Take(3).SequenceEqual(["claude-haiku-5-5 medium", "claude-haiku-5-5 medium", "claude-sonnet-5-6 high"]), "writing and fixing each use their own model and reasoning level: " + Commas(UsedModels()));
         Check(Prompt(5).Contains("no ThingDef called") && Prompt(5).Contains("Did you mean: Steel"), "a name the game doesn't have is sent back");
         Check(Prompt(6).Contains("PROBLEMS IN THE REHEARSAL") && Prompt(6).Contains("NullReferenceException"), "a mistake that only shows after hours is found in the rehearsal: " + Prompt(6).Split("PROBLEMS IN THE REHEARSAL").Last().Split('\n').ElementAtOrDefault(1));
         var item = Master.Plans.FirstOrDefault(Workshop.IsCustom);
@@ -250,13 +230,13 @@ public static class CustomTest
         Check(item != null && item.mapId == Map.uniqueID, "it is still planned after saving and loading, for the colony it was thought of for");
         if (item == null) yield break;
 
-        item.tick = Now;
+        item.tick = NowTick;
         (item.steps, item.promised) = (item.steps.Replace("\"threat\":false", "\"threat\":true"), true); // Whether the rehearsal saw enough enemies is chance.
         yield return Ticks(120);
         while (LongEventHandler.AnyEventNowOrWaiting) yield return 0;
         yield return Frames(5);
         Check(Workshop.Running.Count == 1 && Letter("Someone at the edge") != null, "it begins");
-        Check(Master.RareTicks(Map, []).Any(rare => rare.what == Rare.BigThreat && Math.Abs(rare.tick - Now) < 1000), "its enemies count as a big threat, so the next one keeps its distance");
+        Check(Master.RareTicks(Map, []).Any(rare => rare.what == Rare.BigThreat && Math.Abs(rare.tick - NowTick) < 1000), "its enemies count as a big threat, so the next one keeps its distance");
         Check(File.Exists(GenFilePaths.FilePathForSavedGame("Before a custom event")), "the game was saved just before");
         string before = File.ReadAllText(GenFilePaths.FilePathForSavedGame("Before a custom event"));
         Check(!before.Contains("<what>custom event") && !before.Contains("Mercy has a price") && Master.Threats.Any(threat => threat.what.StartsWith("custom event")) && Master.Decisions.Any(line => line.text.Contains("Mercy has a price")), "that save knows nothing of its threat or its reason, but this game does");
@@ -271,15 +251,14 @@ public static class CustomTest
         var question = Workshop.Questions.FirstOrDefault();
         Check(question?.Choices.Count() == 3, "its question comes: " + question?.Label.Resolve());
         // test.ps1 loads this save without the add-on, so it needs one of everything.
-        var draft = new Draft { id = Master.NextId(), title = "Only a draft", idea = "x", due = Now + 9 * GenDate.TicksPerDay };
-        var planned = Master.Schedule("Planned for later", [new JsonObject { ["do"] = "custom", ["name"] = run.code, ["text"] = "x", ["threat"] = false }], Now + 5 * GenDate.TicksPerDay);
+        var draft = new Draft { id = Master.NextId(), title = "Only a draft", idea = "x", due = NowTick + 9 * GenDate.TicksPerDay };
+        var planned = Master.Schedule("Planned for later", [new JsonObject { ["do"] = "custom", ["name"] = run.code, ["text"] = "x", ["threat"] = false }], NowTick + 5 * GenDate.TicksPerDay);
         Workshop.Add(draft);
         GameDataSaveLoader.SaveGame("unwritten-with");
         Workshop.Cancel([draft.id]);
-        ((List<Planned>)Master.Plans).Remove(planned);
+        PlanList.Remove(planned);
         question?.OpenLetter();
-        yield return Shot("custom-choice");
-        Find.WindowStack.TryRemove(typeof(Dialog_NodeTreeWithFactionInfo), false);
+        yield return ShotThenClose<Dialog_NodeTreeWithFactionInfo>("custom-choice");
         question?.Choices.ElementAt(1).action();
         Check(Letter("They came") != null && Map.mapPawns.AllPawnsSpawned.Any(pawn => pawn.HostileTo(Faction.OfPlayer)), "the answer has its consequence: enemies are here");
         yield return Shot("custom-attack");
@@ -287,7 +266,7 @@ public static class CustomTest
         string plain = Code("var who = Colonists[0]; string name = who.LabelShort + \" #\" + who.thingIDNumber; Letter(\"Told \" + name, name); Ask(\"Asked \" + name, name, \"Thank \" + name, \"No\");", "public override void Answered(string option) { Memory[\"said\"] = option; }");
         var talked = Begin(plain, "Numbers");
         var thanks = Letter("Asked ") as ChoiceLetter_Custom;
-        string words = string.Join(" / ", new[] { Letter("Told "), thanks }.OfType<ChoiceLetter>().Select(letter => $"{letter.Label.Resolve()} / {letter.title} / {letter.Text.Resolve()}")) + " / " + AccessTools.Field(typeof(DiaOption), "text").GetValue(thanks?.Choices.First());
+        string words = string.Join(" / ", new[] { Letter("Told "), thanks }.OfType<ChoiceLetter>().Select(letter => $"{letter.Label.Resolve()} / {letter.title} / {letter.Text.Resolve()}")) + " / " + OptionText(thanks?.Choices.First());
         thanks?.Choices.First().action();
         Check(words.Contains("Told ") && words.Contains("Thank ") && !words.Contains('#') && talked.memory["said"].Contains('#'), "people's numbers are not shown, but the event still gets the option as it wrote it: " + words);
 
@@ -299,22 +278,15 @@ public static class CustomTest
             blank.options = [];
         });
 
-        Steps.RunList([new JsonObject { ["do"] = "custom", ["name"] = new string('A', 64) }], new Scene(Master, Map, new Planned { title = "Not from here" }));
-        Check(Workshop.Running.All(one => one.title != "Not from here") && Master.Decisions.Last().text.Contains("has not tested it"), "code this computer never tested is not started");
+        RunSteps("Not from here", $$"""{"do":"custom","name":"{{new string('A', 64)}}"}""");
+        Check(Workshop.Running.All(one => one.title != "Not from here") && LastDecision.Contains("has not tested it"), "code this computer never tested is not started");
         foreach (string bad in (string[])["while (true) { }", "Again();", "Letter(Kept<Pawn>(\"x\").LabelShort, \"\");", "Ask(\"x\", \"y\", \" \", null);"])
         {
             clock.Restart();
             Begin(Code(bad, "void Again() { Again(); }"), "Broken");
-            Check(Workshop.Running.All(one => one.title != "Broken") && clock.Elapsed.TotalSeconds < 8 && Master.Decisions.Last().text.Contains("was stopped"), $"stopped without harm in {clock.Elapsed.TotalSeconds:0.0} s: {bad}");
+            Check(Workshop.Running.All(one => one.title != "Broken") && clock.Elapsed.TotalSeconds < 8 && LastDecision.Contains("was stopped"), $"stopped without harm in {clock.Elapsed.TotalSeconds:0.0} s: {bad}");
         }
-        Thing Sword(QualityCategory quality)
-        {
-            var sword = ThingMaker.MakeThing(ThingDef.Named("MeleeWeapon_LongSword"), ThingDefOf.Steel);
-            sword.TryGetComp<CompQuality>().SetQuality(quality, ArtGenerationContext.Outsider);
-            GenPlace.TryPlaceThing(sword, Map.mapPawns.FreeColonistsSpawned[0].Position, Map, ThingPlaceMode.Near);
-            return sword;
-        }
-        var (best, worst) = (Sword(QualityCategory.Legendary), Sword(QualityCategory.Awful));
+        var (best, worst) = (Sword(QualityCategory.Legendary, OurPeople[0].Position), Sword(QualityCategory.Awful, OurPeople[0].Position));
         Begin(Code("Take(Def<ThingDef>(\"MeleeWeapon_LongSword\"), 1); End();"), "Price");
         Check(!best.Destroyed && worst.Destroyed, "an event's price takes the least valuable first");
         best.Destroy();
@@ -325,19 +297,17 @@ public static class CustomTest
         endless.startTick -= RunningEvent.MaxDays * GenDate.TicksPerDay;
         yield return Ticks(120);
         Check(asked && !Workshop.Running.Contains(endless) && Letter("Still there?") == null && Master.Decisions.Any(line => line.text.Contains("\"Still there?\" was withdrawn")), "an event that ends at its time limit takes its question with it");
-        Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Unwritten_Story"));
         MainTabWindow_Story.page = MainTabWindow_Story.Page.Decisions;
-        yield return Shot("custom-decisions");
-        Find.MainTabsRoot.EscapeCurrentTab(false);
-        Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
-        UnwrittenMod.Instance.page = UnwrittenMod.Page.Advanced;
+        yield return StoryShot("custom-decisions");
+        ShowSettings();
+        OurMod.page = UnwrittenMod.Page.Advanced;
         Check(CustomEventsMod.Instance.SettingsCategory() == "", "the add-on has no settings page of its own");
         foreach (bool on in (bool[])[true, false])
         {
-            (Own.customEvents, UnwrittenMod.Instance.typing) = (on, on ? "Fix custom events" : null);
+            (Own.customEvents, OurMod.typing) = (on, on ? "Fix custom events" : null);
             yield return Frames(40);
             ScreenshotTaker.TakeNonSteamShot(on ? "custom-settings" : "custom-settings-off");
-            Check(UnwrittenMod.Instance.height > 100 && UnwrittenMod.Instance.height <= (on ? 640 : 528), $"the Advanced settings have room for the add-on, switched {(on ? "on" : "off")}: {UnwrittenMod.Instance.height:0}");
+            Check(OurMod.height > 100 && OurMod.height <= (on ? 640 : 528), $"the Advanced settings have room for the add-on, switched {(on ? "on" : "off")}: {OurMod.height:0}");
             yield return Frames(20);
         }
         Set.service = "codex";
@@ -349,7 +319,7 @@ public static class CustomTest
         Set.service = "claude";
         Check(Own.Writing.model == "opus" && Own.Repairing.model == "opus", "and not used for another service");
         Own.customEvents = true;
-        Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false);
+        CloseSettings();
         Workshop.Start(EventBuilder.Fingerprint(plain), "Numbers", Map);
         Own.customEvents = false;
         yield return Ticks(120);
@@ -357,13 +327,13 @@ public static class CustomTest
         yield return OtherServices();
 
         var harmony = new Harmony("Unwritten.CustomTest");
-        harmony.Patch(AccessTools.Method(typeof(EventWriter), "Report"), new HarmonyMethod(typeof(CustomTest), nameof(Break)));
+        harmony.Patch(AccessTools.Method(typeof(EventWriter), "Report"), new(Break));
         Own.customEvents = true;
-        Workshop.Add(new Draft { id = -4, title = "Never begun", idea = "x", due = Now + 3 * GenDate.TicksPerDay });
+        Workshop.Add(new Draft { id = -4, title = "Never begun", idea = "x", due = NowTick + 3 * GenDate.TicksPerDay });
         Workshop.Update();
         Own.customEvents = false;
         harmony.UnpatchAll(harmony.Id);
-        Check(Workshop.Drafts.Count == 0 && Master.Decisions[^1].text.Contains("Never begun"), "a custom event that breaks before it is written is given up: " + Master.Decisions[^1].text);
+        Check(Workshop.Drafts.Count == 0 && LastDecision.Contains("Never begun"), "a custom event that breaks before it is written is given up: " + LastDecision);
         yield return Rehearsals();
     }
 
@@ -372,21 +342,21 @@ public static class CustomTest
         Check(RehearsalRun.Refusal(@"D:\a=b\Temp\") != null && RehearsalRun.Refusal(@"D:\a b\Temp\") == null, "no rehearsal starts where the game would ignore the hidden copy's own folder");
         Check(Rehearsal.InOwnFolder(@"D:\Temp\Unwritten-rehearsal-12", "12") && !Rehearsal.InOwnFolder(GenFilePaths.SaveDataFolderPath, "12") && !Rehearsal.InOwnFolder(@"D:\Temp\Unwritten-rehearsal-", null), "a hidden copy knows whether it is in its own folder");
 
-        var (_, away) = ((Settlement, Map))AccessTools.Method(typeof(SelfTest), "SecondColony").Invoke(null, null);
+        var away = SecondColony();
         yield return 0;
-        GenSpawn.Spawn(PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer), CellFinder.RandomClosewalkCellNear(away.Center, away, 10), away);
+        SpawnNear(PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer), away.Center, 10, away);
         Own.customEvents = true;
         Begin(Asks, "Another event");
 
         RehearsalRun run = null;
         IEnumerable Rehearse(string code, string noise, Action saved = null)
         {
-            Environment.SetEnvironmentVariable("UNWRITTEN_NOISE", noise == null ? null : $"{noise} {Now + 6 * GenDate.TicksPerHour} {away.uniqueID}");
+            Environment.SetEnvironmentVariable("UNWRITTEN_NOISE", noise == null ? null : $"{noise} {NowTick + 6 * GenDate.TicksPerHour} {away.uniqueID}");
             run = new RehearsalRun(code, "Rehearsed", away.uniqueID);
             var clock = Stopwatch.StartNew();
             while (!run.Poll() && clock.Elapsed.TotalMinutes < 5)
             {
-                if (AccessTools.Field(typeof(RehearsalRun), "starting").GetValue(run) != null) { saved?.Invoke(); saved = null; }
+                if (FieldOf("starting", run) != null) { saved?.Invoke(); saved = null; }
                 yield return 0;
             }
             run.Dispose();
@@ -434,7 +404,7 @@ public static class CustomTest
             LordMaker.MakeNewLord(leaders[0].Faction, new LordJob_AssaultColony(leaders[0].Faction), Map, new List<Pawn> { leaders[0] });
             DropPodUtility.DropThingsNear(Map.Center, Map, new List<Thing> { leaders[1] });
             """), "queue");
-        Check(names.Count == 3 && names.All(name => run.Problems.Any(problem => problem.Contains("too strong") && problem.Contains(name))), $"enemies the event brings in from the world count, on foot, in a pod or a moment later, those of {string.Join(", ", names)}: {Found()}");
+        Check(names.Count == 3 && names.All(name => run.Problems.Any(problem => problem.Contains("too strong") && problem.Contains(name))), $"enemies the event brings in from the world count, on foot, in a pod or a moment later, those of {Commas(names)}: {Found()}");
 
         yield return Rehearse(Code("", """
             public override void EveryHour() { if (HoursPassed >= 4 && Memory.TryAdd("asked", "yes")) Ask("A voice", "y", "Yes", "No"); }
@@ -489,36 +459,36 @@ public static class CustomTest
         bool rehearsed = Workshop.Status == "in rehearsal";
         Set.service = "mistral";
         yield return Until(() => Workshop.Drafts.Count == 0, 240);
-        Check(rehearsed && Set.Missing != null && Planned("Handed on") && Asked == asked + 2, $"a rehearsal goes on while the new service has no key yet: {Workshop.Status}, {Asked - asked} requests. {Master.Decisions[^1].text}");
-        Workshop.Cancel([.. Workshop.Drafts.Select(draft => draft.id)]);
+        Check(rehearsed && Set.Missing != null && Planned("Handed on") && Asked == asked + 2, $"a rehearsal goes on while the new service has no key yet: {Workshop.Status}, {Asked - asked} requests. {LastDecision}");
+        GiveUpDrafts();
 
         Paid();
         (asked, string cost) = (Asked, Cost());
         Write(quiet);
         Propose("Asked before");
-        yield return Until(() => AccessTools.Field(typeof(Workshop), "writer").GetValue(Workshop) is { } writer && AccessTools.Field(typeof(EventWriter), "asking").GetValue(writer) != null, 30);
+        yield return Until(() => FieldOf("writer", Workshop) is { } writer && FieldOf("asking", writer) != null, 30);
         Set.service = "local";
         yield return Until(() => Workshop.Status == "in rehearsal", 60);
         rehearsed = Workshop.Status == "in rehearsal";
         yield return Until(() => Workshop.Drafts.Count == 0, 240);
-        Check(rehearsed && Set.Missing == null && Planned("Asked before") && Asked == asked + 1 && got.Count == 2, $"it goes on with a new service that is ready too, and nothing is written again: {Workshop.Status}, {Asked - asked} and {got.Count - 2} requests. {Master.Decisions[^1].text}");
+        Check(rehearsed && Set.Missing == null && Planned("Asked before") && Asked == asked + 1 && got.Count == 2, $"it goes on with a new service that is ready too, and nothing is written again: {Workshop.Status}, {Asked - asked} and {got.Count - 2} requests. {LastDecision}");
         Check(cost != null && Cost() != cost, $"an answer that comes after the change is in the cost of the service that was asked: {cost}, then {Cost()}");
-        Workshop.Cancel([.. Workshop.Drafts.Select(draft => draft.id)]);
+        GiveUpDrafts();
         (Set.Key, Set.service, Set.model, Set.address, Own.customEvents) = ("", own, model, Service.LocalAddress, false);
         Set.Write(); // An answer above saved them with the wrong service, and test.ps1 starts the game again.
     }
 
     private static IEnumerable WithAddOn()
     {
-        Set.program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM");
+        Set.program = FakeProgram;
         (Set.timeoutSeconds, Set.callLimit) = (5, 1000);
         yield return Load(Saved);
         Check(Workshop is { Drafts.Count: 0, Running.Count: 0 } && Map.mapPawns.FreeColonistsCount > 0, "a colony saved without the add-on loads with it");
         Own.customEvents = true;
         Say(Answer("[]", ""","custom":{"missing":"No step can do it.","title":"Back again","in_days":3,"why":"x","idea":"Something new."}"""));
         yield return PlanRound();
-        Check(File.ReadAllText(Directory.GetFiles(Fake, "args-*.txt").Order().Last()).Contains("in_days") && LastReport.Contains("--- CUSTOM EVENTS ---") && Workshop.Drafts.Any(draft => draft.title == "Back again"), "and the AI can invent events again: " + Workshop.Status);
-        Workshop.Cancel([.. Workshop.Drafts.Select(draft => draft.id)]);
+        Check(LastArguments.Contains("in_days") && LastReport.Contains("--- CUSTOM EVENTS ---") && Workshop.Drafts.Any(draft => draft.title == "Back again"), "and the AI can invent events again: " + Workshop.Status);
+        GiveUpDrafts();
         yield return Ticks(120);
     }
 
@@ -527,8 +497,8 @@ public static class CustomTest
         Set.callLimit = 2 * int.Parse(Environment.GetEnvironmentVariable("UNWRITTEN_LIVE_CALLS") ?? "12");
         Own.customModel = Environment.GetEnvironmentVariable("UNWRITTEN_LIVE_MODEL") ?? "opus";
         Own.customEvents = true;
-        AccessTools.Field(typeof(GameMaster), "nextPlanTick").SetValue(Master, int.MaxValue);
-        Find.TickManager.DebugSetTicksGame(Now + 12 * GenDate.TicksPerDay);
+        SetField("nextPlanTick", Master, int.MaxValue);
+        Find.TickManager.DebugSetTicksGame(NowTick + 12 * GenDate.TicksPerDay);
         Propose("Live idea", Idea, 3);
         var folder = Path.Combine(GenFilePaths.SaveDataFolderPath, "live");
         Directory.CreateDirectory(folder);
@@ -536,12 +506,12 @@ public static class CustomTest
         object writer = null;
         while (Workshop.Drafts.Count > 0 && clock.Elapsed.TotalMinutes < 40)
         {
-            writer = AccessTools.Field(typeof(Workshop), "writer").GetValue(Workshop) ?? writer;
+            writer = FieldOf("writer", Workshop) ?? writer;
             yield return 0;
         }
-        File.WriteAllText(Path.Combine(folder, "custom.txt"), AccessTools.Field(typeof(EventWriter), "message").GetValue(writer).ToString());
+        File.WriteAllText(Path.Combine(folder, "custom.txt"), FieldOf("message", writer).ToString());
         File.WriteAllText(Path.Combine(folder, "custom.cs"), ((EventWriter)writer).Source);
-        Check(Master.Plans.Any(Workshop.IsCustom), $"{Own.customModel}: {Set.CallsUsed} requests, {clock.Elapsed.TotalMinutes:0.0} minutes. {Master.Decisions.Last().text}");
+        Check(Master.Plans.Any(Workshop.IsCustom), $"{Own.customModel}: {Set.CallsUsed} requests, {clock.Elapsed.TotalMinutes:0.0} minutes. {LastDecision}");
     }
 }
 #endif

@@ -13,12 +13,12 @@ public partial class SelfTest
     // Stands in for RimTalk's hidden condition.
     private class Hediff_StandIn<T> : Hediff { public T Personality; public override bool Visible => false; }
 
-    private static IEnumerable<int> WhatTheAiKnows()
+    private static IEnumerable WhatTheAiKnows()
     {
         var scan = new Scan();
         while (!scan.Tick()) yield return 0;
         var log = (List<LogLine>)Master.Log;
-        string Report() => Briefing.Write(Master, scan, Map, out _);
+        string Report() => ReportOf(scan);
         string PartOf(string report, string title) => report.Split("\n--- " + title).ElementAtOrDefault(1)?.Split("\n--- ")[0] ?? "";
         string LineOf(Pawn pawn) => PartOf(Report(), "PEOPLE").Split('\n').FirstOrDefault(line => line.StartsWith(Colony.Tag(pawn) + ":")) ?? "";
         string Look(string query) => Briefing.Lookup(new JsonObject { ["kind"] = "colonist", ["query"] = query }, Master, scan);
@@ -28,8 +28,7 @@ public partial class SelfTest
         var made = new List<Pawn>();
         Pawn New(PawnKindDef kind, Faction faction, Gender gender, float age)
         {
-            var pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction, forceGenerateNewPawn: true, fixedBiologicalAge: age, fixedChronologicalAge: age + 80, fixedGender: gender, canGeneratePawnRelations: false, mustBeCapableOfViolence: kind == PawnKindDefOf.Colonist));
-            GenSpawn.Spawn(pawn, CellFinder.RandomClosewalkCellNear(Map.mapPawns.FreeColonistsSpawned.First().Position, Map, 8), Map);
+            var pawn = SpawnNear(PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction, forceGenerateNewPawn: true, fixedBiologicalAge: age, fixedChronologicalAge: age + 80, fixedGender: gender, canGeneratePawnRelations: false, mustBeCapableOfViolence: kind == PawnKindDefOf.Colonist)), OurPeople.First().Position, 8);
             made.Add(pawn);
             return pawn;
         }
@@ -68,7 +67,7 @@ public partial class SelfTest
         }
         if (ModsConfig.IdeologyActive && !Find.IdeoManager.classicMode) rich.Ideo.PreceptsListForReading.OfType<Precept_RoleSingle>().FirstOrDefault(role => role.RequirementsMet(rich))?.Assign(rich, false);
         rich.records.AddTo(RecordDefOf.KillsHumanlikes, 3);
-        rich.playerSettings.joinTick = Find.TickManager.TicksGame - 3 * GenDate.TicksPerDay;
+        rich.playerSettings.joinTick = NowTick - 3 * GenDate.TicksPerDay;
         Master.Record($"{Colony.Tag(rich)} opened the old vault");
         Hediff StandIn<T>(T personality)
         {
@@ -125,7 +124,7 @@ public partial class SelfTest
         string narrow = Look($"#{rich.thingIDNumber} health"), two = Look($"#{rich.thingIDNumber} relationships, genes");
         Check(narrow.Contains("Missing: ") && !narrow.Contains("Childhood") && HasAll(two, "Wife: ", "Genes: ") && !two.Contains("Wears"), "one topic or two can be asked for alone: " + narrow + " / " + two);
         Check(Look("Marianne Okafor").Contains("Trait: Kind") && Look("okafor").Contains("Trait: Kind") && Look("Nobody Atall").Contains("knows nobody"), "any of their names will do");
-        for (int i = 0; i < 40; i++) log.Add(new LogLine { tick = Find.TickManager.TicksGame, text = $"{Colony.Tag(rich)} {new string((char)('a' + i % 26), 200)} end" });
+        for (int i = 0; i < 40; i++) log.Add(new LogLine { tick = NowTick, text = $"{Colony.Tag(rich)} {new string((char)('a' + i % 26), 200)} end" });
         string small = Character.File(Colony.Tag(rich), 2000), history = Look($"#{rich.thingIDNumber} history");
         Check(small.Length <= 2000 && HasAll(small, "No room for everything about: ", $"Look up \"#{rich.thingIDNumber} "), $"what does not fit is named ({small.Length}): {small.Split('\n')[^1]}");
         Check(history.Length <= Character.MaxFile + 100 && history.Split('\n').Where(each => each.Contains("Moss") && each.StartsWith("day")).All(each => each.EndsWith("end") || each.Contains("vault")), "and no line is cut in the middle");
@@ -142,12 +141,11 @@ public partial class SelfTest
         string leader = Look(outside.leader.Name.ToStringFull);
         Check(HasAll(leader, "leader of " + Text.Clean(outside.Name, 40), "Childhood: ", "somewhere else in the world"), "and so has the leader of a faction: " + string.Join(" / ", leader.Split('\n').Take(4)));
         Check(Briefing.Lookup(new JsonObject { ["kind"] = "faction", ["query"] = outside.Name }, Master, scan).Contains(Colony.Tag(outside.leader)), "whom the faction lookup names with their number");
-        var check = new Check(scan, Map) { At = "test" };
-        Steps.CheckList([new JsonObject { ["do"] = "illness", ["name"] = "Flu", ["who"] = Colony.Tag(guest) }], check);
-        Check(check.Errors.Count == 1 && check.Errors[0].Contains("only a letter"), "the AI hears why a step can't be about a guest: " + check.Errors.FirstOrDefault());
-        Master.Schedule("Guest story", [new JsonObject { ["do"] = "letter", ["title"] = "Guest", ["text"] = $"{Colony.Tag(guest)} sings." }], Find.TickManager.TicksGame + 60_000);
+        var errors = Mistakes(Json.Array($"[{PawnStep("illness", Colony.Tag(guest), "Flu")}]"), new Check(scan, Map));
+        Check(errors.Count == 1 && errors[0].Contains("only a letter"), "the AI hears why a step can't be about a guest: " + errors.FirstOrDefault());
+        Master.Schedule("Guest story", Json.Array($"[{LetterStep("Guest", $"{Colony.Tag(guest)} sings.")}]"), NowTick + 60_000);
         guest.Kill(null);
-        Check(Master.Plans.All(item => item.title.English != "Guest story") && Look("#" + guest.thingIDNumber).Contains("DEAD."), "what was planned about a guest who died is withdrawn, and the dead can still be looked up");
+        Check(!InPlans("Guest story") && Look("#" + guest.thingIDNumber).Contains("DEAD."), "what was planned about a guest who died is withdrawn, and the dead can still be looked up");
 
         int alreadyMade = made.Count;
         Pawn Young(DevelopmentalStage stage)
@@ -252,13 +250,12 @@ public partial class SelfTest
 
         var flare = GameConditionMaker.MakeCondition(GameConditionDef.Named("SolarFlare"), 60_000);
         Find.World.gameConditionManager.RegisterCondition(flare);
-        var fire = AccessTools.Field(typeof(FireWatcher), "fireDanger");
-        object was = fire.GetValue(Map.fireWatcher);
-        fire.SetValue(Map.fireWatcher, 0f);
+        object was = FieldOf("fireDanger", Map.fireWatcher);
+        SetField("fireDanger", Map.fireWatcher, 0f);
         string calm = Now();
-        fire.SetValue(Map.fireWatcher, 100f);
+        SetField("fireDanger", Map.fireWatcher, 100f);
         string danger = Now();
-        fire.SetValue(Map.fireWatcher, was);
+        SetField("fireDanger", Map.fireWatcher, was);
         flare.End();
         Check(HasAll(danger, flare.LabelCap, "a large fire.") && !calm.Contains("a large fire"), "what goes on in the whole world is in the report, and so is a large fire: " + danger);
         foreach (var pawn in made.Skip(alreadyMade)) if (pawn.Spawned) pawn.Destroy();
@@ -288,22 +285,21 @@ public partial class SelfTest
             && whole.Contains("Medicine:") && Log.Messages.Count(message => message.type == LogMessageType.Warning && message.text.Contains("because it broke: FACTIONS AMONG THEMSELVES")) == 1, "a broken part costs only that part, and the log has one warning");
 
         const string Deal = """[{"do":"delay","hours":5},{"do":"letter","title":"A deal","text":"They want silver.","choices":[{"label":"Pay","if_not":"No.","steps":[{"do":"take_items","name":"Silver","amount":50},{"do":"chance","percent":60,"steps":[{"do":"event","name":"TraderCaravanArrival","strength":1}],"otherwise":[{"do":"goodwill","name":"Them","amount":-5}]}]},{"label":"Refuse","if_not":"","steps":[]}]}]""";
-        var planned = Master.Schedule("The deal", Json.Array(Deal), Find.TickManager.TicksGame + 60_000);
+        var planned = Master.Schedule("The deal", Json.Array(Deal), NowTick + 60_000);
         string plans = PartOf(Report(), "ALREADY PLANNED");
         Check(plans.Contains("""The deal: 5h later, letter "A deal" with choices: "Pay" [take_items Silver x50, 60% chance [event TraderCaravanArrival] otherwise [goodwill Them -5]]; "Refuse" [nothing]"""), "a planned event says what is still to come: " + plans.Trim());
         var deep = Json.Array(Deal);
         for (int i = 0; i < 4; i++) deep = [new JsonObject { ["do"] = "chance", ["percent"] = 50, ["steps"] = deep.DeepClone(), ["otherwise"] = deep.DeepClone() }];
         Check(Steps.Summary(deep).Length <= 450 && Steps.Summary(deep).StartsWith("50% chance ["), "however much there is: " + Steps.Summary(deep));
-        var scene = new Scene(Master, Map, new Planned { title = "Test" });
+        var scene = SceneUntil("Test");
         Steps.RunList([Json.Array(Deal)[1].DeepClone()], scene);
         string open = PartOf(Report(), "LETTERS THE PLAYER HAS NOT ANSWERED YET");
         Check(HasAll(open, "A deal (24h left)", "\"Pay\" [take_items Silver x50"), "and so does a letter that waits for an answer: " + open.Trim());
         Find.LetterStack.RemoveLetter(Letter("A deal"));
 
-        Say(Answer());
-        foreach (int _ in PlanRound()) yield return 0;
+        yield return QuietPlan();
         var after = log.Count;
-        foreach (var pawn in made.Where(pawn => !pawn.Dead)) pawn.mindState.mentalStateHandler.CurState?.RecoverFromState();
+        foreach (var pawn in made.Where(pawn => !pawn.Dead)) Recover(pawn);
         WakeAll();
         int goodwill = outside.PlayerGoodwill;
         string rain = Rolls.PossibleWeather(Map).First(def => def != Map.weatherManager.curWeather).defName;
@@ -313,18 +309,19 @@ public partial class SelfTest
             """).AsArray(), scene);
         string told = string.Join(" / ", log.Skip(after).Select(entry => entry.text));
         Check(HasAll(told, "100 steel fell from the sky", "The colony paid ", $"went from {goodwill} to {outside.PlayerGoodwill}") && outside.PlayerGoodwill != goodwill && HasAll(told, $"Mood +4 for 12 hours for {Colony.Tag(rich)}: a good song", "Mood -2 for 5 hours for all ", $"The weather turned to {rain}", "came to blows"), "the log says what the steps did: " + told);
-        foreach (var pawn in (Pawn[])[wife, rival]) pawn.mindState.mentalStateHandler.CurState?.RecoverFromState();
+        Recover(wife);
+        Recover(rival);
         Master.Hold("party", "test", new JsonObject { ["do"] = "party" }, "a party at home");
         after = log.Count;
         var decision = Answer("[]", $$""","cancel":[{{planned.id}}]""");
         decision["rolls"] = new JsonArray(new JsonObject { ["id"] = Master.Held.First(roll => roll.key == "test").id, ["action"] = "drop", ["why"] = "No time for it." });
         Say(decision);
-        foreach (int _ in PlanRound()) yield return 0;
+        yield return PlanRound();
         told = string.Join(" / ", log.Skip(after).Select(entry => entry.text));
         Check(HasAll(told, "You cancelled \"The deal\"", "Prevented: a party at home. No time for it."), "and what became of its plans and of held rolls: " + told);
 
         var home = Map;
-        var (colony, away) = SecondColony();
+        var away = SecondColony();
         yield return 0;
         brother.DeSpawn();
         GenSpawn.Spawn(brother, away.Center, away);
@@ -348,7 +345,7 @@ public partial class SelfTest
         {
             var engine = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.GravEngine), away.Center + new IntVec3(12, 0, 0), away, WipeMode.Vanish);
             engine.SetFaction(Faction.OfPlayer);
-            foreach (int _ in Ticks(2)) yield return 0; // The game remembers for one tick that there is none.
+            yield return Ticks(2); // The game remembers for one tick that there is none.
             Check(PartOf(Report(), "OTHER PLACES").Contains("A gravship is here: fuel 0 of "), "a gravship with its fuel: " + PartOf(Report(), "OTHER PLACES").Trim());
         }
         caravan.Destroy();
@@ -358,8 +355,7 @@ public partial class SelfTest
             if (pawn.Corpse != null) pawn.Corpse.Destroy();
             else if (pawn.Spawned) pawn.Destroy();
         }
-        Current.Game.DeinitAndRemoveMap(away, false);
-        if (!colony.Destroyed) colony.Destroy();
+        RemovePlace(away);
         Current.Game.CurrentMap = home;
         Set.peopleListed = listed;
         Check(Map == home && PartOf(Report(), "OTHER PLACES") == "", "one colony has no such list");

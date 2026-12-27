@@ -263,7 +263,7 @@ public static class Rehearsal
         LongEventHandler.SetCurrentEventText(""); // Work with a text waits until the text was drawn. Without a window that is never.
         if (LongEventHandler.AnyEventNowOrWaiting || Find.CurrentMap == null) return;
         Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
-        script ??= Play(Script()).GetEnumerator();
+        script ??= Scripts.Play(Script()).GetEnumerator();
         bool more = false;
         try { more = script.MoveNext(); }
         catch (Exception e) { Problems.Add($"{stage}: {Text.Clean(e.ToString(), 400)}"); }
@@ -276,12 +276,6 @@ public static class Rehearsal
     {
         stage = now;
         File.WriteAllText(InFolder("report.json"), new JsonObject { ["stage"] = now, ["threat"] = threat, ["story"] = string.Join("\n", Story), ["problems"] = new JsonArray([.. Problems.Select(problem => (JsonNode)problem)]) }.ToJsonString());
-    }
-
-    // As in Unity: a script that comes out of a script is played to its end, and anything else waits for the next frame.
-    internal static IEnumerable<int> Play(IEnumerable script)
-    {
-        foreach (object step in script) foreach (int _ in step is IEnumerable part ? Play(part) : [0]) yield return 0;
     }
 
     private static IEnumerable Script()
