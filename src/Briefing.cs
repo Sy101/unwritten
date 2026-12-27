@@ -85,7 +85,7 @@ public static class Briefing
         return $"\n=== YOUR TURN ===\nPlan the next {Settings.Current.planDays * 24:0} hours; in_hours may be at most {Conversation.Horizon:0}. The player chose the difficulty \"{Difficulty}\" and {master.Backup.LabelCap}'s rhythm, see THREATS. "
             + (!Find.Storyteller.difficulty.allowBigThreats ? "Big threats are switched off. " : bigThreat > 0 ? $"The next big threat may come {Conversation.Hours(bigThreat)} hours from now at the earliest. " : "A big threat is allowed, but not required. ")
             + (settlement > 0 ? $"The next settlement change may come {Conversation.Hours(settlement)} hours from now at the earliest. " : "A settlement change is allowed, but not required. ")
-            + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver. {Language}";
+            + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver, plus what is paid for them in the same choice. {Language}";
     }
 
     internal static string Language => $"The player's language is {Text.Clean(LanguageDatabase.activeLanguage.FriendlyNameEnglish, 40)}.";

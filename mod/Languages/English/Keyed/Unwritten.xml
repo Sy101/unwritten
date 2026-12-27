@@ -339,6 +339,11 @@
   <!-- Letters of the story, and what the player pays in them. {0} = the choice, {1} = the price, for example "50 silver" -->
   <Unwritten.Costs>{0} (costs {1})</Unwritten.Costs>
   <Unwritten.NotEnough>not enough</Unwritten.NotEnough>
+  <!-- {0} = the choice, {1} = the prisoners who are given away, for example "Sven, Rose" -->
+  <Unwritten.HandsOver>{0} (hand over {1})</Unwritten.HandsOver>
+  <Unwritten.CantHandOver>can't be handed over now</Unwritten.CantHandOver>
+  <!-- {0} = a skill and its least level, for example "Medical 8" -->
+  <Unwritten.NeedsSkill>needs a colonist with {0}</Unwritten.NeedsSkill>
   <!-- {0} = an item, {1} = how many -->
   <Unwritten.ArrivedInPods>{0} x{1} arrived in drop pods.</Unwritten.ArrivedInPods>
   <Unwritten.WhyNot>Not everything that was agreed came. Something must have happened on the way, and nobody out there can say what.</Unwritten.WhyNot>

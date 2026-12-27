@@ -613,6 +613,14 @@
   <Unwritten.Costs>{0}（コスト：{1}）</Unwritten.Costs>
   <!-- EN: not enough -->
   <Unwritten.NotEnough>不足</Unwritten.NotEnough>
+  <!-- {0} = the choice, {1} = the prisoners who are given away, for example "Sven, Rose" -->
+  <!-- EN: {0} (hand over {1}) -->
+  <Unwritten.HandsOver>{0}（引き渡し：{1}）</Unwritten.HandsOver>
+  <!-- EN: can't be handed over now -->
+  <Unwritten.CantHandOver>今は引き渡せません</Unwritten.CantHandOver>
+  <!-- {0} = a skill and its least level, for example "Medical 8" -->
+  <!-- EN: needs a colonist with {0} -->
+  <Unwritten.NeedsSkill>必要な入植者のスキル：{0}</Unwritten.NeedsSkill>
   <!-- {0} = an item, {1} = how many -->
   <!-- EN: {0} x{1} arrived in drop pods. -->
   <Unwritten.ArrivedInPods>{0} x{1}がドロップポッドで届きました。</Unwritten.ArrivedInPods>

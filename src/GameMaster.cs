@@ -396,7 +396,7 @@ public class GameMaster : GameComponent
         }
         foreach (var choice in plan.Rolls) DecideRoll(choice);
         Prayers.Answer(this, plan); // Before the next line, because its answer can be a letter about them.
-        foreach (var pawn in goneMeanwhile) Forget(pawn);
+        foreach (var pawn in goneMeanwhile) Forget(pawn, inNewPlan: true);
         if (planAgainSoon) PlanSoon();
 
         if (plan.Notes != "" || plan.Heard.Count == 0) Notes = plan.Notes; // A plan that is hardly more than an answer must not wipe them.
@@ -474,12 +474,13 @@ public class GameMaster : GameComponent
         (rest.id, rest.why, rest.promised) = (item.id, why, item.promised); // The AI may be about to cancel it by the id it was told.
     }
 
-    public void Forget(Pawn gone)
+    // What was agreed or asked while the AI was thinking is newer than their leaving, and may be the reward for it.
+    public void Forget(Pawn gone, bool inNewPlan = false)
     {
         if (talk != null) goneMeanwhile.Add(gone);
         AddOn.Forget(gone);
         held.RemoveAll(roll => Steps.Strip([JsonNode.Parse(roll.step)], gone));
-        foreach (var item in plans.ToList())
+        foreach (var item in plans.Where(item => !(inNewPlan && item.promised)).ToList())
         {
             var steps = Json.Array(item.steps);
             if (!Steps.Strip(steps, gone)) continue;
@@ -488,7 +489,7 @@ public class GameMaster : GameComponent
             plans.Remove(item);
             if (item.rollKey == "") Note(new("Unwritten.CancelledAbout", item.title, Colony.Tag(gone)));
         }
-        foreach (var letter in Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().Where(letter => letter.choices != "[]").ToList())
+        foreach (var letter in Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().Where(letter => letter.choices != "[]" && !(inNewPlan && letter is not ChoiceLetter_Answer)).ToList())
             if (letter.Forget(gone)) Note(new("Unwritten.LetterWithdrawn", letter.Title, Colony.Tag(gone)));
     }
 
