@@ -158,8 +158,7 @@ public partial class SelfTest
     // -Compare: every model plans for the same moment of the same colony, with a mental break to decide and a prayer to answer. The plans are checked, but never happen.
     private static IEnumerable<int> Compare(List<string> models, int repeat)
     {
-        plansFolder = Path.Combine(LongFolder, $"compare-{DateTime.Now:yyyy-MM-dd_HH-mm-ss}");
-        Directory.CreateDirectory(plansFolder);
+        Directory.CreateDirectory(plansFolder = Path.Combine(LongFolder, $"compare-{DateTime.Now:yyyy-MM-dd_HH-mm-ss}"));
         (Set.callLimit, run.requests) = (Settings.MaxCallLimit, 0);
         var sad = Ours.First(pawn => pawn.Spawned && !pawn.Downed);
         Set.aiOn = false; // Or the colony's own planning starts while time passes, and answers first.
@@ -180,7 +179,7 @@ public partial class SelfTest
             Set.timeoutSeconds = Settings.Seconds(Set.effort);
             for (int i = 1; i <= repeat; i++)
             {
-                foreach (var old in Verse.Log.Messages) Seen.Add(old);
+                Seen.UnionWith(Verse.Log.Messages);
                 int before = run.requests;
                 var clock = Stopwatch.StartNew();
                 var talk = new Conversation(Master, scan, scan.Map);
@@ -224,14 +223,14 @@ public partial class SelfTest
     {
         var people = Ours;
         int from = run.days.Count > 0 ? run.days[^1].day : number - 1;
-        var today = run.events.Where(each => each.Day >= from && each.Day < number).ToList();
+        string Threats(string kind) => string.Join("; ", run.events.Where(each => each.Kind == kind && each.Day >= from && each.Day < number).Select(each => each.Short));
         int moments = Math.Max(1, InCharge.Values.Sum());
         run.days.Add(new DayRow
         {
             day = number, colonists = people.Count, downedNow = people.Count(pawn => pawn.Downed), wentDown = run.wentDown - dayStart.went,
             mood = people.Where(pawn => pawn.needs?.mood != null).Select(pawn => pawn.needs.mood.CurLevelPercentage).DefaultIfEmpty().Average(), food = FoodDays(LongMap),
             wealth = (int)LongMap.wealthWatcher.WealthTotal, points = (int)StorytellerUtility.DefaultThreatPointsNow(LongMap),
-            big = string.Join("; ", today.Where(each => each.Kind == "big").Select(each => each.Short)), small = string.Join("; ", today.Where(each => each.Kind == "small").Select(each => each.Short)),
+            big = Threats("big"), small = Threats("small"),
             deaths = run.lost.Count - dayStart.deaths, fightsWon = run.won - dayStart.won, requests = run.requests - dayStart.requests, sent = run.sent - dayStart.sent, waited = run.waited - dayStart.waited,
             inCharge = string.Join(", ", InCharge.OrderByDescending(each => each.Value).Select(each => $"{each.Key} {100 * each.Value / moments}%")),
         });
@@ -280,14 +279,14 @@ public partial class SelfTest
     {
         var text = new StringBuilder($"# Long run\n\n{run.setup}\n{ending}\n\n");
         var big = run.events.Where(each => each.Kind == "big").ToList();
-        static string Gaps(List<EventRow> threats)
+        static string Gaps(IEnumerable<EventRow> threats)
         {
             var gaps = threats.Skip(1).Zip(threats, (later, earlier) => later.Day - earlier.Day).ToList();
             return gaps.Count == 0 ? "fewer than two came" : string.Join(", ", gaps.Select(gap => $"{gap:0.0}")) + $" (shortest {gaps.Min():0.0}, average {gaps.Average():0.0})";
         }
         text.Append($"- Colonists at the end: {Ours.Count}. Lost: {run.lost.Count}. Went down: {run.wentDown} times.\n")
             .Append($"- Big threats: {big.Count}, small ones: {run.events.Count(each => each.Kind == "small")}, other events: {run.events.Count(each => each.Kind == "")}. Fights: {run.fights}, won: {run.won}.\n")
-            .Append($"- Days between big threats: {Gaps(big)}. Only those the AI sent: {Gaps(big.Where(each => each.By == "AI").ToList())}.\n")
+            .Append($"- Days between big threats: {Gaps(big)}. Only those the AI sent: {Gaps(big.Where(each => each.By == "AI"))}.\n")
             .Append($"- Plans: {run.plans}, failed: {run.failedPlans}, requests: {run.requests}, {run.sent / Math.Max(1, run.requests):N0} characters sent for each.\n")
             .Append($"- Time: {run.playing / Math.Max(0.1, DayNow):0} s to play one day, {run.waited / Math.Max(1, run.requests):0.0} s of waiting for each request.\n")
             .Append("- Different from a real game: the game stands still while the AI thinks, where a player's goes on (10 s at the fastest speed are about 1.5 hours in the colony), there is no request limit per hour, and nobody trades, travels or builds more.\n");
@@ -374,7 +373,7 @@ public partial class SelfTest
         {
             var clock = Stopwatch.StartNew();
             var reply = await asked;
-            File.WriteAllText(file, reply.Answer?.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) ?? $"No answer: {reply.Error}");
+            File.WriteAllText(file, reply.Answer?.ToJsonString(Whole) ?? $"No answer: {reply.Error}");
             File.AppendAllText(Path.Combine(Path.GetDirectoryName(file), "times.txt"), $"{Path.GetFileName(file)} {clock.Elapsed.TotalSeconds:0.0} s, {reply.Used?.Read} tokens read, {reply.Used?.Written} written\n");
             return reply;
         }
@@ -388,10 +387,13 @@ public partial class SelfTest
         private static void Postfix(GameMaster __instance, Plan plan)
         {
             run.plans++;
-            var lines = new List<string> { $"{When}, after request {run.requests}", "REASON " + plan.Reason };
-            lines.AddRange(plan.Events.Select(item => $"IN {item.InHours:0.#} H: {item.Title}. WHY {item.Why} STEPS {item.Steps.ToJsonString()}"));
-            lines.AddRange(plan.Weather.Select(sky => $"WEATHER {sky.Name} {sky.Hours:0} h"));
-            lines.AddRange(plan.Rolls.Select(roll => $"ROLL {roll.Id} {roll.Action} {roll.Hours:0} h {roll.Step?.ToJsonString()} {roll.Why}"));
+            List<string> lines =
+            [
+                $"{When}, after request {run.requests}", "REASON " + plan.Reason,
+                .. plan.Events.Select(item => $"IN {item.InHours:0.#} H: {item.Title}. WHY {item.Why} STEPS {item.Steps.ToJsonString()}"),
+                .. plan.Weather.Select(sky => $"WEATHER {sky.Name} {sky.Hours:0} h"),
+                .. plan.Rolls.Select(roll => $"ROLL {roll.Id} {roll.Action} {roll.Hours:0} h {roll.Step?.ToJsonString()} {roll.Why}"),
+            ];
             if (plan.Cancel.Count > 0) lines.Add("CANCEL " + string.Join(", ", plan.Cancel));
             if (plan.ChronicleAdd != "") lines.Add("CHRONICLE " + plan.ChronicleAdd);
             if (plan.ChronicleRewrite != "") lines.Add("CHRONICLE REWRITTEN " + plan.ChronicleRewrite);

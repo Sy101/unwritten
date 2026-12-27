@@ -120,7 +120,8 @@ public partial class SelfTest
 
     private static void ClearPlace(Map map)
     {
-        foreach (var cell in Base.ExpandedBy(14).ClipInsideMap(map).Cells)
+        var around = Base.ExpandedBy(14).ClipInsideMap(map).Cells;
+        foreach (var cell in around)
         {
             foreach (var thing in cell.GetThingList(map).Where(thing => thing is not Pawn && thing.def.destroyable && (Base.Contains(cell) || thing.def.passability != Traversability.Standable || thing.def.category is ThingCategory.Item or ThingCategory.Building)).ToList())
                 if (!thing.Destroyed) thing.Destroy();
@@ -128,7 +129,7 @@ public partial class SelfTest
             if (Base.Contains(cell) || cell.GetTerrain(map).passability == Traversability.Impassable || cell.GetTerrain(map).IsWater) map.terrainGrid.SetTerrain(cell, TerrainDefOf.Soil);
         }
         map.fogGrid.Unfog(BaseCenter);
-        foreach (var cell in Base.ExpandedBy(14).ClipInsideMap(map).Cells) map.fogGrid.Unfog(cell);
+        foreach (var cell in around) map.fogGrid.Unfog(cell);
     }
 
     private static Thing Put(Map map, string name, IntVec3 cell, Rot4 turned = default, ThingDef stuff = null)
@@ -154,7 +155,6 @@ public partial class SelfTest
         for (int row = 0; row <= top; row++)
         {
             string line = Blueprint[top - row];
-            if (line.Length != Width) throw new InvalidOperationException($"Row {row} of the blueprint has {line.Length} cells");
             for (int column = 0; column < Width; column++)
             {
                 var cell = At(column, row);
@@ -163,28 +163,24 @@ public partial class SelfTest
                 {
                     case '#': Put(map, "Wall", cell, stuff: stone); break;
                     case '+': Put(map, "Door", cell, stuff: stone); break;
-                    case 'e': Put(map, "EndTable", cell); break;
-                    case 'l': Put(map, "StandingLamp", cell); break;
-                    case 'h': Put(map, "Heater", cell); break;
                     case 'C': Put(map, "Cooler", cell, Rot4.West).TryGetComp<CompTempControl>().targetTemperature = -8; break;
-                    case 'S': Put(map, "ElectricStove", cell, Rot4.North); break;
-                    case 'U': Put(map, "TableButcher", cell, Rot4.North); break;
-                    case 'T': Put(map, "Table2x4c", cell, Rot4.North); break;
                     case 'c': Put(map, "DiningChair", cell, Rot4.East); break;
                     case 'd': Put(map, "DiningChair", cell, Rot4.West); break;
-                    case 'p': Put(map, "HorseshoesPin", cell); break;
-                    case 'X': Put(map, "ChessTable", cell); break;
-                    case 'R': Put(map, "SimpleResearchBench", cell, Rot4.North); break;
-                    case 'B': Put(map, "Bed", cell, Rot4.South); break;
+                    case 'B' or 'Q': Put(map, "Bed", cell, Rot4.South); break;
                     case 'M': ((Building_Bed)Put(map, "Bed", cell, Rot4.South)).Medical = true; break;
-                    case 'Q': Put(map, "Bed", cell, Rot4.South); break;
-                    case 'b': Put(map, "Battery", cell, Rot4.North).TryGetComp<CompPowerBattery>().SetStoredEnergyPct(0.8f); break;
-                    case 'O': Put(map, "SolarGenerator", cell); break;
-                    case 'w': Put(map, "Sandbags", cell); break;
+                    case 'b': Put(map, "Battery", cell).TryGetComp<CompPowerBattery>().SetStoredEnergyPct(0.8f); break;
                     case 't': Put(map, "Turret_MiniTurret", cell).TryGetComp<CompRefuelable>()?.Refuel(1000); break;
                     case 'f': cold.Add(cell); break;
                     case 's': store.Add(cell); break;
                     case 'g': field.Add(cell); break;
+                    default:
+                        string name = line[column] switch
+                        {
+                            'e' => "EndTable", 'l' => "StandingLamp", 'h' => "Heater", 'S' => "ElectricStove", 'U' => "TableButcher", 'T' => "Table2x4c",
+                            'p' => "HorseshoesPin", 'X' => "ChessTable", 'R' => "SimpleResearchBench", 'O' => "SolarGenerator", 'w' => "Sandbags", _ => null,
+                        };
+                        if (name != null) Put(map, name, cell);
+                        break;
                 }
             }
         }
@@ -299,16 +295,14 @@ public partial class SelfTest
 
     private static void Supply(Map map)
     {
-        foreach (var (name, count) in ((string, int)[])[("Steel", 900), ("WoodLog", 300), ("BlocksGranite", 450), ("ComponentIndustrial", 25), ("Cloth", 150), ("Silver", 3000), ("Gold", 250), ("Plasteel", 250), ("ComponentSpacer", 4), ("MedicineIndustrial", 25), ("MedicineHerbal", 20)])
-            Give(map, name, count, At(8, 19));
-        foreach (string coat in (string[])["Apparel_Parka", "Apparel_Duster"]) for (int i = 0; i < 7; i++) Give(map, coat, 1, At(8, 19));
-        foreach (var (name, count) in ((string, int)[])[("RawRice", 700), ("MealSurvivalPack", 30), ("MealSimple", 20)])
-            Give(map, name, count, At(4, 27));
+        foreach (var (name, count) in ((string, int)[])[("Steel", 900), ("WoodLog", 300), ("BlocksGranite", 450), ("ComponentIndustrial", 25), ("Cloth", 150), ("Silver", 3000), ("Gold", 250), ("Plasteel", 250), ("ComponentSpacer", 4), ("MedicineIndustrial", 25), ("MedicineHerbal", 20), ("Apparel_Parka", 7), ("Apparel_Duster", 7), ("RawRice", 700), ("MealSurvivalPack", 30), ("MealSimple", 20)])
+            Give(map, name, count);
     }
 
-    private static void Give(Map map, string name, int count, IntVec3 near)
+    private static void Give(Map map, string name, int count)
     {
         var def = DefDatabase<ThingDef>.GetNamed(name);
+        var near = def.IsWithinCategory(ThingCategoryDefOf.Foods) ? At(4, 27) : At(8, 19);
         var room = near.GetRoom(map);
         while (count > 0)
         {
@@ -356,13 +350,8 @@ public partial class SelfTest
             if (pawn.Downed || pawn.InMentalState || pawn.WorkTagIsDisabled(WorkTags.Violent) || pawn.DevelopmentalStage != DevelopmentalStage.Adult) continue;
             var place = At(PostColumns[post++ % PostColumns.Length], PostRow);
             if (!near && pawn.CurJobDef == JobDefOf.TendPatient) continue;
-            if (pawn.health.summaryHealth.SummaryHealthPercent < 0.5f || pawn.health.hediffSet.BleedRateTotal > 1.5f || pawn.health.capacities.GetLevel(PawnCapacityDefOf.Moving) < 0.4f)
-            {
-                if (pawn.Drafted) pawn.drafter.Drafted = false;
-                continue;
-            }
             // On fire, they only put themselves out while they are not drafted.
-            if (pawn.IsBurning())
+            if (pawn.health.summaryHealth.SummaryHealthPercent < 0.5f || pawn.health.hediffSet.BleedRateTotal > 1.5f || pawn.health.capacities.GetLevel(PawnCapacityDefOf.Moving) < 0.4f || pawn.IsBurning())
             {
                 if (pawn.Drafted) pawn.drafter.Drafted = false;
                 continue;
@@ -443,7 +432,7 @@ public partial class SelfTest
         string who = Master.AiInCharge ? "AI" : Master.Backup.defName;
         InCharge[who] = InCharge.GetValueOrDefault(who) + 1;
         var ours = Ours;
-        foreach (var pawn in ours) if (Known.TryAdd(pawn, false)) { if (DayNow > 0.01f) run.joined.Add($"{When}: {Colony.Tag(pawn)}"); }
+        foreach (var pawn in ours) if (Known.TryAdd(pawn, false) && DayNow > 0.01f) run.joined.Add($"{When}: {Colony.Tag(pawn)}");
         foreach (var (pawn, wasDown) in Known.ToList())
         {
             if (pawn.Downed && !wasDown && !pawn.Dead) run.wentDown++;
@@ -469,20 +458,16 @@ public partial class SelfTest
         if (fightStart >= 0) return;
         AcceptQuests();
         int people = map.mapPawns.FreeColonistsAndPrisonersCount;
-        if (FoodDays(map) < 2) Help(map, "RawRice", 60 * people, At(4, 27), "less than two days of food");
+        if (FoodDays(map) < 2) Help(map, "RawRice", 60 * people, "less than two days of food");
         int Stock(string name) => Colony.Stock(map, DefDatabase<ThingDef>.GetNamed(name)).Sum(thing => thing.stackCount);
-        if (Stock("MedicineIndustrial") + Stock("MedicineHerbal") < 6) Help(map, "MedicineIndustrial", 15, At(8, 19), "medicine was running out");
-        if (Stock("Steel") < 100) Help(map, "Steel", 300, At(8, 19), "steel for repairs was running out");
-        if (Stock("ComponentIndustrial") < 4) Help(map, "ComponentIndustrial", 8, At(8, 19), "components for repairs were running out");
-        if (Stock("BlocksGranite") < 50) Help(map, "BlocksGranite", 150, At(8, 19), "stone for repairs was running out");
+        if (Stock("MedicineIndustrial") + Stock("MedicineHerbal") < 6) Help(map, "MedicineIndustrial", 15, "medicine was running out");
+        if (Stock("Steel") < 100) Help(map, "Steel", 300, "steel for repairs was running out");
+        if (Stock("ComponentIndustrial") < 4) Help(map, "ComponentIndustrial", 8, "components for repairs were running out");
+        if (Stock("BlocksGranite") < 50) Help(map, "BlocksGranite", 150, "stone for repairs was running out");
 
         foreach (var pawn in map.mapPawns.FreeColonistsSpawned.Where(pawn => !pawn.Downed && !pawn.Drafted && !pawn.InMentalState).ToList())
         {
-            if (pawn.workSettings is { EverWork: true } work && !run.employed.Contains(pawn.thingIDNumber))
-            {
-                run.employed.Add(pawn.thingIDNumber);
-                if (DayNow > 0.1f) Employ(pawn, pawn.skills.skills.MaxBy(skill => skill.Level).def.defName);
-            }
+            if (pawn.workSettings is { EverWork: true } && run.employed.Add(pawn.thingIDNumber) && DayNow > 0.1f) Employ(pawn, pawn.skills.skills.MaxBy(skill => skill.Level).def.defName);
             if (pawn.equipment?.Primary != null || pawn.WorkTagIsDisabled(WorkTags.Violent) || pawn.CurJobDef == JobDefOf.Equip) continue;
             var gun = map.listerThings.ThingsInGroup(ThingRequestGroup.Weapon).Where(thing => thing.def.IsRangedWeapon && !thing.IsForbidden(Faction.OfPlayer) && pawn.CanReserveAndReach(thing, PathEndMode.ClosestTouch, Danger.Some) && EquipmentUtility.CanEquip(thing, pawn))
                 .MaxByWithFallback(thing => thing.MarketValue);
@@ -491,9 +476,9 @@ public partial class SelfTest
         if (Find.ResearchManager.GetProject() == null && DefDatabase<ResearchProjectDef>.AllDefs.Where(each => each.baseCost > 0 && each.CanStartNow).OrderBy(each => each.baseCost).FirstOrDefault() is { } next) Find.ResearchManager.SetCurrentProject(next);
     }
 
-    private static void Help(Map map, string name, int count, IntVec3 where, string why)
+    private static void Help(Map map, string name, int count, string why)
     {
-        Give(map, name, count, where);
+        Give(map, name, count);
         run.help.Add($"{When}: {count} {name}, because {why}");
     }
 
@@ -517,16 +502,17 @@ public partial class SelfTest
 
     private static void AcceptQuests()
     {
-        foreach (var quest in Find.QuestManager.QuestsListForReading.Where(quest => quest.State == QuestState.NotYetAccepted && !quest.hidden && !run.quests.Contains(quest.id)).ToList())
+        foreach (var quest in Find.QuestManager.QuestsListForReading.Where(quest => quest.State == QuestState.NotYetAccepted && !quest.hidden).ToList())
         {
-            run.quests.Add(quest.id);
+            if (!run.quests.Add(quest.id)) continue;
             string name = Text.Clean(quest.name, 60);
-            if (Pick(2) == 0) { run.answers.Add($"{When}: quest \"{name}\" left alone"); continue; }
+            void Note(string what) => run.answers.Add($"{When}: quest \"{name}\" {what}");
+            if (Pick(2) == 0) { Note("left alone"); continue; }
             var by = quest.RequiresAccepter ? LongMap.mapPawns.FreeColonistsSpawned.FirstOrDefault(pawn => QuestUtility.CanPawnAcceptQuest(pawn, quest)) : null;
-            if (!QuestUtility.CanAcceptQuest(quest) || (quest.RequiresAccepter && by == null)) { run.answers.Add($"{When}: quest \"{name}\" can't be accepted"); continue; }
+            if (!QuestUtility.CanAcceptQuest(quest) || (quest.RequiresAccepter && by == null)) { Note("can't be accepted"); continue; }
             foreach (var rewards in quest.PartsListForReading.OfType<QuestPart_Choice>().Where(part => part.choices.Count > 1).ToList()) rewards.Choose(rewards.choices[Pick(rewards.choices.Count)]);
             quest.Accept(by);
-            run.answers.Add($"{When}: quest \"{name}\" accepted");
+            Note("accepted");
         }
     }
 }

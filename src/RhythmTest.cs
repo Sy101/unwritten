@@ -13,11 +13,7 @@ namespace Unwritten;
 
 public partial class SelfTest
 {
-    private static string ThreatsPart(Map map)
-    {
-        var scan = new Scan();
-        return Briefing.Write(Master, scan, map, out _).Split("\n--- THREATS ---\n")[1].Split("\n--- ")[0].Trim();
-    }
+    private static string ThreatsPart() => Briefing.Write(Master, new Scan(), Map, out _).Split("\n--- THREATS ---\n")[1].Split("\n--- ")[0].Trim();
 
     private static readonly System.Reflection.FieldInfo LastBig = AccessTools.Field(typeof(StoryState), "lastThreatBigTick");
 
@@ -46,9 +42,7 @@ public partial class SelfTest
     {
         Set.aiOn = false;
         foreach (var pawn in Map.mapPawns.AllPawnsSpawned.Where(pawn => pawn.HostileTo(Faction.OfPlayer)).ToList()) pawn.Destroy();
-        var plans = (List<Planned>)Master.Plans;
-        plans.Clear();
-        var past = (List<PastThreat>)Master.Threats;
+        ((List<Planned>)Master.Plans).Clear();
         NoThreats();
 
         float scale = Find.Storyteller.difficulty.threatScale;
@@ -62,7 +56,7 @@ public partial class SelfTest
         {
             Master.Backup = Named(name);
             var rhythm = Master.Rhythm;
-            string part = ThreatsPart(Map);
+            string part = ThreatsPart();
             texts.Add($"===== {name} =====\n{part}");
             Check(!rhythm.Borrowed && (rhythm.FirstDay, rhythm.GapDays, rhythm.MaxStrength) == (first, gap, top) && Math.Abs(rhythm.CycleDays - cycle) < 0.05f && part.Contains(words) && GameMaster.Gap(Rare.BigThreat) == (int)(Math.Max(gap, 3) * GenDate.TicksPerDay),
                 $"{name}'s rhythm is read from the game: day {rhythm.FirstDay}, {rhythm.GapDays} days apart, {rhythm.CycleDays:0.0} days, up to {rhythm.MaxStrength}, {rhythm.Big(Map)}. Small ones: {rhythm.Small(Map)}");
@@ -73,7 +67,7 @@ public partial class SelfTest
             return string.Join(" ", ((float[])[0, 0.3f, 0.6f, 1, 1.55f, 2.2f, 5]).Select(each =>
             {
                 Find.Storyteller.difficulty.threatScale = each;
-                return ThreatsPart(Map).Split("at least ")[1].Split(' ')[0];
+                return ThreatsPart().Split("at least ")[1].Split(' ')[0];
             }));
         }
         string gaps = $"{Gaps("Cassandra")} / {Gaps("Phoebe")} / {Gaps("Randy")}";
@@ -119,9 +113,8 @@ public partial class SelfTest
         Set.callPeriod = period;
         Set.Write();
         var ours = Master;
-        var instance = AccessTools.Field(typeof(GameMaster), "instance");
         Check(new GameMaster(Current.Game).Backup.defName == "Randy", "and a new colony begins with it");
-        instance.SetValue(null, ours);
+        AccessTools.Field(typeof(GameMaster), "instance").SetValue(null, ours);
         bool OursTells() => Find.Storyteller.def == Catalog.Ours && Find.Storyteller.storytellerComps.Count == Catalog.Ours.comps.Count(comp => comp.Enabled);
         foreach (int _ in Load("unwritten-backup")) yield return 0;
         Check(OursTells(), "and so does loading: " + Find.Storyteller.def);
@@ -160,7 +153,7 @@ public partial class SelfTest
         Check(Master.Personality == Protocol.Balanced, "and an old colony stays with the balanced personality");
         Check(Master.Portrait == "", "and with the normal portrait");
 
-        (plans, past) = ((List<Planned>)Master.Plans, (List<PastThreat>)Master.Threats);
+        var past = (List<PastThreat>)Master.Threats;
         Master.Backup = Named("Cassandra");
         NoThreats();
         var picky = DefDatabase<IncidentDef>.GetNamed("UnwrittenTest_Picky");
@@ -171,14 +164,14 @@ public partial class SelfTest
         var traveller = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
         var caravan = CaravanMaker.MakeCaravan([traveller], Faction.OfPlayer, Map.Tile, true);
         picky.Worker.TryExecute(new IncidentParms { target = caravan, points = 100, forced = true });
-        string ambushed = ThreatsPart(Map);
+        string ambushed = ThreatsPart();
         Check(past is [{ place: "a caravan" }] && Master.AllowedTick(Map, Rare.BigThreat) == now + GameMaster.Gap(Rare.BigThreat) && ambushed.Contains("0 days ago: UnwrittenTest_Picky, a caravan, sent by the game") && ambushed.Contains($"{Conversation.Hours(GameMaster.Gap(Rare.BigThreat))} hours from now"), "an ambush on a caravan counts for the gap: " + ambushed.Split('\n').Last());
 
         Planned Due(bool promised) => new() { title = "Due", steps = """[{"do":"event","name":"UnwrittenTest_Picky","target":"home"}]""", tick = now, giveUpTick = now + GenDate.TicksPerDay / 2, promised = promised };
         void Run(Planned item) => Steps.RunList(Json.Array(item.steps), new Scene(Master, Map, item));
         IncidentWorker_Picky.Fired.Clear();
         Run(Due(false));
-        Check(IncidentWorker_Picky.Fired.Count == 0 && plans.RemoveAll(item => item.title.English == "Due") == 1, "a planned big threat that comes due right after another one waits");
+        Check(IncidentWorker_Picky.Fired.Count == 0 && ((List<Planned>)Master.Plans).RemoveAll(item => item.title.English == "Due") == 1, "a planned big threat that comes due right after another one waits");
         Run(Due(true));
         Check(IncidentWorker_Picky.Fired.Count == 1 && past.Count == 2 && past[1] is { by: PastThreat.ByAi, place: "home" }, "what the player chose comes all the same");
         foreach (var threat in past) threat.tick -= GameMaster.Gap(Rare.BigThreat);
@@ -211,7 +204,7 @@ public partial class SelfTest
         Find.WorldPawns.RemoveAndDiscardPawnViaGC(traveller); // The game sometimes fails on a pawn left alive without a caravan.
 
         for (int i = 0; i < 200; i++) Master.RecordThreat(new string('x', 200), "the game, a quest or a mod", Map);
-        string longest = ThreatsPart(Map);
+        string longest = ThreatsPart();
         Check(past.Count == 50 && Master.ThreatsInAll > 200 && longest.Length < 1800 && longest.Contains("Next big threat"), $"fifty threats are kept, and their part of the report stays small: {longest.Length}");
         NoThreats();
 
@@ -241,8 +234,7 @@ public partial class SelfTest
         Check(Master.NextPlanTick < later && Master.NextPlanTick <= Find.TickManager.TicksGame + GenDate.TicksPerDay / 4, $"a new storyteller of ours plans soon: {later} to {Master.NextPlanTick}");
         foreach (var def in all)
         {
-            Find.Storyteller.def = def;
-            Find.Storyteller.Notify_DefChanged();
+            Tell(def.defName);
             int asked = Asked;
             foreach (int _ in PlanRound()) yield return 0;
             string told = File.ReadAllText(Directory.GetFiles(Fake, "args-*.txt").Order().Last()).ReplaceLineEndings("\n"), who = Master.Personality.ReplaceLineEndings("\n");
@@ -251,16 +243,13 @@ public partial class SelfTest
             foreach (int _ in Shot("personality-" + def.defName)) yield return 0;
             Find.WindowStack.TryRemove(typeof(Page_SelectStorytellerInGame), false);
         }
-        Find.Storyteller.def = Catalog.Ours;
-        Find.Storyteller.Notify_DefChanged();
+        Tell(Catalog.Ours.defName);
         foreach (int _ in PlanRound()) yield return 0;
-        Master.Portrait = Portrait.Add(Path.Combine(GenFilePaths.SaveDataFolderPath, "portrait-test.png"));
+        Master.Portrait = Portrait.Add(pictures);
         Find.WindowStack.Add(new Page_SelectStorytellerInGame());
         foreach (int _ in Shot("portrait-own")) yield return 0;
         (Master.Portrait, Master.OwnPersonality) = ("", "You are Bo.");
-        foreach (int _ in Frames(10)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("portrait-default");
-        foreach (int _ in Frames(10)) yield return 0;
+        foreach (int _ in Shot("portrait-default")) yield return 0;
         Find.WindowStack.TryRemove(typeof(Page_SelectStorytellerInGame), false);
         Master.OwnPersonality = "";
         Find.WindowStack.Add(new Dialog_Personality(Master));

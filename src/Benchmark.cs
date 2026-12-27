@@ -47,17 +47,17 @@ public partial class SelfTest
         for (int i = 0; i < 1000; i++) ((List<long>)AccessTools.Field(typeof(Settings), "callTimes").GetValue(Set)).Add(DateTime.UtcNow.AddDays(-3).Ticks);
 
         var harmony = new Harmony("Sy101.Unwritten.Bench");
-        MethodBase[] parts =
-        [
-            AccessTools.Method(typeof(GameMaster), nameof(GameMaster.GameComponentTick)), AccessTools.Method(typeof(GameMaster), nameof(GameMaster.GameComponentUpdate)),
-            AccessTools.Method(typeof(GameMaster), nameof(GameMaster.ExposeData)), AccessTools.Constructor(typeof(Scan)), AccessTools.Method(typeof(Scan), nameof(Scan.Tick)),
-            AccessTools.GetDeclaredConstructors(typeof(Conversation), false).Single(), AccessTools.Method(typeof(Briefing), nameof(Briefing.Write)), AccessTools.Method(typeof(Briefing), nameof(Briefing.Lookup)),
-            AccessTools.Method(typeof(Conversation), "Read"), AccessTools.Method(typeof(Settings), nameof(Settings.TryUseCall)), AccessTools.Method(typeof(Programs), nameof(Programs.Find)),
-            AccessTools.Method(typeof(MainTabWindow_Story), nameof(MainTabWindow_Story.DoWindowContents)), AccessTools.Method(typeof(UnwrittenMod), nameof(UnwrittenMod.DoSettingsWindowContents)),
-            AccessTools.Method(typeof(Alert_StandIn), nameof(Alert_StandIn.GetReport)),
-            AccessTools.Method(typeof(Fights), nameof(Fights.Look)), AccessTools.Method(typeof(Fights), nameof(Fights.PawnEvent)), AccessTools.Method(typeof(Defences), nameof(Defences.Lookup)),
-        ];
-        foreach (var part in parts) harmony.Patch(part, new HarmonyMethod(typeof(SelfTest), nameof(Start)), new HarmonyMethod(typeof(SelfTest), nameof(Stop)));
+        void Time(MethodBase part) => harmony.Patch(part, new HarmonyMethod(typeof(SelfTest), nameof(Start)), new HarmonyMethod(typeof(SelfTest), nameof(Stop)));
+        Time(AccessTools.Constructor(typeof(Scan)));
+        Time(AccessTools.GetDeclaredConstructors(typeof(Conversation), false).Single());
+        foreach (var (type, name) in new[]
+        {
+            (typeof(GameMaster), nameof(GameMaster.GameComponentTick)), (typeof(GameMaster), nameof(GameMaster.GameComponentUpdate)), (typeof(GameMaster), nameof(GameMaster.ExposeData)),
+            (typeof(Scan), nameof(Scan.Tick)), (typeof(Briefing), nameof(Briefing.Write)), (typeof(Briefing), nameof(Briefing.Lookup)),
+            (typeof(Conversation), "Read"), (typeof(Settings), nameof(Settings.TryUseCall)), (typeof(Programs), nameof(Programs.Find)),
+            (typeof(MainTabWindow_Story), nameof(MainTabWindow_Story.DoWindowContents)), (typeof(UnwrittenMod), nameof(UnwrittenMod.DoSettingsWindowContents)), (typeof(Alert_StandIn), nameof(Alert_StandIn.GetReport)),
+            (typeof(Fights), nameof(Fights.Look)), (typeof(Fights), nameof(Fights.PawnEvent)), (typeof(Defences), nameof(Defences.Lookup)),
+        }) Time(AccessTools.Method(type, name));
 
         for (int round = 0; round < 3; round++)
         {
