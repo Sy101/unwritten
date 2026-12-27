@@ -112,9 +112,15 @@ The player writes to you directly, from outside the story, about anything they l
 """;
 
     public static string WithAnswer(string schema) => schema.Replace("""["lookups","events",""", """["lookups","answer","events",""").Replace("\"notes\":{", """
-"answer":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string"},"ignore":{"type":"boolean"},"choices":{"type":"array","minItems":2,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["label","steps","if_not"],"properties":{"label":{"type":"string"},"if_not":{"type":"string"},"steps":{"$ref":"#/$defs/steps"}}}}}},
+"answer":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string"},"ignore":{"type":"boolean"},
+""" + Choices + """
+}},
 "notes":{
 """);
+
+    private const string Choices = """
+"choices":{"type":"array","minItems":2,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["label","steps","if_not"],"properties":{"label":{"type":"string"},"if_not":{"type":"string"},"steps":{"$ref":"#/$defs/steps"}}}}
+""";
 
     public const string Schema = """
 {"type":"object","additionalProperties":false,"required":["lookups","events","rolls","notes","reason"],"properties":{
@@ -128,7 +134,9 @@ The player writes to you directly, from outside the story, about anything they l
 "do":{"type":"string","enum":["event","quest","letter","items","take_items","illness","goodwill","relations","settlement","camp","mood","weather","mental_break","inspiration","party","prison_break","slave_rebellion","social_fight","breakdown","delay","chance"]},
 "name":{"type":"string"},"who":{"type":"string"},"with":{"type":"string"},"target":{"type":"string"},"faction":{"type":"string"},"tactic":{"type":"string"},"arrival":{"type":"string"},"to":{"type":"string","enum":["hostile","neutral","ally"]},"action":{"type":"string","enum":["destroy","take","found"]},"kind":{"type":"string","enum":["bandit camp","outpost","work site"]},"amount":{"type":"number"},"strength":{"type":"number"},"hours":{"type":"number"},"percent":{"type":"number"},
 "title":{"type":"string"},"text":{"type":"string"},"tone":{"type":"string","enum":["good","neutral","bad","threat"]},
-"choices":{"type":"array","minItems":2,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["label","steps","if_not"],"properties":{"label":{"type":"string"},"if_not":{"type":"string"},"steps":{"$ref":"#/$defs/steps"}}}},
+
+""" + Choices + """
+,
 "steps":{"$ref":"#/$defs/steps"},"otherwise":{"$ref":"#/$defs/steps"}}}}}}
 """;
 

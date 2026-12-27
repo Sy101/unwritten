@@ -19,33 +19,33 @@ public static class Character
     public static IEnumerable<string> Lines()
     {
         var all = Colony.People().Concat(Colony.Guests()).Concat(Colony.NotForSteps()).Distinct().ToList();
-        var here = all.ToHashSet();
-        return all.Select(pawn => $"{Tag(pawn)}: {string.Join("; ", Facts.Select(fact => Briefing.Safely("a line in PEOPLE", () => fact(pawn, here))).Where(fact => !fact.NullOrEmpty()))}");
+        var facts = Facts(all.ToHashSet());
+        return all.Select(pawn => $"{Tag(pawn)}: {string.Join("; ", facts.Select(fact => Briefing.Safely("a line in PEOPLE", () => fact(pawn))).Where(fact => !fact.NullOrEmpty()))}");
     }
 
-    private static readonly Func<Pawn, HashSet<Pawn>, string>[] Facts =
+    private static Func<Pawn, string>[] Facts(HashSet<Pawn> here) =>
     [
-        (pawn, _) => $"{pawn.gender.GetLabel()} {pawn.ageTracker.AgeBiologicalYears}",
-        (pawn, _) => pawn.IsFreeNonSlaveColonist && !pawn.IsQuestLodger() ? "" : Status(pawn),
-        (pawn, _) => string.Join(", ", ((BackstoryDef[])[pawn.story?.Childhood, pawn.story?.Adulthood]).Where(past => past != null).Select(past => Text.Clean(past.TitleFor(pawn.gender), 40))),
-        (pawn, here) => string.Join(", ", Close(pawn, here).Take(5).Select(other => $"{other.what} {Text.Clean(other.pawn.LabelShort, 30)}")),
-        (pawn, _) => string.Join(", ", Ranks(pawn)),
-        (pawn, _) => Xenotype(pawn),
-        (pawn, _) => Colony.Home is { } home && pawn.Spawned && pawn.Map == home ? "" : Where(pawn),
-        (pawn, _) => pawn.needs?.mood == null ? "" : $"mood {pawn.needs.mood.CurLevel:P0}/{pawn.mindState.mentalBreaker.BreakThresholdMinor:P0}",
-        (pawn, _) => pawn.InMentalState ? "having a breakdown: " + Text.Clean(pawn.MentalStateDef.label, 40) : "",
-        (pawn, _) => pawn.Inspired ? "inspired: " + Text.Clean(pawn.InspirationDef.label, 40) : "",
-        (pawn, _) => string.Join("/", (pawn.story?.traits?.allTraits ?? []).Select(trait => Text.Clean(trait.LabelCap, 30))).ToLowerInvariant(),
-        (pawn, _) => string.Join(", ", (pawn.skills?.skills ?? []).Where(skill => !skill.TotallyDisabled && skill.Level >= 6).OrderByDescending(skill => skill.Level).Take(3).Select(skill => $"{skill.def.label} {skill.Level}")) is { Length: > 0 } best ? "good at " + best : "",
-        (pawn, _) => Colony.WhyDown(pawn),
-        (pawn, _) => Ills(pawn) is { Length: > 0 } ills ? "has " + ills : "",
+        pawn => $"{pawn.gender.GetLabel()} {pawn.ageTracker.AgeBiologicalYears}",
+        pawn => pawn.IsFreeNonSlaveColonist && !pawn.IsQuestLodger() ? "" : Status(pawn),
+        pawn => ((BackstoryDef[])[pawn.story?.Childhood, pawn.story?.Adulthood]).Where(past => past != null).Select(past => Text.Clean(past.TitleFor(pawn.gender))).Listed(),
+        pawn => Close(pawn, here).Take(5).Select(other => $"{other.what} {Text.Clean(other.pawn.LabelShort, 30)}").Listed(),
+        pawn => Ranks(pawn).Listed(),
+        pawn => Xenotype(pawn),
+        pawn => Colony.Home is { } home && pawn.Spawned && pawn.Map == home ? "" : Where(pawn),
+        pawn => pawn.needs?.mood == null ? "" : $"mood {pawn.needs.mood.CurLevel:P0}/{pawn.mindState.mentalBreaker.BreakThresholdMinor:P0}",
+        pawn => pawn.InMentalState ? "having a breakdown: " + Text.Clean(pawn.MentalStateDef.label) : "",
+        pawn => pawn.Inspired ? "inspired: " + Text.Clean(pawn.InspirationDef.label) : "",
+        pawn => string.Join("/", (pawn.story?.traits?.allTraits ?? []).Select(trait => Text.Clean(trait.LabelCap, 30))).ToLowerInvariant(),
+        pawn => (pawn.skills?.skills ?? []).Where(skill => !skill.TotallyDisabled && skill.Level >= 6).OrderByDescending(skill => skill.Level).Take(3).Select(skill => $"{skill.def.label} {skill.Level}").Listed() is { Length: > 0 } best ? "good at " + best : "",
+        pawn => Colony.WhyDown(pawn),
+        pawn => Ills(pawn) is { Length: > 0 } ills ? "has " + ills : "",
     ];
 
     private static string Ills(Pawn pawn)
     {
         var missing = pawn.health.hediffSet.GetMissingPartsCommonAncestors().Select(part => "no " + Text.Clean(part.Part?.Label, 30)).ToList();
-        return string.Join(", ", pawn.health.hediffSet.hediffs.Where(hediff => hediff.Visible && hediff.def.isBad && hediff is not Hediff_MissingPart).OrderByDescending(Danger).Select(hediff => Text.Clean(hediff.Label, 30)).Distinct()
-            .Take(missing.Count > 0 ? 3 : 4).Concat(missing).Take(4));
+        return pawn.health.hediffSet.hediffs.Where(hediff => hediff.Visible && hediff.def.isBad && hediff is not Hediff_MissingPart).OrderByDescending(Danger).Select(hediff => Text.Clean(hediff.Label, 30)).Distinct()
+            .Take(missing.Count > 0 ? 3 : 4).Concat(missing).Take(4).Listed();
     }
 
     private static float Danger(Hediff hediff) => hediff.def.lethalSeverity > 0 ? hediff.Severity / hediff.def.lethalSeverity : 0;
@@ -54,28 +54,29 @@ public static class Character
 
     private static string Status(Pawn pawn)
     {
-        string from = pawn.Faction is { IsPlayer: false, HasName: true } faction ? Text.Clean(faction.Name, 40) : "";
-        if (pawn.IsPrisonerOfColony) return "prisoner" + (from == "" ? "" : " from " + from);
+        string from = pawn.Faction is { IsPlayer: false, HasName: true } faction ? Text.Clean(faction.Name) : "";
+        string With(string word) => from == "" ? "" : $" {word} {from}";
+        if (pawn.IsPrisonerOfColony) return "prisoner" + With("from");
         if (pawn.IsSlaveOfColony) return "slave";
         if (pawn.IsQuestLodger())
         {
             string quest = Text.Clean(Find.QuestManager.ExtraFactionQuestParts.FirstOrDefault(part => part.affectedPawns.Contains(pawn))?.quest?.name, 60);
-            return "stays only for a quest" + (quest == "" ? "" : $" ({quest})") + (pawn.GetExtraHomeFaction() is { HasName: true } home ? ", belongs to " + Text.Clean(home.Name, 40) : "");
+            return "stays only for a quest" + (quest == "" ? "" : $" ({quest})") + (pawn.GetExtraHomeFaction() is { HasName: true } home ? ", belongs to " + Text.Clean(home.Name) : "");
         }
-        if (pawn.HostFaction == Faction.OfPlayer) return "guest" + (from == "" ? "" : " from " + from);
+        if (pawn.HostFaction == Faction.OfPlayer) return "guest" + With("from");
         if (pawn.IsColonist) return "colonist";
         if (pawn.Faction?.IsPlayer == true) return "belongs to the colony";
-        return pawn.Faction?.leader == pawn ? "leader of " + from : Text.Clean(pawn.KindLabel, 40) + (from == "" ? "" : " of " + from);
+        return pawn.Faction?.leader == pawn ? "leader of " + from : Text.Clean(pawn.KindLabel) + With("of");
     }
 
     private static IEnumerable<string> Ranks(Pawn pawn)
     {
-        if (!Find.IdeoManager.classicMode && pawn.Ideo?.GetRole(pawn) is { } role) yield return Text.Clean(role.LabelForPawn(pawn), 40);
-        foreach (var title in pawn.royalty?.AllTitlesForReading ?? []) yield return $"{Text.Clean(title.Label, 40)} of {Text.Clean(title.faction.Name, 40)}";
-        if (pawn.mutant?.Def is { } mutant) yield return Text.Clean(mutant.label, 40);
+        if (!Find.IdeoManager.classicMode && pawn.Ideo?.GetRole(pawn) is { } role) yield return Text.Clean(role.LabelForPawn(pawn));
+        foreach (var title in pawn.royalty?.AllTitlesForReading ?? []) yield return $"{Text.Clean(title.Label)} of {Text.Clean(title.faction.Name)}";
+        if (pawn.mutant?.Def is { } mutant) yield return Text.Clean(mutant.label);
     }
 
-    private static string Xenotype(Pawn pawn) => ModsConfig.BiotechActive && pawn.genes is { } genes && (genes.UniqueXenotype || genes.Xenotype != XenotypeDefOf.Baseliner) ? Text.Clean(genes.XenotypeLabel, 40) : "";
+    private static string Xenotype(Pawn pawn) => ModsConfig.BiotechActive && pawn.genes is { } genes && (genes.UniqueXenotype || genes.Xenotype != XenotypeDefOf.Baseliner) ? Text.Clean(genes.XenotypeLabel) : "";
 
     private static string Where(Pawn pawn)
     {
@@ -84,14 +85,14 @@ public static class Character
         {
             if (holder is Caravan caravan) return $"with caravan{caravan.ID}" + (caravan.IsPlayerControlled ? "" : " of others");
             if (holder is TravellingTransporters) return "in the air, in a pod";
-            if (holder is Building building) return $"inside a {Text.Clean(building.def.label, 40)}" + (building.Map == Colony.Home ? "" : ", " + Spot(building.Map));
+            if (holder is Building building) return $"inside a {Text.Clean(building.def.label)}" + (building.Map == Colony.Home ? "" : ", " + Spot(building.Map));
         }
         if (pawn.MapHeld is { } map) return Spot(map);
         var kidnapper = Find.FactionManager.AllFactionsListForReading.Find(faction => faction.kidnapped?.KidnappedPawnsListForReading.Contains(pawn) == true);
-        return kidnapper != null ? "kidnapped, held by " + Text.Clean(kidnapper.Name, 40) : "somewhere else in the world";
+        return kidnapper != null ? "kidnapped, held by " + Text.Clean(kidnapper.Name) : "somewhere else in the world";
     }
 
-    private static string Spot(Map map) => map == null ? "somewhere" : map == Colony.Home ? "at home" : $"at map{map.uniqueID} ({Text.Clean(map.Parent?.LabelCap, 40)})";
+    private static string Spot(Map map) => map == null ? "somewhere" : map == Colony.Home ? "at home" : $"at map{map.uniqueID} ({Text.Clean(map.Parent?.LabelCap)})";
 
     // Only relations the game keeps anyway, because looking for every kind between everybody takes long.
     private static IEnumerable<(string what, Pawn pawn)> Close(Pawn pawn, HashSet<Pawn> here)
@@ -137,17 +138,17 @@ public static class Character
 
         var who = found[0];
         var text = new StringBuilder();
-        foreach (string line in Briefing.Lines("a person's file (who)", () => Who(who))) text.Append(line).Append('\n');
+        foreach (string line in Briefing.Lines("a person's file (who)", () => Who(who))) text.Append(line + "\n");
         var left = new List<string>();
         foreach (var (topic, _, write) in Topics.Where(topic => asked.Count == 0 || asked.Contains(topic.topic)))
         {
             foreach (string line in Briefing.Lines($"a person's file ({topic})", () => write(who, asked.Count > 0)))
             {
-                if (text.Length + line.Length + 200 <= max) text.Append(line).Append('\n');
+                if (text.Length + line.Length + 200 <= max) text.Append(line + "\n");
                 else if (left.LastOrDefault() != topic) left.Add(topic);
             }
         }
-        if (left.Count > 0) text.Append($"No room for everything about: {string.Join(", ", left)}. ").Append(asked.Count > 0 ? "" : $"Look up \"#{who.thingIDNumber} {left[0]}\" for that.");
+        if (left.Count > 0) text.Append($"No room for everything about: {left.Listed()}. ").Append(asked.Count > 0 ? "" : $"Look up \"#{who.thingIDNumber} {left[0]}\" for that.");
         return text.ToString().TrimEnd();
     }
 
@@ -166,14 +167,14 @@ public static class Character
         float rate = pawn.ParentHolder is Building_GrowthVat ? 0 : age.BiologicalTicksPerTick; // The game's rate leaves out how much faster a vat is.
         string birthday = pawn.Dead || rate <= 0 ? "" : $", birthday in {(GenDate.TicksPerYear - age.AgeBiologicalTicks % GenDate.TicksPerYear) / rate / GenDate.TicksPerDay:0.#} days";
         yield return $"{name} #{pawn.thingIDNumber}, {pawn.gender.GetLabel()}, {age.AgeBiologicalYears} years old{frozen}{birthday}. "
-            + string.Join(", ", Ranks(pawn).Prepend(Xenotype(pawn)).Prepend(Status(pawn)).Where(part => part != "")) + ".";
+            + Ranks(pawn).Prepend(Xenotype(pawn)).Prepend(Status(pawn)).Where(part => part != "").Listed() + ".";
         if (pawn.Faction is { IsPlayer: false } faction)
-            yield return $"{(faction.HasName ? Text.Clean(faction.Name, 40) : "Their faction")} is {faction.PlayerRelationKind.ToString().ToLowerInvariant()} to the player.{(pawn.relations?.everSeenByPlayer == false ? " The player has never met this person." : "")}";
+            yield return $"{(faction.HasName ? Text.Clean(faction.Name) : "Their faction")} is {faction.PlayerRelationKind.ToString().ToLowerInvariant()} to the player.{(pawn.relations?.everSeenByPlayer == false ? " The player has never met this person." : "")}";
         if (pawn.Dead) { yield return "DEAD." + (pawn.Corpse?.MapHeld is { } grave ? $" The body is {Spot(grave)}." : ""); yield break; }
         string doing = pawn.Spawned ? Briefing.Safely("a person's job", () => Text.Clean(pawn.GetJobReport(), 100)) ?? "" : "";
-        yield return $"Now: {(doing == "" ? "" : doing.TrimEnd('.') + ", ")}{Where(pawn)}{(pawn.Spawned && pawn.GetRoom() is { PsychologicallyOutdoors: false } room ? $", in the {Text.Clean(room.GetRoomRoleLabel(), 40)}" : "")}."
-            + (Colony.WhyDown(pawn) is { } down ? $" {down.CapitalizeFirst()}." : "") + (pawn.Drafted ? " Drafted." : "") + (pawn.InMentalState ? $" Having a breakdown: {Text.Clean(pawn.MentalStateDef.label, 40)}." : "") + (pawn.Inspired ? $" Inspired: {Text.Clean(pawn.InspirationDef.label, 40)}." : "");
-        if (pawn.ownership?.OwnedBed is { } bed) yield return $"Sleeps in: {Text.Clean(bed.LabelShort, 40)}{(bed.GetRoom() is { PsychologicallyOutdoors: false } bedroom ? $", {Text.Clean(bedroom.GetRoomRoleLabel(), 40)}" : ", outdoors")}.";
+        yield return $"Now: {(doing == "" ? "" : doing.TrimEnd('.') + ", ")}{Where(pawn)}{(pawn.Spawned && pawn.GetRoom() is { PsychologicallyOutdoors: false } room ? $", in the {Text.Clean(room.GetRoomRoleLabel())}" : "")}."
+            + (Colony.WhyDown(pawn) is { } down ? $" {down.CapitalizeFirst()}." : "") + (pawn.Drafted ? " Drafted." : "") + (pawn.InMentalState ? $" Having a breakdown: {Text.Clean(pawn.MentalStateDef.label)}." : "") + (pawn.Inspired ? $" Inspired: {Text.Clean(pawn.InspirationDef.label)}." : "");
+        if (pawn.ownership?.OwnedBed is { } bed) yield return $"Sleeps in: {Text.Clean(bed.LabelShort)}{(bed.GetRoom() is { PsychologicallyOutdoors: false } bedroom ? $", {Text.Clean(bedroom.GetRoomRoleLabel())}" : ", outdoors")}.";
         if (pawn.IsPrisonerOfColony && pawn.guest is { } guest)
             yield return guest.Recruitable ? $"As a prisoner: resistance to joining {Math.Max(0, guest.resistance):0.#}, will against slavery {Math.Max(0, guest.will):0.#}." : "As a prisoner: can never be recruited.";
     }
@@ -181,15 +182,15 @@ public static class Character
     private static IEnumerable<string> Past(Pawn pawn, bool all)
     {
         foreach (var (when, past) in ((string, BackstoryDef)[])[("Childhood", pawn.story?.Childhood), ("Adulthood", pawn.story?.Adulthood)])
-            if (past != null) yield return $"{when}: {Text.Clean(past.TitleFor(pawn.gender), 40)}. {About(pawn, past.description, all ? 1000 : 300)}";
+            if (past != null) yield return $"{when}: {Text.Clean(past.TitleFor(pawn.gender))}. {About(pawn, past.description, all ? 1000 : 300)}";
         if (pawn.creepjoiner is not { } secret) yield break;
-        yield return $"A stranger with a secret the player may not know: {string.Join(", ", ((Def[])[secret.form, secret.benefit, secret.downside, secret.aggressive, secret.rejection]).Where(def => def != null).Select(def => Colony.NameOf(def)))}.";
+        yield return $"A stranger with a secret the player may not know: {((Def[])[secret.form, secret.benefit, secret.downside, secret.aggressive, secret.rejection]).Where(def => def != null).Select(def => Colony.NameOf(def)).Listed()}.";
     }
 
     private static IEnumerable<string> Traits(Pawn pawn, bool all)
     {
         foreach (var trait in pawn.story?.traits?.allTraits ?? [])
-            yield return $"Trait: {Text.Clean(trait.LabelCap, 40)}{(trait.Suppressed ? " (suppressed)" : "")}. {About(pawn, trait.CurrentData.description, all ? 500 : 170)}";
+            yield return $"Trait: {Text.Clean(trait.LabelCap)}{(trait.Suppressed ? " (suppressed)" : "")}. {About(pawn, trait.CurrentData.description, all ? 500 : 170)}";
         // RimTalk keeps the personality it gives somebody in a hidden condition with this field.
         foreach (var hediff in pawn.health.hediffSet.hediffs)
             if (Short(AccessTools.Field(hediff.GetType(), "Personality")?.GetValue(hediff) as string, all ? 1000 : 500) is { Length: > 0 } personality) yield return $"How they talk and act: {personality}";
@@ -205,7 +206,7 @@ public static class Character
         return end > 0 ? text[..(end + 1)] : text[..max] + "...";
     }
 
-    private static string List(string title, IEnumerable<string> entries) => string.Join(", ", entries.Where(entry => !entry.NullOrEmpty())) is { Length: > 0 } text ? $"{title}: {text}." : "";
+    internal static string List(string title, IEnumerable<string> entries) => entries.Where(entry => !entry.NullOrEmpty()).Listed() is { Length: > 0 } text ? $"{title}: {text}." : "";
 
     private static IEnumerable<string> Skills(Pawn pawn, bool all)
     {
@@ -225,8 +226,8 @@ public static class Character
         // Hidden ones are where mods keep their data.
         yield return List("Other conditions", ills.Where(hediff => !hediff.def.isBad && hediff.Visible).Select(hediff => Text.Clean(hediff.Label, 50) + On(hediff)).Distinct().Take(all ? 40 : 8));
         yield return List("Missing", body.GetMissingPartsCommonAncestors().Select(missing => Text.Clean(missing.Part?.Label, 30)));
-        yield return List("Artificial parts and implants", body.hediffs.OfType<Hediff_Implant>().Select(part => Text.Clean(part.Label, 40) + On(part)));
-        yield return List("Addicted to", body.hediffs.OfType<Hediff_Addiction>().Select(addiction => Text.Clean(addiction.Chemical?.label ?? addiction.Label, 40)));
+        yield return List("Artificial parts and implants", body.hediffs.OfType<Hediff_Implant>().Select(part => Text.Clean(part.Label) + On(part)));
+        yield return List("Addicted to", body.hediffs.OfType<Hediff_Addiction>().Select(addiction => Text.Clean(addiction.Chemical?.label ?? addiction.Label)));
         foreach (var child in body.hediffs.OfType<Hediff_Pregnant>()) yield return $"Pregnant: {child.GestationProgress:P0} done{(child.Father == null ? "" : ", father " + Tag(child.Father))}.";
         int bleeding = pawn.Dead ? int.MaxValue : HealthUtility.TicksUntilDeathDueToBloodLoss(pawn);
         yield return List("State", [body.PainTotal >= 0.01f ? $"pain {body.PainTotal:P0}" : "", bleeding < GenDate.TicksPerDay * 3 ? $"bleeding, dead in {Conversation.Hours(bleeding)} hours if nobody helps" : "",
@@ -277,16 +278,16 @@ public static class Character
 
     private static IEnumerable<string> Beliefs(Pawn pawn, bool all)
     {
-        foreach (var title in pawn.royalty?.AllTitlesForReading ?? []) yield return $"Royal title: {Text.Clean(title.Label, 40)} of {Text.Clean(title.faction.Name, 40)}, honor {pawn.royalty.GetFavor(title.faction)}.";
+        foreach (var title in pawn.royalty?.AllTitlesForReading ?? []) yield return $"Royal title: {Text.Clean(title.Label)} of {Text.Clean(title.faction.Name)}, honor {pawn.royalty.GetFavor(title.faction)}.";
         if (!ModsConfig.IdeologyActive || Find.IdeoManager.classicMode || pawn.Ideo is not { } ideo) yield break;
-        yield return $"Believes in {Text.Clean(ideo.name, 40)}{(pawn.ideo is { } own ? $", certainty {own.Certainty:P0}" : "")}{(ideo.GetRole(pawn) is { } role ? ", role: " + Text.Clean(role.LabelForPawn(pawn), 40) : "")}. It stands for: {string.Join(", ", ideo.memes.Select(meme => Text.Clean(meme.label, 30)))}.";
+        yield return $"Believes in {Text.Clean(ideo.name)}{(pawn.ideo is { } own ? $", certainty {own.Certainty:P0}" : "")}{(ideo.GetRole(pawn) is { } role ? ", role: " + Text.Clean(role.LabelForPawn(pawn)) : "")}. It stands for: {ideo.memes.Select(meme => Text.Clean(meme.label, 30)).Listed()}.";
         if (all) yield return Short(ideo.description, 600);
     }
 
     private static IEnumerable<string> Powers(Pawn pawn, bool all)
     {
         if (pawn.GetPsylinkLevel() is > 0 and var level) yield return $"Psylink level {level}, psyfocus {pawn.psychicEntropy?.CurrentPsyfocus ?? 0:P0}.";
-        var abilities = (pawn.abilities?.abilities ?? []).ToLookup(ability => ability.def.IsPsycast, ability => Text.Clean(ability.def.label, 40));
+        var abilities = (pawn.abilities?.abilities ?? []).ToLookup(ability => ability.def.IsPsycast, ability => Text.Clean(ability.def.label));
         yield return List("Psycasts", abilities[true]);
         yield return List("Abilities", abilities[false]);
         if (pawn.mechanitor is { } mechs) yield return $"Mechanitor with {mechs.OverseenPawns.Count} mechs{List("", mechs.OverseenPawns.GroupBy(mech => mech.kindDef).Select(group => $"{group.Count()} {Text.Clean(group.Key.label, 30)}"))}";
@@ -297,7 +298,7 @@ public static class Character
         if (!ModsConfig.BiotechActive || pawn.genes is not { } genes) yield break;
         if (Xenotype(pawn) is { Length: > 0 } type) yield return $"Xenotype: {type}. {(genes.UniqueXenotype ? "" : Short(genes.Xenotype.description, all ? 800 : 250))}";
         yield return List("Genes", genes.GenesListForReading.Where(gene => gene.Active && (all || gene.def.biostatCpx != 0 || gene.def.biostatMet != 0 || gene.def.biostatArc != 0)).Take(all ? 60 : 15)
-            .Select(gene => Text.Clean(gene.Label, 40) + (gene is Gene_Resource store ? $" ({store.ValuePercent:P0} full)" : "")));
+            .Select(gene => Text.Clean(gene.Label) + (gene is Gene_Resource store ? $" ({store.ValuePercent:P0} full)" : "")));
     }
 
     private static readonly string[] Records = ["KillsHumanlikes", "KillsAnimals", "KillsMechanoids", "KillsEntities", "TimesInMentalState", "OperationsPerformed", "TimesTendedOther", "PeopleCaptured", "PrisonersRecruited", "AnimalsTamed"];
@@ -307,7 +308,7 @@ public static class Character
         if (pawn.Faction?.IsPlayer == true && pawn.playerSettings is { } settings) yield return settings.joinTick <= 0 ? "In the colony since the first day." : $"In the colony since {Briefing.Day(settings.joinTick)}.";
         if (pawn.records != null)
             yield return List("Records", (all ? DefDatabase<RecordDef>.AllDefs.Where(def => def.type == RecordType.Int) : Records.Select(DefDatabase<RecordDef>.GetNamedSilentFail).Where(def => def != null))
-                .Select(def => (def, count: pawn.records.GetAsInt(def))).Where(each => each.count > 0).Select(each => $"{Text.Clean(each.def.label, 40)} {each.count}"));
+                .Select(def => (def, count: pawn.records.GetAsInt(def))).Where(each => each.count > 0).Select(each => $"{Text.Clean(each.def.label)} {each.count}"));
         if (GameMaster.Current is not { } master) yield break;
         var told = master.Chronicle.Where(line => Steps.Names(line.text, pawn, evenIfWord: true)).TakeLast(all ? 20 : 5).ToList();
         foreach (var line in told) yield return $"{Briefing.Day(line.tick)}: {line.text}";

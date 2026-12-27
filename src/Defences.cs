@@ -23,7 +23,7 @@ public static class Defences
     public static string Grouped(IEnumerable<string> labels, int most = 6, bool things = true)
     {
         var groups = labels.GroupBy(label => label).OrderByDescending(group => group.Count()).ThenBy(group => group.Key).ToList();
-        string text = string.Join(", ", groups.Take(most).Select(group => $"{group.Count()} {(things ? Plural(group.Key, group.Count()) : group.Key)}"));
+        string text = groups.Take(most).Select(group => $"{group.Count()} {(things ? Plural(group.Key, group.Count()) : group.Key)}").Listed();
         int others = groups.Skip(most).Sum(group => group.Count());
         return others > 0 ? $"{text}, {others} more" : text;
     }
@@ -88,13 +88,12 @@ public static class Defences
     private static string Best(List<Pawn> fighters) => fighters.Count == 0 ? "" :
         $"Best fighters: {string.Join("; ", fighters.OrderByDescending(Skill).Take(3).Select(pawn => $"{Colony.Tag(pawn)} {Skills(pawn)}"))}. The average of all is {fighters.Average(Skill):0}.";
 
-    private static string Helpers(Map map)
+    private static string Helpers(Map map) => string.Join(" ", new[]
     {
-        string mechs = Grouped(map.mapPawns.SpawnedColonyMechs.Where(mech => !mech.RaceProps.IsWorkMech && !mech.Downed).Select(mech => Text.Clean(mech.kindDef.label, 30)));
-        string animals = Grouped(map.mapPawns.SpawnedColonyAnimals.Where(animal => !animal.Downed && animal.training is { } training
-            && (training.HasLearned(TrainableDefOf.Release) || ModsConfig.OdysseyActive && training.HasLearned(TrainableDefOf.AttackTarget))).Select(animal => Text.Clean(animal.kindDef.label, 30)));
-        return string.Join(" ", new[] { mechs == "" ? "" : $"Combat mechs: {mechs}.", animals == "" ? "" : $"Animals trained to attack: {animals}." }.Where(part => part != ""));
-    }
+        Character.List("Combat mechs", [Grouped(map.mapPawns.SpawnedColonyMechs.Where(mech => !mech.RaceProps.IsWorkMech && !mech.Downed).Select(mech => Text.Clean(mech.kindDef.label, 30)))]),
+        Character.List("Animals trained to attack", [Grouped(map.mapPawns.SpawnedColonyAnimals.Where(animal => !animal.Downed && animal.training is { } training
+            && (training.HasLearned(TrainableDefOf.Release) || ModsConfig.OdysseyActive && training.HasLearned(TrainableDefOf.AttackTarget))).Select(animal => Text.Clean(animal.kindDef.label, 30)))]),
+    }.Where(part => part != ""));
 
     private static string Powers(List<Pawn> here)
     {
@@ -102,7 +101,7 @@ public static class Defences
             other: pawn.abilities?.AllAbilitiesForReading.Where(ability => ability.def.hostile && !ability.def.IsPsycast).Select(ability => Text.Clean(ability.def.label, 30)).Distinct().Take(3).ToList() ?? []))
             .Where(each => each.level > 0 || each.other.Count > 0).OrderByDescending(each => each.level).ToList();
         return people.Count == 0 ? "" : "Special powers: " + string.Join("; ", people.Take(5).Select(each => Colony.Tag(each.pawn) + " "
-            + string.Join(", ", each.other.Prepend(each.level > 0 ? $"psycaster of level {each.level}" : "").Where(part => part != "")))) + (people.Count > 5 ? $"; {people.Count - 5} others" : "") + ".";
+            + each.other.Prepend(each.level > 0 ? $"psycaster of level {each.level}" : "").Where(part => part != "").Listed())) + (people.Count > 5 ? $"; {people.Count - 5} others" : "") + ".";
     }
 
     private static string Broken(Building_Turret turret) =>
@@ -122,21 +121,18 @@ public static class Defences
     private static string Mortars(Map map)
     {
         string guns = Guns(map, true);
-        if (guns == "") return "";
-        string shells = Stock(map, ThingRequestGroup.Shell);
-        return $"Mortars: {guns}. Shells: {(shells == "" ? "none" : shells)}.";
+        return guns == "" ? "" : $"Mortars: {guns}. Shells: {Stock(map, ThingRequestGroup.Shell, "none")}.";
     }
 
-    private static string Stock(Map map, ThingRequestGroup group) => string.Join(", ", map.listerThings.ThingsInGroup(group).Where(thing => !thing.IsForbidden(Faction.OfPlayer) && !thing.Fogged())
-        .GroupBy(thing => thing.def).Select(kind => (kind.Key, count: kind.Sum(thing => thing.stackCount))).OrderByDescending(kind => kind.count).Take(5).Select(kind => $"{kind.count} {Text.Clean(kind.Key.label, 30)}"));
+    private static string Stock(Map map, ThingRequestGroup group, string none) => Colony.Stock(map, group)
+        .GroupBy(thing => thing.def).Select(kind => (kind.Key, count: kind.Sum(thing => thing.stackCount))).OrderByDescending(kind => kind.count).Take(5).Select(kind => $"{kind.count} {Text.Clean(kind.Key.label, 30)}").Listed(none);
 
-    private static string Traps(Map map) => Grouped(map.listerBuildings.allBuildingsColonist.OfType<Building_Trap>().Select(trap => Text.Clean(trap.def.label, 30))) is { Length: > 0 } traps ? $"Traps: {traps}." : "";
+    private static string Traps(Map map) => Character.List("Traps", [Grouped(map.listerBuildings.allBuildingsColonist.OfType<Building_Trap>().Select(trap => Text.Clean(trap.def.label, 30)))]);
 
     private static string Medicine(Map map, List<Pawn> here)
     {
-        string medicine = Stock(map, ThingRequestGroup.Medicine);
         var doctor = here.Where(pawn => !pawn.Downed && !pawn.WorkTypeIsDisabled(WorkTypeDefOf.Doctor)).OrderByDescending(pawn => Level(pawn, SkillDefOf.Medicine)).FirstOrDefault();
-        return $"For the wounded: {(medicine == "" ? "no medicine" : medicine)}, {map.listerBuildings.allBuildingsColonist.Count(building => building is Building_Bed { Medical: true })} hospital beds, "
+        return $"For the wounded: {Stock(map, ThingRequestGroup.Medicine, "no medicine")}, {map.listerBuildings.allBuildingsColonist.Count(building => building is Building_Bed { Medical: true })} hospital beds, "
             + (doctor == null ? "nobody who can doctor." : $"best doctor {Colony.Tag(doctor)} (medicine {Level(doctor, SkillDefOf.Medicine)}).");
     }
 

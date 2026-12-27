@@ -15,7 +15,7 @@ public static class Text
     private static readonly Regex Tags = new(@"</?[A-Za-z][\w-]*(?:(?: [^<>\n=]{0,60})?=[^<>\n]{0,60})? */?>|<#[0-9A-Fa-f]{3,8}>|\(\*[^()\n]{0,60}\)|\(/[^()\n]{0,60}\)", RegexOptions.Compiled);
 
     // For everything from the AI, mods and players: a save can't hold some characters, and the game's text formatter reacts to { }.
-    public static string Clean(string text, int max, bool lines = false)
+    public static string Clean(string text, int max = 40, bool lines = false)
     {
         if (string.IsNullOrEmpty(text)) return "";
         text = Tags.Replace(text, "");
@@ -58,6 +58,8 @@ public static class Text
         static string Escaped(string plain) => string.Concat(plain.Select(c => char.IsAsciiLetterOrDigit(c) ? c.ToString()
             : $@"(?:{(char.IsLetterOrDigit(c) ? c.ToString() : @"\\*[\W_]")}|\\+u{(int)c:x4}|{Regex.Escape(Uri.EscapeDataString(c.ToString()))})"));
     }
+
+    public static string Listed(this IEnumerable<string> entries, string none = "") => string.Join(", ", entries) is { Length: > 0 } text ? text : none;
 
     public static string ForPlayer(string text) => Regex.Replace(text, @" ?#\d+", "");
 
@@ -127,20 +129,21 @@ public static class Json
     public static IEnumerable<JsonObject> List(JsonObject obj, string key) =>
         obj[key] is JsonArray array ? array.OfType<JsonObject>() : [];
 
+    public static T Parse<T>(string text, JsonDocumentOptions options = default) where T : JsonNode
+    {
+        try { return JsonNode.Parse(text, null, options) as T; }
+        catch (JsonException) { return null; }
+    }
+
     public static JsonObject Inside(string text)
     {
         int thoughts = text.LastIndexOf("</think>", StringComparison.Ordinal);
         if (thoughts >= 0) text = text[thoughts..];
         int from = text.IndexOf('{'), to = text.LastIndexOf('}');
         // A repeated field would otherwise only break when it is read.
-        try { return from < 0 || to < from ? null : JsonNode.Parse(text[from..(to + 1)], null, new JsonDocumentOptions { AllowDuplicateProperties = false }) as JsonObject; }
-        catch (JsonException) { return null; }
+        return from < 0 || to < from ? null : Parse<JsonObject>(text[from..(to + 1)], new() { AllowDuplicateProperties = false });
     }
 
-    public static JsonArray Array(string json)
-    {
-        // In a save, the game turns every \n inside a text into a real line break, which JSON does not allow. After the next save it is \r\n.
-        try { return JsonNode.Parse((json ?? "").Replace("\r", "").Replace("\n", "\\n")) as JsonArray ?? []; }
-        catch (JsonException) { return []; }
-    }
+    // In a save, the game turns every \n inside a text into a real line break, which JSON does not allow. After the next save it is \r\n.
+    public static JsonArray Array(string json) => Parse<JsonArray>((json ?? "").Replace("\r", "").Replace("\n", "\\n")) ?? [];
 }

@@ -24,7 +24,7 @@ public sealed class Rhythm
         Of = of;
         big = Timers(of, IncidentCategoryDefOf.ThreatBig);
         Borrowed = big.Count == 0;
-        if (Borrowed) (of, big) = (StorytellerDefOf.Cassandra, Timers(StorytellerDefOf.Cassandra, IncidentCategoryDefOf.ThreatBig));
+        if (Borrowed) big = Timers(of = StorytellerDefOf.Cassandra, IncidentCategoryDefOf.ThreatBig);
         if (big.Count == 0) big.Add(Cycle(11, 4.6f, 6, 1.9f, new FloatRange(1, 2))); // The game's own numbers for Cassandra, in case another mod changed even hers.
         small = Timers(of, IncidentCategoryDefOf.ThreatSmall);
         FirstDay = big.Min(timer => timer.First);
