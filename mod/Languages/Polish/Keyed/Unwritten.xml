@@ -755,6 +755,8 @@
   <Unwritten.MomentNeverCameBecause>krok „{0}” został pominięty, bo nie nadszedł odpowiedni moment: {1}</Unwritten.MomentNeverCameBecause>
   <!-- EN: it was too close to another big threat, or there was still danger -->
   <Unwritten.TooCloseToThreat>zbyt blisko było inne poważne zagrożenie albo niebezpieczeństwo jeszcze nie minęło</Unwritten.TooCloseToThreat>
+  <!-- EN: the last one was too recent (days it needs in between: {0}) -->
+  <Unwritten.TooSoonAgain>od poprzedniego razu minęło za mało czasu (wymagana przerwa w dniach: {0})</Unwritten.TooSoonAgain>
   <!-- {0} = an event of the game, for example "Raid" -->
   <!-- EN: {0} no longer has a place to happen -->
   <Unwritten.NoPlaceToHappen>wydarzenie „{0}” nie ma już gdzie się odbyć</Unwritten.NoPlaceToHappen>

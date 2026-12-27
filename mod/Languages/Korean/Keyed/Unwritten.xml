@@ -755,6 +755,8 @@
   <Unwritten.MomentNeverCameBecause>{0} 단계에 알맞은 때가 오지 않아 건너뛰었습니다: {1}</Unwritten.MomentNeverCameBecause>
   <!-- EN: it was too close to another big threat, or there was still danger -->
   <Unwritten.TooCloseToThreat>다른 큰 위협과 너무 가깝거나 아직 위험이 남아 있었습니다</Unwritten.TooCloseToThreat>
+  <!-- EN: the last one was too recent (days it needs in between: {0}) -->
+  <Unwritten.TooSoonAgain>지난번 이후 충분한 시간이 지나지 않았습니다(필요한 간격 일수: {0})</Unwritten.TooSoonAgain>
   <!-- {0} = an event of the game, for example "Raid" -->
   <!-- EN: {0} no longer has a place to happen -->
   <Unwritten.NoPlaceToHappen>{0} 사건이 일어날 장소가 더 이상 없습니다</Unwritten.NoPlaceToHappen>
