@@ -200,7 +200,8 @@ public sealed class Conversation
             if (steps != null && Steps.Repeats(steps, tick, planned) is { Count: > 0 } repeats)
             {
                 if (Steps.OnlyTells(steps.OfType<JsonObject>().Except(repeats))) { Log.Message($"[Unwritten] Left out, because it is already planned: {title}"); continue; }
-                check.Fail($"{string.Join(" and ", repeats.Select(step => Json.Str(step, "name")).Distinct())} is already planned for that time. Leave it out here, and don't announce it again");
+                if (replaceBroken) foreach (var step in repeats) steps.Remove(step);
+                else check.Fail($"{string.Join(" and ", repeats.Select(step => Json.Str(step, "name")).Distinct())} is already planned for that time. Leave it out here, and don't announce it again");
             }
             if (steps is not { Count: > 0 }) check.Fail("has no steps");
             else Steps.CheckList(steps, check);

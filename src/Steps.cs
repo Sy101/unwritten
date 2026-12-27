@@ -137,7 +137,7 @@ public static partial class Steps
                     var before = (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot);
                     string whyNot = Text.Clean(Json.Str(choice, "if_not"), 400, lines: true);
                     check.WhyNot = whyNot != "" ? whyNot : Costs(choice).Any() ? WhyNot : "";
-                    (check.InChoice, check.InChance, check.Paid, check.Since, check.Rares, check.GiftValue) = (true, false, HasCatch(choice), (Check.LongAgo, Check.LongAgo), [], gifts);
+                    (check.InChoice, check.InChance, check.Paid, check.Since, check.Rares, check.GiftValue) = (true, false, check.Paid || HasCatch(choice), (Check.LongAgo, Check.LongAgo), [], gifts);
                     if (choice["steps"] is JsonArray list) CheckList(list, check, depth + 1);
                     (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot) = before;
                     mostGifts = Math.Max(mostGifts, check.GiftValue);

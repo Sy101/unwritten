@@ -1354,6 +1354,19 @@ public partial class SelfTest(Game game) : GameComponent
         Check((Again($"[{Raid},{gift}]"), Again($"[{Wait},{Raid}]"), Again($"[{gift}]"), Again($"[{Pirates}]"), Again($"[{Pirates}]", Tribe)) == (1, 0, 0, 1, 0), "an event that is already planned for that day is noticed, but not one of another faction");
         bool Tells(string steps) => Steps.OnlyTells(Json.List(new JsonObject { ["steps"] = Json.Array(steps) }, "steps"));
         Check(Tells($$"""[{"do":"letter","title":"A","text":"B"},{{Wait}}]""") && !Tells($"[{gift}]") && !Tells($$"""[{"do":"letter","title":"A","text":"B","choices":[{"label":"C","steps":[]}]}]"""), "a letter that only announces a repeated event goes with it, a gift or a question stays");
+        var due = new Planned { id = -7, title = "Raid", tick = Find.TickManager.TicksGame + Steps.Hours(10), steps = $"[{Raid}]" };
+        ((List<Planned>)Master.Plans).Add(due);
+        var aiBefore = (Set.service, Set.model, Set.address);
+        List<string> sent = [];
+        using (UseLocal(sent, () => JsonNode.Parse($$"""{"events":[{"title":"Twice","in_hours":5,"steps":[{{Raid}},{{gift}}]}]}""").AsObject()))
+        {
+            var stubborn = new Conversation(Master, scan, Map);
+            while (!stubborn.Poll()) yield return 0;
+            var kept = stubborn.Result?.Events.SingleOrDefault();
+            Check(sent.Count == 2 && sent[1].Contains("already planned for that time") && kept?.Steps.Count == 1 && Json.Str(kept.Steps[0].AsObject(), "do") == "items", $"a repeated event is sent back, and if it comes again only the rest of the plan happens: {kept?.Title}, {kept?.Steps.ToJsonString()} {stubborn.Problem}");
+        }
+        (Set.service, Set.model, Set.address) = aiBefore;
+        ((List<Planned>)Master.Plans).Remove(due);
 
         var weak = JsonNode.Parse("""{"strength":0.5}""").AsObject();
         Check((Steps.Points(500, weak, 400), Steps.Points(500, weak), Steps.Points(300, weak, 400)) == (400, 250, 300), "a weak event still gets the least it needs, but never more than normal");
