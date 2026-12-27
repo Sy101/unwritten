@@ -11,16 +11,21 @@
 #   ./test.ps1 -Long    plays a developed colony for 30 days with the real Claude Code (uses your plan), and writes down how the story went
 #                       -Fake (free) -Days 30 -MaxCalls 90 -Difficulty Rough -Backup Cassandra -Seed 1 -Model sonnet -Effort low -Continue (goes on from the last save)
 #                       -Service codex -Model gpt-6.2-sol, also with -Live: another plan (codex or antigravity)
+#                       -Service local -Address http://localhost:11434/v1 -Model gemma4:12b   with a local model
+#   ./test.ps1 -Long -Continue -Compare "local|gemma4:12b|none","local|qwen3.5:9b|low" -Repeat 3
+#                       lets each model (service|model|effort) plan for the same moment of the last long run. The results are in its folder compare-<time>. A key goes in UNWRITTEN_KEY
 #   ./test.ps1 -Live -Idea "..." -Model opus    the real Claude Code writes one custom event from this idea
 param(
     [string]$RimWorldDir = 'C:\Program Files (x86)\Steam\steamapps\common\RimWorld',
     [int]$TimeoutSeconds = 420,
     [string]$WorkshopDir = "$RimWorldDir\..\..\workshop\content\294100",
     [string[]]$WorkshopMods = @('2009463077', '3730168769'), # Harmony, and Events Expanded: a mod with many events, to check that they are picked up.
-    [switch]$Live, [ValidateSet('claude', 'codex', 'antigravity', IgnoreCase = $false)][string]$Service = 'claude', [string]$Model = 'sonnet', [string]$Effort = 'low', [int]$Plans = 3, [int]$MaxCalls = 6,
+    [switch]$Live, [ValidateSet('claude', 'codex', 'antigravity', 'local', IgnoreCase = $false)][string]$Service = 'claude', [string]$Model = 'sonnet', [string]$Effort = 'low', [int]$Plans = 3, [int]$MaxCalls = 6,
     [switch]$Custom, [string]$Idea = '', [switch]$Bench, [switch]$Languages, [switch]$Mods, [string]$Name = 'mods',
-    [switch]$Long, [switch]$Fake, [switch]$Continue, [int]$Days = 30, [int]$Seed = 1, [ValidateSet('Cassandra', 'Phoebe', 'Randy')][string]$Backup = 'Cassandra',
+    [switch]$Long, [switch]$Fake, [switch]$Continue, [string]$From = '', # The folder of the long run to continue. Without it the newest, which can be from another checkout.
+    [int]$Days = 30, [int]$Seed = 1, [ValidateSet('Cassandra', 'Phoebe', 'Randy')][string]$Backup = 'Cassandra',
     [ValidateSet('Peaceful', 'Easy', 'Medium', 'Rough', 'Hard', 'Extreme')][string]$Difficulty = 'Rough',
+    [string]$Address = 'http://localhost:11434/v1', [string[]]$Compare = @(), [int]$Repeat = 3, [string]$Prayer = 'We are tired and afraid. Please send us medicine, and let nobody die this week.',
     [string]$Language = 'English' # As its folder is called, for example 'German (Deutsch)'. Only for -Live, -Long and -Languages: the other tests look for English words.
 )
 $ErrorActionPreference = 'Stop'
@@ -40,7 +45,8 @@ $checkout = Split-Path $PSScriptRoot -Leaf
 $data = Join-Path $env:TEMP "unwritten-test\$checkout\$(if ($addOn) { 'custom' } elseif ($Bench) { 'bench' } elseif ($Live) { 'live' } elseif ($Languages) { 'languages' } elseif ($Mods) { $Name } else { 'test' })"
 if ($Long) {
     $data = Join-Path $env:TEMP "unwritten-long\$(Get-Date -Format 'yyyy-MM-dd_HH-mm-ss')"
-    if ($Continue) {
+    if ($From) { $Continue = $true; $data = (Resolve-Path $From).Path.TrimEnd('\') }
+    elseif ($Continue) {
         $data = Get-ChildItem "$env:TEMP\unwritten-long" -Directory -ErrorAction SilentlyContinue | Where-Object { Test-Path "$($_.FullName)\state.json" } | Sort-Object Name | Select-Object -Last 1 -ExpandProperty FullName
         if (-not $data) { throw 'There is no long run to continue.' }
     }
@@ -161,7 +167,7 @@ $env:UNWRITTEN_LIVE_EFFORT = $Effort
 $env:UNWRITTEN_LIVE_PLANS = $Plans
 $env:UNWRITTEN_LIVE_CALLS = $MaxCalls
 $env:UNWRITTEN_LIVE_IDEA = $Idea
-$env:UNWRITTEN_LONG = @{ days = $Days; seed = $Seed; backup = $Backup; difficulty = $Difficulty; service = $Service; model = $Model; effort = $Effort; maxCalls = $MaxCalls; fake = [bool]$Fake; continue = [bool]$Continue } | ConvertTo-Json -Compress
+$env:UNWRITTEN_LONG = @{ days = $Days; seed = $Seed; backup = $Backup; difficulty = $Difficulty; service = $Service; model = $Model; effort = $Effort; maxCalls = $MaxCalls; fake = [bool]$Fake; continue = [bool]$Continue; address = $Address; compare = @($Compare); repeat = $Repeat; prayer = $Prayer } | ConvertTo-Json -Compress
 # Started from inside a Claude Code session, the game would pass these on to the player's Claude Code.
 Get-ChildItem env: | Where-Object Name -Match '^CLAUDE' | ForEach-Object { Remove-Item "env:$($_.Name)" }
 

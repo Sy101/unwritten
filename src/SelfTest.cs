@@ -1335,6 +1335,39 @@ public partial class SelfTest(Game game) : GameComponent
         string Later(string before) => Problems($$"""[{{before}}{"do":"event","name":"{{later}}"}]""");
         Check(Later("").Contains("can happen now") && Later("""{"do":"delay","hours":30},""") == "" && Deal($$"""{"do":"event","name":"{{later}}"}""", "") == "", $"{later} is not possible now, but may be planned for later or in a choice: {Later("")} / {Later("""{"do":"delay","hours":30},""")}");
         Check(Later(NoOtherwise + ",").Contains("can happen now"), "if it may come at once, it has to be possible now");
+        string service = Set.service;
+        Set.service = "local";
+        Check(Deal("", "").Contains("give the colony nothing") && Deal(Pay, "").Contains("give the colony nothing") && Deal(Pay + "," + gift, "") == "", "a local model has to give the player a real choice");
+        Set.service = service;
+        const string Medicine = """{"do":"items","name":"MedicineHerbal","amount":5}""";
+        int enough = 8 * Colony.People().Count - Colony.Medicine(Map);
+        var pile = ThingMaker.MakeThing(ThingDefOf.MedicineHerbal);
+        pile.stackCount = Math.Max(1, enough);
+        string poor = Problems($"[{Medicine}]");
+        GenPlace.TryPlaceThing(pile, Map.Center, Map, ThingPlaceMode.Near);
+        Check(poor == "" && Problems($"[{Medicine}]").Contains("needs no more") && Deal(Pay + "," + Medicine, "") == "" && Deal(Raid + "," + Medicine, "") == "" && Deal(Medicine, "").Contains("needs no more") && Problems($$"""[{"do":"delay","hours":30},{{Medicine}}]""") == "", $"no free medicine when there is plenty: {poor} / {Problems($"[{Medicine}]")}");
+        string reminder = Briefing.Reminder(Master, Map);
+        Check(reminder.Contains(Colony.Tag(Ours[0])) && reminder.Contains("medicine (more than enough)") && !LastReport.Contains("THE FACTS AGAIN"), "a local model gets the most important facts again at the end, the others don't: " + reminder);
+        pile.Destroy();
+        const string Pirates = """{"do":"event","name":"RaidEnemy","faction":"Pirates"}""", Tribe = """{"do":"event","name":"RaidEnemy","faction":"Tribe"}""";
+        int Again(string steps, string before = Raid) => Steps.Repeats(Json.Array(steps), 0, [(JsonNode.Parse(before).AsObject(), Steps.Hours(10))]).Count;
+        Check((Again($"[{Raid},{gift}]"), Again($"[{Wait},{Raid}]"), Again($"[{gift}]"), Again($"[{Pirates}]"), Again($"[{Pirates}]", Tribe)) == (1, 0, 0, 1, 0), "an event that is already planned for that day is noticed, but not one of another faction");
+        bool Tells(string steps) => Steps.OnlyTells(Json.List(new JsonObject { ["steps"] = Json.Array(steps) }, "steps"));
+        Check(Tells($$"""[{"do":"letter","title":"A","text":"B"},{{Wait}}]""") && !Tells($"[{gift}]") && !Tells($$"""[{"do":"letter","title":"A","text":"B","choices":[{"label":"C","steps":[]}]}]"""), "a letter that only announces a repeated event goes with it, a gift or a question stays");
+        var due = new Planned { id = -7, title = "Raid", tick = Find.TickManager.TicksGame + Steps.Hours(10), steps = $"[{Raid}]" };
+        ((List<Planned>)Master.Plans).Add(due);
+        var aiBefore = (Set.service, Set.model, Set.address);
+        List<string> sent = [];
+        using (UseLocal(sent, () => JsonNode.Parse($$"""{"events":[{"title":"Twice","in_hours":5,"steps":[{{Raid}},{{gift}}]}]}""").AsObject()))
+        {
+            var stubborn = new Conversation(Master, scan, Map);
+            while (!stubborn.Poll()) yield return 0;
+            var kept = stubborn.Result?.Events.SingleOrDefault();
+            Check(sent.Count == 2 && sent[1].Contains("already planned for that time") && kept?.Steps.Count == 1 && Json.Str(kept.Steps[0].AsObject(), "do") == "items", $"a repeated event is sent back, and if it comes again only the rest of the plan happens: {kept?.Title}, {kept?.Steps.ToJsonString()} {stubborn.Problem}");
+        }
+        Set.keys.Remove("local");
+        (Set.service, Set.model, Set.address) = aiBefore;
+        ((List<Planned>)Master.Plans).Remove(due);
 
         var weak = JsonNode.Parse("""{"strength":0.5}""").AsObject();
         Check((Steps.Points(500, weak, 400), Steps.Points(500, weak), Steps.Points(300, weak, 400)) == (400, 250, 300), "a weak event still gets the least it needs, but never more than normal");
