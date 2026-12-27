@@ -80,6 +80,7 @@ public static partial class Steps
         ["person"] = new(CheckNewcomer, RunNewcomer),
         ["mood"] = new(CheckMood, RunMood),
         ["weather"] = new(CheckWeather, RunWeather),
+        ["end_condition"] = new(CheckEndCondition, RunEndCondition),
         ["mental_break"] = new(CheckBreak, RunBreak),
         ["inspiration"] = new(CheckInspiration, RunInspiration),
         ["party"] = new((_, _) => { }, RunParty),
@@ -106,7 +107,7 @@ public static partial class Steps
             check.At += $" ({kind})";
             block.Check(step, check);
             step.Remove("if_not");
-            if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp" or "truce" or "person") step["if_not"] = check.WhyNot;
+            if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp" or "truce" or "person" or "end_condition") step["if_not"] = check.WhyNot;
             if (i < steps.Count - 1 && CanAsk(step))
                 check.Fail($"a {(kind == "chance" ? "chance that can end in a " : "")}letter with choices must be the last step in its list. Move the later steps into the choices");
             if (kind == "delay")
@@ -218,7 +219,7 @@ public static partial class Steps
     private static bool MayStillCome(JsonObject step) => (step.Str("if_not") != "" && !IsExtra(Kind(step))) || Branches(step).Any(MayStillCome);
 
     // These don't replace the event that was promised with them.
-    private static bool IsExtra(string kind) => kind is "goodwill" or "truce";
+    private static bool IsExtra(string kind) => kind is "goodwill" or "truce" or "end_condition";
 
     private const string WhyNot = "Not everything that was agreed came. Something must have happened on the way, and nobody out there can say what."; // Saved with the steps, so it stays English there.
 
@@ -712,7 +713,7 @@ public static partial class Steps
 
     private static IEnumerable<JsonObject> Costs(JsonObject choice) => choice.List("steps").Where(step => Kind(step) is "take_items" or "hand_over");
 
-    private static bool HasCatch(JsonObject choice) => choice.List("steps").Any(step => Kind(step) is not ("items" or "letter" or "delay" or "person"));
+    private static bool HasCatch(JsonObject choice) => choice.List("steps").Any(step => Kind(step) is not ("items" or "letter" or "delay" or "person" or "end_condition"));
 
     public static (string cost, bool canPay) Price(JsonObject choice, Map map)
     {

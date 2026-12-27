@@ -815,6 +815,8 @@
   <Unwritten.GoodwillStayed>{0}的好感度仍为{1}</Unwritten.GoodwillStayed>
   <!-- EN: the weather did not turn -->
   <Unwritten.WeatherStayed>天气没有变化</Unwritten.WeatherStayed>
+  <!-- EN: {0} can't be ended, because it is permanent, belongs to a quest or the scenario, or something keeps causing it -->
+  <Unwritten.ConditionStays>无法结束{0}，因为它是永久的、属于任务或剧本，或者有东西在持续引发它</Unwritten.ConditionStays>
   <!-- EN: nobody could have a breakdown -->
   <Unwritten.NobodyBreaks>没有人会精神崩溃</Unwritten.NobodyBreaks>
   <!-- {0} = a name -->

@@ -457,6 +457,8 @@
   <!-- {0} = a faction, {1} = a number -->
   <Unwritten.GoodwillStayed>the goodwill of {0} stayed at {1}</Unwritten.GoodwillStayed>
   <Unwritten.WeatherStayed>the weather did not turn</Unwritten.WeatherStayed>
+  <!-- {0} = something like a toxic fallout or a heat wave -->
+  <Unwritten.ConditionStays>{0} can't be ended, because it is permanent, belongs to a quest or the scenario, or something keeps causing it</Unwritten.ConditionStays>
   <Unwritten.NobodyBreaks>nobody could have a breakdown</Unwritten.NobodyBreaks>
   <!-- {0} = a name -->
   <Unwritten.FeelsBetter>{0} feels better, so there is no breakdown.</Unwritten.FeelsBetter>

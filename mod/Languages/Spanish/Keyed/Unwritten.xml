@@ -815,6 +815,8 @@
   <Unwritten.GoodwillStayed>la reputación con la facción {0} sigue en {1}</Unwritten.GoodwillStayed>
   <!-- EN: the weather did not turn -->
   <Unwritten.WeatherStayed>el clima no ha cambiado</Unwritten.WeatherStayed>
+  <!-- EN: {0} can't be ended, because it is permanent, belongs to a quest or the scenario, or something keeps causing it -->
+  <Unwritten.ConditionStays>no se puede acabar con esto: {0}. Es permanente, pertenece a una misión o al escenario, o algo lo sigue causando</Unwritten.ConditionStays>
   <!-- EN: nobody could have a breakdown -->
   <Unwritten.NobodyBreaks>nadie ha podido sufrir un colapso mental</Unwritten.NobodyBreaks>
   <!-- {0} = a name -->

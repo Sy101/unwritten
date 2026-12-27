@@ -815,6 +815,8 @@
   <Unwritten.GoodwillStayed>{0}の友好値は{1}のままでした</Unwritten.GoodwillStayed>
   <!-- EN: the weather did not turn -->
   <Unwritten.WeatherStayed>天候は変わりませんでした</Unwritten.WeatherStayed>
+  <!-- EN: {0} can't be ended, because it is permanent, belongs to a quest or the scenario, or something keeps causing it -->
+  <Unwritten.ConditionStays>{0}は終わらせられません。永続的なものか、クエストやシナリオの一部か、何かが引き起こし続けています</Unwritten.ConditionStays>
   <!-- EN: nobody could have a breakdown -->
   <Unwritten.NobodyBreaks>精神崩壊を起こせる人がいませんでした</Unwritten.NobodyBreaks>
   <!-- {0} = a name -->
