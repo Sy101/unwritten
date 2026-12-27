@@ -163,7 +163,7 @@ public static class Catalog
         ? incident.letterText ?? QuestText(incident.questScriptDef) ?? incident.gameCondition?.description ?? def.description
         : QuestText(def as QuestScriptDef) ?? def.description), 200);
 
-    private static string QuestText(QuestScriptDef quest) => quest?.questDescriptionRules?.Rules.FirstOrDefault(rule => rule.keyword == "questDescription")?.Generate();
+    private static string QuestText(QuestScriptDef quest) => quest?.questDescriptionRules?.Rules.FirstOrDefault(rule => rule.keyword == "questDescription")?.Generate() is { } text && Text.Plain(text) != "placeholder" ? text : null;
 
     public static bool FromTheGame(Def def) => def.modContentPack == null || def.modContentPack.IsOfficialMod;
 }
