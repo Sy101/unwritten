@@ -494,6 +494,8 @@
   <!-- In a narrow column, in front of what is planned. {0} = a time such as "6 hours" -->
   <!-- EN: in {0} -->
   <Unwritten.In>{0} 후</Unwritten.In>
+  <!-- EN: within {0} -->
+  <Unwritten.Within>{0} 이내</Unwritten.Within>
   <!-- EN: undecided -->
   <Unwritten.Undecided>미정</Unwritten.Undecided>
   <!-- EN: weather -->
@@ -554,6 +556,8 @@
   <Unwritten.StandsIn>예비 이야기꾼 {0}(이)가 대신하고 있으므로, 사건은 평소 방식대로 정해집니다.</Unwritten.StandsIn>
   <!-- EN: The AI tries again by itself. Click to see more, or to copy a problem report. -->
   <Unwritten.TriesAgain>AI가 자동으로 다시 시도합니다. 클릭하면 자세히 보거나 문제 보고서를 복사할 수 있습니다.</Unwritten.TriesAgain>
+  <!-- EN: The storyteller is waiting to see whether this happens in time. -->
+  <Unwritten.Goal.Tip>이야기꾼이 이 일이 제때 이루어지는지 지켜보고 있습니다.</Unwritten.Goal.Tip>
 
   <!-- Prayers. {0} = the storyteller, unless it says otherwise -->
   <!-- EN: Pray -->

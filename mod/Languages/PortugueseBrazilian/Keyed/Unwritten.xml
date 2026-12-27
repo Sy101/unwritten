@@ -494,6 +494,8 @@
   <!-- In a narrow column, in front of what is planned. {0} = a time such as "6 hours" -->
   <!-- EN: in {0} -->
   <Unwritten.In>em {0}</Unwritten.In>
+  <!-- EN: within {0} -->
+  <Unwritten.Within>em até {0}</Unwritten.Within>
   <!-- EN: undecided -->
   <Unwritten.Undecided>indefinido</Unwritten.Undecided>
   <!-- EN: weather -->
@@ -554,6 +556,8 @@
   <Unwritten.StandsIn>{0}, seu narrador reserva, está no lugar da IA, então os eventos são escolhidos do jeito normal.</Unwritten.StandsIn>
   <!-- EN: The AI tries again by itself. Click to see more, or to copy a problem report. -->
   <Unwritten.TriesAgain>A IA tenta de novo sozinha. Clique para ver mais ou para copiar um relatório de erro.</Unwritten.TriesAgain>
+  <!-- EN: The storyteller is waiting to see whether this happens in time. -->
+  <Unwritten.Goal.Tip>O narrador está esperando para ver se isso acontece a tempo.</Unwritten.Goal.Tip>
 
   <!-- Prayers. {0} = the storyteller, unless it says otherwise -->
   <!-- EN: Pray -->

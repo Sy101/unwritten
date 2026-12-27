@@ -91,7 +91,7 @@ Don't use `ollama pull` for this model. It then can't use the reasoning level, a
 1. Pick [one of the six AI storytellers](#storytellers), for a new colony or on the storyteller screen of a running game.
 2. On the same screen, pick the **difficulty** and a **backup storyteller** ([below](#difficulty-and-backup-storyteller)). You can change both at any time.
 3. Play as usual. The AI makes a plan about once per in-game day, and sooner after big moments such as a death or the end of a fight.
-4. Some letters let you choose. The price is on the choice: goods, or a prisoner you hand over. Some choices need a colonist with a certain skill. The last one is always free.
+4. Some letters let you choose. The price is on the choice: goods, or a prisoner you hand over. Some choices need a colonist with a certain skill. The last one is always free. If the story waits for something you should manage in time, an alert on the right shows it with the time left.
 5. Your people can turn to the storyteller ([below](#prayers-and-rituals)).
 6. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request. **Plan now** asks for a new plan.
 
@@ -239,7 +239,7 @@ Schedule, saved with the colony     GameMaster
 Run each step on its own            Steps, World
 ```
 
-A planned event is a list of steps. Choices and chances hold their own steps:
+A planned event is a list of steps. Choices, chances and conditions (`if`) hold their own steps:
 
 ```json
 {
@@ -276,7 +276,7 @@ A planned event is a list of steps. Choices and chances hold their own steps:
 | `Defences.cs`, `Fights.cs` | How strong the colony is, and a record of each fight |
 | `Character.cs` | One line about everybody for the report, and the whole file of one person for a lookup |
 | `Protocol.cs` | The rules the AI gets, and the JSON schema of its answer |
-| `Steps.cs`, `World.cs`, `Theft.cs`, `Arrivals.cs`, `Truces.cs`, `EventFields.cs`, `Feelings.cs`, `LetterLinks.cs`, `Newcomers.cs` | The building blocks: a check and a run for each. `Arrivals.cs` is about who comes with an event, `Truces.cs` also keeps the raids away, `EventFields.cs` about its trader, animal or leader, `Feelings.cs` about what people think of each other, `LetterLinks.cs` about whom a letter leads to, `Newcomers.cs` about a person who comes to stay |
+| `Steps.cs`, `World.cs`, `Arrivals.cs`, `EventFields.cs`, `Choices.cs`, `If.cs`, `Newcomers.cs`, `Changes.cs`, `Feelings.cs`, `Theft.cs`, `Truces.cs`, `Conditions.cs`, `LetterLinks.cs` | The building blocks: a check and a run for each. `Arrivals.cs` is about who comes with an event, `EventFields.cs` about its trader, animal or leader, `Choices.cs` about prices and needs, `Newcomers.cs` about a person who comes to stay, `LetterLinks.cs` about whom a letter leads to. `Truces.cs` also keeps the raids away |
 | `Catalog.cs` | Finds every event and quest, and which can happen now |
 | `OtherMods.cs` | Lets the code of other mods work with our storyteller: the rules of a backup storyteller, and the strength of events that measure the colony themselves |
 | `AlliedHelp.cs` | Allies who help in a fight |

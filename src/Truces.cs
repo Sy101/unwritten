@@ -100,13 +100,13 @@ public static partial class Steps
     // shortcut: a delay inside a chance does not count for what comes after it, change that if raids are wrongly refused.
     private static IEnumerable<(string faction, int tick)> Raids(IEnumerable<(JsonObject step, int tick)> steps) => steps.SelectMany(each =>
         Kind(each.step) == "event" && DefDatabase<IncidentDef>.GetNamedSilentFail(each.step.Str("name"))?.Worker is IncidentWorker_RaidEnemy ? [(each.step.Str("faction"), each.tick)]
-        : ((string[])["steps", "otherwise"]).SelectMany(inner => Raids(Times(each.step[inner] as JsonArray ?? [], each.tick))));
+        : ((string[])["steps", "otherwise"]).SelectMany(inner => Raids(Times(each.step[inner] as JsonArray ?? [], inner == "steps" ? each.tick : TimeUp(each.step, each.tick, each.tick).soonest, soonest: true))));
 
-    public static bool RaidsBefore(Planned item, Faction faction, int end) => Raids(Times(Json.Array(item.steps), item.tick)).Any(raid => raid.faction == faction.Name && raid.tick < end);
+    public static bool RaidsBefore(Planned item, Faction faction, int end) => Raids(Times(Json.Array(item.steps), item.tick, soonest: true)).Any(raid => raid.faction == faction.Name && raid.tick < end);
 
     private static void CheckTrucesKept(JsonArray steps, Check check)
     {
-        var timed = Times(steps, 0).ToList();
+        var timed = Times(steps, 0, soonest: true).ToList();
         foreach (var (step, tick) in timed.Where(each => Kind(each.step) == "truce"))
             if (Raids(timed.SkipWhile(each => each.step != step)).Any(raid => raid.faction == step.Str("faction") && raid.tick < tick + Hours(step.Num("hours") ?? 72)))
                 check.Fail($"{Text.Clean(step.Str("faction"), 40)} can't raid during its own truce. Leave out the raid or the truce");

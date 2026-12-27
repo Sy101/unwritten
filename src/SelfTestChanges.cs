@@ -103,6 +103,7 @@ public partial class SelfTest
         string cook = Change("skill", "cooking", ""","amount":-1"""), kind = Change("gain trait", "kind");
         string Ask(string yes, string no) => $$"""{"do":"letter","title":"Well?","text":"Well?","choices":[{"label":"Yes","steps":[{{yes}}]},{"label":"No","steps":[{{no}}]}]}""";
         Refused($"{cook},{kind}", "only one change", "one change in an event");
+        Refused($$"""{{cook}},{"do":"if","is":"night","steps":[{{kind}}]}""", "only one change", "also if the second has a condition");
         Refused($"{cook},{Ask(kind, "")}", "only one change", "also if a choice brings the second");
         Check(Problems(Ask(cook, kind)) == "" && Problems($$"""{"do":"chance","percent":50,"steps":[{{cook}}],"otherwise":[{{kind}}]}""") == "", "but each choice may have its own: " + Problems(Ask(cook, kind)));
         Refused(Change("gain trait", "kind", who: "random"), "by name", "it is about somebody the AI chose");

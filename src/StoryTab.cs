@@ -180,7 +180,7 @@ public class MainTabWindow_Story : MainTabWindow
                 }
                 break;
             case Page.Plans when spoilers:
-                foreach (var item in master.Plans.OrderBy(item => item.tick)) yield return new(item.title.Shown, Say("Unwritten.In", Math.Max(0, item.tick - Now).ToStringTicksToPeriod()));
+                foreach (var item in master.Plans.OrderBy(item => item.tick)) yield return new(item.title.Shown, Say(Steps.WaitsUntil(item) != null ? "Unwritten.Within" : "Unwritten.In", Math.Max(0, (Steps.WaitsUntil(item) ?? item.tick) - Now).ToStringTicksToPeriod()));
                 foreach (var (when, text) in master.AddOn.Upcoming) yield return new(text, when);
                 foreach (var roll in master.Held) yield return new(roll.what.Shown, Say("Unwritten.Undecided"));
                 foreach (var entry in master.Sky) yield return new(Say("Unwritten.WeatherFor", (string)DefDatabase<WeatherDef>.GetNamedSilentFail(entry.weather)?.LabelCap ?? entry.weather, entry.ticks.ToStringTicksToPeriod()), Say("Unwritten.WeatherAhead"));
