@@ -755,6 +755,8 @@
   <Unwritten.MomentNeverCameBecause>{0}一直没有等到合适的时机，已跳过：{1}</Unwritten.MomentNeverCameBecause>
   <!-- EN: it was too close to another big threat, or there was still danger -->
   <Unwritten.TooCloseToThreat>距离另一次大型威胁太近，或者危险尚未解除</Unwritten.TooCloseToThreat>
+  <!-- EN: the last one was too recent (days it needs in between: {0}) -->
+  <Unwritten.TooSoonAgain>距离上一次太近（两次之间需要间隔的天数：{0}）</Unwritten.TooSoonAgain>
   <!-- {0} = an event of the game, for example "Raid" -->
   <!-- EN: {0} no longer has a place to happen -->
   <Unwritten.NoPlaceToHappen>{0}已经没有可以发生的地点</Unwritten.NoPlaceToHappen>

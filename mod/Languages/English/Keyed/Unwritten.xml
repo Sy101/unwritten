@@ -421,6 +421,8 @@
   <!-- {1} = one of the reasons below -->
   <Unwritten.MomentNeverCameBecause>the right moment for {0} never came, so it was skipped: {1}</Unwritten.MomentNeverCameBecause>
   <Unwritten.TooCloseToThreat>it was too close to another big threat, or there was still danger</Unwritten.TooCloseToThreat>
+  <!-- {0} = a number -->
+  <Unwritten.TooSoonAgain>the last one was too recent (days it needs in between: {0})</Unwritten.TooSoonAgain>
   <!-- {0} = an event of the game, for example "Raid" -->
   <Unwritten.NoPlaceToHappen>{0} no longer has a place to happen</Unwritten.NoPlaceToHappen>
   <Unwritten.CouldNotHappen>{0} could not happen</Unwritten.CouldNotHappen>

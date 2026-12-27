@@ -755,6 +755,8 @@
   <Unwritten.MomentNeverCameBecause>подходящий момент для шага «{0}» так и не наступил, и он пропущен: {1}</Unwritten.MomentNeverCameBecause>
   <!-- EN: it was too close to another big threat, or there was still danger -->
   <Unwritten.TooCloseToThreat>слишком мало времени прошло между серьёзными угрозами или опасность ещё не миновала</Unwritten.TooCloseToThreat>
+  <!-- EN: the last one was too recent (days it needs in between: {0}) -->
+  <Unwritten.TooSoonAgain>с прошлого раза прошло слишком мало времени (нужный перерыв в днях: {0})</Unwritten.TooSoonAgain>
   <!-- {0} = an event of the game, for example "Raid" -->
   <!-- EN: {0} no longer has a place to happen -->
   <Unwritten.NoPlaceToHappen>для события «{0}» больше нет места</Unwritten.NoPlaceToHappen>

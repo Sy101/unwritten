@@ -73,8 +73,10 @@ public static class Recorder
             Find.LetterStack.RemoveLetter(letter);
             Find.Archive.Remove(letter);
         }
-        return Seen() == seen;
+        return NothingChanged;
     }
+
+    public static bool NothingChanged => Seen() == seen;
 
     private static bool IsOfHalfBuilt(Letter let) => let is ChoiceLetter { quest: { } quest } && halfBuilt.Contains(quest);
 

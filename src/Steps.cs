@@ -509,6 +509,11 @@ public static partial class Steps
             scene.WaitsFor = Hindrance(incident.Worker, parms, step, MostPoints(normal)) == null ? null : Hindrance(incident.Worker, parms, [], MostPoints(normal));
             if (scene.WaitsFor != null) return Outcome.Later;
         }
+        if (incident.Worker.FiredTooRecently(target))
+        {
+            scene.WaitsFor = new("Unwritten.TooSoonAgain", $"{incident.minRefireDays:0.#}");
+            return Outcome.Later;
+        }
         string title = step.Str("title"), text = step.Str("text");
         if (!CanFire(incident.Worker, parms))
         {
@@ -525,9 +530,14 @@ public static partial class Steps
         using (OtherMods.Strength(parms, share))
         {
             if (!Recorder.Fire(new FiringIncident(incident, null, parms), out var broken))
+            {
+                if (broken != null) return scene.Fail(new("Unwritten.CouldNotHappenBecause", label, broken));
                 // Some say no although their letter is out, for example because they come later.
-                return broken == null && title + text != "" && !Recorder.TakeWords() ? Outcome.Done
-                    : scene.Fail(broken == null ? new("Unwritten.CouldNotHappen", label) : new("Unwritten.CouldNotHappenBecause", label, broken));
+                if (title + text != "" && !Recorder.TakeWords()) return Outcome.Done;
+                // The game sometimes picks a group in which everybody costs too much for a weak raid. Its next pick can be another.
+                scene.WaitsFor = new("Unwritten.CouldNotHappen", label);
+                return incident.Worker is IncidentWorker_Raid && Recorder.NothingChanged ? Outcome.Later : scene.Fail(scene.WaitsFor);
+            }
             if (Recorder.NothingCame)
             {
                 if (Find.WindowStack.Windows.FirstOrDefault(window => window.forcePause && !windows.Contains(window)) is not { } question) return scene.Fail(new("Unwritten.NothingCameOfIt", label));
