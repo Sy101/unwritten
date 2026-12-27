@@ -535,7 +535,8 @@ public static partial class Steps
                 // Some say no although their letter is out, for example because they come later.
                 if (title + text != "" && !Recorder.TakeWords()) return Outcome.Done;
                 // The game sometimes picks a group in which everybody costs too much for a weak raid. Its next pick can be another.
-                return incident.Worker is IncidentWorker_Raid && Recorder.NothingChanged ? Outcome.Later : scene.Fail(new("Unwritten.CouldNotHappen", label));
+                scene.WaitsFor = new("Unwritten.CouldNotHappen", label);
+                return incident.Worker is IncidentWorker_Raid && Recorder.NothingChanged ? Outcome.Later : scene.Fail(scene.WaitsFor);
             }
             if (Recorder.NothingCame)
             {

@@ -141,6 +141,8 @@ public partial class SelfTest
         RunSteps("Weak raid", weak, 60_000);
         string waiting = PlanTitled("Weak raid")?.steps ?? "[]";
         Unplan("Weak raid");
+        RunSteps("Weak raid", weak);
+        Check(LastDecision.EndsWith("could not happen"), "a weak raid for which nobody is ever found says so: " + LastDecision);
         foreach (var (maker, commonality) in groups) maker.commonality = maker == costly ? 0 : commonality;
         var second = Come(waiting.Trim('[', ']'));
         costly.commonality = groups[costly];
