@@ -676,12 +676,7 @@ public class GameMaster : GameComponent
     {
         List<(Rare, int)> found = [.. ThreatTicks(map).Select(tick => (Rare.BigThreat, tick))];
         foreach (var other in Find.Maps.Where(other => (other == map || other.IsPlayerHome) && Catalog.ShipSiege(other)))
-        {
-            // One for every day, so that nothing fits in before the ship is ready.
-            int end = Math.Max(Now, Catalog.SiegeEnd(other));
-            for (int tick = Now; tick < end; tick += GenDate.TicksPerDay) found.Add((Rare.BigThreat, tick));
-            found.Add((Rare.BigThreat, end));
-        }
+            found.AddRange(Steps.Throughout(Rare.BigThreat, Now, Math.Max(Now, Catalog.SiegeEnd(other))));
         if (lastSettlementTick >= 0) found.Add((Rare.Settlement, lastSettlementTick));
         foreach (var item in plans.Where(item => !cancelled.Contains(item.id)))
         {
@@ -691,8 +686,13 @@ public class GameMaster : GameComponent
         return found;
     }
 
-    public int AllowedTick(Map map, Rare what) =>
-        RareTicks(map, []).Where(rare => rare.what == what).Select(rare => rare.tick + Gap(what)).Append(what == Rare.BigThreat ? FirstBigThreatTick : 0).Max();
+    public int AllowedTick(Map map, Rare what)
+    {
+        int free = what == Rare.BigThreat ? Math.Max(Now, FirstBigThreatTick) : Now;
+        foreach (int tick in RareTicks(map, []).Where(rare => rare.what == what).Select(rare => rare.tick).Order())
+            if (tick - free < Gap(what)) free = Math.Max(free, tick + Gap(what));
+        return free;
+    }
 
     public override void ExposeData()
     {

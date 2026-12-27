@@ -57,7 +57,11 @@ public partial class SelfTest
         Check(paid.List("steps").Any(step => step.Str("do") == "truce" && step.Str("if_not") == "They changed their mind."), "a truce the player pays for keeps its if_not");
         Refused(Ours + "," + After(48) + RaidBy("Northern Pact"), "during its own truce", "the AI can't plan a truce and a raid that breaks it");
         Refused(Ours + "," + After(48) + $$"""{"do":"chance","percent":50,"steps":[{{RaidBy("Northern Pact")}}]}""", "during its own truce", "also not by chance");
-        Fine(Ours + "," + After(80) + RaidBy("Northern Pact"), "but one after the end");
+        string Unless(string steps, string otherwise) => $$"""{"do":"if","is":"has","name":"Gold","amount":90000,"hours":80,"steps":[{{steps}}],"otherwise":[{{otherwise}}]}""";
+        Refused(Ours + "," + Unless(RaidBy("Northern Pact"), ""), "during its own truce", "nor while it waits for something");
+        Fine(Ours + "," + Unless("", RaidBy("Northern Pact")), "but one that comes only when that time is up, after the end");
+        Refused(Ours + "," + Unless("", """{"do":"party"}""") + "," + RaidBy("Northern Pact"), "during its own truce", "nor one that may come as soon as a wait is over");
+        Fine(Ours + "," + After(80) + RaidBy("Northern Pact"), "and one after the end");
         Fine(Ours + "," + After(48) + RaidBy("Red Knives"), "or by somebody else");
 
         var raider = (Pawn)GenSpawn.Spawn(PawnGenerator.GeneratePawn(PawnKindDefOf.Pirate, north), CellFinder.RandomEdgeCell(Map), Map);

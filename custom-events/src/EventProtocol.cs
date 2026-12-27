@@ -7,7 +7,7 @@ public static class EventProtocol
 
 Custom events are the last resort. For everything you want to happen, take the first of these that can do it:
 1. An event or quest of the game, with your own title and text if that helps. Look up more events if none of the listed ones fits.
-2. Your own event out of several steps: letters with choices, delay, chance, events, items and so on. It may lose a detail of what you had in mind.
+2. Your own event out of several steps: letters with choices, delay, chance, if, events, items and so on. It may lose a detail of what you had in mind.
 3. Only if the heart of the idea is impossible with both: fill "custom". A programmer writes it as code for you and it is rehearsed in a copy of the colony, which is slow and costs the player many requests. That something should happen later is no reason: a delay step can do that. in_days from 3 to 15.
 Most plans have no custom event, and most colonies need one rarely. If you leave it out, nothing is lost.
 - missing: first name the event or the steps that come closest, and then what exactly they can't do that the idea can't live without. If you find nothing essential, leave custom out and use those steps.

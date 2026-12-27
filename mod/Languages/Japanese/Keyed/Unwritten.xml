@@ -494,6 +494,8 @@
   <!-- In a narrow column, in front of what is planned. {0} = a time such as "6 hours" -->
   <!-- EN: in {0} -->
   <Unwritten.In>{0}後</Unwritten.In>
+  <!-- EN: within {0} -->
+  <Unwritten.Within>{0}以内</Unwritten.Within>
   <!-- EN: undecided -->
   <Unwritten.Undecided>未定</Unwritten.Undecided>
   <!-- EN: weather -->
@@ -554,6 +556,8 @@
   <Unwritten.StandsIn>代理ストーリーテラーの{0}が代わりを務めているため、イベントは通常の方法で選ばれます。</Unwritten.StandsIn>
   <!-- EN: The AI tries again by itself. Click to see more, or to copy a problem report. -->
   <Unwritten.TriesAgain>AIは自動で再試行します。クリックすると、詳細の確認や問題レポートのコピーができます。</Unwritten.TriesAgain>
+  <!-- EN: The storyteller is waiting to see whether this happens in time. -->
+  <Unwritten.Goal.Tip>ストーリーテラーは、これが期限までに実現するかどうかを見守っています。</Unwritten.Goal.Tip>
 
   <!-- Prayers. {0} = the storyteller, unless it says otherwise -->
   <!-- EN: Pray -->

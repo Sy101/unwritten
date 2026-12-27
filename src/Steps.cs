@@ -25,11 +25,12 @@ public sealed class Check(Scan scan, Map map)
     public (int threat, int settlement) Since = (LongAgo, LongAgo);
     public const int LongAgo = int.MaxValue / 2; // Half, so that delays can be added.
     public bool WorldMoves;
+    public bool Unsure; // Behind an "if": it may come later, or not at all.
     public HashSet<string> Swayed = [];
 
     // Later steps and choices meet a changed colony, so only what comes soon has to be possible now.
     public bool Soon => !InChoice && Today;
-    public bool Today => Tick < StartTick + GenDate.TicksPerDay;
+    public bool Today => !Unsure && Tick < StartTick + GenDate.TicksPerDay;
 
     public void Fail(string problem) => Errors.Add($"{At}: {problem}");
 }
@@ -90,8 +91,9 @@ public static partial class Steps
         ["slave_rebellion"] = new((step, check) => CheckPerson(step, check, pawn => pawn.IsSlaveOfColony && (!check.Soon || CanRebel(pawn)), "a slave who can rebel"), RunSlaveRebellion),
         ["social_fight"] = new(CheckFight, RunFight),
         ["breakdown"] = new((step, _) => step.Remove("name"), RunBreakdown),
-        ["delay"] = new((step, check) => Range(step, check, "hours", 0.5f, 240, 6), (_, _) => Outcome.Done), // RunList handles this and chance.
+        ["delay"] = new((step, check) => Range(step, check, "hours", 0.5f, 240, 6), (_, _) => Outcome.Done), // RunList handles this, chance and if.
         ["chance"] = new(CheckChance, (_, _) => Outcome.Done),
+        ["if"] = new(CheckIf, (_, _) => Outcome.Done),
     };
 
     public static void CheckList(JsonArray steps, Check check, int depth = 0)
@@ -112,37 +114,41 @@ public static partial class Steps
             step.Remove("if_not");
             if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp" or "truce" or "person" or "end_condition" or "change" or "theft") step["if_not"] = check.WhyNot;
             if (i < steps.Count - 1 && CanAsk(step))
-                check.Fail($"a {(kind == "chance" ? "chance that can end in a " : "")}letter with choices must be the last step in its list. Move the later steps into the choices");
+                check.Fail($"a{(kind == "chance" ? " chance that can end in a" : kind == "if" ? "n if that can end in a" : "")} letter with choices must be the last step in its list. Move the later steps into the choices");
             if (kind == "delay")
             {
                 int wait = Hours(step);
                 (check.Tick, check.Latest, check.Since) = (check.Tick + wait, check.Latest + wait, (check.Since.threat + wait, check.Since.settlement + wait));
             }
             // Only one branch happens, so they don't count against each other. What follows has to be fine after either.
-            var (tick, latest, since, inChance) = (check.Tick, check.Latest, check.Since, check.InChance);
+            var (tick, latest, since, inChance, unsure) = (check.Tick, check.Latest, check.Since, check.InChance, check.Unsure);
+            int waits = TimeUp(step, 0, 0).latest;
+            bool holds = kind == "if" && Holds(step, check.Map);
             var (first, last, least) = (int.MaxValue, latest, (threat: int.MaxValue, settlement: int.MaxValue));
             var (gifts, mostGifts, paid, leastPaid) = (check.GiftValue, check.GiftValue, check.PaidFor, check.PaidFor);
             check.InChance = true;
             foreach (string inner in BranchNames)
             {
-                (check.At, check.Tick, check.Latest, check.Since, check.GiftValue, check.PaidFor) = ($"{at} step {i + 1} {inner}", tick, latest, since, gifts, paid);
-                if (kind == "chance" && step[inner] is JsonArray list) CheckList(list, check, depth + 1);
+                int sure = inner == "otherwise" ? waits : 0;
+                (check.At, check.Tick, check.Latest, check.Since, check.GiftValue, check.PaidFor) = ($"{at} step {i + 1} {inner}", tick + sure, latest + waits, (since.threat + sure, since.settlement + sure), gifts, paid);
+                check.Unsure = unsure || (kind == "if" && (inner == "steps" ? waits > 0 || !holds : holds));
+                if (kind is "chance" or "if" && step[inner] is JsonArray list) CheckList(list, check, depth + 1);
                 else step.Remove(inner);
                 (first, last, least) = (Math.Min(first, check.Tick), Math.Max(last, check.Latest), (Math.Min(least.threat, check.Since.threat), Math.Min(least.settlement, check.Since.settlement)));
                 (mostGifts, leastPaid) = (Math.Max(mostGifts, check.GiftValue), Math.Min(leastPaid, check.PaidFor));
             }
-            (check.Tick, check.Latest, check.Since, check.InChance, check.PaidFor) = (first, last, least, inChance, leastPaid);
+            (check.Tick, check.Latest, check.Since, check.InChance, check.PaidFor, check.Unsure) = (first, last, least, inChance, leastPaid, unsure || Waits(step));
             if (kind == "letter")
                 foreach (var choice in step.List("choices"))
                 {
                     check.At = $"{at} step {i + 1} choice \"{choice.Str("label")}\"";
                     // What the player brings on themselves may come on top of others, but not several at once.
-                    var before = (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot, check.PaidFor);
+                    var before = (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot, check.PaidFor, check.Unsure);
                     string whyNot = choice.Said("if_not", 400, lines: true);
                     check.WhyNot = whyNot != "" ? whyNot : Costs(choice).Any() ? WhyNot : "";
                     (check.InChoice, check.InChance, check.Paid, check.Since, check.Rares, check.GiftValue, check.PaidFor) = (true, false, check.Paid || HasCatch(choice), (Check.LongAgo, Check.LongAgo), [], gifts, PriceWorth(choice, check.Map));
                     if (choice["steps"] is JsonArray list) CheckList(list, check, depth + 1);
-                    (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot, check.PaidFor) = before;
+                    (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot, check.PaidFor, check.Unsure) = before;
                     mostGifts = Math.Max(mostGifts, check.GiftValue);
                 }
             check.GiftValue = mostGifts;
@@ -168,6 +174,11 @@ public static partial class Steps
             {
                 left.InsertRange(0, step.List(Rand.Chance((step.Num("percent") ?? 50) / 100f) ? "steps" : "otherwise"));
                 Excuse(scene.Item.title, step.Str("if_not"), left);
+                continue;
+            }
+            if (kind == "if")
+            {
+                if (KeepsWaiting(step, left, scene)) return;
                 continue;
             }
             Outcome outcome;
@@ -260,15 +271,16 @@ public static partial class Steps
 
     public static bool OnlyTells(IEnumerable<JsonObject> steps) => steps.All(step => Kind(step) switch
     {
-        "letter" => !CanAsk(step), "take_items" or "delay" => true, _ => false,
+        "letter" => !CanAsk(step), "take_items" or "delay" => true, "chance" or "if" => OnlyTells(Branches(step)), _ => false,
     });
 
-    public static IEnumerable<(JsonObject step, int tick)> Times(JsonArray steps, int tick)
+    public static IEnumerable<(JsonObject step, int tick)> Times(JsonArray steps, int tick, bool soonest = false)
     {
         foreach (var step in steps.OfType<JsonObject>())
         {
             if (Kind(step) == "delay") tick += Hours(step);
             yield return (step, tick);
+            if (!soonest && Waits(step)) yield break; // Nobody knows when the rest will come.
         }
     }
 
@@ -276,7 +288,7 @@ public static partial class Steps
 
     private static bool CanAsk(JsonObject step) => Kind(step) switch
     {
-        "letter" => step["choices"] is JsonArray { Count: > 0 }, "chance" => Branches(step).Any(CanAsk), _ => false,
+        "letter" => step["choices"] is JsonArray { Count: > 0 }, "chance" or "if" => Branches(step).Any(CanAsk), _ => false,
     };
 
     private static readonly string[] BranchNames = ["steps", "otherwise"];
@@ -299,13 +311,14 @@ public static partial class Steps
             if (threat || kind == "settlement")
             {
                 var what = threat ? Rare.BigThreat : Rare.Settlement;
-                found.AddRange([(what, tick), (what, latest)]);
+                found.AddRange(Throughout(what, tick, latest));
             }
-            if (kind != "chance") continue;
+            if (kind is not ("chance" or "if")) continue;
+            var end = TimeUp(step, tick, latest);
             var (first, last) = (int.MaxValue, latest);
             foreach (string inner in BranchNames)
             {
-                var (from, to) = (tick, latest);
+                var (from, to) = (inner == "steps" ? tick : end.soonest, end.latest);
                 found.AddRange(RareTicks(step[inner] as JsonArray ?? [], ref from, ref to));
                 (first, last) = (Math.Min(first, from), Math.Max(last, to));
             }
@@ -320,8 +333,10 @@ public static partial class Steps
         foreach (var step in steps.OfType<JsonObject>().ToList())
         {
             string about = string.Join("\n", ((string[])["title", "text", "who", "with"]).Select(key => step.Str(key)));
-            if (Names(about, gone)) { steps.Remove(step); changed = true; continue; }
+            bool asks = Kind(step) == "if";
+            if (!asks && Names(about, gone)) { steps.Remove(step); changed = true; continue; }
             if (Names(step.Str("if_not"), gone)) (step["if_not"], changed) = (WhyNot, true);
+            if (asks) { changed |= StripIf(step, gone); continue; }
             foreach (string inner in BranchNames) if (step[inner] is JsonArray list) changed |= Strip(list, gone);
             if (step["choices"] is not JsonArray choices) continue;
             foreach (var choice in choices.OfType<JsonObject>().ToList())
@@ -352,7 +367,7 @@ public static partial class Steps
         switch (kind)
         {
             case "delay": return $"{step.Num("hours"):0.#}h later";
-            case "chance": return $"{step.Num("percent"):0}% chance {In(step, "steps")}{(step.List("otherwise").Any() ? " otherwise " + In(step, "otherwise") : "")}";
+            case "chance" or "if": return $"{(kind == "if" ? IfOrWait(step) : $"{step.Num("percent"):0}% chance")} {In(step, "steps")}{(step.List("otherwise").Any() ? " otherwise " + In(step, "otherwise") : "")}";
             case "letter": return about + (step.List("choices").Any() ? " with choices: " + string.Join("; ", step.List("choices").Select(choice => $"\"{choice.Said("label", 60)}\" {In(choice, "steps")}")) : "");
         }
         foreach (string key in (string[])["action", "kind", "name", "faction", "trader", "animal", "leader", "who", "with", "to", "skill", "trait"])
@@ -365,7 +380,7 @@ public static partial class Steps
     }));
 
     public static bool DoNothing(IEnumerable<JsonObject> steps) =>
-        steps.All(step => Kind(step) is var kind && (kind is "take_items" or "hand_over" or "delay" || (kind == "chance" && DoNothing(Branches(step)))));
+        steps.All(step => Kind(step) is var kind && (kind is "take_items" or "hand_over" or "delay" || (kind is "chance" or "if" && DoNothing(Branches(step)))));
 
     // With the same capitals, so that "the sun rose" is not about Rose.
     public static bool Names(string text, Pawn pawn, bool evenIfWord = false)
@@ -475,7 +490,7 @@ public static partial class Steps
     {
         int gap = GameMaster.Gap(what);
         bool threat = what == Rare.BigThreat;
-        if ((threat ? check.Since.threat : check.Since.settlement) < gap || check.Rares.Any(other => other.what == what && (Math.Abs(other.tick - check.Tick) < gap || Math.Abs(other.tick - check.Latest) < gap)))
+        if ((threat ? check.Since.threat : check.Since.settlement) < gap || check.Rares.Any(other => other.what == what && other.tick > check.Tick - gap && other.tick < check.Latest + gap))
             check.Fail($"too close to another {(threat ? "big threat" : "settlement change")}. They must be {Conversation.Hours(gap)} hours apart, so choose another time or something smaller");
         else check.Since = threat ? (0, check.Since.settlement) : (check.Since.threat, 0);
     }
@@ -696,7 +711,7 @@ public static partial class Steps
     private static void CheckPrice(Check check)
     {
         if (!check.InChoice) check.Fail("only allowed inside a choice, so the player agrees to it");
-        else if (check.InChance) check.Fail("not allowed inside chance, because the player has to see the price. Put it before the chance step");
+        else if (check.InChance) check.Fail("not allowed inside chance or if, because the player has to see the price. Put it before that step, or into a letter with choices inside it");
     }
 
     private static void CheckTakeItems(JsonObject step, Check check)

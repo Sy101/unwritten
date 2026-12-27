@@ -1000,7 +1000,8 @@ public partial class SelfTest(Game game) : GameComponent
 
         yield return TwoColonies();
         yield return PlansAndMemory();
-        three = SameOne(three); // Both load a save, which makes new pawns.
+        yield return IfAndWait();
+        three = SameOne(three); // All three load a save, which makes new pawns.
 
         yield return WebService();
         yield return SettingsTest();
@@ -1414,7 +1415,7 @@ public partial class SelfTest(Game game) : GameComponent
         Check(Problems($"{Maybe(Wait + "," + Raid)},{Maybe(Wait)},{Raid}").Contains("too close"), "two chances in a row can bring two big threats together");
         Check(Problems($"{NoOtherwise},{Raid}", 5).Contains("too close") && Problems($"{NoOtherwise},{Raid}", 105).Contains("too close") && Problems($"{NoOtherwise},{Raid}", 200) == "", "after a chance, other big threats count for the earliest and the latest time");
         int from = 0, to = 0;
-        Check(Steps.RareTicks(Json.Array($"[{NoOtherwise},{Raid}]"), ref from, ref to).SequenceEqual([(Rare.BigThreat, 0), (Rare.BigThreat, Steps.Hours(100))]), "and a planned one is kept in mind for both");
+        Check(Steps.RareTicks(Json.Array($"[{NoOtherwise},{Raid}]"), ref from, ref to).SequenceEqual([.. Enumerable.Range(0, 5).Select(day => (Rare.BigThreat, day * GenDate.TicksPerDay)), (Rare.BigThreat, Steps.Hours(100))]), "and a planned one is kept in mind for every day in between");
         int tooEarly = GameMaster.FirstBigThreatTick - GenDate.TicksPerHour;
         var young = Mistakes(Json.Array($"[{NoOtherwise},{Raid}]"), new Check(scan, Map) { Tick = tooEarly, Latest = tooEarly });
         Check(string.Join("; ", young).Contains("the first one may come"), "a delay that may not happen doesn't get past the first days");

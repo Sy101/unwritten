@@ -494,6 +494,8 @@
   <!-- In a narrow column, in front of what is planned. {0} = a time such as "6 hours" -->
   <!-- EN: in {0} -->
   <Unwritten.In>через {0}</Unwritten.In>
+  <!-- EN: within {0} -->
+  <Unwritten.Within>не позже чем через {0}</Unwritten.Within>
   <!-- EN: undecided -->
   <Unwritten.Undecided>не решено</Unwritten.Undecided>
   <!-- EN: weather -->
@@ -554,6 +556,8 @@
   <Unwritten.StandsIn>Вместо ИИ историю ведёт запасной рассказчик, {0}, и события выбираются как в обычной игре.</Unwritten.StandsIn>
   <!-- EN: The AI tries again by itself. Click to see more, or to copy a problem report. -->
   <Unwritten.TriesAgain>ИИ сам попробует ещё раз. Нажмите, чтобы узнать больше или скопировать отчёт о проблеме.</Unwritten.TriesAgain>
+  <!-- EN: The storyteller is waiting to see whether this happens in time. -->
+  <Unwritten.Goal.Tip>Рассказчик ждёт, произойдёт ли это вовремя.</Unwritten.Goal.Tip>
 
   <!-- Prayers. {0} = the storyteller, unless it says otherwise -->
   <!-- EN: Pray -->

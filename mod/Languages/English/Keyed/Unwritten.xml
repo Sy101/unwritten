@@ -270,6 +270,7 @@
   <Unwritten.SomeEvents>{0} events are planned.</Unwritten.SomeEvents>
   <!-- In a narrow column, in front of what is planned. {0} = a time such as "6 hours" -->
   <Unwritten.In>in {0}</Unwritten.In>
+  <Unwritten.Within>within {0}</Unwritten.Within>
   <Unwritten.Undecided>undecided</Unwritten.Undecided>
   <Unwritten.WeatherAhead>weather</Unwritten.WeatherAhead>
   <!-- {0} = a kind of weather, {1} = a time such as "6 hours" -->
@@ -304,6 +305,8 @@
   <!-- {0} = the backup storyteller -->
   <Unwritten.StandsIn>{0}, your backup storyteller, is standing in, so events are chosen the normal way.</Unwritten.StandsIn>
   <Unwritten.TriesAgain>The AI tries again by itself. Click to see more, or to copy a problem report.</Unwritten.TriesAgain>
+  <!-- Below what the player should manage in time, such as "300 steel ready (2 days)" -->
+  <Unwritten.Goal.Tip>The storyteller is waiting to see whether this happens in time.</Unwritten.Goal.Tip>
 
   <!-- Prayers. {0} = the storyteller, unless it says otherwise -->
   <Unwritten.Pray>Pray</Unwritten.Pray>

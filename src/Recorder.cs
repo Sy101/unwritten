@@ -356,7 +356,7 @@ public static class Recorder
     }
 
     // A quest makes everybody it brought leave, also the dead and those who left before.
-    private static bool IsWithUs(Pawn pawn) => pawn is { Dead: false, RaceProps.Humanlike: true } && !IsAway(pawn)
+    internal static bool IsWithUs(Pawn pawn) => pawn is { Dead: false, RaceProps.Humanlike: true } && !IsAway(pawn)
         && (pawn.IsFreeNonSlaveColonist || ((pawn.Faction == Faction.OfPlayer || pawn.HostFaction == Faction.OfPlayer) && pawn.guest?.Released != true)); // Not IsColonist, which is false for a slave on the way out.
 
     // Not PawnUtility.IsTravelingInTransportPodWorldObject, which is also true in a shuttle that takes guests home for good.

@@ -494,6 +494,8 @@
   <!-- In a narrow column, in front of what is planned. {0} = a time such as "6 hours" -->
   <!-- EN: in {0} -->
   <Unwritten.In>{0}后</Unwritten.In>
+  <!-- EN: within {0} -->
+  <Unwritten.Within>{0}内</Unwritten.Within>
   <!-- EN: undecided -->
   <Unwritten.Undecided>待定</Unwritten.Undecided>
   <!-- EN: weather -->
@@ -554,6 +556,8 @@
   <Unwritten.StandsIn>备用叙事者{0}正在顶替，因此事件按游戏的常规方式选取。</Unwritten.StandsIn>
   <!-- EN: The AI tries again by itself. Click to see more, or to copy a problem report. -->
   <Unwritten.TriesAgain>AI会自动重试。点击以查看详情或复制问题报告。</Unwritten.TriesAgain>
+  <!-- EN: The storyteller is waiting to see whether this happens in time. -->
+  <Unwritten.Goal.Tip>叙事者正在等着看这件事能否及时发生。</Unwritten.Goal.Tip>
 
   <!-- Prayers. {0} = the storyteller, unless it says otherwise -->
   <!-- EN: Pray -->
