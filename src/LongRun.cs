@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -346,21 +345,29 @@ public partial class SelfTest
         }
     }
 
-    [HarmonyPatch]
+    [HarmonyPatch(typeof(WebAi), nameof(WebAi.Ask))]
+    private static class WebRequestRecord
+    {
+        private static bool Prepare() => Long;
+
+        private static void Postfix(string rules, string schema, string message, ref Task<AiReply> __result) => RequestRecord.Record(rules, schema, message, ref __result);
+    }
+
+    [HarmonyPatch(typeof(Programs), nameof(Programs.Ask))]
     private static class RequestRecord
     {
         private static bool Prepare() => Long;
-        private static IEnumerable<MethodBase> TargetMethods() => [AccessTools.Method(typeof(Programs), nameof(Programs.Ask)), AccessTools.Method(typeof(WebAi), nameof(WebAi.Ask))];
 
-        private static void Postfix(string rules, string schema, IReadOnlyList<string> talk, ref Task<AiReply> __result)
+        private static void Postfix(string rules, string schema, IReadOnlyList<string> talk, ref Task<AiReply> __result) => Record(rules, schema, string.Concat(talk), ref __result);
+
+        internal static void Record(string rules, string schema, string message, ref Task<AiReply> reply)
         {
             int number;
-            string message = string.Concat(talk);
             lock (Shots) { number = ++run.requests; run.sent += rules.Length + schema.Length + message.Length; }
             string plans = plansFolder;
             File.WriteAllText(Path.Combine(plans, "rules.txt"), rules + "\n\n" + schema);
             File.WriteAllText(Path.Combine(plans, $"{number:000}-request.txt"), message);
-            __result = Keep(__result, Path.Combine(plans, $"{number:000}-answer.json"));
+            reply = Keep(reply, Path.Combine(plans, $"{number:000}-answer.json"));
         }
 
         private static async Task<AiReply> Keep(Task<AiReply> asked, string file)

@@ -45,7 +45,7 @@ $checkout = Split-Path $PSScriptRoot -Leaf
 $data = Join-Path $env:TEMP "unwritten-test\$checkout\$(if ($addOn) { 'custom' } elseif ($Bench) { 'bench' } elseif ($Live) { 'live' } elseif ($Languages) { 'languages' } elseif ($Mods) { $Name } else { 'test' })"
 if ($Long) {
     $data = Join-Path $env:TEMP "unwritten-long\$(Get-Date -Format 'yyyy-MM-dd_HH-mm-ss')"
-    if ($Continue -and $From) { $data = (Resolve-Path $From).Path }
+    if ($From) { $Continue = $true; $data = (Resolve-Path $From).Path.TrimEnd('\') }
     elseif ($Continue) {
         $data = Get-ChildItem "$env:TEMP\unwritten-long" -Directory -ErrorAction SilentlyContinue | Where-Object { Test-Path "$($_.FullName)\state.json" } | Sort-Object Name | Select-Object -Last 1 -ExpandProperty FullName
         if (-not $data) { throw 'There is no long run to continue.' }

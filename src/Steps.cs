@@ -137,7 +137,7 @@ public static partial class Steps
                     var before = (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot);
                     string whyNot = Text.Clean(Json.Str(choice, "if_not"), 400, lines: true);
                     check.WhyNot = whyNot != "" ? whyNot : Costs(choice).Any() ? WhyNot : "";
-                    (check.InChoice, check.InChance, check.Paid, check.Since, check.Rares, check.GiftValue) = (true, false, Costs(choice).Any(), (Check.LongAgo, Check.LongAgo), [], gifts);
+                    (check.InChoice, check.InChance, check.Paid, check.Since, check.Rares, check.GiftValue) = (true, false, HasCatch(choice), (Check.LongAgo, Check.LongAgo), [], gifts);
                     if (choice["steps"] is JsonArray list) CheckList(list, check, depth + 1);
                     (check.InChoice, check.InChance, check.Paid, check.Tick, check.Latest, check.Since, check.Rares, check.WhyNot) = before;
                     mostGifts = Math.Max(mostGifts, check.GiftValue);
@@ -243,12 +243,19 @@ public static partial class Steps
     }
 
     // Small models like to plan the caravan again that is already on its way.
-    public static bool RemovePlanned(JsonArray steps, int tick, List<(string name, int tick)> planned)
+    public static List<JsonObject> Repeats(JsonArray steps, int tick, List<(JsonObject step, int tick)> planned) =>
+        Times(steps, tick).Where(each => Json.Str(each.step, "do") == "event" && planned.Any(other => Math.Abs(other.tick - each.tick) < GenDate.TicksPerDay && SameEvent(other.step, each.step))).Select(each => each.step).ToList();
+
+    private static bool SameEvent(JsonObject one, JsonObject other)
     {
-        var again = Times(steps, tick).Where(each => Json.Str(each.step, "do") == "event" && planned.Any(other => Math.Abs(other.tick - each.tick) < GenDate.TicksPerDay && Text.Plain(other.name) == Text.Plain(Json.Str(each.step, "name")))).ToList();
-        foreach (var (step, _) in again) steps.Remove(step);
-        return again.Count > 0;
+        bool Agree(string key) => Text.Plain(Json.Str(one, key)) is var a && Text.Plain(Json.Str(other, key)) is var b && (a == b || key != "name" && (a == "" || b == ""));
+        return Json.Str(one, "do") == Json.Str(other, "do") && Agree("name") && Agree("faction") && Agree("target");
     }
+
+    public static bool OnlyTells(IEnumerable<JsonObject> steps) => steps.All(step => Json.Str(step, "do") switch
+    {
+        "letter" => !CanAsk(step), "take_items" or "delay" => true, _ => false,
+    });
 
     public static IEnumerable<(JsonObject step, int tick)> Times(JsonArray steps, int tick)
     {
@@ -669,6 +676,8 @@ public static partial class Steps
     }
 
     private static IEnumerable<JsonObject> Costs(JsonObject choice) => Json.List(choice, "steps").Where(step => Json.Str(step, "do") == "take_items");
+
+    private static bool HasCatch(JsonObject choice) => Json.List(choice, "steps").Any(step => Json.Str(step, "do") is not ("items" or "letter" or "delay"));
 
     public static (string cost, bool canPay) Price(JsonObject choice, Map map)
     {

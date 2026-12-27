@@ -1345,18 +1345,15 @@ public partial class SelfTest(Game game) : GameComponent
         pile.stackCount = Math.Max(1, enough);
         string poor = Problems($"[{Medicine}]");
         GenPlace.TryPlaceThing(pile, Map.Center, Map, ThingPlaceMode.Near);
-        Check(poor == "" && Problems($"[{Medicine}]").Contains("needs no more") && Deal(Pay + "," + Medicine, "") == "" && Problems($$"""[{"do":"delay","hours":30},{{Medicine}}]""") == "", $"no free medicine when there is plenty: {poor} / {Problems($"[{Medicine}]")}");
+        Check(poor == "" && Problems($"[{Medicine}]").Contains("needs no more") && Deal(Pay + "," + Medicine, "") == "" && Deal(Raid + "," + Medicine, "") == "" && Deal(Medicine, "").Contains("needs no more") && Problems($$"""[{"do":"delay","hours":30},{{Medicine}}]""") == "", $"no free medicine when there is plenty: {poor} / {Problems($"[{Medicine}]")}");
         string reminder = Briefing.Reminder(Master, Map);
         Check(reminder.Contains(Colony.Tag(Ours[0])) && reminder.Contains("medicine (more than enough)") && !LastReport.Contains("THE FACTS AGAIN"), "a local model gets the most important facts again at the end, the others don't: " + reminder);
         pile.Destroy();
-        bool Again(string steps, out int left)
-        {
-            var list = Json.Array(steps);
-            bool removed = Steps.RemovePlanned(list, 0, [("RaidEnemy", Steps.Hours(10))]);
-            left = list.Count;
-            return removed;
-        }
-        Check(Again($"[{Raid},{gift}]", out int others) && others == 1 && !Again($"[{Wait},{Raid}]", out _) && !Again($"[{gift}]", out _), "an event that is already planned for that day is left out");
+        const string Pirates = """{"do":"event","name":"RaidEnemy","faction":"Pirates"}""", Tribe = """{"do":"event","name":"RaidEnemy","faction":"Tribe"}""";
+        int Again(string steps, string before = Raid) => Steps.Repeats(Json.Array(steps), 0, [(JsonNode.Parse(before).AsObject(), Steps.Hours(10))]).Count;
+        Check((Again($"[{Raid},{gift}]"), Again($"[{Wait},{Raid}]"), Again($"[{gift}]"), Again($"[{Pirates}]"), Again($"[{Pirates}]", Tribe)) == (1, 0, 0, 1, 0), "an event that is already planned for that day is noticed, but not one of another faction");
+        bool Tells(string steps) => Steps.OnlyTells(Json.List(new JsonObject { ["steps"] = Json.Array(steps) }, "steps"));
+        Check(Tells($$"""[{"do":"letter","title":"A","text":"B"},{{Wait}}]""") && !Tells($"[{gift}]") && !Tells($$"""[{"do":"letter","title":"A","text":"B","choices":[{"label":"C","steps":[]}]}]"""), "a letter that only announces a repeated event goes with it, a gift or a question stays");
 
         var weak = JsonNode.Parse("""{"strength":0.5}""").AsObject();
         Check((Steps.Points(500, weak, 400), Steps.Points(500, weak), Steps.Points(300, weak, 400)) == (400, 250, 300), "a weak event still gets the least it needs, but never more than normal");
