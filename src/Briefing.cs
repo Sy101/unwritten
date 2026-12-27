@@ -187,9 +187,9 @@ public static class Briefing
             + $"Wealth {map.wealthWatcher.WealthTotal:0}. Food for {DaysOfFood(map):0.#} days in storage and {LooseFood(map) / Eaten(map):0.#} more lying around. Medicine: {Colony.Medicine(map)}. Silver: {Silver(map)}.";
     }
 
-    private static float Eaten(Map map) => Math.Max(1, (map.mapPawns.FreeColonistsCount + map.mapPawns.PrisonersOfColonyCount) * 1.6f);
+    internal static float Eaten(Map map) => Math.Max(1, (map.mapPawns.FreeColonistsCount + map.mapPawns.PrisonersOfColonyCount) * 1.6f);
 
-    private static float DaysOfFood(Map map) => map.resourceCounter.TotalHumanEdibleNutrition / Eaten(map);
+    internal static float DaysOfFood(Map map) => map.resourceCounter.TotalHumanEdibleNutrition / Eaten(map);
 
     private static int Silver(Map map) => Colony.Stock(map, ThingDefOf.Silver).Pieces();
 

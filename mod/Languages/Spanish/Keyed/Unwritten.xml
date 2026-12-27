@@ -971,4 +971,22 @@
   <Unwritten.NobodyLikeThat>no se encontró a nadie así</Unwritten.NobodyLikeThat>
   <!-- EN: nobody can get to the colony -->
   <Unwritten.NoWayHere>nadie puede llegar a la colonia</Unwritten.NoWayHere>
+  <!-- About stolen goods, which lie in a hideout on the world map. {0} = an item -->
+  <!-- EN: there already is a hideout with stolen goods -->
+  <Unwritten.OneHideout>ya hay un escondite con bienes robados</Unwritten.OneHideout>
+  <!-- EN: a quest needs {0} -->
+  <Unwritten.QuestNeedsItem>una misión necesita esto: {0}</Unwritten.QuestNeedsItem>
+  <!-- EN: no {0} can be stolen: the colony has too few, needs them, or they are worth too much -->
+  <Unwritten.NothingToSteal>no se puede robar esto: {0}. La colonia tiene muy poco, lo necesita o vale demasiado</Unwritten.NothingToSteal>
+  <!-- The name of the place on the world map -->
+  <!-- EN: hideout with stolen goods -->
+  <Unwritten.Hideout>escondite con bienes robados</Unwritten.Hideout>
+  <!-- {0} = what the storyteller wrote, {1} = a list of items, {2} = a time such as "10 days" -->
+  <!-- EN: {0}\n\nStolen: {1}\nWin it back from the hideout within {2}, or it is gone for good. -->
+  <Unwritten.StolenLetter>{0}\n\nRobado: {1}\nRecupéralo en el escondite o se perderá para siempre. Tiempo restante: {2}.</Unwritten.StolenLetter>
+  <!-- EN: The stolen goods are gone -->
+  <Unwritten.GoodsGone.Title>Los bienes robados han desaparecido</Unwritten.GoodsGone.Title>
+  <!-- {0} = a faction, {1} = a list of items -->
+  <!-- EN: Nobody reached the hideout in time. The thieves have moved on, and this is gone for good: {1}\n\nThieves: {0} -->
+  <Unwritten.GoodsGone.Text>Nadie llegó a tiempo al escondite. Los ladrones se han marchado, y esto se ha perdido para siempre: {1}\n\nLadrones: {0}</Unwritten.GoodsGone.Text>
 </LanguageData>

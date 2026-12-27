@@ -548,4 +548,15 @@
   <Unwritten.EnoughPeople>the colony has enough people for now</Unwritten.EnoughPeople>
   <Unwritten.NobodyLikeThat>nobody like that could be found</Unwritten.NobodyLikeThat>
   <Unwritten.NoWayHere>nobody can get to the colony</Unwritten.NoWayHere>
+  <!-- About stolen goods, which lie in a hideout on the world map. {0} = an item -->
+  <Unwritten.OneHideout>there already is a hideout with stolen goods</Unwritten.OneHideout>
+  <Unwritten.QuestNeedsItem>a quest needs {0}</Unwritten.QuestNeedsItem>
+  <Unwritten.NothingToSteal>no {0} can be stolen: the colony has too few, needs them, or they are worth too much</Unwritten.NothingToSteal>
+  <!-- The name of the place on the world map -->
+  <Unwritten.Hideout>hideout with stolen goods</Unwritten.Hideout>
+  <!-- {0} = what the storyteller wrote, {1} = a list of items, {2} = a time such as "10 days" -->
+  <Unwritten.StolenLetter>{0}\n\nStolen: {1}\nWin it back from the hideout within {2}, or it is gone for good.</Unwritten.StolenLetter>
+  <Unwritten.GoodsGone.Title>The stolen goods are gone</Unwritten.GoodsGone.Title>
+  <!-- {0} = a faction, {1} = a list of items -->
+  <Unwritten.GoodsGone.Text>Nobody reached the hideout in time. The thieves have moved on, and this is gone for good: {1}\n\nThieves: {0}</Unwritten.GoodsGone.Text>
 </LanguageData>

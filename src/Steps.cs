@@ -78,6 +78,7 @@ public static partial class Steps
         ["camp"] = new(CheckCamp, RunCamp),
         ["truce"] = new(CheckTruce, RunTruce),
         ["person"] = new(CheckNewcomer, RunNewcomer),
+        ["theft"] = new(CheckTheft, RunTheft),
         ["mood"] = new(CheckMood, RunMood),
         ["weather"] = new(CheckWeather, RunWeather),
         ["end_condition"] = new(CheckEndCondition, RunEndCondition),
@@ -109,7 +110,7 @@ public static partial class Steps
             check.At += $" ({kind})";
             block.Check(step, check);
             step.Remove("if_not");
-            if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp" or "truce" or "person" or "end_condition" or "change") step["if_not"] = check.WhyNot;
+            if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp" or "truce" or "person" or "end_condition" or "change" or "theft") step["if_not"] = check.WhyNot;
             if (i < steps.Count - 1 && CanAsk(step))
                 check.Fail($"a {(kind == "chance" ? "chance that can end in a " : "")}letter with choices must be the last step in its list. Move the later steps into the choices");
             if (kind == "delay")
