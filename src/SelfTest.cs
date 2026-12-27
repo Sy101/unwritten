@@ -1640,6 +1640,13 @@ public partial class SelfTest(Game game) : GameComponent
             var errors = Mistakes([step], new Check(scan, Map));
             Check(errors.Count == 0 && (string)step["name"] == "Red Knives" && step["faction"] == null, "the owner of a camp is found in either field: " + string.Join("; ", errors));
         }
+        foreach (string fields in (string[])["\"faction\":\"southern league\"", "\"name\":\"southern league\",\"faction\":\"Northern Pact\""])
+        {
+            var kindness = JsonNode.Parse($$"""{"do":"goodwill",{{fields}},"amount":-5}""").AsObject();
+            var errors = Mistakes([kindness], new Check(scan, Map));
+            Check(errors.Count == 0 && (string)kindness["name"] == "Southern League" && kindness["faction"] == null, $"whose goodwill changes is found in either field, first in the one the rules ask for: {kindness.ToJsonString()} {string.Join("; ", errors)}");
+        }
+        Refused("""{"do":"goodwill","faction":"Nothern Crowd","amount":5}""", "no faction is called \"Nothern Crowd\"", "a wrong name in the other field is named in the mistake");
         Check(Excuse(Checked(DealStep("Tip", pay, Camp("Red Knives", "bandit camp")))) != "", "a paid tip about a camp has a reason ready too");
         RunSteps("World", Change("destroy", "Lonely Hill"));
         Check(!last.Destroyed && Letter("Far away") == null && LastDecision.Contains("last one") && Master.lastSettlementTick < NowTick, "the same is asked again when it happens, and then there is no letter: " + LastDecision);
