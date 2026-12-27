@@ -189,9 +189,9 @@ public partial class SelfTest
                 var plan = talk.Result;
                 File.AppendAllText(Path.Combine(plansFolder, "results.jsonl"), new JsonObject
                 {
-                    ["model"] = parts[1], ["effort"] = parts[2], ["round"] = i, ["seconds"] = Math.Round(clock.Elapsed.TotalSeconds, 1), ["from"] = before + 1, ["to"] = run.requests, ["problem"] = talk.Problem,
+                    ["model"] = parts[1], ["effort"] = parts[2], ["round"] = i, ["seconds"] = Math.Round(clock.Elapsed.TotalSeconds, 1), ["from"] = before + 1, ["to"] = run.requests, ["problem"] = talk.Problem?.English,
                     ["leftOut"] = new JsonArray([.. Verse.Log.Messages.Where(message => Seen.Add(message) && message.text.StartsWith("[Unwritten]")).Select(message => (JsonNode)message.text)]),
-                    ["events"] = plan == null ? null : new JsonArray([.. plan.Events.Select(item => new JsonObject { ["title"] = item.Title, ["hours"] = item.InHours, ["why"] = item.Why, ["steps"] = item.Steps.DeepClone() })]),
+                    ["events"] = plan == null ? null : new JsonArray([.. plan.Events.Select(item => new JsonObject { ["title"] = item.Title.English, ["hours"] = item.InHours, ["why"] = item.Why, ["steps"] = item.Steps.DeepClone() })]),
                     ["rolls"] = plan?.Rolls.Count, ["weather"] = plan?.Weather.Count, ["answer"] = plan?.Answer?.DeepClone(), ["reason"] = plan?.Reason, ["notes"] = plan?.Notes,
                 }.ToJsonString() + "\n");
             }
