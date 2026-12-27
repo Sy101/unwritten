@@ -107,6 +107,8 @@ public static partial class Steps
             check.At = $"{at} step {i + 1}";
             if (steps[i] is not JsonObject step) { check.Fail("not a step"); continue; }
             string kind = Kind(step);
+            // Asking again costs a whole request, and small models often take an event for a quest.
+            if (kind == "quest" && Colony.Match(step.Str("name"), Catalog.Quests, out _) == null && Colony.Match(step.Str("name"), Catalog.Events, out _) != null) step["do"] = kind = "event";
             if (++check.Steps > MaxSteps) { check.Fail($"more than {MaxSteps} steps in one event"); break; }
             if (!Blocks.TryGetValue(kind, out var block)) { check.Fail($"unknown step \"{Text.Clean(kind, 30)}\""); continue; }
             check.At += $" ({kind})";
@@ -616,7 +618,7 @@ public static partial class Steps
         }
         if (!IsFree((JsonObject)choices[^1])) check.Fail("the last choice must be free, without take_items, hand_over or needs");
         if (!Settings.Current.Service.Local) return; // Bigger models mean it when a choice only costs something, such as a tribute.
-        var idle = step.List("choices").Where(choice => DoNothing(choice.List("steps"))).ToList();
+        var idle = step.List("choices").Where(choice => DoNothing(choice.List("steps")) && !Captives(choice).Any()).ToList();
         if (idle.Count > 1)
             check.Fail($"the choices {string.Join(" and ", idle.Select(choice => $"\"{choice.Str("label")}\""))} give the colony nothing. At most one choice may be without effect. Give the others steps that do what their label says, or leave the choices out");
     }

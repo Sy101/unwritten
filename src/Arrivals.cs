@@ -97,6 +97,8 @@ public static partial class Steps
         var faction = Comer(incident, wanted, out var problem);
         if (faction == null) { check.Fail(problem.English); return; }
         step["faction"] = faction.Name;
+        // Small models also write the arrival here.
+        if (Colony.Match(step.Str("tactic"), DefDatabase<PawnsArrivalModeDef>.AllDefs, out _) is { } misplaced) { step["arrival"] ??= misplaced.defName; step.Remove("tactic"); }
         WayTo<RaidStrategyDef>(step, "tactic", check);
         WayTo<PawnsArrivalModeDef>(step, "arrival", check);
 

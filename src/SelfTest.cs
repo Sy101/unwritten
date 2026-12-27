@@ -3,6 +3,7 @@ global using System.Collections;
 using System.Diagnostics;
 using System.Net;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using HarmonyLib;
 using RimWorld.Planet;
 using Verse.AI.Group;
@@ -819,6 +820,7 @@ public partial class SelfTest(Game game) : GameComponent
         Check(With(_ => { }) is { service: "local", model: "qwen3:8b", address: Service.LmStudioAddress, Untouched: false, AskFirst: false }, "a new player starts with the local model that is on their computer");
         Check(Service.All.All(each => new Settings { service = each.Id }.AskFirst == each.OnPlan && new Settings { service = each.Id, askFirst = !each.OnPlan }.AskFirst != each.OnPlan && each.OnPlan == (each.Risk != null)), "a plan asks before each request and says what the risk is, unless the player decides otherwise");
         (Set.serviceChosen, Set.askFirst) = (false, null);
+        SetField("looked", OurMod, null);
         SetField("lookAgain", OurMod, float.MaxValue); // Or a local model on this computer is chosen meanwhile.
         ShowSettings();
         yield return Shot("settings-new");
@@ -1429,6 +1431,10 @@ public partial class SelfTest(Game game) : GameComponent
         string later = Catalog.Events.First(def => def.TargetAllowed(Map) && !scan.Has(def) && !Catalog.IsBigThreat(def)).defName;
         string Later(string before) => Problems(before + EventStep(later));
         Check(Later("").Contains("can happen now") && Later(DelayStep(30) + ",") == "" && Deal(EventStep(later), "") == "", $"{later} is not possible now, but may be planned for later or in a choice: {Later("")} / {Later(DelayStep(30) + ",")}");
+        var mixedUp = Json.Array("""[{"do":"quest","name":"WandererJoin"}]""");
+        Check(Mistakes(mixedUp, new Check(null, Map) { InChoice = true }).Count == 0 && mixedUp[0].AsObject().Str("do") == "event", "an event given as a quest is still that event: " + mixedUp.ToJsonString());
+        var inspirations = Regex.Matches(Protocol.Rules, @"\b(?:Inspired|Frenzy)_\w+").Select(name => name.Value).ToList();
+        Check(DefDatabase<InspirationDef>.AllDefs.Where(Catalog.FromTheGame).Select(def => def.defName).ToHashSet().SetEquals(inspirations), "the rules name every inspiration of the game: " + Commas(inspirations));
         Check(Later(NoOtherwise + ",").Contains("can happen now"), "if it may come at once, it has to be possible now");
         string service = Set.service;
         Set.service = "local";
