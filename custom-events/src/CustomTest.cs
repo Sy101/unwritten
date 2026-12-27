@@ -510,7 +510,7 @@ public static class CustomTest
             writer = FieldOf("writer", Workshop) ?? writer;
             yield return 0;
         }
-        File.WriteAllText(Path.Combine(folder, "custom.txt"), FieldOf("message", writer).ToString());
+        File.WriteAllText(Path.Combine(folder, "custom.txt"), string.Concat((List<string>)FieldOf("talk", writer)));
         File.WriteAllText(Path.Combine(folder, "custom.cs"), ((EventWriter)writer).Source);
         Check(Master.Plans.Any(Workshop.IsCustom), $"{Own.customModel}: {Set.CallsUsed} requests, {clock.Elapsed.TotalMinutes:0.0} minutes. {LastDecision}");
     }
