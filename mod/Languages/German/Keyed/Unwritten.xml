@@ -871,6 +871,18 @@
   <Unwritten.NoTruceNeeded>Die Fraktion {0} ist dir nicht feindlich gesinnt, eine Waffenruhe ist also nicht nötig</Unwritten.NoTruceNeeded>
   <!-- EN: fighters of {0} were still around -->
   <Unwritten.StillFighting>Es waren noch Kämpfer der Fraktion {0} da</Unwritten.StillFighting>
+  <!-- {0} = a kind of trader -->
+  <!-- EN: no such trader can come now: {0} -->
+  <Unwritten.TraderCantCome>So ein Händler kann gerade nicht kommen: {0}</Unwritten.TraderCantCome>
+  <!-- {0} = a kind of animal -->
+  <!-- EN: these animals don't fit the strength of the event or the weather here: {0} -->
+  <Unwritten.AnimalCantCome>Diese Tiere passen nicht zur Stärke des Ereignisses oder zum Wetter hier: {0}</Unwritten.AnimalCantCome>
+  <!-- {0} = a name, {1} = a faction -->
+  <!-- EN: {0}, the leader of {1}, can't come in person -->
+  <Unwritten.LeaderCantCome>{0} führt die Fraktion {1} an, kann aber nicht persönlich kommen</Unwritten.LeaderCantCome>
+  <!-- {0} = a faction -->
+  <!-- EN: a raid by {0} is too weak here to bring their leader -->
+  <Unwritten.TooWeakForLeader>Ein Überfall der Fraktion {0} ist hier zu schwach, um ihre Führung mitzubringen</Unwritten.TooWeakForLeader>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>Keine Fraktion heißt „{0}“.</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->

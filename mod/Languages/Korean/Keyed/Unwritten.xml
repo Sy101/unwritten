@@ -871,6 +871,18 @@
   <Unwritten.NoTruceNeeded>{0} 세력은 플레이어에게 적대적이지 않아 휴전이 필요 없습니다</Unwritten.NoTruceNeeded>
   <!-- EN: fighters of {0} were still around -->
   <Unwritten.StillFighting>{0} 세력의 전투원이 아직 남아 있었습니다</Unwritten.StillFighting>
+  <!-- {0} = a kind of trader -->
+  <!-- EN: no such trader can come now: {0} -->
+  <Unwritten.TraderCantCome>지금은 이런 상인이 올 수 없습니다: {0}</Unwritten.TraderCantCome>
+  <!-- {0} = a kind of animal -->
+  <!-- EN: these animals don't fit the strength of the event or the weather here: {0} -->
+  <Unwritten.AnimalCantCome>이 동물은 사건의 강도나 이곳의 날씨에 맞지 않습니다: {0}</Unwritten.AnimalCantCome>
+  <!-- {0} = a name, {1} = a faction -->
+  <!-- EN: {0}, the leader of {1}, can't come in person -->
+  <Unwritten.LeaderCantCome>{1} 세력의 지도자 {0}: 직접 올 수 없습니다</Unwritten.LeaderCantCome>
+  <!-- {0} = a faction -->
+  <!-- EN: a raid by {0} is too weak here to bring their leader -->
+  <Unwritten.TooWeakForLeader>{0} 세력의 습격은 이곳에서는 너무 약해 지도자가 함께 올 수 없습니다</Unwritten.TooWeakForLeader>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>이름이 "{0}"인 세력이 없습니다.</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->

@@ -871,6 +871,18 @@
   <Unwritten.NoTruceNeeded>frakcja {0} nie jest wroga wobec gracza, więc rozejm nie jest potrzebny</Unwritten.NoTruceNeeded>
   <!-- EN: fighters of {0} were still around -->
   <Unwritten.StillFighting>na miejscu byli jeszcze wojownicy frakcji {0}</Unwritten.StillFighting>
+  <!-- {0} = a kind of trader -->
+  <!-- EN: no such trader can come now: {0} -->
+  <Unwritten.TraderCantCome>taki handlarz nie może teraz przybyć: {0}</Unwritten.TraderCantCome>
+  <!-- {0} = a kind of animal -->
+  <!-- EN: these animals don't fit the strength of the event or the weather here: {0} -->
+  <Unwritten.AnimalCantCome>te zwierzęta nie pasują do siły wydarzenia lub do tutejszej pogody: {0}</Unwritten.AnimalCantCome>
+  <!-- {0} = a name, {1} = a faction -->
+  <!-- EN: {0}, the leader of {1}, can't come in person -->
+  <Unwritten.LeaderCantCome>{0} stoi na czele frakcji {1}, ale nie może przybyć osobiście</Unwritten.LeaderCantCome>
+  <!-- {0} = a faction -->
+  <!-- EN: a raid by {0} is too weak here to bring their leader -->
+  <Unwritten.TooWeakForLeader>najazd frakcji {0} jest tu zbyt słaby, by przybył z nim jej przywódca</Unwritten.TooWeakForLeader>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>żadna frakcja nie nazywa się „{0}”.</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->

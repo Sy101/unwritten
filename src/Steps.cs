@@ -349,7 +349,7 @@ public static partial class Steps
             case "chance": return $"{step.Num("percent"):0}% chance {In(step, "steps")}{(step.List("otherwise").Any() ? " otherwise " + In(step, "otherwise") : "")}";
             case "letter": return about + (step.List("choices").Any() ? " with choices: " + string.Join("; ", step.List("choices").Select(choice => $"\"{choice.Said("label", 60)}\" {In(choice, "steps")}")) : "");
         }
-        foreach (string key in (string[])["action", "kind", "name", "faction", "who", "with", "to"])
+        foreach (string key in (string[])["action", "kind", "name", "faction", "trader", "animal", "leader", "who", "with", "to"])
             if (step.Str(key) is { Length: > 0 } value) about += " " + value;
         if (kind is "goodwill" or "mood") about += $" {step.Num("amount"):+0;-0;0}";
         else if (step.Num("amount") is { } amount) about += $" x{amount:0}";
@@ -451,7 +451,10 @@ public static partial class Steps
         string wanted = step.Str("target");
         if (wanted != "" && !places.Contains(wanted)) check.Fail($"{found.defName} can't happen at \"{Text.Clean(wanted, 30)}\". Possible: {places.Listed()}");
         step["target"] = wanted != "" ? wanted : places[0];
+        int errors = check.Errors.Count;
+        step["leader"] = step.Bool("leader") || step.Str("leader").ToLowerInvariant() is not ("" or "false");
         CheckWho(step, found, check);
+        if (check.Errors.Count == errors) CheckFields(step, found, check);
     }
 
     private static void CheckBigThreat(Check check)
@@ -512,7 +515,7 @@ public static partial class Steps
             if (parms.faction == null) return scene.Fail(gone);
             if ((WrongFaction(incident.Worker, parms.faction) ?? KeptAway(incident.Worker, parms.faction, target, Now)) is { } wrong) return scene.Fail(wrong);
             // Coming in another way than planned is better than not at all.
-            scene.WaitsFor = Hindrance(incident.Worker, parms, step, MostPoints(normal)) == null ? null : Hindrance(incident.Worker, parms, [], MostPoints(normal));
+            scene.WaitsFor = Hindrance(incident.Worker, parms, step, MostPoints(normal)) == null ? null : Hindrance(incident.Worker, parms, new JsonObject { ["leader"] = step.Str("leader") }, MostPoints(normal));
             if (scene.WaitsFor != null) return Outcome.Later;
         }
         if (incident.Worker.FiredTooRecently(target))
@@ -520,6 +523,8 @@ public static partial class Steps
             scene.WaitsFor = new("Unwritten.TooSoonAgain", $"{incident.minRefireDays:0.#}");
             return Outcome.Later;
         }
+        scene.WaitsFor = ChooseWhat(step, incident.Worker, parms);
+        if (scene.WaitsFor != null) return Outcome.Later;
         string title = step.Str("title"), text = step.Str("text");
         if (!CanFire(incident.Worker, parms))
         {
@@ -534,6 +539,7 @@ public static partial class Steps
         var windows = Find.WindowStack.Windows.ToHashSet();
         using (Recorder.Watch("AI", title, text))
         using (OtherMods.Strength(parms, share))
+        using (Bring(WithLeader(step) ? parms.faction.leader : null))
         {
             if (!Recorder.Fire(new FiringIncident(incident, null, parms), out var broken))
             {
@@ -550,7 +556,8 @@ public static partial class Steps
                 Recorder.AwaitAnswer(question, scene.Master);
                 return Outcome.Done;
             }
-            if (title != "" && text != "" && Recorder.TakeWords()) SendLetter(title, text, LetterDefOf.NeutralEvent);
+            if (LeaderMissing) scene.Master.Note(new("Unwritten.EventProblem", scene.Item.title, new("Unwritten.LeaderCantCome", parms.faction.leader.LabelShort, CleanName(parms.faction.Name))));
+            else if (title != "" && text != "" && Recorder.TakeWords()) SendLetter(title, text, LetterDefOf.NeutralEvent);
         }
         return Outcome.Done;
     }

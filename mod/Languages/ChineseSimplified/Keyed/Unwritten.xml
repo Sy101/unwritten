@@ -871,6 +871,18 @@
   <Unwritten.NoTruceNeeded>{0}未与玩家敌对，因此无需停战</Unwritten.NoTruceNeeded>
   <!-- EN: fighters of {0} were still around -->
   <Unwritten.StillFighting>{0}的战斗人员仍在场</Unwritten.StillFighting>
+  <!-- {0} = a kind of trader -->
+  <!-- EN: no such trader can come now: {0} -->
+  <Unwritten.TraderCantCome>这类商人现在无法前来：{0}</Unwritten.TraderCantCome>
+  <!-- {0} = a kind of animal -->
+  <!-- EN: these animals don't fit the strength of the event or the weather here: {0} -->
+  <Unwritten.AnimalCantCome>这种动物不适合事件的强度或这里的天气：{0}</Unwritten.AnimalCantCome>
+  <!-- {0} = a name, {1} = a faction -->
+  <!-- EN: {0}, the leader of {1}, can't come in person -->
+  <Unwritten.LeaderCantCome>{1}的领袖{0}无法亲自前来</Unwritten.LeaderCantCome>
+  <!-- {0} = a faction -->
+  <!-- EN: a raid by {0} is too weak here to bring their leader -->
+  <Unwritten.TooWeakForLeader>{0}在这里的袭击太弱，领袖无法随行</Unwritten.TooWeakForLeader>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>没有名为“{0}”的派系。</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->

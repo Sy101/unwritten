@@ -871,6 +871,18 @@
   <Unwritten.NoTruceNeeded>la facción {0} no es hostil contigo, así que no hace falta una tregua</Unwritten.NoTruceNeeded>
   <!-- EN: fighters of {0} were still around -->
   <Unwritten.StillFighting>aún quedaban combatientes de la facción {0}</Unwritten.StillFighting>
+  <!-- {0} = a kind of trader -->
+  <!-- EN: no such trader can come now: {0} -->
+  <Unwritten.TraderCantCome>ahora no puede venir un comerciante de este tipo: {0}</Unwritten.TraderCantCome>
+  <!-- {0} = a kind of animal -->
+  <!-- EN: these animals don't fit the strength of the event or the weather here: {0} -->
+  <Unwritten.AnimalCantCome>estos animales no encajan con la fuerza del evento o con el clima de aquí: {0}</Unwritten.AnimalCantCome>
+  <!-- {0} = a name, {1} = a faction -->
+  <!-- EN: {0}, the leader of {1}, can't come in person -->
+  <Unwritten.LeaderCantCome>{0}, que lidera la facción {1}, no puede venir en persona</Unwritten.LeaderCantCome>
+  <!-- {0} = a faction -->
+  <!-- EN: a raid by {0} is too weak here to bring their leader -->
+  <Unwritten.TooWeakForLeader>un asalto de la facción {0} es demasiado débil aquí para traer a su líder</Unwritten.TooWeakForLeader>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>ninguna facción se llama "{0}".</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->

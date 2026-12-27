@@ -871,6 +871,18 @@
   <Unwritten.NoTruceNeeded>{0}はプレイヤーと敵対していないため、休戦は必要ありません</Unwritten.NoTruceNeeded>
   <!-- EN: fighters of {0} were still around -->
   <Unwritten.StillFighting>{0}の戦闘員がまだ残っていました</Unwritten.StillFighting>
+  <!-- {0} = a kind of trader -->
+  <!-- EN: no such trader can come now: {0} -->
+  <Unwritten.TraderCantCome>この種類の商人は今来られません：{0}</Unwritten.TraderCantCome>
+  <!-- {0} = a kind of animal -->
+  <!-- EN: these animals don't fit the strength of the event or the weather here: {0} -->
+  <Unwritten.AnimalCantCome>この動物はイベントの強さまたはここの天候に合いません：{0}</Unwritten.AnimalCantCome>
+  <!-- {0} = a name, {1} = a faction -->
+  <!-- EN: {0}, the leader of {1}, can't come in person -->
+  <Unwritten.LeaderCantCome>{1}の指導者{0}は自ら来ることができません</Unwritten.LeaderCantCome>
+  <!-- {0} = a faction -->
+  <!-- EN: a raid by {0} is too weak here to bring their leader -->
+  <Unwritten.TooWeakForLeader>{0}の襲撃はここでは弱すぎるため、指導者は同行できません</Unwritten.TooWeakForLeader>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>「{0}」という派閥はありません。</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->

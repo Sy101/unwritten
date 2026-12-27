@@ -355,6 +355,7 @@ public static class Briefing
         var near = Colony.Home is { } home ? Colony.Nearest(home, Colony.Settlements.Where(place => place.Faction == faction)).Take(6).Select(Spot).ToList() : [];
         return $"{Text.Clean(faction.Name, 40)}: {Text.Clean(faction.def.label, 40)}, {faction.PlayerRelationKind.ToString().ToLowerInvariant()} to the player, goodwill {faction.PlayerGoodwill}. "
             + $"Leader: {(faction.leader == null ? "nobody" : Colony.Tag(faction.leader))}. Settlements: {Find.WorldObjects.Settlements.Count(settlement => settlement.Faction == faction)}{(near.Count > 0 ? ", the nearest are " + string.Join("; ", near) : "")}. "
+            + (faction.def.caravanTraderKinds.Count > 0 && Colony.Home is { } here ? $"Traders in its caravans: {Steps.TradersOf(faction, here)}. " : "")
             + $"Allies: {others[FactionRelationKind.Ally].Listed()}. Enemies: {others[FactionRelationKind.Hostile].Listed()}. {Text.Clean(faction.def.description, 300)}";
     }
 }

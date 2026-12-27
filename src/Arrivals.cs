@@ -39,16 +39,21 @@ public static partial class Steps
                 : worker is IncidentWorker_RaidEnemy && GenDate.DaysPassedSinceSettle < faction.def.earliestRaidDays ? new("Unwritten.NotBeforeDay", name, $"{faction.def.earliestRaidDays:0}")
                 : new("Unwritten.CantComeNow", name);
         }
+        bool led = WithLeader(step);
+        if (led && WhyNoLeader(worker, faction, step.Str("leader")) is { } absent) return absent;
         if (worker is not IncidentWorker_RaidEnemy || parms.points <= 0) return null;
         float least = faction.def.MinPointsToGeneratePawnGroup(PawnGroupKindDefOf.Combat);
-        if (least > mostPoints) return new("Unwritten.TooFewPoints", name, $"{least:0}", $"{mostPoints:0}");
+        if (led) least = Least(least) + Power(faction.leader);
+        if (least > mostPoints) return led ? new("Unwritten.TooWeakForLeader", name) : new("Unwritten.TooFewPoints", name, $"{least:0}", $"{mostPoints:0}");
         parms.points = Math.Max(parms.points, least);
 
         var ways = DefDatabase<RaidStrategyDef>.AllDefs.Where(tactic => tactic.Worker.CanUseWith(parms, PawnGroupKindDefOf.Combat))
             .SelectMany(tactic => (tactic.arriveModes ?? []).Where(arrival => arrival.Worker.CanUseWith(parms)).Select(arrival => (tactic, arrival))).ToList();
         if (ways.Count == 0) return new("Unwritten.NoWayToAttack", name);
+        if (led) ways.RemoveAll(way => !LeavesRoomFor(faction.leader, way.tactic, way.arrival, parms));
+        if (ways.Count == 0) return new("Unwritten.TooWeakForLeader", name);
         string wantedTactic = step.Str("tactic"), wantedArrival = step.Str("arrival");
-        if (wantedTactic == "" && wantedArrival == "") return null;
+        if (wantedTactic == "" && wantedArrival == "" && !led) return null;
         var fitting = ways.Where(way => (wantedTactic == "" || way.tactic.defName == wantedTactic) && (wantedArrival == "" || way.arrival.defName == wantedArrival)).ToList();
         if (fitting.Count == 0)
             return new("Unwritten.NotLikeThat", name, string.Join("; ", ways.GroupBy(way => way.tactic).Select(group => $"{group.Key.defName} with {group.Select(way => way.arrival.defName).Listed()}")));

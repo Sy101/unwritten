@@ -260,6 +260,7 @@ public static class Recorder
             if (IsOfHalfBuilt(let)) return false;
             if (let is not ChoiceLetter letter) return true;
             if (!WordsLeft && !Asking && question is { } asked) (title, text, question) = (asked.title, asked.text, null);
+            if (Steps.LeaderMissing) title = null; // The words may be about somebody who is not there.
             if (!WordsLeft) return true;
             if (title != "") letter.Label = Colony.ForPlayer(title);
             if (text != "") letter.Text = Colony.ForPlayer(text) + "\n\n" + letter.Text;

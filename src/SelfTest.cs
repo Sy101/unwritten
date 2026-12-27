@@ -989,6 +989,7 @@ public partial class SelfTest(Game game) : GameComponent
         yield return RicherChoices();
         yield return WhoComes();
         yield return Truces();
+        yield return EventFields();
         yield return OddEvents();
 
         yield return TwoColonies();
