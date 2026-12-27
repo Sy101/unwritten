@@ -26,9 +26,7 @@ public class Dialog_Personality : Window
 
     public override void DoWindowContents(Rect inRect)
     {
-        Verse.Text.Font = GameFont.Medium;
-        Widgets.Label(new Rect(0, 0, inRect.width, 34), Say("Unwritten.OwnPersonality"));
-        Verse.Text.Font = GameFont.Small;
+        UnwrittenMod.Title(new Rect(0, 0, inRect.width, 34), Say("Unwritten.OwnPersonality"));
         string help = Say("Unwritten.OwnPersonality.Help");
         float y = 40, helpHeight = Verse.Text.CalcHeight(help, inRect.width);
         Widgets.Label(new Rect(0, y, inRect.width, helpHeight), help);
@@ -41,9 +39,7 @@ public class Dialog_Personality : Window
         text = Widgets.TextArea(view, text);
         Widgets.EndScrollView();
         if (text.Length > Personality.MaxLength) text = text[..Personality.MaxLength];
-        GUI.color = ColoredText.SubtleGrayColor;
-        Widgets.Label(new Rect(0, inRect.height - 66, inRect.width, 24), Say("Unwritten.Characters", $"{text.Length}", $"{Personality.MaxLength}"));
-        GUI.color = Color.white;
+        UnwrittenMod.Gray(new Rect(0, inRect.height - 66, inRect.width, 24), Say("Unwritten.Characters", $"{text.Length}", $"{Personality.MaxLength}"));
 
         var buttons = new Rect(0, inRect.height - 36, inRect.width, 36);
         if (Widgets.ButtonText(buttons.LeftPartPixels(150), Say("Cancel"))) Close();

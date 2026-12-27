@@ -13,7 +13,7 @@ public sealed record PlanLimit(Phrase Name, int Percent, DateTimeOffset? Resets,
 
 public static class Programs
 {
-    private static readonly HashSet<Process> Running = [];
+    internal static readonly HashSet<Process> Running = [];
 
     static Programs() => AppDomain.CurrentDomain.ProcessExit += (_, _) =>
     {
@@ -323,7 +323,7 @@ public static class Programs
     private static AiReply Stopped(Phrase name, string output, string errors, int exitCode) =>
         new(null, new("Unwritten.Stopped", name, $"{exitCode}", Text.Clean(string.IsNullOrWhiteSpace(errors) ? output : errors, 200)));
 
-    private static void Kill(Process process)
+    internal static void Kill(Process process)
     {
         try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
         catch (Exception) { }

@@ -95,7 +95,7 @@ public class Fight : IExposable
         Scribe_Values.Look(ref points, "points");
         Scribe_Collections.Look(ref arrivals, "arrivals", LookMode.Value);
         Scribe_Collections.Look(ref foes, "foes", LookMode.Deep);
-        Scribe_Collections.Look(ref own, "own", LookMode.Deep);
+        GameMaster.Look(ref own, "own");
         Scribe_Values.Look(ref attackers, "attackers", "");
         Scribe_Values.Look(ref kinds, "kinds", "");
         Scribe_Values.Look(ref fates, "fates", "");
@@ -109,7 +109,6 @@ public class Fight : IExposable
         if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
         arrivals ??= [];
         able ??= [];
-        own = own?.Where(loss => loss != null).ToList() ?? [];
         foes?.RemoveAll(foe => foe == null);
         if (foes == null && attackers == "") foes = [];
     }
@@ -186,7 +185,6 @@ public class Fights : IExposable
     private List<Arrival> arrivals = [];
     private List<int> older = [];
 
-    private static int Now => Find.TickManager.TicksGame;
     public IReadOnlyList<Fight> All => fights;
 
     private static readonly Func<IAttackTarget, bool> IsDanger = AccessTools.Method(typeof(DangerWatcher), "AffectsStoryDanger") is { } rule
@@ -194,13 +192,10 @@ public class Fights : IExposable
 
     public void ExposeData()
     {
-        Scribe_Collections.Look(ref fights, "fights", LookMode.Deep);
-        Scribe_Collections.Look(ref arrivals, "arrivals", LookMode.Deep);
+        GameMaster.Look(ref fights, "fights");
+        GameMaster.Look(ref arrivals, "arrivals");
         Scribe_Collections.Look(ref older, "older", LookMode.Value);
-        if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
-        fights = fights?.Where(fight => fight != null).ToList() ?? [];
-        arrivals = arrivals?.Where(arrival => arrival != null).ToList() ?? [];
-        older ??= [];
+        if (Scribe.mode == LoadSaveMode.PostLoadInit) older ??= [];
     }
 
     private Fight Open(Map map) => fights.Find(fight => !fight.over && fight.mapId == map.uniqueID);
@@ -403,14 +398,13 @@ public class Fights : IExposable
         private static void Prefix(Building __instance, DestroyMode mode)
         {
             if (mode != DestroyMode.KillFinalize) return;
-            try
+            Recorder.Safely(master =>
             {
-                if (GameMaster.Current is not { Active: true } master || __instance.Faction != Faction.OfPlayer || __instance.Map is not { } map || master.Fights.Open(map) is not { } fight) return;
+                if (__instance.Faction != Faction.OfPlayer || __instance.Map is not { } map || master.Fights.Open(map) is not { } fight) return;
                 fight.buildings++;
                 if (__instance is Building_Turret) fight.turrets++;
                 fight.worth += __instance.GetStatValue(StatDefOf.MarketValueIgnoreHp);
-            }
-            catch (Exception e) { Log.WarningOnce("[Unwritten] Could not count a lost building. " + e, 0x51A6); }
+            }, "Could not count a lost building.", 0x51A6);
         }
     }
 

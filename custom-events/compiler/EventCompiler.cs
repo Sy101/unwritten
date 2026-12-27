@@ -259,41 +259,19 @@ public static class EventCompiler
             return SyntaxFactory.Block(Guard, nothing ? SyntaxFactory.ExpressionStatement(value) : SyntaxFactory.ReturnStatement(value));
         }
 
-        public override SyntaxNode VisitForStatement(ForStatementSyntax node) => ((ForStatementSyntax)base.VisitForStatement(node)) is var it ? it.WithStatement(Guarded(it.Statement)) : null;
-        public override SyntaxNode VisitForEachStatement(ForEachStatementSyntax node) => ((ForEachStatementSyntax)base.VisitForEachStatement(node)) is var it ? it.WithStatement(Guarded(it.Statement)) : null;
-        public override SyntaxNode VisitForEachVariableStatement(ForEachVariableStatementSyntax node) => ((ForEachVariableStatementSyntax)base.VisitForEachVariableStatement(node)) is var it ? it.WithStatement(Guarded(it.Statement)) : null;
-        public override SyntaxNode VisitWhileStatement(WhileStatementSyntax node) => ((WhileStatementSyntax)base.VisitWhileStatement(node)) is var it ? it.WithStatement(Guarded(it.Statement)) : null;
-        public override SyntaxNode VisitDoStatement(DoStatementSyntax node) => ((DoStatementSyntax)base.VisitDoStatement(node)) is var it ? it.WithStatement(Guarded(it.Statement)) : null;
-
-        public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node)
+        public override SyntaxNode Visit(SyntaxNode node) => base.Visit(node) switch
         {
-            var it = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node);
-            return it.WithBody(Guarded(node, it.Body, it.ExpressionBody?.Expression)).WithExpressionBody(null).WithSemicolonToken(default);
-        }
-
-        public override SyntaxNode VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
-        {
-            var it = (LocalFunctionStatementSyntax)base.VisitLocalFunctionStatement(node);
-            return it.WithBody(Guarded(node, it.Body, it.ExpressionBody?.Expression)).WithExpressionBody(null).WithSemicolonToken(default);
-        }
-
-        public override SyntaxNode VisitPropertyDeclaration(PropertyDeclarationSyntax node)
-        {
-            var it = (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(node);
-            if (it.ExpressionBody == null) return it;
-            var getter = SyntaxFactory.AccessorDeclaration(SyntaxKind.GetAccessorDeclaration, Guarded(node, null, it.ExpressionBody.Expression));
-            return it.WithAccessorList(SyntaxFactory.AccessorList([getter])).WithExpressionBody(null).WithSemicolonToken(default);
-        }
-
-        public override SyntaxNode VisitAccessorDeclaration(AccessorDeclarationSyntax node)
-        {
-            var it = (AccessorDeclarationSyntax)base.VisitAccessorDeclaration(node);
-            return it.WithBody(Guarded(node, it.Body, it.ExpressionBody?.Expression)).WithExpressionBody(null).WithSemicolonToken(default);
-        }
-
-        public override SyntaxNode VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) => Lambda(node, (LambdaExpressionSyntax)base.VisitSimpleLambdaExpression(node));
-        public override SyntaxNode VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) => Lambda(node, (LambdaExpressionSyntax)base.VisitParenthesizedLambdaExpression(node));
-
-        private LambdaExpressionSyntax Lambda(LambdaExpressionSyntax node, LambdaExpressionSyntax it) => it.WithExpressionBody(null).WithBlock(Guarded(node, it.Block, it.ExpressionBody));
+            ForStatementSyntax it => it.WithStatement(Guarded(it.Statement)),
+            CommonForEachStatementSyntax it => it.WithStatement(Guarded(it.Statement)),
+            WhileStatementSyntax it => it.WithStatement(Guarded(it.Statement)),
+            DoStatementSyntax it => it.WithStatement(Guarded(it.Statement)),
+            MethodDeclarationSyntax it => it.WithBody(Guarded(node, it.Body, it.ExpressionBody?.Expression)).WithExpressionBody(null).WithSemicolonToken(default),
+            LocalFunctionStatementSyntax it => it.WithBody(Guarded(node, it.Body, it.ExpressionBody?.Expression)).WithExpressionBody(null).WithSemicolonToken(default),
+            AccessorDeclarationSyntax it => it.WithBody(Guarded(node, it.Body, it.ExpressionBody?.Expression)).WithExpressionBody(null).WithSemicolonToken(default),
+            PropertyDeclarationSyntax { ExpressionBody: { } body } it => it.WithAccessorList(SyntaxFactory.AccessorList([SyntaxFactory.AccessorDeclaration(
+                SyntaxKind.GetAccessorDeclaration, Guarded(node, null, body.Expression))])).WithExpressionBody(null).WithSemicolonToken(default),
+            LambdaExpressionSyntax it => it.WithExpressionBody(null).WithBlock(Guarded(node, it.Block, it.ExpressionBody)),
+            var it => it,
+        };
     }
 }

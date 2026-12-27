@@ -19,8 +19,8 @@ public sealed class Check(Scan scan, Map map)
     public bool InChoice, InChance, Paid;
     public string WhyNot = "";
     public float GiftValue;
-    public readonly int StartTick = Find.TickManager.TicksGame;
-    public int Tick = Find.TickManager.TicksGame, Latest = Find.TickManager.TicksGame;
+    public readonly int StartTick = Now;
+    public int Tick = Now, Latest = Now;
     public List<(Rare what, int tick)> Rares = [];
     public (int threat, int settlement) Since = (LongAgo, LongAgo);
     public const int LongAgo = int.MaxValue / 2; // Half, so that delays can be added.
@@ -174,7 +174,7 @@ public static partial class Steps
             }
             if (outcome == Outcome.Later)
             {
-                if (Find.TickManager.TicksGame + Hours(1) <= scene.Item.giveUpTick)
+                if (Now + Hours(1) <= scene.Item.giveUpTick)
                 {
                     left.Insert(0, step);
                     scene.Master.PlanRest(scene.Item, left, Hours(1), retry: true);
@@ -182,7 +182,7 @@ public static partial class Steps
                 }
                 string what = Label(kind) ?? $"{kind.Replace('_', ' ')} {step.Str("name")}".Trim();
                 outcome = scene.Fail(scene.WaitsFor == null ? new("Unwritten.MomentNeverCame", what) : new("Unwritten.MomentNeverCameBecause", what, scene.WaitsFor));
-                scene.Item.giveUpTick = Find.TickManager.TicksGame + GenDate.TicksPerDay / 2;
+                scene.Item.giveUpTick = Now + GenDate.TicksPerDay / 2;
                 if (left.Count == 0) scene.Item.why = "";
             }
             string whyNot = step.Str("if_not");
@@ -392,7 +392,7 @@ public static partial class Steps
         if (needed && (step.Str("title") == "" || step.Str("text") == "")) check.Fail("needs a title and a text");
     }
 
-    private static string CleanName(string name) => Text.Clean(name, 40);
+    private static string CleanName(string name) => Text.Clean(name);
 
     private static T Name<T>(JsonObject step, Check check, IEnumerable<T> pool, string what, string key = "name") where T : Def
     {
@@ -443,7 +443,7 @@ public static partial class Steps
             : Colony.Places(check.Map).Where(place => found.TargetAllowed(place.target)).Select(place => place.key).ToList();
         if (places.Count == 0) { check.Fail($"{found.defName} has no place to happen"); return; }
         string wanted = step.Str("target");
-        if (wanted != "" && !places.Contains(wanted)) check.Fail($"{found.defName} can't happen at \"{Text.Clean(wanted, 30)}\". Possible: {string.Join(", ", places)}");
+        if (wanted != "" && !places.Contains(wanted)) check.Fail($"{found.defName} can't happen at \"{Text.Clean(wanted, 30)}\". Possible: {places.Listed()}");
         step["target"] = wanted != "" ? wanted : places[0];
         CheckWho(step, found, check);
     }
@@ -480,7 +480,7 @@ public static partial class Steps
     private static bool CanFire(IncidentWorker worker, IncidentParms parms)
     {
         LastCheck.SetValue(worker, -1);
-        using (new RandBlock(Find.TickManager.TicksGame)) return worker.CanFireNow(parms);
+        using (new RandBlock(Now)) return worker.CanFireNow(parms);
     }
 
     private static IncidentParms ParmsFor(IncidentDef incident, IIncidentTarget target, JsonObject step, out float normal)
@@ -652,7 +652,7 @@ public static partial class Steps
         }
         var spot = DropCellFinder.TradeDropSpot(scene.Map);
         DropPodUtility.DropThingsNear(spot, scene.Map, things, forbid: false);
-        scene.Master.Record($"{things.Sum(thing => thing.stackCount)} {def.label} fell from the sky for the colony", told: true);
+        scene.Master.Record($"{things.Pieces()} {def.label} fell from the sky for the colony", told: true);
         Messages.Message(Say("Unwritten.ArrivedInPods", (string)def.LabelCap, $"{step.Num("amount"):0}"), new TargetInfo(spot, scene.Map), MessageTypeDefOf.PositiveEvent);
         return Outcome.Done;
     }
@@ -670,15 +670,8 @@ public static partial class Steps
     private static Outcome RunTakeItems(JsonObject step, Scene scene)
     {
         var def = Def<ThingDef>(step);
-        int left = Amount(step);
-        foreach (var thing in Colony.Stock(scene.Map, def).OrderBy(thing => thing.MarketValue).ToList())
-        {
-            if (left <= 0) break;
-            int take = Math.Min(left, thing.stackCount);
-            left -= take;
-            thing.SplitOff(take).Destroy();
-        }
-        scene.Master.Record($"The colony paid {Amount(step) - left} {def.label}", told: true);
+        int missing = Colony.Take(scene.Map, def, Amount(step));
+        scene.Master.Record($"The colony paid {Amount(step) - missing} {def.label}", told: true);
         return Outcome.Done;
     }
 
@@ -691,8 +684,8 @@ public static partial class Steps
         var costs = Costs(choice)
             .Select(step => (def: DefDatabase<ThingDef>.GetNamedSilentFail(step.Str("name")), amount: Amount(step)))
             .Where(cost => cost.def != null).GroupBy(cost => cost.def).Select(group => (def: group.Key, amount: group.Sum(cost => cost.amount))).ToList();
-        return (string.Join(", ", costs.Select(cost => $"{cost.amount} {cost.def.label}")),
-            costs.All(cost => map != null && Colony.Stock(map, cost.def).Sum(thing => thing.stackCount) >= cost.amount));
+        return (costs.Select(cost => $"{cost.amount} {cost.def.label}").Listed(),
+            costs.All(cost => map != null && Colony.Stock(map, cost.def).Pieces() >= cost.amount));
     }
 
     // The whole price at once, or two letters could be paid with the same silver.
@@ -823,7 +816,7 @@ public static partial class Steps
     public static IEnumerable<string> BreaksFor(Pawn pawn) =>
         DefDatabase<MentalBreakDef>.AllDefs.Where(def => BreakFits(pawn, def)).Select(def => def.defName);
 
-    public static string PossibleBreaks(Pawn pawn) => BreaksFor(pawn).Take(12).ToList() is { Count: > 0 } some ? "Possible: " + string.Join(", ", some) : "No break is possible for them";
+    public static string PossibleBreaks(Pawn pawn) => BreaksFor(pawn).Take(12).Listed() is { Length: > 0 } some ? "Possible: " + some : "No break is possible for them";
 
     private static Outcome RunBreak(JsonObject step, Scene scene)
     {

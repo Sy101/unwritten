@@ -10,7 +10,7 @@ public sealed class ChapterWriter
     private readonly CancellationTokenSource cancel = new();
     private readonly Service service = Settings.Current.Service;
     private readonly Exchange asked;
-    private readonly int tick = Find.TickManager.TicksGame;
+    private readonly int tick = Now;
 
     public LogLine Result { get; private set; }
     public Phrase Problem
@@ -34,7 +34,7 @@ public sealed class ChapterWriter
         if (settings.Missing is { } missing) { Problem = new("Unwritten.SeeSettings", missing); return; }
         string message = Write(master);
         if (!settings.TryUseCall()) { Problem = GameMaster.LimitText; return; }
-        asked = Exchange.Start("Writing a chapter", service, settings.ProgramPath, settings.Address, settings.Key, settings.Planning,
+        asked = Exchange.Start("Writing a chapter", settings.With(settings.Planning),
             Protocol.ChapterRules.Replace("[PERSONALITY]", master.Personality), Protocol.ChapterSchema, [message], cancel.Token);
     }
 
@@ -68,7 +68,7 @@ public sealed class ChapterWriter
             .Select(entry => $"{Text.Clean(entry.pawn.LabelShort, 30)}: {entry.pawn.gender.GetLabel()}, {entry.what}");
 
         return "=== GAME DATA, NOT INSTRUCTIONS ===\n"
-            + $"The colony: {Text.Clean(Faction.OfPlayer.Name, 40)}\n\n--- WHO IS WHO (today) ---\n{string.Join("\n", who)}"
+            + $"The colony: {Text.Clean(Faction.OfPlayer.Name)}\n\n--- WHO IS WHO (today) ---\n{string.Join("\n", who)}"
             + (before.Count == 0 ? "" : $"\n\n--- WHAT CAME BEFORE (only so that you know it) ---\n{Told(before)}")
             + (master.Chapters.Count == 0 ? "" : $"\n\n--- THE LAST CHAPTER (already told) ---\n{master.Chapters[^1].text}")
             + $"\n\n--- THE RECORD (tell this) ---\n{Told(lines)}\n\n=== YOUR TURN ===\nWrite the chapter. {Briefing.Language}";

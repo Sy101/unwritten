@@ -5,7 +5,6 @@ namespace Unwritten;
 
 public static class Briefing
 {
-    private static int Now => Find.TickManager.TicksGame;
 
     public static string Write(GameMaster master, Scan scan, Map map, out int condensedUntil)
     {
@@ -190,7 +189,7 @@ public static class Briefing
 
     private static float DaysOfFood(Map map) => map.resourceCounter.TotalHumanEdibleNutrition / Eaten(map);
 
-    private static int Silver(Map map) => Colony.Stock(map, ThingDefOf.Silver).Sum(thing => thing.stackCount);
+    private static int Silver(Map map) => Colony.Stock(map, ThingDefOf.Silver).Pieces();
 
     private static string Dangers(Map map)
     {
@@ -210,7 +209,7 @@ public static class Briefing
         string going = !caravan.pather.Moving ? "resting"
             : "on the way" + (Find.WorldObjects.ObjectsAt(caravan.pather.Destination).FirstOrDefault() is { } goal ? " to " + Text.Clean(goal.LabelCap) : "");
         return $"{Text.Clean(caravan.LabelCap)}, a caravan {going}: {people.Take(10).Select(pawn => Colony.Tag(pawn) + (pawn.IsPrisoner ? " (prisoner)" : "")).Listed()}{(people.Count > 10 ? $" and {people.Count - 10} more" : "")}, {caravan.PawnsListForReading.Count - people.Count - mechs} animals{(mechs > 0 ? $", {mechs} mechs" : "")}. "
-            + $"Worth {caravan.PlayerWealthForStoryteller:0}. Food for {(food >= 100 ? "very long" : $"{food:0.#} days")}. Medicine: {things.Where(thing => thing.def.IsMedicine).Sum(thing => thing.stackCount)}. Silver: {things.Where(thing => thing.def == ThingDefOf.Silver).Sum(thing => thing.stackCount)}."
+            + $"Worth {caravan.PlayerWealthForStoryteller:0}. Food for {(food >= 100 ? "very long" : $"{food:0.#} days")}. Medicine: {things.Where(thing => thing.def.IsMedicine).Pieces()}. Silver: {things.Where(thing => thing.def == ThingDefOf.Silver).Pieces()}."
             + (people.Count(pawn => Colony.WhyDown(pawn) == Colony.Downed) is > 0 and var down ? $" {down} of them can't walk." : "");
     }
 
@@ -327,7 +326,7 @@ public static class Briefing
 
     private static string Lines(IEnumerable<string> lines) => string.Join("\n", lines) is { Length: > 0 } text ? text : "nothing found";
 
-    private static IEnumerable<T> Search<T>(IEnumerable<T> defs, string query, int max) where T : Def
+    internal static IEnumerable<T> Search<T>(IEnumerable<T> defs, string query, int max) where T : Def
     {
         var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         return defs.Select(def => (def, score: words.Sum(word => Math.Max(Text.Likeness(def.defName, word), Text.Likeness(def.label, word)) is var like && like > 0.5f ? like : 0)))

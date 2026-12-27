@@ -49,6 +49,8 @@ public class Settings : ModSettings
     public (string model, string effort, TimeSpan timeout) Correcting =>
         (Own(correctionModel) ?? Model, correctionEffort == "" ? effort : correctionEffort, correctionEffort == "" ? Timeout : Limit(Seconds(correctionEffort)));
 
+    internal Access With((string model, string effort, TimeSpan timeout) how) => new(Service, ProgramPath, Address, Key, how);
+
     internal static string Own(string typed) => ModelName.IsMatch(typed) ? typed : null;
     internal static int Seconds(string effort) => Efforts.First(each => each.id == effort).seconds;
 
@@ -655,6 +657,20 @@ public class UnwrittenMod : Mod
     internal static void Menu(params IEnumerable<FloatMenuOption> options) => Find.WindowStack.Add(new FloatMenu([.. options]));
 
     internal static void Refuse(string why) => Messages.Message(Say(why), MessageTypeDefOf.RejectInput, historical: false);
+
+    internal static void Title(Rect rect, string text)
+    {
+        Verse.Text.Font = GameFont.Medium;
+        Widgets.Label(rect, text);
+        Verse.Text.Font = GameFont.Small;
+    }
+
+    internal static void Gray(Rect rect, string text)
+    {
+        GUI.color = ColoredText.SubtleGrayColor;
+        Widgets.Label(rect, text);
+        GUI.color = Color.white;
+    }
 
     internal static void Copy(string text, string done)
     {

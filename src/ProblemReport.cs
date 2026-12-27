@@ -6,6 +6,8 @@ using System.Text.RegularExpressions;
 
 namespace Unwritten;
 
+internal sealed record Access(Service Service, string Program, string Address, string Key, (string model, string effort, TimeSpan timeout) How);
+
 public sealed class Exchange(string about, string program, string request)
 {
     public readonly string About = about, Program = program, Request = request;
@@ -22,9 +24,9 @@ public sealed class Exchange(string about, string program, string request)
     public volatile string Heard;
 
     // The request runs on another thread, so it must not read the settings, which the player may be changing.
-    public static Exchange Start(string what, Service service, string program, string address, string key, (string model, string effort, TimeSpan timeout) how, string rules, string schema, string[] parts, CancellationToken cancel)
+    internal static Exchange Start(string what, Access access, string rules, string schema, string[] parts, CancellationToken cancel)
     {
-        var (model, effort, timeout) = how;
+        var (service, program, address, key, (model, effort, timeout)) = access;
         string text = string.Concat(parts);
         var asked = ProblemReport.Sent(what, service, program, model, effort, text);
         asked.Reply = Task.Run(() => service.Program != null
@@ -52,7 +54,7 @@ public static class ProblemReport
         var exchanges = new[] { last, failed }.Where(each => each != null).Distinct().ToList();
         var text = new StringBuilder("Unwritten problem report\n``````\n"); // As code, or GitHub would turn every #12 into a link.
         Part("STATE", State, 4000);
-        Part("AI DECISIONS, newest first", () => string.Join("\n", GameMaster.Current.Decisions.Reverse().Take(10).Select(line => $"- {(Find.TickManager.TicksGame - line.tick) / GenDate.TicksPerHour} hours ago: {line.text}")), 5000);
+        Part("AI DECISIONS, newest first", () => string.Join("\n", GameMaster.Current.Decisions.Reverse().Take(10).Select(line => $"- {(Now - line.tick) / GenDate.TicksPerHour} hours ago: {line.text}")), 5000);
         Part("LOG OF THE MOD, newest last", () => string.Join("\n", Log.Messages.Where(line => line.text.Contains("Unwritten")).TakeLast(20).Select(line => $"- {line.type}: {Middle(WithoutPrivate(line.text), 1000)}")), 8000);
         foreach (var each in exchanges) Part("ANSWER TO: " + each.About, () => Answer(each), 12_000 / exchanges.Count);
         // The shorter one first, so the other gets the room it leaves. 300 are for the title and the line about what is left out.
@@ -75,7 +77,7 @@ public static class ProblemReport
         var (master, settings) = (GameMaster.Current, Settings.Current);
         return $"""
             Unwritten {typeof(ProblemReport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion}, RimWorld {VersionControl.CurrentVersionStringWithRev}, {RuntimeInformation.OSDescription}
-            Storyteller {Find.Storyteller.def.LabelCap}, backup {master.Backup.LabelCap}, difficulty {Find.Storyteller.difficultyDef.LabelCap}, {Briefing.Day(Find.TickManager.TicksGame)}
+            Storyteller {Find.Storyteller.def.LabelCap}, backup {master.Backup.LabelCap}, difficulty {Find.Storyteller.difficultyDef.LabelCap}, {Briefing.Day(Now)}
             AI {(settings.aiOn ? "on" : "off")}, {(master.AiInCharge ? "in charge" : "not in charge")}. {settings.Service.Label}, model {settings.Model}. {settings.Usage}
             Problem: {settings.Missing ?? master.Problem ?? "none"}
             """;

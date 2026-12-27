@@ -114,7 +114,7 @@ public static partial class Steps
         if (FindSettlement(step, true, scene.Map, out var place, out var owner, out var tile) is { } problem) return scene.Fail(problem);
         // Names are matched loosely, so one with a similar name could take its place.
         if (place != null && place.Name != step.Str("name")) return scene.Fail(new("Unwritten.NoLongerThere", CleanName(step.Str("name"))));
-        scene.Master.lastSettlementTick = Find.TickManager.TicksGame;
+        scene.Master.lastSettlementTick = Now;
         place?.Destroy();
         if (owner == null)
         {

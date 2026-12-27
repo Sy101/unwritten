@@ -16,6 +16,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Using Include="System.Text.Json.Nodes;Verse;RimWorld" />
+    <Using Include="Unwritten.GameTime" Static="true" />
     <InternalsVisibleTo Include="Unwritten.CustomEvents" />
     <Reference Include="Assembly-CSharp;UnityStubs;Waylith;Waylith.Windowing" HintPath="$(RimWorldDir)\%(Identity).dll" Private="false" />
     <Reference Include="0Harmony" HintPath="$(HarmonyDir)\0Harmony.dll" Private="false" />

@@ -8,7 +8,7 @@ public class StorytellerComp_AlliedHelp : StorytellerComp
     public override IEnumerable<FiringIncident> MakeIntervalIncidents(IIncidentTarget target)
     {
         if (target is not Map map || map.dangerWatcher.DangerRating < Props.minDanger) yield break;
-        if (map.StoryState.lastFireTicks.TryGetValue(Props.incident, out int last) && Find.TickManager.TicksGame - last < Props.minSpacingDays * GenDate.TicksPerDay) yield break;
+        if (map.StoryState.lastFireTicks.TryGetValue(Props.incident, out int last) && Now - last < Props.minSpacingDays * GenDate.TicksPerDay) yield break;
         float allies = StorytellerUtility.AllyIncidentFraction(Props.fullAlliesOnly);
         if (allies <= 0 || !Rand.MTBEventOccurs(GenDate.DaysPerYear / (Props.baseIncidentsPerYear * allies), GenDate.TicksPerDay, Storyteller.CheckInterval)) yield break;
         var parms = GenerateParms(Props.incident.category, target);

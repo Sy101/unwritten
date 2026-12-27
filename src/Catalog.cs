@@ -155,7 +155,7 @@ public static class Catalog
                 : incident.diseaseIncident != null ? " [disease]" : "";
             if (TakesFaction(incident)) line += " [faction]";
         }
-        if (!FromTheGame(def)) line += $" (mod: {Text.Clean(def.modContentPack.Name, 40)}) {Text.Clean(incident?.letterText, 90)}";
+        if (!FromTheGame(def)) line += $" (mod: {Text.Clean(def.modContentPack.Name)}) {Text.Clean(incident?.letterText, 90)}";
         return line.Trim();
     }
 

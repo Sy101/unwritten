@@ -215,6 +215,6 @@ public static class Rolls
     {
         private static bool Prefix(CompBreakdownable __instance) =>
             !BreakdownRoll.Rolling || __instance.parent.Faction != Faction.OfPlayer || !Hold("breakdown", __instance.parent.ThingID,
-                () => (new JsonObject { ["name"] = __instance.parent.ThingID }, new("Unwritten.About.Breakdown", Text.Clean(__instance.parent.LabelNoCount, 40))));
+                () => (new JsonObject { ["name"] = __instance.parent.ThingID }, new("Unwritten.About.Breakdown", Text.Clean(__instance.parent.LabelNoCount))));
     }
 }

@@ -11,7 +11,6 @@ public sealed class RehearsalRun(string source, string title, int mapId) : IDisp
 {
     private const string Prefix = "Unwritten-rehearsal-";
     private static readonly TimeSpan MaxTime = TimeSpan.FromMinutes(30);
-    private static readonly HashSet<Process> Processes = [];
 
     private readonly string folder = Path.Combine(Path.GetTempPath(), NameFor(Environment.ProcessId.ToString()));
     private readonly Stopwatch clock = Stopwatch.StartNew();
@@ -22,11 +21,6 @@ public sealed class RehearsalRun(string source, string title, int mapId) : IDisp
     public string Broken { get; private set; }
     public List<string> Problems { get; } = [];
     public bool Threat { get; private set; }
-
-    static RehearsalRun() => AppDomain.CurrentDomain.ProcessExit += (_, _) =>
-    {
-        lock (Processes) foreach (var process in Processes) Kill(process);
-    };
 
     // The game ignores a save folder with a second "=" in it, and the hidden copy would then use the player's own.
     public static string Refusal(string temp) => temp.Contains('=') ? "it can't be rehearsed, because the path of the folder for temporary files contains \"=\"" : null;
@@ -134,11 +128,11 @@ public sealed class RehearsalRun(string source, string title, int mapId) : IDisp
             RedirectStandardOutput = true, RedirectStandardError = true, // Otherwise it opens a console window.
         };
         start.Environment["UNWRITTEN_PARENT"] = Environment.ProcessId.ToString();
-        lock (Processes)
+        lock (Programs.Running)
         {
             if (disposed) return;
             process = Process.Start(start);
-            Processes.Add(process);
+            Programs.Running.Add(process);
         }
         var log = new StreamWriter(Path.Combine(folder, "log.txt")) { AutoFlush = true };
         void Write(object _, DataReceivedEventArgs line)
@@ -171,21 +165,15 @@ public sealed class RehearsalRun(string source, string title, int mapId) : IDisp
 
     public void Dispose()
     {
-        lock (Processes)
+        lock (Programs.Running)
         {
             disposed = true;
             if (process == null) return;
-            Kill(process);
-            Processes.Remove(process);
+            Programs.Kill(process);
+            Programs.Running.Remove(process);
         }
         process.WaitForExit(3000);
         try { if (!Prefs.DevMode) Directory.Delete(folder, true); }
-        catch (Exception) { }
-    }
-
-    private static void Kill(Process process)
-    {
-        try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
         catch (Exception) { }
     }
 }
@@ -365,11 +353,11 @@ public static class Rehearsal
         {
             var pawn = PawnsFinder.AllMapsWorldAndTemporary_AliveOrDead.FirstOrDefault(pawn => pawn.thingIDNumber.ToString() == pair.Value);
             string state = pawn == null ? Find.Maps.Any(map => map.listerThings.AllThings.Any(thing => thing.thingIDNumber.ToString() == pair.Value)) ? "still there" : "gone"
-                : pawn.Dead ? "dead" + (pawn.health.hediffSet.hediffs.Count > 0 ? ", had " + string.Join(", ", pawn.health.hediffSet.hediffs.Where(hediff => hediff.def.isBad || hediff.Visible).Select(hediff => Text.Clean(hediff.Label, 30)).Distinct().Take(6)) : "")
+                : pawn.Dead ? "dead" + (pawn.health.hediffSet.hediffs.Count > 0 ? ", had " + pawn.health.hediffSet.hediffs.Where(hediff => hediff.def.isBad || hediff.Visible).Select(hediff => Text.Clean(hediff.Label, 30)).Distinct().Take(6).Listed() : "")
                 : !pawn.Spawned ? "has left the map" : pawn.Downed ? "on the map, downed" : "on the map";
             return $"\"{pair.Key[6..]}\" is {state}";
         });
-        return $"Last letters: {string.Join(", ", letters)}. {string.Join(". ", kept)}";
+        return $"Last letters: {letters.Listed()}. {string.Join(". ", kept)}";
     }
 
     private static ChoiceLetter_Custom Question(int id) => Workshop.Questions.FirstOrDefault(letter => letter.run == id);
@@ -403,7 +391,7 @@ public static class Rehearsal
             CountEnemies();
             float worth = enemies.Values.Sum(enemy => enemy.worth), normal = StorytellerUtility.DefaultThreatPointsNow(map);
             threat |= worth > normal * 0.5f;
-            if (worth > limit * 1.15f + 30) wrong.Add($"{stage}, too strong: its enemies cost {worth:0} points together, and Points is {limit:0} here: {string.Join(", ", enemies.Values.Select(enemy => $"{enemy.name} {enemy.worth:0}").Take(15))}");
+            if (worth > limit * 1.15f + 30) wrong.Add($"{stage}, too strong: its enemies cost {worth:0} points together, and Points is {limit:0} here: {enemies.Values.Select(enemy => $"{enemy.name} {enemy.worth:0}").Take(15).Listed()}");
             if (gifts > Steps.GiftLimit(map) * 1.2f) wrong.Add($"{stage}, too generous: it gave things worth {gifts:0} silver within an hour, the limit is {Steps.GiftLimit(map):0}");
             gifts = 0;
         }

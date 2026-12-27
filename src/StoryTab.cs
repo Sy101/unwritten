@@ -46,11 +46,9 @@ public class MainTabWindow_Story : MainTabWindow
         if (GameMaster.Current is not { } master) return;
         var settings = Settings.Current;
         bool away = settings.aiOn && !master.Thinking && !master.AiInCharge && master.Problem != null;
-        Verse.Text.Font = GameFont.Medium;
         GUI.color = away ? ColorLibrary.Yellow : Color.white;
-        Widgets.Label(new Rect(0, 0, TitleWidth, 34), Say("Unwritten.State." + (!settings.aiOn ? "Off" : master.AwaitsClick ? "WaitingForYou" : master.Thinking ? "Planning" : master.AiInCharge ? "InCharge" : away ? "Away" : "Waiting")));
+        UnwrittenMod.Title(new Rect(0, 0, TitleWidth, 34), Say("Unwritten.State." + (!settings.aiOn ? "Off" : master.AwaitsClick ? "WaitingForYou" : master.Thinking ? "Planning" : master.AiInCharge ? "InCharge" : away ? "Away" : "Waiting")));
         GUI.color = Color.white;
-        Verse.Text.Font = GameFont.Small;
 
         if (Widgets.ButtonText(new Rect(inRect.width - 125, 0, 125, 32), Say("Unwritten.Settings"))) Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
         bool send = master.AwaitsClick;
@@ -76,9 +74,7 @@ public class MainTabWindow_Story : MainTabWindow
         if (settings.aiOn)
         {
             var usage = new Rect(0, y, report.x - 10, usedHeight);
-            GUI.color = ColoredText.SubtleGrayColor;
-            Widgets.Label(usage, used);
-            GUI.color = Color.white;
+            UnwrittenMod.Gray(usage, used);
             TooltipHandler.TipRegion(usage, Say("Unwritten.Usage.Tip") + (settings.UsageDetails is { } cost ? "\n\n" + cost : ""));
         }
         y += usedHeight + 8 + TabDrawer.TabHeight;
@@ -158,7 +154,7 @@ public class MainTabWindow_Story : MainTabWindow
         string backup = master.Backup.LabelCap;
         if (!Settings.Current.aiOn) return Say("Unwritten.TurnAiOn", backup);
         if (Settings.Current.Untouched) return Say("Unwritten.ChooseAi", backup);
-        int left = master.NextPlanTick - Find.TickManager.TicksGame;
+        int left = master.NextPlanTick - Now;
         Phrase next = master.AwaitsClick ? new("Unwritten.ClickSend") : master.Thinking ? new("Unwritten.AwaitsAnswer") : left <= 0 ? new("Unwritten.PlansWhenTimeRuns") : new("Unwritten.NextPlan", left.ToStringTicksToPeriod());
         return new[] { master.Thinking ? null : master.Problem, next, master.AiInCharge ? null : new("Unwritten.BackupUntilThen", backup) }.Where(part => part != null)
             .Aggregate((some, more) => new("Unwritten.NextSentence", some, more)).Shown;
@@ -184,7 +180,7 @@ public class MainTabWindow_Story : MainTabWindow
                 }
                 break;
             case Page.Plans when spoilers:
-                foreach (var item in master.Plans.OrderBy(item => item.tick)) yield return new(item.title.Shown, Say("Unwritten.In", Math.Max(0, item.tick - Find.TickManager.TicksGame).ToStringTicksToPeriod()));
+                foreach (var item in master.Plans.OrderBy(item => item.tick)) yield return new(item.title.Shown, Say("Unwritten.In", Math.Max(0, item.tick - Now).ToStringTicksToPeriod()));
                 foreach (var (when, text) in master.AddOn.Upcoming) yield return new(text, when);
                 foreach (var roll in master.Held) yield return new(roll.what.Shown, Say("Unwritten.Undecided"));
                 foreach (var entry in master.Sky) yield return new(Say("Unwritten.WeatherFor", (string)DefDatabase<WeatherDef>.GetNamedSilentFail(entry.weather)?.LabelCap ?? entry.weather, entry.ticks.ToStringTicksToPeriod()), Say("Unwritten.WeatherAhead"));

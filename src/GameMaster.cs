@@ -164,7 +164,6 @@ public class GameMaster : GameComponent
     public static GameMaster Current => instance != null && instance.game == Verse.Current.Game ? instance : null;
 
     public bool Active => !AddOn.Alone && game.storyteller?.def is { } def && Catalog.IsOurs(def);
-    private static int Now => Find.TickManager.TicksGame;
 
     public bool AiInCharge => Active && Settings.Current.aiOn && (Now < coveredUntil || (failures == 0 && Thinking && talk?.AwaitsClick != true));
 
@@ -639,7 +638,7 @@ public class GameMaster : GameComponent
         threats.Add(new PastThreat
         {
             tick = Now, what = Text.Clean(what, 60), by = Text.Clean(by, 60),
-            place = target is Caravan ? "a caravan" : target is Map map && map != Colony.Home ? Text.Clean(map.Parent?.LabelCap ?? "another map", 40) : "home",
+            place = target is Caravan ? "a caravan" : target is Map map && map != Colony.Home ? Text.Clean(map.Parent?.LabelCap ?? "another map") : "home",
         });
         if (threats.Count > MaxThreats) threats.RemoveAt(0);
     }
@@ -726,7 +725,7 @@ public class GameMaster : GameComponent
         AddOn.Loaded();
     }
 
-    private static void Look<T>(ref List<T> list, string name)
+    internal static void Look<T>(ref List<T> list, string name)
     {
         Scribe_Collections.Look(ref list, name, LookMode.Deep);
         if (Scribe.mode == LoadSaveMode.PostLoadInit) list = list?.Where(entry => entry != null).ToList() ?? [];

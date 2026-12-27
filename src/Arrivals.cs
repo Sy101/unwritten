@@ -51,7 +51,7 @@ public static partial class Steps
         if (wantedTactic == "" && wantedArrival == "") return null;
         var fitting = ways.Where(way => (wantedTactic == "" || way.tactic.defName == wantedTactic) && (wantedArrival == "" || way.arrival.defName == wantedArrival)).ToList();
         if (fitting.Count == 0)
-            return new("Unwritten.NotLikeThat", name, string.Join("; ", ways.GroupBy(way => way.tactic).Select(group => $"{group.Key.defName} with {string.Join(", ", group.Select(way => way.arrival.defName))}")));
+            return new("Unwritten.NotLikeThat", name, string.Join("; ", ways.GroupBy(way => way.tactic).Select(group => $"{group.Key.defName} with {group.Select(way => way.arrival.defName).Listed()}")));
         // Some never come by themselves with this few points, but the AI asked for it.
         (parms.raidStrategy, parms.raidArrivalMode) = fitting.RandomElementByWeight(way =>
             Mathf.Max(way.tactic.Worker.SelectionWeightForFaction(map, faction, parms.points) * way.arrival.Worker.GetSelectionWeight(parms), 0.001f));
@@ -86,7 +86,7 @@ public static partial class Steps
         if (wanted == "") return;
         if (!Catalog.TakesFaction(incident))
         {
-            check.Fail($"{incident.defName} never lets anyone choose who comes, so leave faction out. Events with a faction: {string.Join(", ", Catalog.Events.Where(Catalog.TakesFaction).Take(12).Select(def => def.defName))}");
+            check.Fail($"{incident.defName} never lets anyone choose who comes, so leave faction out. Events with a faction: {Catalog.Events.Where(Catalog.TakesFaction).Take(12).Select(def => def.defName).Listed()}");
             return;
         }
         var faction = Comer(incident, wanted, out var problem);
@@ -107,7 +107,7 @@ public static partial class Steps
         }
         if (problem == null) return;
         var others = Colony.Factions.Where(other => other != faction && CanCome(incident, other, target ?? check.Map)).Take(6).Select(other => CleanName(other.Name)).ToList();
-        check.Fail($"{problem}. {(others.Count > 0 ? "Who could come now: " + string.Join(", ", others) : "No faction you can name could come now")}");
+        check.Fail($"{problem}. {(others.Count > 0 ? "Who could come now: " + others.Listed() : "No faction you can name could come now")}");
     }
 
     private static void WayTo<T>(JsonObject step, string field, Check check) where T : Def

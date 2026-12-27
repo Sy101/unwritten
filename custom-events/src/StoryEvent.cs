@@ -10,7 +10,7 @@ public abstract class StoryEvent
     internal RunningEvent run;
 
     protected Map Map => run.Map;
-    protected int HoursPassed => (Find.TickManager.TicksGame - run.startTick) / GenDate.TicksPerHour;
+    protected int HoursPassed => (Now - run.startTick) / GenDate.TicksPerHour;
     protected Dictionary<string, string> Memory => run.memory;
     protected float Points => run.Points;
     protected List<Pawn> Colonists => Map.mapPawns.FreeColonistsSpawned.ToList();
@@ -53,18 +53,12 @@ public abstract class StoryEvent
         return Find.Maps.SelectMany(map => map.listerThings.AllThings).Concat(PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive).FirstOrDefault(thing => thing.thingIDNumber == id && !thing.Destroyed) as T;
     }
 
-    protected int InStock(ThingDef def) => Colony.Stock(Map, def).Sum(thing => thing.stackCount);
+    protected int InStock(ThingDef def) => Colony.Stock(Map, def).Pieces();
 
     protected bool Take(ThingDef def, int amount)
     {
         if (amount <= 0 || InStock(def) < amount) return false;
-        foreach (var thing in Colony.Stock(Map, def).OrderBy(thing => thing.MarketValue).ToList())
-        {
-            if (amount <= 0) break;
-            int part = Math.Min(amount, thing.stackCount);
-            amount -= part;
-            thing.SplitOff(part).Destroy();
-        }
+        Colony.Take(Map, def, amount);
         return true;
     }
 }

@@ -154,7 +154,7 @@ public static class Recorder
     // The counters can't tell this: people get a number when they are made, even if they never come.
     private static string Seen() => string.Join(",", Find.Maps.SelectMany(map => (object[])
         [
-            map.listerThings.AllThings.Sum(thing => thing.stackCount), map.mapPawns.AllPawnsSpawned.Sum(pawn => (pawn.health?.hediffSet?.hediffs.Count ?? 0) + (pawn.mindState?.mentalStateHandler?.InMentalState == true ? 1 : 0)),
+            map.listerThings.AllThings.Pieces(), map.mapPawns.AllPawnsSpawned.Sum(pawn => (pawn.health?.hediffSet?.hediffs.Count ?? 0) + (pawn.mindState?.mentalStateHandler?.InMentalState == true ? 1 : 0)),
             map.gameConditionManager.ActiveConditions.Count, map.weatherManager.curWeather?.defName, map.passingShipManager.passingShips.Count,
         ]).Concat(
         [
@@ -209,7 +209,7 @@ public static class Recorder
         }
     }
 
-    private static void Safely(Action<GameMaster> record)
+    internal static void Safely(Action<GameMaster> record, string failure = "Could not write down an event.", int key = 0x51A2)
     {
         try
         {
@@ -217,7 +217,7 @@ public static class Recorder
         }
         catch (Exception e)
         {
-            Log.WarningOnce("[Unwritten] Could not write down an event. " + e, 0x51A2);
+            Log.WarningOnce($"[Unwritten] {failure} {e}", key);
         }
     }
 
@@ -240,7 +240,7 @@ public static class Recorder
     {
         string by = source switch { "AI" => "started by you", null => "started by the game, a quest or a mod", _ => $"started by {source}" };
         string what = parms.questScriptDef != null ? "quest " + parms.questScriptDef.defName : def.defName;
-        if (parms.faction is { HasName: true, IsPlayer: false }) what += " by " + Text.Clean(parms.faction.Name, 40);
+        if (parms.faction is { HasName: true, IsPlayer: false }) what += " by " + Text.Clean(parms.faction.Name);
         master.Record($"[{what}, {by}]");
         master.Fights.Arrived(def, parms);
         if (!Catalog.IsBigThreat(def)) return;

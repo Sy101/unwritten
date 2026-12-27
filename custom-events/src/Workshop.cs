@@ -49,7 +49,6 @@ public class Workshop : AddOn
 
     private static GameMaster Master => GameMaster.Current;
     private static bool On => Rehearsal.On || CustomEventsSettings.Current.customEvents; // The hidden copy is only started when it is on, but may not find that on the disk yet.
-    private static int Now => Find.TickManager.TicksGame;
 
     public bool WantsIdea => On && drafts.Count == 0 && Now >= nextIdeaTick && Master.Plans.Count(IsCustom) < MaxUpcoming;
 
@@ -284,12 +283,9 @@ public class Workshop : AddOn
         if (!Scribe.EnterNode("workshop")) return;
         try
         {
-            Scribe_Collections.Look(ref drafts, "drafts", LookMode.Deep);
-            Scribe_Collections.Look(ref running, "running", LookMode.Deep);
+            GameMaster.Look(ref drafts, "drafts");
+            GameMaster.Look(ref running, "running");
             Scribe_Values.Look(ref nextIdeaTick, "nextIdeaTick");
-            if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
-            drafts = drafts?.Where(entry => entry != null).ToList() ?? [];
-            running = running?.Where(entry => entry != null).ToList() ?? [];
         }
         finally { Scribe.ExitNode(); }
     }

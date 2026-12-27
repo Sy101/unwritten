@@ -16,7 +16,7 @@ public sealed class EventWriter
     private Task<Built> building;
     private RehearsalRun rehearsal;
     private int lookups, fixes, failures;
-    private (Service service, string, string, string, (string, string, TimeSpan)) used;
+    private Access used;
     private bool counted, clicked;
     private Action next;
     private int waitUntil;
@@ -45,12 +45,11 @@ public sealed class EventWriter
 
     private static string Report(Map map)
     {
-        int factions = Settings.Current.factionsListed;
         var text = new StringBuilder();
         Briefing.Colonies(text, map);
         text.Append(Briefing.Safely("THREATS", () => Briefing.HowHard(map))).Append('\n');
         Briefing.People(text);
-        Briefing.Part(text, "FACTIONS (goodwill from -100 to 100, and what they could come for now)", Briefing.Factions(map), Math.Max(2000, 100 * factions), count: factions);
+        Briefing.Part(text, "FACTIONS (goodwill from -100 to 100, and what they could come for now)", Briefing.Factions(map), 2000, 100, Settings.Current.factionsListed);
         return text.ToString();
     }
 
@@ -69,13 +68,12 @@ public sealed class EventWriter
 
     private void Wait(string why, Action then)
     {
-        (next, waitWhy, waitUntil) = (then, why, Find.TickManager.TicksGame + 6 * GenDate.TicksPerHour);
+        (next, waitWhy, waitUntil) = (then, why, Now + 6 * GenDate.TicksPerHour);
         Log.Message($"[Unwritten] The custom event \"{draft.title}\" waits: {why}");
     }
 
     // The player may correct these or choose another service at any time. Every request has the whole talk in it, so any service can go on.
-    private (Service, string, string, string, (string, string, TimeSpan)) Chosen =>
-        (Settings.Current.Service, Settings.Current.ProgramPath, Settings.Current.Address, Settings.Current.Key, fixes > 0 ? CustomEventsSettings.Current.Repairing : CustomEventsSettings.Current.Writing);
+    private Access Chosen => Settings.Current.With(fixes > 0 ? CustomEventsSettings.Current.Repairing : CustomEventsSettings.Current.Writing);
 
     public void Click() => clicked = true;
 
@@ -106,7 +104,7 @@ public sealed class EventWriter
         }
         else if (next != null)
         {
-            if (Find.TickManager.TicksGame < waitUntil) return false;
+            if (Now < waitUntil) return false;
             var now = next;
             next = null;
             now();
@@ -116,7 +114,7 @@ public sealed class EventWriter
             var reply = asking.Result;
             asked.Problem = reply.Error;
             asking = null;
-            Settings.Current.Answered(used.service, reply);
+            Settings.Current.Answered(used.Service, reply);
             if (reply.Answer != null) { failures = 0; Handle(reply.Answer); }
             else if (!reply.Unsent && used == Chosen && ++failures > 2) Problem = reply.Error.English;
             else Wait(reply.Error.English, Send);
@@ -160,8 +158,7 @@ public sealed class EventWriter
         string[] parts = [.. talk];
         if (used != Chosen) failures = 0;
         used = Chosen;
-        var (service, program, address, key, how) = used;
-        asked = Exchange.Start(fixes > 0 ? "Correcting a custom event" : "Writing a custom event", service, program, address, key, how, rules, EventProtocol.WriterSchema, parts, cancel.Token);
+        asked = Exchange.Start(fixes > 0 ? "Correcting a custom event" : "Writing a custom event", used, rules, EventProtocol.WriterSchema, parts, cancel.Token);
         asking = asked.Reply;
     }
 

@@ -47,8 +47,7 @@ public sealed class Conversation
     // Fixed for the whole talk, because the player may be changing the settings meanwhile.
     private readonly Service service = Settings.Current.Service;
     private readonly Phrase missing = Settings.Current.Missing;
-    private readonly string program = Settings.Current.ProgramPath, address = Settings.Current.Address, key = Settings.Current.Key;
-    private readonly (string model, string effort, TimeSpan timeout) planning = Settings.Current.Planning, correcting = Settings.Current.Correcting;
+    private readonly Access planning = Settings.Current.With(Settings.Current.Planning), correcting;
     private readonly List<Plea> heard = GameMaster.Current.Prayers.Next;
     private readonly string rules, schema;
 
@@ -62,6 +61,7 @@ public sealed class Conversation
     {
         bool weather = !Settings.Current.leftToGame.Contains("weather");
         (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality, weather), Protocol.SchemaFor(weather));
+        correcting = planning with { How = Settings.Current.Correcting };
         master.AddOn.Offer(ref rules, ref schema);
         if (heard.Count > 0) (rules, schema) = (rules + Protocol.AnswerRulesFor(heard.Any(plea => !plea.Direct), heard.Any(plea => plea.Direct)), Protocol.WithAnswer(schema));
         talk.Add(Briefing.Write(master, scan, map, out condensedUntil) + master.Prayers.Report(heard) + (service.Local ? Briefing.Reminder(master, map) : ""));
@@ -76,7 +76,7 @@ public sealed class Conversation
         if (Problem != null) return true;
         if (AwaitsClick)
         {
-            var over = service != Settings.Current.Service ? OtherService : !clicked && Find.TickManager.TicksGame > giveUpTick ? new Phrase("Unwritten.NotSentInTime") : null;
+            var over = service != Settings.Current.Service ? OtherService : !clicked && Now > giveUpTick ? new Phrase("Unwritten.NotSentInTime") : null;
             if (over == null && Settings.Current.AskFirst && !clicked) return false;
             AwaitsClick = clicked = false;
             clock.Start();
@@ -113,15 +113,15 @@ public sealed class Conversation
         AwaitsClick = Settings.Current.AskFirst;
         if (!AwaitsClick) { Send(); return; }
         clock.Stop();
-        giveUpTick = Find.TickManager.TicksGame + MaxTicksForClick;
+        giveUpTick = Now + MaxTicksForClick;
     }
 
     private void Send()
     {
-        if (clock.Elapsed > 2.5 * planning.timeout) { Problem = new("Unwritten.TookTooLong"); return; }
+        if (clock.Elapsed > 2.5 * planning.How.timeout) { Problem = new("Unwritten.TookTooLong"); return; }
         if (missing != null) { (Problem, Unsent) = (new("Unwritten.SeeSettings", missing), true); return; }
         if (!Settings.Current.TryUseCall()) { (Problem, HitLimit) = (GameMaster.LimitText, true); return; }
-        asked = Exchange.Start(corrected ? "Correcting a plan" : lookupRounds > 0 ? "Planning, after a lookup" : "Planning", service, program, address, key,
+        asked = Exchange.Start(corrected ? "Correcting a plan" : lookupRounds > 0 ? "Planning, after a lookup" : "Planning",
             corrected ? correcting : planning, rules, schema, [.. talk], cancel.Token);
         waiting = asked.Reply;
     }

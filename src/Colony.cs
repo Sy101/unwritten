@@ -3,6 +3,11 @@ using RimWorld.Planet;
 
 namespace Unwritten;
 
+internal static class GameTime
+{
+    public static int Now => Find.TickManager.TicksGame;
+}
+
 public static class Colony
 {
     public static Map Home =>
@@ -160,7 +165,21 @@ public static class Colony
     public static IEnumerable<Thing> Stock(Map map, ThingRequestGroup group) =>
         map.listerThings.ThingsInGroup(group).Where(thing => !thing.IsForbidden(RimWorld.Faction.OfPlayer) && !thing.Fogged());
 
-    public static int Medicine(Map map) => Stock(map, ThingRequestGroup.Medicine).Sum(thing => thing.stackCount);
+    internal static int Pieces(this IEnumerable<Thing> things) => things.Sum(thing => thing.stackCount);
+
+    public static int Medicine(Map map) => Stock(map, ThingRequestGroup.Medicine).Pieces();
+
+    internal static int Take(Map map, ThingDef def, int amount)
+    {
+        foreach (var thing in Stock(map, def).OrderBy(thing => thing.MarketValue).ToList())
+        {
+            if (amount <= 0) break;
+            int part = Math.Min(amount, thing.stackCount);
+            amount -= part;
+            thing.SplitOff(part).Destroy();
+        }
+        return amount;
+    }
 
     public static T Match<T>(string name, IEnumerable<T> pool, out string hint) where T : Def
     {

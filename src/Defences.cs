@@ -119,7 +119,7 @@ public static class Defences
     }
 
     private static string Stock(Map map, ThingRequestGroup group, string none) => Colony.Stock(map, group)
-        .GroupBy(thing => thing.def).Select(kind => (kind.Key, count: kind.Sum(thing => thing.stackCount))).OrderByDescending(kind => kind.count).Take(5).Select(kind => $"{kind.count} {Text.Clean(kind.Key.label, 30)}").Listed(none);
+        .GroupBy(thing => thing.def).Select(kind => (kind.Key, count: kind.Pieces())).OrderByDescending(kind => kind.count).Take(5).Select(kind => $"{kind.count} {Text.Clean(kind.Key.label, 30)}").Listed(none);
 
     private static string Traps(Map map) => Character.List("Traps", [Grouped(map.listerBuildings.allBuildingsColonist.OfType<Building_Trap>().Select(trap => Text.Clean(trap.def.label, 30)))]);
 
