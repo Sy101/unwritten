@@ -157,6 +157,7 @@ The settings have three pages: **AI**, **Story** and **Advanced**.
 | Write to the storyteller directly | off | A **Talk** page in the Story tab, where you write to the AI as yourself. Every message is at least one request |
 | Which model does what (advanced) | all as planning | A model and a reasoning level for each job: planning (also used for chapters) and correcting a plan. You can type any other model name |
 | Custom events (advanced) | off | Only there with the add-on ([below](#custom-events-experimental-add-on)) |
+| Look for unusual events (advanced) | on | The AI skips obvious ideas such as traders and visitors, and looks for events that fit your own people and neighbours. In a test, Claude Sonnet made clearly better plans this way but used about twice as many requests. Switched off, it will likely use fewer, and the story repeats itself more |
 | How much the AI is told (advanced) | | More detail gives a better picture and costs more |
 | Ask me before each request (advanced) | on with a plan, otherwise off | You send every request yourself, from a letter, the alert on the right or the Story tab. A chapter needs no second click. If you don't, your backup storyteller takes over once the last plan has run out |
 

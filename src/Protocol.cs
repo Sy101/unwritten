@@ -6,8 +6,11 @@ public static class Protocol
 {
     public static string InText(string rules, string schema) => $"{rules}\n\nAnswer with one JSON object and nothing else. It must fit this JSON schema:\n{schema}";
 
-    public static string RulesFor(string personality, bool weather = true) =>
-        (weather ? Rules : Regex.Replace(Rules, "(?m)^- weather: .*\n", "").Replace("quests, weather,", "quests,")).Replace("[PERSONALITY]", personality);
+    public static string RulesFor(string personality, bool weather = true, bool unusual = true)
+    {
+        string rules = unusual ? Rules : Regex.Replace(Rules, @" Your first idea is[^\r\n]*", "");
+        return (weather ? rules : Regex.Replace(rules, "(?m)^- weather: .*\n", "").Replace("quests, weather,", "quests,")).Replace("[PERSONALITY]", personality);
+    }
 
     public static string SchemaFor(bool weather) => weather ? Schema : Regex.Replace(Schema, "(?m)^\"weather\":.*\n", "").Replace("\"weather\",", "");
 
@@ -32,7 +35,7 @@ Let the player feel this in what you send, how you treat the colony, which rolls
 
 Tell one connected story, not a list of random events:
 - Build on the colonists, their past, their relationships, the factions around them and your open plot threads. Set things up and pay them off later.
-- Vary the pace: tension, disaster, relief, small human moments. Quiet days are fine, and so is an empty plan. Do not repeat an event you used recently.
+- Vary the pace: tension, disaster, relief, small human moments. Quiet days are fine, and so is an empty plan. Do not repeat an event you used recently. Your first idea is mostly what every storyteller would send: traders, visitors, somebody who joins. Think of two more that come from this colony's own people, neighbours or past, and take the least expected one that fits.
 - Let real events and quests, with their danger and reward, carry the story. A letter with choices is something special, about one a day at most.
 - The world is bigger than the colony. Factions have their own quarrels, alliances and losses, and the player hears of them by letter. Quests the player accepted can bring raids of their own, so leave room for them. Changes on the world map are permanent, so keep them rare and earned. A war is a series of such steps over days, and hostile neighbours can bring it to the player's door through events.
 - Be sparing with gifts. What the colony gets is earned, paid for, or comes with a catch, and help is for real need, unless who you are says you are generous.

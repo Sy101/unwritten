@@ -299,6 +299,10 @@
   <Unwritten.AskFirst>Perguntar antes de cada pedido</Unwritten.AskFirst>
   <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
   <Unwritten.AskFirst.Tip>Já vem ligado se você usa uma assinatura. Nada é enviado à IA sem você: o mod espera até você clicar em "Enviar", na carta que aparece ou na aba História, ou no alerta à direita da tela. Um plano costuma exigir um ou dois cliques. Um capítulo não precisa de um segundo clique. Se você não clicar, o seu narrador reserva assume quando o último plano acabar.</Unwritten.AskFirst.Tip>
+  <!-- EN: Look for unusual events -->
+  <Unwritten.UnusualEvents>Procurar eventos incomuns</Unwritten.UnusualEvents>
+  <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
+  <Unwritten.UnusualEvents.Tip>A IA deixa de lado as ideias óbvias, como comerciantes e visitantes, e procura eventos que combinem com o seu povo e os seus vizinhos. Para isso, muitas vezes ela consulta informações antes, e cada consulta é mais um pedido. Desligado, ela provavelmente usará menos pedidos, mas a história fica um pouco mais comum e se repete mais.</Unwritten.UnusualEvents.Tip>
   <!-- EN: The most the AI is told about your colony -->
   <Unwritten.MostTold>O máximo que a IA sabe da sua colônia</Unwritten.MostTold>
   <!-- EN: More detail gives it a better picture, but every plan costs more. -->

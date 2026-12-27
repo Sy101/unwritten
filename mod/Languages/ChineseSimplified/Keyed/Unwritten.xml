@@ -299,6 +299,10 @@
   <Unwritten.AskFirst>每次请求前先询问我</Unwritten.AskFirst>
   <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
   <Unwritten.AskFirst.Tip>使用订阅时默认开启。不会自动向AI发送任何内容：本Mod会等你在弹出的信件或「故事」标签页中点击「发送」，或点击屏幕右侧的警报。一次计划通常需要点击一到两次。撰写章节无需再次点击。如果你不点击，上一个计划用完后，就由备用叙事者接手。</Unwritten.AskFirst.Tip>
+  <!-- EN: Look for unusual events -->
+  <Unwritten.UnusualEvents>寻找不寻常的事件</Unwritten.UnusualEvents>
+  <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
+  <Unwritten.UnusualEvents.Tip>AI会跳过商队、访客等显而易见的点子，寻找适合你的殖民者和邻居的事件。为此它常常会先查阅资料，每次查阅都会多用一次请求。关闭后，请求次数可能会减少，但故事会稍显平淡，也更容易重复。</Unwritten.UnusualEvents.Tip>
   <!-- EN: The most the AI is told about your colony -->
   <Unwritten.MostTold>AI最多能了解多少殖民地信息</Unwritten.MostTold>
   <!-- EN: More detail gives it a better picture, but every plan costs more. -->

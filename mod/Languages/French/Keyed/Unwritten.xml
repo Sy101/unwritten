@@ -299,6 +299,10 @@
   <Unwritten.AskFirst>Me demander avant chaque requête</Unwritten.AskFirst>
   <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
   <Unwritten.AskFirst.Tip>Activé d'office si vous utilisez un forfait. Rien n'est envoyé à l'IA sans votre accord : le mod attend que vous cliquiez sur « Envoyer », dans la notification qui s'affiche ou dans l'onglet Récit, ou sur l'alerte à droite de l'écran. Un plan demande en général un ou deux clics. Pour un chapitre, pas besoin d'un second clic. Sans clic de votre part, votre narrateur de secours prend le relais une fois le dernier plan épuisé.</Unwritten.AskFirst.Tip>
+  <!-- EN: Look for unusual events -->
+  <Unwritten.UnusualEvents>Chercher des événements inhabituels</Unwritten.UnusualEvents>
+  <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
+  <Unwritten.UnusualEvents.Tip>L'IA écarte les idées évidentes, comme les marchands et les visiteurs, et cherche des événements qui conviennent à vos colons et à vos voisins. Pour cela, elle se renseigne souvent d'abord, et chaque fois compte comme une requête de plus. Si vous désactivez cette option, elle utilisera sans doute moins de requêtes, mais l'histoire sera un peu plus banale et se répétera plus souvent.</Unwritten.UnusualEvents.Tip>
   <!-- EN: The most the AI is told about your colony -->
   <Unwritten.MostTold>Maximum d'informations données à l'IA</Unwritten.MostTold>
   <!-- EN: More detail gives it a better picture, but every plan costs more. -->

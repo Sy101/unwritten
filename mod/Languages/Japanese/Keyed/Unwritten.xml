@@ -299,6 +299,10 @@
   <Unwritten.AskFirst>送信前に毎回確認する</Unwritten.AskFirst>
   <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
   <Unwritten.AskFirst.Tip>プランを使う場合は最初からオンです。AIに何かが勝手に送信されることはありません。届いたレターか「ストーリー」タブの「送信」、または画面右側のアラートをクリックするまで待ちます。1回の計画には、通常1〜2回のクリックが必要です。章を書くときに再度クリックする必要はありません。クリックしない場合は、前回の計画が終わった時点で代理ストーリーテラーが引き継ぎます。</Unwritten.AskFirst.Tip>
+  <!-- EN: Look for unusual events -->
+  <Unwritten.UnusualEvents>珍しいイベントを探す</Unwritten.UnusualEvents>
+  <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
+  <Unwritten.UnusualEvents.Tip>AIは商人や訪問者のようなありきたりな案を避け、あなたの入植者や近隣の勢力に合ったイベントを探します。そのために先に情報を調べることが多く、調べるたびにリクエストが1回増えます。オフにするとリクエストはおそらく減りますが、物語は少し平凡になり、同じような展開が増えます。</Unwritten.UnusualEvents.Tip>
   <!-- EN: The most the AI is told about your colony -->
   <Unwritten.MostTold>AIに伝えるコロニー情報の上限</Unwritten.MostTold>
   <!-- EN: More detail gives it a better picture, but every plan costs more. -->

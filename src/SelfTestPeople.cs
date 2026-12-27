@@ -284,6 +284,20 @@ public partial class SelfTest
         Check(PartOf(hurt, "FACTIONS AMONG THEMSELVES").Contains("nothing") && hurt.Contains("Danger on the map") && !hurt.Contains("Medicine:") && hurt.Contains("=== YOUR TURN ===") && PartOf(hurt, "PEOPLE").Contains(Colony.Tag(rich))
             && whole.Contains("Medicine:") && Log.Messages.Count(message => message.type == LogMessageType.Warning && message.text.Contains("because it broke: FACTIONS AMONG THEMSELVES")) == 1, "a broken part costs only that part, and the log has one warning");
 
+        var free = scan.Events.Select(option => option.def).First(def => !Catalog.IsBigThreat(def));
+        log.RemoveAll(line => line.text.StartsWith($"[{free.defName}"));
+        int lines = log.Count;
+        log.AddRange(scan.Events.Where(option => option.def != free).Select((option, i) => new LogLine { tick = Find.TickManager.TicksGame, text = $"[{option.def.defName}{(i % 2 == 0 ? " by Somebody" : "")}, started by you]" }));
+        string service = Set.service;
+        bool others = Report().Contains("--- DICE");
+        Set.service = "local";
+        string[] drawn = PartOf(Report(), "DICE").Split('\n');
+        Set.unusualEvents = false;
+        bool off = !Report().Contains("--- DICE");
+        (Set.unusualEvents, Set.service) = (true, service);
+        log.RemoveRange(lines, log.Count - lines);
+        Check(!others && off && drawn.Where(line => line.StartsWith("event ")).SequenceEqual(["event " + free.defName]) && drawn.Count(line => line.StartsWith("step ")) == 2 && drawn.Any(line => line.StartsWith("somebody: ")), "only a local model gets dice, unless the player switched them off, and they leave out big threats and what came lately: " + string.Join(" | ", drawn));
+
         const string Deal = """[{"do":"delay","hours":5},{"do":"letter","title":"A deal","text":"They want silver.","choices":[{"label":"Pay","if_not":"No.","steps":[{"do":"take_items","name":"Silver","amount":50},{"do":"chance","percent":60,"steps":[{"do":"event","name":"TraderCaravanArrival","strength":1}],"otherwise":[{"do":"goodwill","name":"Them","amount":-5}]}]},{"label":"Refuse","if_not":"","steps":[]}]}]""";
         var planned = Master.Schedule("The deal", Json.Array(Deal), NowTick + 60_000);
         string plans = PartOf(Report(), "ALREADY PLANNED");

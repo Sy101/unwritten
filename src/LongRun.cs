@@ -71,6 +71,7 @@ public partial class SelfTest
         Set.model = LongOptions.Str("model");
         Set.effort = LongOptions.Str("effort");
         Set.timeoutSeconds = Settings.Seconds(Set.effort);
+        Set.unusualEvents = !LongOptions.Bool("ordinary");
         // A limit for the whole run. One per hour would stop a run in which a day takes a minute.
         (Set.callLimit, Set.callPeriod) = (Option("maxCalls", 60), Period.Week);
         Master.Backup = DefDatabase<StorytellerDef>.GetNamed(LongOptions.Str("backup"));
@@ -87,7 +88,7 @@ public partial class SelfTest
             (Find.Storyteller.difficultyDef, Find.Storyteller.difficulty) = (difficulty, new Difficulty(difficulty));
             BuildColony(Map);
             run.startTick = NowTick;
-            run.setup = $"{(fake ? "Fake AI" : $"{Set.Service.Name}, {Set.model}, {Set.effort}")}. Difficulty {difficulty.defName}, backup {LongOptions.Str("backup")}, seed {run.seed}. Starts on {When}, {Map.Biome.label}.";
+            run.setup = $"{(fake ? "Fake AI" : $"{Set.Service.Name}, {Set.model}, {Set.effort}")}{(Set.unusualEvents ? "" : ", ordinary events")}. Difficulty {difficulty.defName}, backup {LongOptions.Str("backup")}, seed {run.seed}. Starts on {When}, {Map.Biome.label}.";
         }
         if (LongOptions["compare"] is JsonArray { Count: > 0 } models)
         {
