@@ -750,6 +750,24 @@
   <Unwritten.CancelledAbout>「{0}」は、{1}に関するものだったため中止されました。</Unwritten.CancelledAbout>
   <!-- EN: The letter "{0}" was withdrawn, because it was about {1}. -->
   <Unwritten.LetterWithdrawn>レター「{0}」は、{1}に関するものだったため取り下げられました。</Unwritten.LetterWithdrawn>
+  <!-- A truce: a hostile faction promises not to raid. {0} = the faction, also in the next ones -->
+  <!-- EN: Truce with {0} -->
+  <Unwritten.TruceBegins>{0}との休戦</Unwritten.TruceBegins>
+  <!-- {1} = a date with the hour, {2} = a time such as "3 days" -->
+  <!-- EN: {0} will not raid your colony until {1} ({2} from now). Caravans, and raids from quests you accepted, are not covered. The truce is over at once if you attack one of their settlements or camps. -->
+  <Unwritten.TruceBegins.Text>{0}は{1}まであなたのコロニーを襲撃しません（期間：{2}）。キャラバンと、受諾したクエストによる襲撃は対象外です。相手の集落や野営地を攻撃すると、休戦はただちに終わります。</Unwritten.TruceBegins.Text>
+  <!-- EN: Truce broken -->
+  <Unwritten.TruceBroken>休戦の破棄</Unwritten.TruceBroken>
+  <!-- EN: You attacked {0}, so the truce is over. They can raid your colony again. -->
+  <Unwritten.TruceBroken.Text>あなたが{0}を攻撃したため、休戦は終わりました。再びコロニーが襲撃される可能性があります。</Unwritten.TruceBroken.Text>
+  <!-- EN: The truce with {0} is over. -->
+  <Unwritten.TruceOver>{0}との休戦が終わりました。</Unwritten.TruceOver>
+  <!-- {1} = a time such as "3 days" -->
+  <!-- EN: Truce with {0}. Time left: {1}. -->
+  <Unwritten.TruceLeft>{0}と休戦中です。残り時間：{1}。</Unwritten.TruceLeft>
+  <!-- {0} = the title of a planned event, {1} = the faction -->
+  <!-- EN: "{0}" was cancelled, because there is a truce with {1}. -->
+  <Unwritten.CancelledByTruce>「{0}」は、{1}と休戦中のため中止されました。</Unwritten.CancelledByTruce>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <!-- EN: "{0}": {1} -->
   <Unwritten.EventProblem>「{0}」：{1}</Unwritten.EventProblem>
@@ -842,6 +860,17 @@
   <!-- {1} = internal names of raid tactics -->
   <!-- EN: {0} can't attack like that now. Possible: {1} -->
   <Unwritten.NotLikeThat>{0}は今その方法では攻撃できません。可能な方法：{1}</Unwritten.NotLikeThat>
+  <!-- {1} = a number of hours, also in the next one -->
+  <!-- EN: there is a truce with {0}. Hours left: {1} -->
+  <Unwritten.TruceHolds>{0}と休戦中です。残り時間数：{1}</Unwritten.TruceHolds>
+  <!-- EN: the last truce with {0} was too recent. Hours until a new one is possible: {1} -->
+  <Unwritten.TruceTooSoon>{0}との前回の休戦からまだ間がありません。次の休戦が可能になるまでの時間数：{1}</Unwritten.TruceTooSoon>
+  <!-- EN: {0} never makes a truce -->
+  <Unwritten.NoTruceEver>{0}は決して休戦に応じません</Unwritten.NoTruceEver>
+  <!-- EN: {0} is not hostile to the player, so there is no need for a truce -->
+  <Unwritten.NoTruceNeeded>{0}はプレイヤーと敵対していないため、休戦は必要ありません</Unwritten.NoTruceNeeded>
+  <!-- EN: fighters of {0} were still around -->
+  <Unwritten.StillFighting>{0}の戦闘員がまだ残っていました</Unwritten.StillFighting>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>「{0}」という派閥はありません。</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->

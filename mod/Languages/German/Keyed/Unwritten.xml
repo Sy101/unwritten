@@ -750,6 +750,24 @@
   <Unwritten.CancelledAbout>„{0}“ wurde abgesagt, weil es darin um {1} ging.</Unwritten.CancelledAbout>
   <!-- EN: The letter "{0}" was withdrawn, because it was about {1}. -->
   <Unwritten.LetterWithdrawn>Der Brief „{0}“ wurde zurückgezogen, weil es darin um {1} ging.</Unwritten.LetterWithdrawn>
+  <!-- A truce: a hostile faction promises not to raid. {0} = the faction, also in the next ones -->
+  <!-- EN: Truce with {0} -->
+  <Unwritten.TruceBegins>Waffenruhe: {0}</Unwritten.TruceBegins>
+  <!-- {1} = a date with the hour, {2} = a time such as "3 days" -->
+  <!-- EN: {0} will not raid your colony until {1} ({2} from now). Caravans, and raids from quests you accepted, are not covered. The truce is over at once if you attack one of their settlements or camps. -->
+  <Unwritten.TruceBegins.Text>Die Fraktion {0} überfällt deine Kolonie bis {1} nicht (Dauer: {2}). Karawanen und Überfälle aus Quests, die du angenommen hast, sind nicht abgedeckt. Greifst du eine ihrer Siedlungen oder eines ihrer Lager an, ist die Waffenruhe sofort vorbei.</Unwritten.TruceBegins.Text>
+  <!-- EN: Truce broken -->
+  <Unwritten.TruceBroken>Waffenruhe gebrochen</Unwritten.TruceBroken>
+  <!-- EN: You attacked {0}, so the truce is over. They can raid your colony again. -->
+  <Unwritten.TruceBroken.Text>Du hast die Fraktion {0} angegriffen, damit ist die Waffenruhe vorbei. Sie kann deine Kolonie wieder überfallen.</Unwritten.TruceBroken.Text>
+  <!-- EN: The truce with {0} is over. -->
+  <Unwritten.TruceOver>Die Waffenruhe mit der Fraktion {0} ist vorbei.</Unwritten.TruceOver>
+  <!-- {1} = a time such as "3 days" -->
+  <!-- EN: Truce with {0}. Time left: {1}. -->
+  <Unwritten.TruceLeft>Waffenruhe mit der Fraktion {0}. Verbleibende Zeit: {1}.</Unwritten.TruceLeft>
+  <!-- {0} = the title of a planned event, {1} = the faction -->
+  <!-- EN: "{0}" was cancelled, because there is a truce with {1}. -->
+  <Unwritten.CancelledByTruce>„{0}“ wurde abgesagt, weil mit der Fraktion {1} Waffenruhe herrscht.</Unwritten.CancelledByTruce>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <!-- EN: "{0}": {1} -->
   <Unwritten.EventProblem>„{0}“: {1}</Unwritten.EventProblem>
@@ -842,6 +860,17 @@
   <!-- {1} = internal names of raid tactics -->
   <!-- EN: {0} can't attack like that now. Possible: {1} -->
   <Unwritten.NotLikeThat>Die Fraktion {0} kann gerade nicht so angreifen. Möglich: {1}</Unwritten.NotLikeThat>
+  <!-- {1} = a number of hours, also in the next one -->
+  <!-- EN: there is a truce with {0}. Hours left: {1} -->
+  <Unwritten.TruceHolds>Mit der Fraktion {0} herrscht Waffenruhe. Verbleibende Stunden: {1}</Unwritten.TruceHolds>
+  <!-- EN: the last truce with {0} was too recent. Hours until a new one is possible: {1} -->
+  <Unwritten.TruceTooSoon>Die letzte Waffenruhe mit der Fraktion {0} ist noch nicht lange genug her. Stunden, bis eine neue möglich ist: {1}</Unwritten.TruceTooSoon>
+  <!-- EN: {0} never makes a truce -->
+  <Unwritten.NoTruceEver>Die Fraktion {0} schließt nie eine Waffenruhe</Unwritten.NoTruceEver>
+  <!-- EN: {0} is not hostile to the player, so there is no need for a truce -->
+  <Unwritten.NoTruceNeeded>Die Fraktion {0} ist dir nicht feindlich gesinnt, eine Waffenruhe ist also nicht nötig</Unwritten.NoTruceNeeded>
+  <!-- EN: fighters of {0} were still around -->
+  <Unwritten.StillFighting>Es waren noch Kämpfer der Fraktion {0} da</Unwritten.StillFighting>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>Keine Fraktion heißt „{0}“.</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->

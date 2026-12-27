@@ -750,6 +750,24 @@
   <Unwritten.CancelledAbout>Wydarzenie „{0}” odwołano, bo dotyczyło tej postaci: {1}.</Unwritten.CancelledAbout>
   <!-- EN: The letter "{0}" was withdrawn, because it was about {1}. -->
   <Unwritten.LetterWithdrawn>Wiadomość „{0}” wycofano, bo dotyczyła tej postaci: {1}.</Unwritten.LetterWithdrawn>
+  <!-- A truce: a hostile faction promises not to raid. {0} = the faction, also in the next ones -->
+  <!-- EN: Truce with {0} -->
+  <Unwritten.TruceBegins>Rozejm: {0}</Unwritten.TruceBegins>
+  <!-- {1} = a date with the hour, {2} = a time such as "3 days" -->
+  <!-- EN: {0} will not raid your colony until {1} ({2} from now). Caravans, and raids from quests you accepted, are not covered. The truce is over at once if you attack one of their settlements or camps. -->
+  <Unwritten.TruceBegins.Text>Frakcja {0} nie urządzi najazdu na twoją kolonię do tego terminu: {1} (czas trwania: {2}). Nie dotyczy to karawan ani najazdów z zadań, które zostały przyjęte. Rozejm kończy się natychmiast, jeśli zaatakujesz jedną z jej osad lub jeden z jej obozów.</Unwritten.TruceBegins.Text>
+  <!-- EN: Truce broken -->
+  <Unwritten.TruceBroken>Rozejm zerwany</Unwritten.TruceBroken>
+  <!-- EN: You attacked {0}, so the truce is over. They can raid your colony again. -->
+  <Unwritten.TruceBroken.Text>Frakcja {0} została przez ciebie zaatakowana, więc rozejm się skończył. Znów może urządzać najazdy na twoją kolonię.</Unwritten.TruceBroken.Text>
+  <!-- EN: The truce with {0} is over. -->
+  <Unwritten.TruceOver>Rozejm z frakcją {0} dobiegł końca.</Unwritten.TruceOver>
+  <!-- {1} = a time such as "3 days" -->
+  <!-- EN: Truce with {0}. Time left: {1}. -->
+  <Unwritten.TruceLeft>Rozejm z frakcją {0}. Pozostały czas: {1}.</Unwritten.TruceLeft>
+  <!-- {0} = the title of a planned event, {1} = the faction -->
+  <!-- EN: "{0}" was cancelled, because there is a truce with {1}. -->
+  <Unwritten.CancelledByTruce>Wydarzenie „{0}” odwołano, bo trwa rozejm z frakcją {1}.</Unwritten.CancelledByTruce>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <!-- EN: "{0}": {1} -->
   <Unwritten.EventProblem>„{0}”: {1}</Unwritten.EventProblem>
@@ -842,6 +860,17 @@
   <!-- {1} = internal names of raid tactics -->
   <!-- EN: {0} can't attack like that now. Possible: {1} -->
   <Unwritten.NotLikeThat>frakcja {0} nie może teraz zaatakować w ten sposób. Możliwe: {1}</Unwritten.NotLikeThat>
+  <!-- {1} = a number of hours, also in the next one -->
+  <!-- EN: there is a truce with {0}. Hours left: {1} -->
+  <Unwritten.TruceHolds>trwa rozejm z frakcją {0}. Pozostało godzin: {1}</Unwritten.TruceHolds>
+  <!-- EN: the last truce with {0} was too recent. Hours until a new one is possible: {1} -->
+  <Unwritten.TruceTooSoon>od ostatniego rozejmu z frakcją {0} minęło zbyt mało czasu. Godziny do możliwego kolejnego: {1}</Unwritten.TruceTooSoon>
+  <!-- EN: {0} never makes a truce -->
+  <Unwritten.NoTruceEver>frakcja {0} nigdy nie zawiera rozejmu</Unwritten.NoTruceEver>
+  <!-- EN: {0} is not hostile to the player, so there is no need for a truce -->
+  <Unwritten.NoTruceNeeded>frakcja {0} nie jest wroga wobec gracza, więc rozejm nie jest potrzebny</Unwritten.NoTruceNeeded>
+  <!-- EN: fighters of {0} were still around -->
+  <Unwritten.StillFighting>na miejscu byli jeszcze wojownicy frakcji {0}</Unwritten.StillFighting>
   <!-- EN: no faction is called "{0}". -->
   <Unwritten.NoSuchFaction>żadna frakcja nie nazywa się „{0}”.</Unwritten.NoSuchFaction>
   <!-- {0} = a list of names -->
