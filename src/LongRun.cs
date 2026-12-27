@@ -76,7 +76,6 @@ public partial class SelfTest
         Directory.CreateDirectory(plansFolder = Path.Combine(LongFolder, "plans"));
 
         (Set.service, Set.address) = (Json.Str(LongOptions, "service"), Json.Str(LongOptions, "address"));
-        if (Environment.GetEnvironmentVariable("UNWRITTEN_KEY") is { Length: > 0 } key) Set.Key = key;
         if (fake) Set.program = Environment.GetEnvironmentVariable("UNWRITTEN_PROGRAM");
         Set.model = Json.Str(LongOptions, "model");
         Set.effort = Json.Str(LongOptions, "effort");
@@ -400,7 +399,7 @@ public partial class SelfTest
     {
         private static bool Prepare() => Long;
 
-        private static void Postfix(string why, bool limit)
+        private static void Postfix(Phrase why, bool limit)
         {
             if (!limit) run.failedPlans++;
             Append("decisions.txt", [$"{When} NO PLAN: {why}"]);

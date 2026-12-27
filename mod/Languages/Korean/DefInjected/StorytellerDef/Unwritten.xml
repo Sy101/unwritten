@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: Large Language Muffalo -->
+  <Unwritten_Muffalo.label>거대 언어 머팔로</Unwritten_Muffalo.label>
+  <!-- EN: An AI that reads your colony's story and decides what happens next: raids, traders, quests, weather, breakdowns of all kinds, and events it makes up itself. Balanced, or with a personality you write yourself.\n\nChoose your AI in the mod settings: a plan, an API key or a model on your PC. -->
+  <Unwritten_Muffalo.description>정착지의 이야기를 읽고 다음에 일어날 일을 정하는 AI입니다. 습격, 상인, 임무, 날씨, 온갖 고장과 정신이상, 그리고 스스로 지어낸 사건까지 보냅니다. 균형 잡힌 성격으로 두거나, 성격을 직접 써줄 수 있습니다.\n\n모드 설정에서 AI를 선택하세요. 요금제, API 키, 내 PC의 모델을 쓸 수 있습니다.</Unwritten_Muffalo.description>
+  <!-- EN: Martha Mercy -->
+  <Unwritten_Martha.label>마사 메르시</Unwritten_Martha.label>
+  <!-- EN: Martha wants your colony to feel at home. She sends guests, gifts and small worries, forgives every mistake, and helps when things go wrong. Big threats are rare and weak.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Martha.description>마사는 정착지가 내 집처럼 편안하기를 바랍니다. 손님과 선물, 소소한 걱정거리를 보내고, 모든 실수를 용서하며, 일이 꼬이면 도와줍니다. 큰 위협은 드물고 약합니다.\n\n모드 설정에서 고른 AI가 연기합니다.</Unwritten_Martha.description>
+  <!-- EN: Selma Saga -->
+  <Unwritten_Selma.label>셀마 사가</Unwritten_Selma.label>
+  <!-- EN: Selma wants a tale worth telling. Few events, but each belongs to a thread that builds up over days: a hint, a complication, a climax, and what is left after it. Old enemies come back.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Selma.description>셀마는 들려줄 만한 이야기를 원합니다. 사건은 많지 않지만, 하나하나가 며칠에 걸쳐 쌓이는 줄거리의 일부입니다. 복선, 갈등, 절정, 그리고 그 뒤에 남는 것까지. 오랜 적은 다시 돌아옵니다.\n\n모드 설정에서 고른 AI가 연기합니다.</Unwritten_Selma.description>
+  <!-- EN: Jasper Jest -->
+  <Unwritten_Jasper.label>재스퍼 조크</Unwritten_Jasper.label>
+  <!-- EN: Jasper wants to laugh. Gifts with a catch, disasters that hit your enemies too, odd things at odd times. He can ruin your day or make it, and he finds both funny.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Jasper.description>재스퍼는 웃고 싶어 합니다. 함정이 딸린 선물, 적까지 덮치는 재난, 뜬금없는 때에 벌어지는 뜬금없는 일들. 당신의 하루를 망칠 수도, 최고로 만들 수도 있습니다. 재스퍼에게는 둘 다 웃긴 일입니다.\n\n모드 설정에서 고른 AI가 연기합니다.</Unwritten_Jasper.description>
+  <!-- EN: Viktor Valor -->
+  <Unwritten_Viktor.label>빅토르 브레이브</Unwritten_Viktor.label>
+  <!-- EN: Viktor wants a worthy opponent. Expect many fights, most of them announced and each different from the last, with a reward for the winner. He sends no plagues, and never strikes those who are down.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Viktor.description>빅토르는 훌륭한 적수를 원합니다. 전투가 잦을 테니 각오하세요. 대부분은 미리 예고하며, 매번 다른 싸움이 펼쳐지고, 승자에게는 보상이 따릅니다. 역병은 보내지 않으며, 쓰러진 자는 절대 치지 않습니다.\n\n모드 설정에서 고른 AI가 연기합니다.</Unwritten_Viktor.description>
+  <!-- EN: Drusilla Dread -->
+  <Unwritten_Drusilla.label>드루실라 둠</Unwritten_Drusilla.label>
+  <!-- EN: Drusilla wants you to suffer, and she is very polite about it. She finds what your colonists love most and goes for that, one misery on top of the other. She keeps you alive, because the dead are no fun.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Drusilla.description>드루실라는 당신이 고통받기를 바랍니다. 아주 정중하게요. 정착민들이 가장 아끼는 것을 찾아내 바로 그것을 노리고, 불행 위에 불행을 얹습니다. 그래도 목숨은 붙여둡니다. 죽은 자는 재미가 없으니까요.\n\n모드 설정에서 고른 AI가 연기합니다.</Unwritten_Drusilla.description>
+</LanguageData>

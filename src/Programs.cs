@@ -14,9 +14,9 @@ using System.Threading.Tasks;
 
 namespace Unwritten;
 
-public sealed record AiReply(JsonObject Answer, string Error, bool Unsent = false, Used Used = null);
+public sealed record AiReply(JsonObject Answer, Phrase Error, bool Unsent = false, Used Used = null);
 
-public sealed record PlanLimit(string Name, int Percent, DateTimeOffset? Resets, string Model = null);
+public sealed record PlanLimit(Phrase Name, int Percent, DateTimeOffset? Resets, string Model = null);
 
 public static class Programs
 {
@@ -59,7 +59,7 @@ public static class Programs
     {
         try
         {
-            if (await SignInProblem(service, program, cancel) is { } problem) return new AiReply(null, problem + " See the settings.", Unsent: true);
+            if (await SignInProblem(service, program, cancel) is { } problem) return new AiReply(null, new("Unwritten.SeeSettings", problem), Unsent: true);
             string[] arguments = service.Id switch
             {
                 "codex" => CodexArguments(model, effort, Protocol.InText(rules, schema)),
@@ -98,9 +98,11 @@ public static class Programs
         }
     }
 
-    private static string Broke(Service service, Exception e, TimeSpan timeout, CancellationToken cancel) =>
-        e is not OperationCanceledException ? $"Could not run {service.Name}: {e.Message}"
-        : cancel.IsCancellationRequested ? "Cancelled." : $"{service.Name} did not answer within {timeout.TotalSeconds:0} seconds.";
+    private static Phrase Broke(Service service, Exception e, TimeSpan timeout, CancellationToken cancel) =>
+        e is not OperationCanceledException ? new("Unwritten.CouldNotRun", service.Name, e.Message) : TimedOut(service.Name, timeout, cancel);
+
+    public static Phrase TimedOut(Phrase name, TimeSpan timeout, CancellationToken cancel) =>
+        cancel.IsCancellationRequested ? new("Unwritten.Cancelled") : new("Unwritten.TimedOut", name, $"{timeout.TotalSeconds:0}");
 
     private static async Task<(string output, string errors, int exitCode)> Run(Service service, string program, string[] arguments, string input, TimeSpan timeout, CancellationToken cancel, string until = null)
     {
@@ -169,14 +171,14 @@ public static class Programs
     // The player's settings files can also hold a key or another address, and "auth status" doesn't show the address.
     private static string[] NoSettings(Service service) => service.Id == "claude" ? ["--setting-sources", ""] : [];
 
-    public static string NotSignedIn(Service service) => $"{service.Name} is not signed in with a {service.Uses}.";
+    public static Phrase NotSignedIn(Service service) => new("Unwritten.NotSignedIn", service.Name, service.Uses);
 
     // With the whole path, because the short name is often not known right after installing.
     public static string SignInCommand(Service service, string program) =>
         (OperatingSystem.IsWindows() ? $"& '{program.Replace("'", "''")}'" : $"'{program.Replace("'", @"'\''")}'")
         + service.Id switch { "codex" or "antigravity" => " login", "claude-key" => " auth login --console", _ => " auth login" };
 
-    public static async Task<string> SignInProblem(Service service, string program, CancellationToken cancel)
+    public static async Task<Phrase> SignInProblem(Service service, string program, CancellationToken cancel)
     {
         var timeout = TimeSpan.FromSeconds(30);
         try
@@ -236,7 +238,7 @@ public static class Programs
                 var (output, _, _) = await Run(service, program, arguments, Questions, timeout, default, until: "\"id\":2"); // In an error, the id comes last.
                 var root = JsonNode.Parse(output)["result"]["rateLimits"];
                 limits = new[] { root["primary"], root["secondary"] }.OfType<JsonObject>().Select(each => new PlanLimit(
-                    Json.Num(each, "windowDurationMins") switch { 300 => FiveHours, 10080 => Weekly, { } minutes => $"{minutes / 1440:0.#}-day limit", _ => "Plan limit" },
+                    Json.Num(each, "windowDurationMins") switch { 300 => FiveHours, 10080 => Weekly, { } minutes => new("Unwritten.DayLimit", $"{minutes / 1440:0.#}"), _ => new("Unwritten.PlanLimit") },
                     (int)each["usedPercent"], (long?)each["resetsAt"] is { } seconds ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null)).ToList();
             }
             else if (service.Id == "claude")
@@ -249,7 +251,7 @@ public static class Programs
                 foreach (var each in Json.List((JsonObject)JsonNode.Parse(output)["response"]["response"]["rate_limits"], "limits"))
                 {
                     string model = (string)each["scope"]?["model"]?["display_name"];
-                    string name = Json.Str(each, "kind") switch { "session" => FiveHours, "weekly_all" => Weekly, "weekly_scoped" when model != null => $"{Weekly} for {model}", _ => null };
+                    var name = Json.Str(each, "kind") switch { "session" => FiveHours, "weekly_all" => Weekly, "weekly_scoped" when model != null => new Phrase("Unwritten.WeeklyLimitFor", model), _ => null };
                     if (name != null && Json.Num(each, "percent") is { } percent) limits.Add(new PlanLimit(name, (int)percent, (DateTimeOffset?)each["resets_at"], model));
                 }
             }
@@ -259,7 +261,7 @@ public static class Programs
         catch (Exception) { return null; }
     }
 
-    public const string FiveHours = "Five-hour limit", Weekly = "Weekly limit";
+    public static readonly Phrase FiveHours = new("Unwritten.FiveHourLimit"), Weekly = new("Unwritten.WeeklyLimit");
 
     // Codex would send the list of the player's skills and the folder it runs in, and both paths hold the user name.
     private static readonly string[] NoUserName = ["--config=skills.include_instructions=false", "--config=include_environment_context=false"];
@@ -292,7 +294,7 @@ public static class Programs
         return lines.LastOrDefault(line => line.Contains("\"type\":\"result\"")) ?? string.Join('\n', lines.Where(line => !line.StartsWith('{')));
     }
 
-    public static AiReply ReadClaude(string name, string output, string errors, int exitCode)
+    public static AiReply ReadClaude(Phrase name, string output, string errors, int exitCode)
     {
         JsonObject root = null;
         try { root = JsonNode.Parse(output) as JsonObject; }
@@ -302,14 +304,14 @@ public static class Programs
         return Said(name, Json.Str(root, "result")) with { Used = Costs.OfClaude(root) };
     }
 
-    private static AiReply ReadCodex(string name, string output, string errors, int exitCode)
+    private static AiReply ReadCodex(Phrase name, string output, string errors, int exitCode)
     {
         if (exitCode == 0) return Json.Inside(output) is { } answer ? new AiReply(answer, null) : Said(name, output);
         var said = Regex.Matches(errors, @"^ERROR: (.+)$", RegexOptions.Multiline | RegexOptions.IgnoreCase).LastOrDefault();
         return said != null ? Said(name, said.Groups[1].Value) : Stopped(name, output, errors, exitCode);
     }
 
-    private static AiReply ReadAntigravity(string name, string output, string errors, int exitCode)
+    private static AiReply ReadAntigravity(Phrase name, string output, string errors, int exitCode)
     {
         foreach (string line in output.Split('\n').Reverse())
         {
@@ -323,14 +325,14 @@ public static class Programs
         return Stopped(name, output, errors, exitCode);
     }
 
-    private static AiReply Said(string name, string said)
+    private static AiReply Said(Phrase name, string said)
     {
         said = Text.Clean(said, 200);
-        return new AiReply(null, said == "" ? $"{name} gave no usable answer." : $"{name} said: {said}");
+        return new AiReply(null, said == "" ? new("Unwritten.NoUsableAnswer", name) : new("Unwritten.ServiceSaid", name, said));
     }
 
-    private static AiReply Stopped(string name, string output, string errors, int exitCode) =>
-        new(null, $"{name} stopped with code {exitCode}: {Text.Clean(string.IsNullOrWhiteSpace(errors) ? output : errors, 200)}");
+    private static AiReply Stopped(Phrase name, string output, string errors, int exitCode) =>
+        new(null, new("Unwritten.Stopped", name, $"{exitCode}", Text.Clean(string.IsNullOrWhiteSpace(errors) ? output : errors, 200)));
 
     private static void Kill(Process process)
     {

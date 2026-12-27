@@ -1,6 +1,7 @@
 using RimWorld;
 using UnityEngine;
 using Verse;
+using static Unwritten.Phrase;
 
 namespace Unwritten;
 
@@ -17,12 +18,12 @@ public class Dialog_Welcome : Window
     {
         var service = settings.Service;
         if (UnwrittenMod.Instance.Works) return UnwrittenMod.Worked(service);
-        if (UnwrittenMod.Instance.Looking) return "Looking for an AI on this computer...";
-        if (UnwrittenMod.Instance.Failed) return "The test found a problem. The settings show what to do.";
+        if (UnwrittenMod.Instance.Looking) return Say("Unwritten.LookingForAi");
+        if (UnwrittenMod.Instance.Failed) return Say("Unwritten.TestFailed");
         if (settings.MissingWith(UnwrittenMod.ShownPath(settings)) is { } missing)
-            return settings.Untouched ? "With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key." : missing;
-        return service.Program == null ? $"{service.Label} is chosen, but not tested yet."
-            : $"{service.Label} was found, but not tested yet." + (service.OnPlan ? "\nUsing a plan is at your own risk." : "");
+            return settings.Untouched ? Say("Unwritten.WaysToConnect") : missing.Shown;
+        return service.Program == null ? Say("Unwritten.ChosenNotTested", service.Label)
+            : Say("Unwritten.ProgramNotTested", service.Label) + (service.OnPlan ? "\n" + Say("Unwritten.OwnRisk") : "");
     }
 
     public override void DoWindowContents(Rect inRect)
@@ -30,13 +31,13 @@ public class Dialog_Welcome : Window
         var settings = Settings.Current;
         UnwrittenMod.Instance.LookAround(settings);
         Verse.Text.Font = GameFont.Medium;
-        Widgets.Label(new Rect(0, 0, inRect.width, 34), "Welcome to Unwritten");
+        Widgets.Label(new Rect(0, 0, inRect.width, 34), Say("Unwritten.Welcome"));
         Verse.Text.Font = GameFont.Small;
-        Widgets.Label(new Rect(0, 40, inRect.width, 24), "Thank you for downloading this mod! An AI can now tell the story of your colony.");
+        Widgets.Label(new Rect(0, 40, inRect.width, 24), Say("Unwritten.ThankYou"));
 
         height = 76;
         bool works = UnwrittenMod.Instance.Works;
-        if (Step(ref height, inRect.width, "Your AI", Status(settings), works, works ? "AI settings" : "Connect your AI"))
+        if (Step(ref height, inRect.width, Say("Unwritten.YourAi"), Status(settings), works, Say(works ? "Unwritten.AiSettings" : "Unwritten.ConnectAi")))
         {
             UnwrittenMod.Instance.page = UnwrittenMod.Page.AI;
             Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
@@ -44,12 +45,12 @@ public class Dialog_Welcome : Window
         height += 10;
         var teller = Find.Storyteller.def;
         bool ours = Catalog.IsOurs(teller);
-        if (Step(ref height, inRect.width, "Your storyteller", ours ? $"{teller.LabelCap} is played by the AI." : $"{teller.LabelCap} is not played by the AI. Pick one that is.", ours, "Choose storyteller"))
+        if (Step(ref height, inRect.width, Say("Unwritten.YourStoryteller"), Say(ours ? "Unwritten.PlayedByAi" : "Unwritten.NotPlayedByAi", (string)teller.LabelCap), ours, Say("Unwritten.ChooseStoryteller")))
             Find.WindowStack.Add(new Page_SelectStorytellerInGame());
 
         var start = new Rect(inRect.center.x - ButtonSize.x / 2, inRect.height - ButtonSize.y, ButtonSize.x, ButtonSize.y);
-        TooltipHandler.TipRegion(start, "You can change all of this later: the settings are under Options > Mod options > Unwritten.");
-        if (Widgets.ButtonText(start, "Start playing")) Close();
+        TooltipHandler.TipRegion(start, Say("Unwritten.StartPlaying.Tip"));
+        if (Widgets.ButtonText(start, Say("Unwritten.StartPlaying"))) Close();
     }
 
     internal static readonly Vector2 ButtonSize = new(190, 38);

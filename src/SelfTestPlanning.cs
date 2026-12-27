@@ -24,7 +24,7 @@ public partial class SelfTest
 
         int id = Master.Schedule("Two parts", Steps($"[{Tale("Part one")},{Later},{Tale("Part two")}]"), now).id;
         foreach (int _ in Ticks(120)) yield return 0;
-        Check(Letter("Part one") != null && plans is [{ title: "Two parts" } rest] && rest.id == id, $"the next part of an event keeps its id: {id}, {string.Join(", ", plans.Select(item => item.id))}");
+        Check(Letter("Part one") != null && plans is [{ title.English: "Two parts" } rest] && rest.id == id, $"the next part of an event keeps its id: {id}, {string.Join(", ", plans.Select(item => item.id))}");
         if (plans.Count > 0)
         {
             var again = plans[0];
@@ -49,7 +49,7 @@ public partial class SelfTest
         int waiting = Master.Sky.Count, asked = Asked;
         Say(Answer("[]", weather));
         foreach (int _ in PlanRound()) yield return 0;
-        Check(waiting == 0 && Master.Sky.Count == 0 && Asked == asked + 1 && Master.Problem == "", $"weather left to the game: what waited is gone, and nothing is taken from an answer: {waiting}, {Master.Sky.Count}, {Master.Problem}");
+        Check(waiting == 0 && Master.Sky.Count == 0 && Asked == asked + 1 && Master.Problem == null, $"weather left to the game: what waited is gone, and nothing is taken from an answer: {waiting}, {Master.Sky.Count}, {Master.Problem}");
         Check(!LastReport.Contains("--- WEATHER") && !Sent().Contains("- weather:") && !Sent().Contains("\"weather\"") && !Sent().Contains("\\\"weather"), "and the AI is neither told nor asked about it");
         var scan = new Scan();
         while (!scan.Tick()) yield return 0;
@@ -81,7 +81,7 @@ public partial class SelfTest
         Tell(Catalog.Ours.defName);
         Find.WindowStack.TryRemove(typeof(Page_SelectStorytellerInGame), false);
         while (Master.Thinking) yield return 0;
-        Check(thinking && Master.Problem == "", "reading about another storyteller stops no plan: " + Master.Problem);
+        Check(thinking && Master.Problem == null, "reading about another storyteller stops no plan: " + Master.Problem);
 
         foreach (int _ in Asking()) yield return 0;
         var reply = (Task)AccessTools.Field(typeof(Conversation), "waiting").GetValue(talk.GetValue(Master));

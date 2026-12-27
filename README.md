@@ -40,11 +40,11 @@ You find the same page later under **Options > Mod options > Unwritten**. What y
 | Claude plan | [Claude Code](https://code.claude.com/docs), signed in |
 | ChatGPT plan | [Codex](https://github.com/openai/codex), signed in |
 | Google AI plan | [Antigravity](https://antigravity.google), signed in. **The riskiest choice:** users of similar setups report that Google suspended them from Antigravity |
-| Local model, free | [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) with a model downloaded, and its context length set to 32,000 tokens or more. In LM Studio, also start the server. If you have several models, pick one under **Model** |
+| Local model, free | [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) with a model downloaded, and its context length set to 32,000 tokens or more. In LM Studio, also start the server. If you have several models, pick one under **Model**. [Which model to take](#set-up-a-local-model) |
 | Claude Code with an API key or cloud service, paid per request | [Claude Code](https://code.claude.com/docs), set up with your key. The mod never sees it |
 | API key, paid per request | A key from OpenAI, Qwen, Mistral, DeepSeek or OpenRouter. Click **Get a key**, copy it there, then click **Paste** |
 
-The Claude plan is the best tested. The Google AI plan, LM Studio and the API keys have not yet made a real plan in our tests.
+The Claude plan is the best tested. All ChatGPT and Gemini models in the list have run a colony for a few days in our tests. LM Studio and the API keys have not yet made a real plan.
 
 Using a plan starts that company's own program on your computer. The mod never reads your login, and tells Claude Code and Codex that it is the one asking. The Claude and ChatGPT plan services use only the plan: an API key or cloud service set up on your computer is ignored, because it would cost extra.
 
@@ -57,6 +57,34 @@ No company has approved this mod. We know of no confirmed ban for using a Claude
 - **Google AI:** Google allows automated use of Antigravity, but not for apps that only pass requests on to its models. This mod comes close to that, and some users of similar setups report that they were suspended from Antigravity.
 
 The safest choices are a local model, because no company's account is involved, or an API key, which is what most companies want apps to use. There is no Gemini key here, because Google says its API is not for consumer use, nor for apps that people under 18 are likely to use. Check the terms of your service, also for your age: Claude, Google, OpenRouter and Ollama ask for 18 or older.
+
+### Set up a local model
+
+It is free and private, but needs a good graphics card. We compared more than ten open models on the same saved colonies. The best one that leaves room for the game is a small version of **Muse Glimmer 1.5 30B**. Its stories are good, though not as good as those of a Claude plan, and now and then it gets a fact about your colony wrong.
+
+| Memory of your graphics card | Take | Time for a plan |
+|---|---|---|
+| 16 GB or more | The file ending in `IQ3_XXS.gguf` (12.6 GB) | About 30 seconds |
+| 12 GB | The file ending in `IQ2_XS.gguf` (11.0 GB), which makes more mistakes | About 50 seconds. We estimated this on a bigger card |
+| Less | Another service from the list above. Models that fit are slow or get too much wrong | |
+
+1. Install [Ollama](https://ollama.com/download). In its settings, set the **context length** to 32k.
+2. Download the file from [Hugging Face](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/tree/main) into an empty folder.
+3. In the same folder, make a text file called `muse.txt` with these lines. For the other file, change the name in the first line.
+
+   ```
+   FROM ./Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf
+   RENDERER glimmer-1.5
+   PARSER glimmer
+   PARAMETER temperature 1
+   PARAMETER top_k 64
+   PARAMETER top_p 0.95
+   ```
+
+4. Open a terminal in that folder and run `ollama create muse-small -f muse.txt`. After that you can delete the download, because Ollama keeps its own copy.
+5. In the mod's settings, choose **Local model** and pick `muse-small` under **Model**. Leave the reasoning level on **Low**: in our tests, medium was no better.
+
+Don't use `ollama pull` for this model. It then can't use the reasoning level, and takes 2 GB more of your graphics card.
 
 ### Play
 
@@ -131,6 +159,12 @@ The settings have three pages: **AI**, **Story** and **Advanced**.
 | Custom events (advanced) | off | Only there with the add-on ([below](#custom-events-experimental-add-on)) |
 | How much the AI is told (advanced) | | More detail gives a better picture and costs more |
 | Ask me before each request (advanced) | on with a plan, otherwise off | You send every request yourself, from a letter, the alert on the right or the Story tab. A chapter needs no second click. If you don't, your backup storyteller takes over once the last plan has run out |
+
+### Languages
+
+The mod follows the language of your game: English, German, French, Spanish (Spain), Brazilian Portuguese, Polish, Russian, Japanese, Korean and Simplified Chinese. In any other language its windows are in English, but the AI writes its events in the language of your game.
+
+The translations were made by AI, and no native speaker has checked them yet. If something reads wrong, please [correct it](#translate-the-mod) or [tell us](https://github.com/Sy101/unwritten/issues). The [custom events](#custom-events-experimental-add-on) add-on is in English only.
 
 ### What an API key costs
 
@@ -250,6 +284,7 @@ A planned event is a list of steps. Choices and chances hold their own steps:
 | `Recorder.cs` | Writes down what happens, and puts the AI's words on letters |
 | `Service.cs`, `Programs.cs`, `WebAi.cs` | The AI services and how to ask them |
 | `Costs.cs`, `Spent.cs` | What a request cost, with the price list, and the total so far |
+| `Phrase.cs` | One text the player reads: shown in their language, and in English to the AI and in the log |
 | `Settings.cs`, `StoryTab.cs`, `StorytellerScreen.cs`, `Welcome.cs` | What the player sees |
 | `ProblemReport.cs` | What the player can copy for a bug report |
 | `Colony.cs`, `Text.cs` | Finding people and places by name, cleaning text, reading JSON safely |
@@ -289,6 +324,15 @@ Any other event with a base chance of 0 is left out, because its mod normally st
 
 A personality is plain text in a `StorytellerDef`, so a mod needs no code for it. Copy one from [`Storyteller.xml`](mod/Defs/Storyteller.xml), with `ParentName="UnwrittenStoryteller"`, make your mod load after Unwritten, and change the `defName`, the name, the description, the two portraits and the text, which may have up to 1,500 characters. Say what the storyteller sends, how it leans on threats, what it does with a struggling and a thriving colony, and how it sounds.
 
+### Translate the mod
+
+You only need a text editor. The texts are in `mod/Languages`, one folder per language, named like the game's own (`German`, `Italian`, `Turkish`).
+
+- **To correct one:** change the text in `Keyed/Unwritten.xml`. The storytellers and the few other texts of the game's own kind are in `DefInjected`. The comment above each text is the English it was made from.
+- **To add one:** copy the folder of a language you know, name it after yours, and translate the texts. Leave the comments as they are.
+
+Keep `{0}`, `{1}` and `\n`: the mod fills in names and numbers there. It can't change their endings, so "Requests used: {0}" is easier than "{0} requests used". Restart the game to see your work. `dotnet run --project tests` finds missing texts, lost placeholders and English that has changed since. `./test.ps1 -Languages` opens every window in every language and says which texts don't fit. Then open a pull request, or put the files into an [issue](https://github.com/Sy101/unwritten/issues).
+
 ### Add building blocks
 
 There is no stable API for adding building blocks from another mod. Add them here, as below. (`AddOn.cs` is only for our own add-on, and may change at any time.)
@@ -310,7 +354,8 @@ Leave out both options if you use Steam's default folder. `HarmonyDir` is only n
 | `dotnet run --project tests` | Seconds, without the game: talking to AI services, reading answers, and what custom events may do. Build both mods first |
 | `./test.ps1` | About a minute, in the real game with a fake AI and its own save folder. Unwritten alone, without the add-on |
 | `./test.ps1 -Custom` | About five minutes: a custom event from idea to event, with real rehearsals. Then the same colony without the add-on, and with it again |
-| `./test.ps1 -Live` | A few days with the real Claude Code. Uses your plan |
+| `./test.ps1 -Languages` | About a minute: every window in every language, with screenshots, and which texts don't fit. The first one does it too, without the screenshots |
+| `./test.ps1 -Live` | A few days with the real Claude Code. Uses your plan. Add `-Service codex -Model gpt-6.2-sol` for another plan (`codex` or `antigravity`), also with `-Long` |
 | `./test.ps1 -Long` | A developed colony plays 30 days by itself with the real Claude Code. Uses your plan. Add `-Fake` for a free run with a fake AI |
 | `dotnet run --project tests -- ask claude haiku low report.txt` | Sends one saved report to a real service and prints the answer. Set `UNWRITTEN_PERSONALITY` to a name such as `Unwritten_Martha` to ask as that storyteller. `./test.ps1` leaves reports in `%TEMP%\unwritten-test\<your checkout>\test\fake\prompt-*.txt`. An API key goes in `UNWRITTEN_KEY` |
 
@@ -339,6 +384,7 @@ If Windows blocks the script, use `powershell -ExecutionPolicy Bypass -File test
 - Never trust an answer: check every name, number and type. Read JSON with the `Json` helpers and pass outside text through `Text.Clean`.
 - Check again when a step runs. The colony may have changed since the plan was made.
 - One broken event or hook must never stop the others or the game.
+- What the player reads is a `Phrase` with a text in `mod/Languages/English`. What the AI reads, what is saved and what is compared stays English.
 - Hard-code no events, so other mods' events keep working.
 - Rules and schema together must stay under 25,000 characters, or they don't fit on a Windows command line.
 

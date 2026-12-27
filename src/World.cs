@@ -26,23 +26,23 @@ public static partial class Steps
         ["hostile"] = (FactionRelationKind.Hostile, -80), ["neutral"] = (FactionRelationKind.Neutral, 0), ["ally"] = (FactionRelationKind.Ally, 80),
     };
 
-    private static string FindRelation(JsonObject step, bool asItIs, out Faction one, out Faction other)
+    private static Phrase FindRelation(JsonObject step, bool asItIs, out Faction one, out Faction other)
     {
         other = null;
-        one = Colony.Faction(Json.Str(step, "name"), out string problem);
+        one = Colony.Faction(Json.Str(step, "name"), out var problem);
         if (one != null) other = Colony.Faction(Json.Str(step, "faction"), out problem);
         if (other == null) return problem;
         if (one == other) return "needs two different factions";
         if (!Relations.TryGetValue(Json.Str(step, "to"), out var wanted)) return "\"to\" must be hostile, neutral or ally";
-        string both = $"{Text.Clean(one.Name, 40)} and {Text.Clean(other.Name, 40)}";
-        if (!one.CanChangeGoodwillFor(other, wanted.goodwill)) return $"nothing can change how {both} stand with each other";
-        return asItIs && one.RelationKindWith(other) == wanted.kind ? $"{both} already are {(wanted.kind == FactionRelationKind.Ally ? "allies" : Json.Str(step, "to"))}" : null;
+        Phrase first = Text.Clean(one.Name, 40), second = Text.Clean(other.Name, 40);
+        if (!one.CanChangeGoodwillFor(other, wanted.goodwill)) return new("Unwritten.NothingChangesThem", first, second);
+        return asItIs && one.RelationKindWith(other) == wanted.kind ? new($"Unwritten.Already.{wanted.kind}", first, second) : null;
     }
 
     private static void CheckRelations(JsonObject step, Check check)
     {
         Words(step, true, check);
-        if (FindRelation(step, !check.WorldMoves, out var one, out var other) is { } problem) check.Fail(problem);
+        if (FindRelation(step, !check.WorldMoves, out var one, out var other) is { } problem) check.Fail(problem.English);
         else (step["name"], step["faction"]) = (one.Name, other.Name);
         check.WorldMoves = true;
     }
@@ -52,42 +52,43 @@ public static partial class Steps
         if (FindRelation(step, true, out var one, out var other) is { } problem) return scene.Fail(problem);
         var (kind, goodwill) = Relations[Json.Str(step, "to")];
         one.TryAffectGoodwillWith(other, goodwill - one.GoodwillWith(other), canSendMessage: false, canSendHostilityLetter: false);
-        return one.RelationKindWith(other) == kind ? Tell(step, null, one) : scene.Fail($"{Text.Clean(one.Name, 40)} and {Text.Clean(other.Name, 40)} did not change how they stand with each other");
+        return one.RelationKindWith(other) == kind ? Tell(step, null, one) : scene.Fail(new("Unwritten.RelationStayed", Text.Clean(one.Name, 40), Text.Clean(other.Name, 40)));
     }
 
     public static bool MovesWorld(string steps) => steps.Contains("\"do\":\"relations\"") || steps.Contains("\"do\":\"settlement\"");
 
-    private static string FindSettlement(JsonObject step, bool asItIs, Map map, out Settlement place, out Faction owner, out PlanetTile tile)
+    private static Phrase FindSettlement(JsonObject step, bool asItIs, Map map, out Settlement place, out Faction owner, out PlanetTile tile)
     {
         (place, owner, tile) = (null, null, PlanetTile.Invalid);
-        string action = Json.Str(step, "action"), problem;
+        string action = Json.Str(step, "action");
+        Phrase problem;
         if (action is not ("destroy" or "take" or "found")) return "action must be destroy, take or found";
         if (action != "found")
         {
             place = Colony.Settlement(Json.Str(step, "name"), map, out problem);
             if (place == null) return problem;
-            if (WhyKeep(place) is { } why) return $"{Text.Clean(place.Name, 40)} has to stay as it is: {why}";
+            if (WhyKeep(place) is { } why) return new("Unwritten.HasToStay", Text.Clean(place.Name, 40), why);
             tile = place.Tile;
         }
         if (action == "destroy") return null;
         owner = Colony.Faction(Json.Str(step, "faction"), out problem);
         if (owner == null) return problem;
-        if (asItIs && owner == place?.Faction) return $"{Text.Clean(place.Name, 40)} already belongs to {Text.Clean(owner.Name, 40)}";
-        if (owner.defeated || owner.temporary || !Settles(owner.def)) return $"{Text.Clean(owner.Name, 40)} has no settlements on the ground";
+        if (asItIs && owner == place?.Faction) return new("Unwritten.AlreadyBelongs", Text.Clean(place.Name, 40), Text.Clean(owner.Name, 40));
+        if (owner.defeated || owner.temporary || !Settles(owner.def)) return new("Unwritten.NotOnTheGround", Text.Clean(owner.Name, 40));
         if (action == "take") return null;
         string name = Text.Plain(Json.Str(step, "name"));
-        if (name != "" && Find.WorldObjects.Settlements.Any(other => Text.Plain(other.Name) == name)) return $"there already is a settlement called \"{Text.Clean(Json.Str(step, "name"), 40)}\"";
-        if (Colony.Nearest(map, Colony.Settlements).Count(near => near.tiles <= Colony.NearTiles) >= MaxSettlementsNear) return "there are enough settlements near the colony already";
-        return FreeTile(map, out tile) ? null : "there is no free place near the colony";
+        if (name != "" && Find.WorldObjects.Settlements.Any(other => Text.Plain(other.Name) == name)) return new("Unwritten.NameTaken", Text.Clean(Json.Str(step, "name"), 40));
+        if (Colony.Nearest(map, Colony.Settlements).Count(near => near.tiles <= Colony.NearTiles) >= MaxSettlementsNear) return new("Unwritten.EnoughSettlements");
+        return FreeTile(map, out tile) ? null : new("Unwritten.NoFreePlace");
     }
 
-    private static string WhyKeep(Settlement place) =>
-        place.HasMap ? "something is going on there right now"
-        : place.GetComponent<TradeRequestComp>() is { ActiveRequest: true } ? "it is waiting for goods it asked for"
-        : Find.QuestManager.QuestsListForReading.Any(quest => !quest.Historical && quest.QuestLookTargets.Any(target => target.Tile == place.Tile)) ? "a quest needs it"
-        : Find.WorldObjects.TravellingTransporters.Any(pods => pods.destinationTile == place.Tile) ? "transport pods are on their way there"
-        : Find.WorldObjects.Caravans.Any(caravan => caravan.IsPlayerControlled && caravan.pather.Moving && caravan.pather.Destination == place.Tile) ? "the player's caravan is on its way there"
-        : !Find.WorldObjects.Settlements.Any(other => other != place && other.Faction == place.Faction) ? "it is the last one its faction has" : null;
+    private static Phrase WhyKeep(Settlement place) =>
+        place.HasMap ? new("Unwritten.Keep.Busy")
+        : place.GetComponent<TradeRequestComp>() is { ActiveRequest: true } ? new("Unwritten.Keep.Waiting")
+        : Find.QuestManager.QuestsListForReading.Any(quest => !quest.Historical && quest.QuestLookTargets.Any(target => target.Tile == place.Tile)) ? new("Unwritten.Keep.Quest")
+        : Find.WorldObjects.TravellingTransporters.Any(pods => pods.destinationTile == place.Tile) ? new("Unwritten.Keep.Pods")
+        : Find.WorldObjects.Caravans.Any(caravan => caravan.IsPlayerControlled && caravan.pather.Moving && caravan.pather.Destination == place.Tile) ? new("Unwritten.Keep.Caravan")
+        : !Find.WorldObjects.Settlements.Any(other => other != place && other.Faction == place.Faction) ? new("Unwritten.Keep.Last") : null;
 
     // The game's own rule when it makes a world. Some factions live only in orbit.
     private static bool Settles(FactionDef def) => def.settlementGenerationWeight > 0
@@ -108,7 +109,7 @@ public static partial class Steps
         Words(step, true, check);
         bool asItIs = !check.WorldMoves;
         check.WorldMoves = true;
-        if (FindSettlement(step, asItIs, check.Map, out var place, out var owner, out _) is { } problem) { check.Fail(problem); return; }
+        if (FindSettlement(step, asItIs, check.Map, out var place, out var owner, out _) is { } problem) { check.Fail(problem.English); return; }
         step["name"] = place?.Name ?? Text.Clean(Json.Str(step, "name"), 40);
         if (owner != null) step["faction"] = owner.Name;
         CheckRare(check, Rare.Settlement);
@@ -118,7 +119,7 @@ public static partial class Steps
     {
         if (FindSettlement(step, true, scene.Map, out var place, out var owner, out var tile) is { } problem) return scene.Fail(problem);
         // Names are matched loosely, so one with a similar name could take its place.
-        if (place != null && place.Name != Json.Str(step, "name")) return scene.Fail($"{Text.Clean(Json.Str(step, "name"), 40)} is no longer there");
+        if (place != null && place.Name != Json.Str(step, "name")) return scene.Fail(new("Unwritten.NoLongerThere", Text.Clean(Json.Str(step, "name"), 40)));
         scene.Master.lastSettlementTick = Find.TickManager.TicksGame;
         place?.Destroy();
         if (owner == null)
@@ -139,12 +140,14 @@ public static partial class Steps
     private static string CampKind(SitePartDef def) =>
         def.defName == "BanditCamp" ? "bandit camp" : def.defName == "Outpost" ? "outpost" : typeof(SitePartWorker_WorkSite).IsAssignableFrom(def.workerClass) ? "work site" : null;
 
-    private static string FindCamp(JsonObject step, Map map, out Faction owner, out SitePartDef part, out PlanetTile tile)
+    private static Phrase Camp(string kind) => new("Unwritten.Camp." + kind.Replace(" ", ""));
+
+    private static Phrase FindCamp(JsonObject step, Map map, out Faction owner, out SitePartDef part, out PlanetTile tile)
     {
         (part, tile) = (null, PlanetTile.Invalid);
         string kind = Json.Str(step, "kind");
         // The rules ask for "faction". CheckCamp moves it to "name", where saved plans have it.
-        owner = Colony.Faction(Json.Str(step, "faction") is { Length: > 0 } named ? named : Json.Str(step, "name"), out string problem);
+        owner = Colony.Faction(Json.Str(step, "faction") is { Length: > 0 } named ? named : Json.Str(step, "name"), out var problem);
         if (owner == null) return problem;
         if (kind is not ("bandit camp" or "outpost" or "work site")) return "kind must be bandit camp, outpost or work site";
         var faction = owner;
@@ -153,17 +156,20 @@ public static partial class Steps
         var possible = DefDatabase<SitePartDef>.AllDefs.Where(def => sendsPeople && CampKind(def) != null && def.FactionCanOwn(faction)).ToList();
         var parts = possible.Where(def => CampKind(def) == kind).ToList();
         if (parts.Count == 0)
-            return $"{Text.Clean(owner.Name, 40)} can't have a {kind}" + (possible.Count > 0 ? ", only: " + string.Join(", ", possible.Select(CampKind).Distinct()) : " or any other camp")
-                + (DefDatabase<SitePartDef>.AllDefs.Any(def => CampKind(def) == kind) ? "" : $". This game has no {kind}s at all");
+        {
+            Phrase name = Text.Clean(owner.Name, 40), problems = possible.Count == 0 ? new("Unwritten.NoCamps", name, Camp(kind))
+                : new("Unwritten.OtherCamps", name, Camp(kind), possible.Select(CampKind).Distinct().Select(Camp).Aggregate((some, more) => new("Unwritten.List", some, more)));
+            return DefDatabase<SitePartDef>.AllDefs.Any(def => CampKind(def) == kind) ? problems : new("Unwritten.WithReason", problems, new Phrase("Unwritten.NoSuchCamps", Camp(kind)));
+        }
         if (Colony.Nearest(map, Find.WorldObjects.Sites).Count(near => near.tiles <= Colony.NearTiles && near.place.parts.Any(each => CampKind(each.def) != null)) >= MaxCampsNear)
-            return $"there are {MaxCampsNear} camps near the colony already";
+            return new("Unwritten.EnoughCamps", $"{MaxCampsNear}");
         for (int i = 0; i < 20 && part == null; i++)
         {
-            if (!FreeTile(map, out var free)) return "there is no free place near the colony";
+            if (!FreeTile(map, out var free)) return new("Unwritten.NoFreePlace");
             tile = free;
             part = parts.Where(def => def.Worker is not SitePartWorker_WorkSite work || work.CanSpawnOn(free)).RandomElementWithFallback();
         }
-        return part == null ? $"the land near the colony does not suit a {kind}" : null;
+        return part == null ? new("Unwritten.LandUnsuited", Camp(kind)) : null;
     }
 
     private static void CheckCamp(JsonObject step, Check check)
@@ -171,7 +177,7 @@ public static partial class Steps
         Words(step, true, check);
         Strength(step);
         Range(step, check, "hours", 72, 720, 360);
-        if (FindCamp(step, check.Map, out var owner, out _, out _) is { } problem) { check.Fail(problem); return; }
+        if (FindCamp(step, check.Map, out var owner, out _, out _) is { } problem) { check.Fail(problem.English); return; }
         step["name"] = owner.Name;
         step.Remove("faction"); // Or the report would name the owner twice.
     }

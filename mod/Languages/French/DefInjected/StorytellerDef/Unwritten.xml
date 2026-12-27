@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: Large Language Muffalo -->
+  <Unwritten_Muffalo.label>Grand Muffalo de Langage</Unwritten_Muffalo.label>
+  <!-- EN: An AI that reads your colony's story and decides what happens next: raids, traders, quests, weather, breakdowns of all kinds, and events it makes up itself. Balanced, or with a personality you write yourself.\n\nChoose your AI in the mod settings: a plan, an API key or a model on your PC. -->
+  <Unwritten_Muffalo.description>Une IA qui lit l'histoire de votre colonie et décide de la suite : raids, marchands, quêtes, météo, pannes et crises en tout genre, et des événements de son invention. Équilibrée, ou dotée d'une personnalité que vous écrivez vous-même.\n\nChoisissez votre IA dans les paramètres du mod : un forfait, une clé API ou un modèle sur votre PC.</Unwritten_Muffalo.description>
+  <!-- EN: Martha Mercy -->
+  <Unwritten_Martha.label>Martha Merci</Unwritten_Martha.label>
+  <!-- EN: Martha wants your colony to feel at home. She sends guests, gifts and small worries, forgives every mistake, and helps when things go wrong. Big threats are rare and weak.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Martha.description>Martha veut que votre colonie se sente chez elle. Elle envoie des invités, des cadeaux et de petits soucis, pardonne toutes les erreurs et vous aide quand tout va mal. Les menaces majeures sont rares et faibles.\n\nIncarnée par l'IA choisie dans les paramètres du mod.</Unwritten_Martha.description>
+  <!-- EN: Selma Saga -->
+  <Unwritten_Selma.label>Selma Saga</Unwritten_Selma.label>
+  <!-- EN: Selma wants a tale worth telling. Few events, but each belongs to a thread that builds up over days: a hint, a complication, a climax, and what is left after it. Old enemies come back.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Selma.description>Selma veut une histoire qui mérite d'être racontée. Peu d'événements, mais chacun appartient à un fil qui se tend au long des jours : un indice, une complication, un point culminant, et ce qu'il en reste. Les vieux ennemis reviennent.\n\nIncarnée par l'IA choisie dans les paramètres du mod.</Unwritten_Selma.description>
+  <!-- EN: Jasper Jest -->
+  <Unwritten_Jasper.label>Jasper Joker</Unwritten_Jasper.label>
+  <!-- EN: Jasper wants to laugh. Gifts with a catch, disasters that hit your enemies too, odd things at odd times. He can ruin your day or make it, and he finds both funny.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Jasper.description>Jasper veut rire. Des cadeaux empoisonnés, des désastres qui touchent aussi vos ennemis, des bizarreries à des moments bizarres. Il peut gâcher votre journée ou l'égayer : dans les deux cas, ça l'amuse.\n\nIncarné par l'IA choisie dans les paramètres du mod.</Unwritten_Jasper.description>
+  <!-- EN: Viktor Valor -->
+  <Unwritten_Viktor.label>Viktor Vaillant</Unwritten_Viktor.label>
+  <!-- EN: Viktor wants a worthy opponent. Expect many fights, most of them announced and each different from the last, with a reward for the winner. He sends no plagues, and never strikes those who are down.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Viktor.description>Viktor veut un adversaire à sa mesure. Attendez-vous à de nombreux combats, annoncés pour la plupart et tous différents, avec une récompense pour le vainqueur. Il n'envoie pas d'épidémies et ne frappe jamais ceux qui sont à terre.\n\nIncarné par l'IA choisie dans les paramètres du mod.</Unwritten_Viktor.description>
+  <!-- EN: Drusilla Dread -->
+  <Unwritten_Drusilla.label>Drusilla Désespoir</Unwritten_Drusilla.label>
+  <!-- EN: Drusilla wants you to suffer, and she is very polite about it. She finds what your colonists love most and goes for that, one misery on top of the other. She keeps you alive, because the dead are no fun.\n\nPlayed by the AI from the mod settings. -->
+  <Unwritten_Drusilla.description>Drusilla veut vous voir souffrir, et elle y met beaucoup de politesse. Elle découvre ce que vos colons aiment le plus et s'y attaque, un malheur après l'autre. Elle vous garde en vie, car les morts ne sont pas drôles.\n\nIncarnée par l'IA choisie dans les paramètres du mod.</Unwritten_Drusilla.description>
+</LanguageData>
