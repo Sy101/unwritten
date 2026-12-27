@@ -342,7 +342,7 @@ public partial class SelfTest
     {
         private static bool Prepare() => Long;
 
-        private static void Postfix(string rules, string schema, string message, ref Task<AiReply> __result) => RequestRecord.Record(rules, schema, message, ref __result);
+        private static void Postfix(string rules, string schema, IReadOnlyList<string> talk, ref Task<AiReply> __result) => RequestRecord.Record(rules, schema, string.Concat(talk), ref __result);
     }
 
     [HarmonyPatch(typeof(Programs), nameof(Programs.Ask))]

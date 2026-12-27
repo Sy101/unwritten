@@ -34,7 +34,7 @@ public sealed class Exchange(string about, string program, string request)
         var asked = ProblemReport.Sent(what, service, program, model, effort, text);
         asked.Reply = Task.Run(() => service.Program != null
             ? Programs.Ask(service, program, model, effort, rules, schema, parts, timeout, cancel, asked.Hear)
-            : WebAi.Ask(service.Name, address, key, model, effort, rules, schema, text, timeout, cancel, asked.Hear));
+            : WebAi.Ask(service, address, key, model, effort, rules, schema, parts, timeout, cancel, asked.Hear));
         return asked;
     }
 

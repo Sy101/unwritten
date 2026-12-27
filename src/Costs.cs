@@ -15,8 +15,8 @@ public static class Costs
     private static readonly Dictionary<string, (double read, double cached, double written)> Prices = new()
     {
         ["gpt-6-luna"] = (0.10, 0.01, 0.50), ["gpt-6.1-terra"] = (1, 0.05, 5), ["gpt-6.2-sol"] = (2, 0.10, 10), ["gpt-6.3-astra"] = (8, 0.40, 40),
-        // What Flash and Max take for cached tokens is only shown after signing in, so they count in full.
-        ["qwen3.8-flash"] = (0.15, 0.15, 0.47), ["qwen3.7-plus"] = (0.40, 0.08, 1.60), ["qwen4-max"] = (1.50, 1.50, 4.50),
+        // What Max takes for cached tokens is only shown after signing in, so it counts in full.
+        ["qwen3.8-flash"] = (0.15, 0.016, 0.47), ["qwen3.7-plus"] = (0.40, 0.08, 1.60), ["qwen4-max"] = (1.50, 1.50, 4.50),
         ["mistral-5-nano"] = (0.105, 0.0125, 0.30), ["mistral-small-latest"] = (0.15, 0.15, 0.60), ["mistral-large-4-0"] = (0.70, 0.07, 2.10),
         ["deepseek-flash"] = (0.15, 0.003, 0.60), ["deepseek-v4-pro"] = (0.66, 0.022, 1.98),
     };

@@ -474,7 +474,7 @@ public class UnwrittenMod : Mod
             : !settings.TryUseCall() ? Task.FromResult(GameMaster.LimitText)
             : Task.Run(async () =>
             {
-                var reply = await WebAi.Ask(service.Name, address, key, model, "low", "This only tests the connection.", """{"type":"object","properties":{"ok":{"type":"boolean"}}}""", "Answer with {\"ok\":true}", timeout, default);
+                var reply = await WebAi.Ask(service, address, key, model, "low", "This only tests the connection.", """{"type":"object","properties":{"ok":{"type":"boolean"}}}""", ["Answer with {\"ok\":true}"], timeout, default);
                 settings.Arrived(service, reply.Used);
                 return reply.Error;
             });
