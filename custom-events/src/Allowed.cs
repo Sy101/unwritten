@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Unwritten;
 
@@ -54,9 +53,9 @@ public static class Allowed
         -Verse.ThingGrid.Register -Verse.ThingGrid.Deregister -Verse.EdificeGrid.Register -Verse.EdificeGrid.DeRegister
         """;
 
-    public static readonly HashSet<string> Names = [.. Read(Game), .. Read(Basics), .. Refused.Split((char[])[' ', '\n', '\r'], System.StringSplitOptions.RemoveEmptyEntries)];
+    public static readonly HashSet<string> Names = [.. Read(Game), .. Read(Basics), .. Read(Refused)];
 
-    public static readonly List<string> GameTypes = Read(Game).ToList();
+    public static readonly List<string> GameTypes = [.. Read(Game)];
 
     private static IEnumerable<string> Read(string list)
     {

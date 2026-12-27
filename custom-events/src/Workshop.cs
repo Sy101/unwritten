@@ -86,8 +86,9 @@ public class Workshop : AddOn
             .Concat(running.Select(run => $"{run.title} (going on now)")), 600);
     }
 
-    public override IEnumerable<string> OpenLetters => Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Custom>()
-        .Select(letter => $"{Text.Clean(letter.title, 80)}{Briefing.TimeLeft(letter)}, from a custom event: {string.Join(" / ", letter.options.Select(option => Text.Clean(option, 80)))}");
+    public static IEnumerable<ChoiceLetter_Custom> Questions => Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Custom>();
+
+    public override IEnumerable<string> OpenLetters => Questions.Select(letter => $"{Text.Clean(letter.title, 80)}{Briefing.TimeLeft(letter)}, from a custom event: {string.Join(" / ", letter.options.Select(option => Text.Clean(option, 80)))}");
 
     public override string Progress => On && drafts.Count > 0 ? $" A custom event is {Status}." : "";
     public override IEnumerable<(string when, string text)> Upcoming => (On ? drafts : []).Select(draft => ("custom event", $"{Text.ForPlayer(draft.title)} ({Status}): {Text.ForPlayer(draft.idea)}"));
@@ -104,10 +105,7 @@ public class Workshop : AddOn
         Drop(draft => ids.Contains(draft.id));
     }
 
-    public override void Forget(Pawn gone)
-    {
-        Drop(draft => Steps.Names(draft.title + "\n" + draft.idea, gone));
-    }
+    public override void Forget(Pawn gone) => Drop(draft => Steps.Names(draft.title + "\n" + draft.idea, gone));
 
     private void Drop(Predicate<Draft> which)
     {
@@ -188,11 +186,9 @@ public class Workshop : AddOn
     {
         string code = Json.Str(step, "name");
         if (!On) return scene.Fail("custom events are switched off");
-        if (Json.Bool(step, "threat") && scene.NoBigThreatNow(scene.Map)) return Outcome.Later;
-        if (GameDataSaveLoader.SavingIsTemporarilyDisabled) return Outcome.Later;
+        if (Json.Bool(step, "threat") && scene.NoBigThreatNow(scene.Map) || GameDataSaveLoader.SavingIsTemporarilyDisabled) return Outcome.Later;
         var built = EventBuilder.Approved(code);
         if (built == null) return scene.Fail("this computer has not tested it, so it is not started");
-        built.Wait();
         if (built.Result.Type == null || EventBuilder.Missing(built.Result).Count > 0) return scene.Fail("it no longer fits this game");
         string title = scene.Item.title.English;
         int mapId = scene.Map.uniqueID;
@@ -238,7 +234,7 @@ public class Workshop : AddOn
             }
         }
         if (Rehearsal.On) return; // There, a question that outlives its event is a mistake to report.
-        foreach (var letter in Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Custom>().Where(letter => running.All(run => run.id != letter.run)).ToList())
+        foreach (var letter in Questions.Where(letter => running.All(run => run.id != letter.run)).ToList())
         {
             letter.Withdraw();
             Master.Note($"The letter \"{letter.title}\" was withdrawn, because its event is over.");
@@ -256,15 +252,14 @@ public class Workshop : AddOn
     {
         if (run.story == null)
         {
-            var built = EventBuilder.Approved(run.code);
-            built?.Wait();
-            if (built?.Result.Type == null)
+            var type = EventBuilder.Approved(run.code)?.Result.Type;
+            if (type == null)
             {
                 running.Remove(run);
                 Master.Note($"\"{run.title}\" ended early: this computer has not tested it, or it no longer fits this game.");
                 return;
             }
-            run.story = (StoryEvent)Activator.CreateInstance(built.Result.Type);
+            run.story = (StoryEvent)Activator.CreateInstance(type);
             run.story.run = run;
         }
         string problem = Rehearsal.On ? Rehearsal.Watch(run, part) : run.Call(part);
@@ -287,23 +282,21 @@ public class Workshop : AddOn
     {
         drafts.Clear();
         running.Clear();
-        foreach (var letter in Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Custom>().ToList()) letter.Withdraw();
+        foreach (var letter in Questions.ToList()) letter.Withdraw();
     }
 
     public override void ExposeData()
     {
         if (!Scribe.EnterNode("workshop")) return;
-        try { ExposeOwn(); }
+        try
+        {
+            Scribe_Collections.Look(ref drafts, "drafts", LookMode.Deep);
+            Scribe_Collections.Look(ref running, "running", LookMode.Deep);
+            Scribe_Values.Look(ref nextIdeaTick, "nextIdeaTick");
+            if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
+            drafts = drafts?.Where(entry => entry != null).ToList() ?? [];
+            running = running?.Where(entry => entry != null).ToList() ?? [];
+        }
         finally { Scribe.ExitNode(); }
-    }
-
-    private void ExposeOwn()
-    {
-        Scribe_Collections.Look(ref drafts, "drafts", LookMode.Deep);
-        Scribe_Collections.Look(ref running, "running", LookMode.Deep);
-        Scribe_Values.Look(ref nextIdeaTick, "nextIdeaTick");
-        if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
-        drafts = drafts?.Where(entry => entry != null).ToList() ?? [];
-        running = running?.Where(entry => entry != null).ToList() ?? [];
     }
 }

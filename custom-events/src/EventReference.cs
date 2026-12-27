@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using Verse;
 
 namespace Unwritten;
@@ -42,14 +41,17 @@ public static class EventReference
         var type = Find(name);
         if (type == null) return "not an allowed type";
         string full = type.FullName.Replace('+', '/');
-        var text = new StringBuilder(type.BaseType is { } parent && parent != typeof(object) ? $"{Short(type)} : {Short(parent)}\n" : Short(type) + "\n");
         bool Fine(MemberInfo member) => member.GetCustomAttribute<ObsoleteAttribute>() == null && !Allowed.Names.Contains($"-{full}.{member.Name}") && !Allowed.Names.Contains("-*." + member.Name);
-        foreach (var made in type.GetConstructors(Shown).Where(made => made.GetParameters().Length > 0 && Fine(made))) text.Append($"new {Short(type)}({Parameters(made)})\n");
-        foreach (var field in type.GetFields(Shown).Where(Fine)) text.Append($"{(field.IsStatic ? "static " : "")}{Short(field.FieldType)} {field.Name}\n");
-        foreach (var property in type.GetProperties(Shown).Where(Fine)) text.Append($"{(property.GetAccessors()[0].IsStatic ? "static " : "")}{Short(property.PropertyType)} {property.Name} {{ {(property.GetGetMethod() != null ? "get; " : "")}{(property.GetSetMethod() != null ? "set; " : "")}}}\n");
-        foreach (var method in type.GetMethods(Shown).Where(method => !method.IsSpecialName && Fine(method) && method.GetBaseDefinition() == method))
-            text.Append($"{(method.IsStatic ? "static " : "")}{Short(method.ReturnType)} {method.Name}{(method.IsGenericMethod ? $"<{string.Join(", ", method.GetGenericArguments().Select(Short))}>" : "")}({Parameters(method)})\n");
-        return text.ToString();
+        string[] lines =
+        [
+            Short(type) + (type.BaseType is { } parent && parent != typeof(object) ? " : " + Short(parent) : ""),
+            .. type.GetConstructors(Shown).Where(made => made.GetParameters().Length > 0 && Fine(made)).Select(made => $"new {Short(type)}({Parameters(made)})"),
+            .. type.GetFields(Shown).Where(Fine).Select(field => $"{(field.IsStatic ? "static " : "")}{Short(field.FieldType)} {field.Name}"),
+            .. type.GetProperties(Shown).Where(Fine).Select(property => $"{(property.GetAccessors()[0].IsStatic ? "static " : "")}{Short(property.PropertyType)} {property.Name} {{ {(property.GetGetMethod() != null ? "get; " : "")}{(property.GetSetMethod() != null ? "set; " : "")}}}"),
+            .. type.GetMethods(Shown).Where(method => !method.IsSpecialName && Fine(method) && method.GetBaseDefinition() == method)
+                .Select(method => $"{(method.IsStatic ? "static " : "")}{Short(method.ReturnType)} {method.Name}{(method.IsGenericMethod ? $"<{string.Join(", ", method.GetGenericArguments().Select(Short))}>" : "")}({Parameters(method)})"),
+        ];
+        return string.Join("\n", lines) + "\n";
     }
 
     private static string Parameters(MethodBase method) => string.Join(", ", method.GetParameters().Select(one =>

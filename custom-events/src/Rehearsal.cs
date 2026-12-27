@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -15,30 +16,26 @@ using Verse;
 
 namespace Unwritten;
 
-public sealed class RehearsalRun : IDisposable
+public sealed class RehearsalRun(string source, string title, int mapId) : IDisposable
 {
     private const string Prefix = "Unwritten-rehearsal-";
     private static readonly TimeSpan MaxTime = TimeSpan.FromMinutes(30);
     private static readonly HashSet<Process> Processes = [];
 
     private readonly string folder = Path.Combine(Path.GetTempPath(), NameFor(Environment.ProcessId.ToString()));
-    private readonly string source, title;
-    private readonly int mapId;
     private readonly Stopwatch clock = Stopwatch.StartNew();
     private Process process;
     private bool disposed, playing;
     private Task starting;
 
     public string Broken { get; private set; }
-    public List<string> Problems { get; private set; } = [];
+    public List<string> Problems { get; } = [];
     public bool Threat { get; private set; }
 
     static RehearsalRun() => AppDomain.CurrentDomain.ProcessExit += (_, _) =>
     {
         lock (Processes) foreach (var process in Processes) Kill(process);
     };
-
-    public RehearsalRun(string source, string title, int mapId) => (this.source, this.title, this.mapId) = (source, title, mapId);
 
     // The game ignores a save folder with a second "=" in it, and the hidden copy would then use the player's own.
     public static string Refusal(string temp) => temp.Contains('=') ? "it can't be rehearsed, because the path of the folder for temporary files contains \"=\"" : null;
@@ -140,12 +137,11 @@ public sealed class RehearsalRun : IDisposable
         string text = File.Exists(prefs) ? Regex.Replace(File.ReadAllText(prefs), "<devMode>.*?</devMode>", "") : "<PrefsData></PrefsData>";
         File.WriteAllText(prefs, text.Replace("</PrefsData>", "<devMode>True</devMode></PrefsData>"));
 
-        var start = new ProcessStartInfo(Environment.ProcessPath)
+        var start = new ProcessStartInfo(Environment.ProcessPath, ["-headless", "-NoFileLog", "-NoCrashDialog", "-unwrittenrehearse", "-savedatafolder=" + folder])
         {
             UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(Environment.ProcessPath),
             RedirectStandardOutput = true, RedirectStandardError = true, // Otherwise it opens a console window.
         };
-        foreach (string argument in (string[])["-headless", "-NoFileLog", "-NoCrashDialog", "-unwrittenrehearse", "-savedatafolder=" + folder]) start.ArgumentList.Add(argument);
         start.Environment["UNWRITTEN_PARENT"] = Environment.ProcessId.ToString();
         lock (Processes)
         {
@@ -172,11 +168,11 @@ public sealed class RehearsalRun : IDisposable
     private void Read(bool late)
     {
         string file = Path.Combine(folder, "report.json");
-        var report = File.Exists(file) ? JsonNode.Parse(File.ReadAllText(file)) as JsonObject : null;
-        string stage = report == null ? "" : Json.Str(report, "stage");
-        Threat = report != null && Json.Bool(report, "threat");
-        if (report != null) Log.Message($"[Unwritten] Rehearsal of \"{title}\" took {clock.Elapsed.TotalSeconds:0} s:\n{Json.Str(report, "story")}");
-        if (report?["problems"] is JsonArray problems) Problems = problems.Select(problem => (string)problem).ToList();
+        var report = (File.Exists(file) ? JsonNode.Parse(File.ReadAllText(file)) : null) as JsonObject ?? [];
+        string stage = Json.Str(report, "stage");
+        Threat = Json.Bool(report, "threat");
+        if (stage != "") Log.Message($"[Unwritten] Rehearsal of \"{title}\" took {clock.Elapsed.TotalSeconds:0} s:\n{Json.Str(report, "story")}");
+        if (report["problems"] is JsonArray problems) Problems.AddRange(problems.Select(problem => (string)problem));
         if (stage == "done" || Problems.Count > 0) return;
         if (stage is "" or "before" or "slow") Broken = "the hidden copy of the game did not work" + (late || stage == "slow" ? " in time" : "");
         else Problems.Add($"the game {(late ? "hung" : "crashed")} {stage}");
@@ -276,7 +272,7 @@ public static class Rehearsal
         LongEventHandler.SetCurrentEventText(""); // Work with a text waits until the text was drawn. Without a window that is never.
         if (LongEventHandler.AnyEventNowOrWaiting || Find.CurrentMap == null) return;
         Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
-        script ??= Script().GetEnumerator();
+        script ??= Play(Script()).GetEnumerator();
         bool more = false;
         try { more = script.MoveNext(); }
         catch (Exception e) { Problems.Add($"{stage}: {Text.Clean(e.ToString(), 400)}"); }
@@ -291,7 +287,13 @@ public static class Rehearsal
         File.WriteAllText(InFolder("report.json"), new JsonObject { ["stage"] = now, ["threat"] = threat, ["story"] = string.Join("\n", Story), ["problems"] = new JsonArray([.. Problems.Select(problem => (JsonNode)problem)]) }.ToJsonString());
     }
 
-    private static IEnumerable<int> Script()
+    // As in Unity: a script that comes out of a script is played to its end, and anything else waits for the next frame.
+    internal static IEnumerable<int> Play(IEnumerable script)
+    {
+        foreach (object step in script) foreach (int _ in step is IEnumerable part ? Play(part) : [0]) yield return 0;
+    }
+
+    private static IEnumerable Script()
     {
         Stage("before");
         Clock.Restart();
@@ -306,7 +308,7 @@ public static class Rehearsal
         if (Problems.Count > 0) yield break;
         Workshop.Clear();
         Pace.Restart();
-        foreach (int _ in Ticks(WarmUpTicks)) yield return 0;
+        yield return Ticks(WarmUpTicks);
         double normalSpeed = Pace.Elapsed.TotalMilliseconds / WarmUpTicks;
         Save("without");
         NewErrors();
@@ -315,22 +317,18 @@ public static class Rehearsal
         var map = Colony.HomeOf(int.Parse(File.ReadAllText(InFolder("map.txt"))));
         mapId = map.uniqueID;
         int id = Workshop.Start(code, title, map).id;
-        foreach (int _ in Hour()) yield return 0;
+        yield return Hour();
 
         Stage("when it was saved and loaded while it was going on");
-        foreach (int _ in SaveAndLoad("middle")) yield return 0;
+        yield return SaveAndLoad("middle");
         Stage("while it went on");
         int passed = 1;
-        Pace.Restart();
         for (int attempt = 0; attempt < 3; attempt++)
         {
-            if (attempt > 0)
-            {
-                foreach (int _ in Load("middle")) yield return 0;
-                passed = 1;
-                Pace.Restart();
-            }
-            for (; Question(id) == null && Workshop.Running.Count > 0 && Clock.Elapsed.TotalMinutes < MaxMinutes; passed++) foreach (int _ in Hour()) yield return 0;
+            if (attempt > 0) yield return Load("middle");
+            passed = 1;
+            Pace.Restart();
+            for (; Question(id) == null && Workshop.Running.Count > 0 && Clock.Elapsed.TotalMinutes < MaxMinutes; passed++) yield return Hour();
             if (Question(id) == null && Workshop.Running.Count > 0) TooSlow();
             Story.Add($"try {attempt + 1}: {(Question(id) is { } asked ? "asked \"" + asked.title + "\"" : "ended")} after {passed} hours. {WhatHappened(id)}");
             if (Question(id) != null || !source.Contains("Ask(")) break;
@@ -338,20 +336,20 @@ public static class Rehearsal
         }
         if (Problems.Count > 0) yield break;
         CheckSpeed(passed - 1, normalSpeed, "");
-        if (Question(id) != null) foreach (int _ in SaveAndLoad("question")) yield return 0;
+        if (Question(id) != null) yield return SaveAndLoad("question");
 
         List<string> options = Question(id) is { } open ? [.. open.options, ""] : [null];
         for (int i = 0; i < options.Count; i++)
         {
-            string answer = options[i] == null ? "" : options[i] == "" ? " after no answer" : $" after the answer \"{options[i]}\"";
-            if (i > 0) foreach (int _ in Load("question")) yield return 0;
+            string answer = options[i] switch { null => "", "" => " after no answer", var said => $" after the answer \"{said}\"" };
+            if (i > 0) yield return Load("question");
             Stage("while it went on" + answer);
             if (options[i] != null) Pick(id, options[i]);
             Pace.Restart();
             int hours = 0, most = RunningEvent.MaxDays * 24 - passed + 8;
             for (int rest = 0; hours < most && rest < 6 && Clock.Elapsed.TotalMinutes < MaxMinutes; hours++)
             {
-                foreach (int _ in Hour()) yield return 0;
+                yield return Hour();
                 if (Question(id) is { } next && Rand.Chance(0.3f)) Pick(id, next.options.RandomElementWithFallback(""));
                 if (Workshop.Running.Count == 0) rest++;
             }
@@ -359,7 +357,7 @@ public static class Rehearsal
             CheckSpeed(hours, normalSpeed, answer);
             Story.Add($"over{answer}, {hours} hours later. Enemies {enemies.Values.Sum(enemy => enemy.worth):0} points. {WhatHappened(id)}");
             Stage("when it was saved and loaded afterwards" + answer);
-            foreach (int _ in SaveAndLoad("end")) yield return 0;
+            yield return SaveAndLoad("end");
         }
     }
 
@@ -389,7 +387,7 @@ public static class Rehearsal
         return $"Last letters: {string.Join(", ", letters)}. {string.Join(". ", kept)}";
     }
 
-    private static ChoiceLetter_Custom Question(int id) => Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Custom>().FirstOrDefault(letter => letter.run == id);
+    private static ChoiceLetter_Custom Question(int id) => Workshop.Questions.FirstOrDefault(letter => letter.run == id);
 
     private static void Pick(int id, string option)
     {
@@ -399,7 +397,7 @@ public static class Rehearsal
         else Find.LetterStack.RemoveLetter(letter);
     }
 
-    private static IEnumerable<int> Ticks(int count)
+    private static IEnumerable Ticks(int count)
     {
         while (count > 0)
         {
@@ -409,11 +407,11 @@ public static class Rehearsal
         }
     }
 
-    private static IEnumerable<int> Hour()
+    private static IEnumerable Hour()
     {
-        foreach (int _ in Ticks(GenDate.TicksPerHour)) yield return 0;
+        yield return Ticks(GenDate.TicksPerHour);
         var wrong = new List<string>();
-        if (Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Custom>().Any(letter => Workshop.Running.All(run => run.id != letter.run)))
+        if (Workshop.Questions.Any(letter => Workshop.Running.All(run => run.id != letter.run)))
             wrong.Add($"{stage}, the event ended while its question was still open, so the answer would do nothing");
         if (Place is { } map)
         {
@@ -424,7 +422,7 @@ public static class Rehearsal
             if (gifts > Steps.GiftLimit(map) * 1.2f) wrong.Add($"{stage}, too generous: it gave things worth {gifts:0} silver within an hour, the limit is {Steps.GiftLimit(map):0}");
             gifts = 0;
         }
-        foreach (int _ in CheckErrors()) yield return 0;
+        yield return CheckErrors();
         Problems.UnionWith(wrong); // Not before: a problem ends the rehearsal at the next pause, and the errors would be missing.
     }
 
@@ -484,11 +482,11 @@ public static class Rehearsal
         return problem;
     }
 
-    private static IEnumerable<int> SaveAndLoad(string name)
+    private static IEnumerable SaveAndLoad(string name)
     {
         Save(name);
-        foreach (int _ in Load(name)) yield return 0;
-        foreach (int _ in CheckErrors()) yield return 0;
+        yield return Load(name);
+        yield return CheckErrors();
     }
 
     private static void Save(string name)
@@ -497,7 +495,7 @@ public static class Rehearsal
         Saved[name] = ([.. own], new(enemies));
     }
 
-    private static IEnumerable<int> Load(string name)
+    private static IEnumerable Load(string name)
     {
         GameDataSaveLoader.LoadGame(name);
         yield return 0;
@@ -506,7 +504,7 @@ public static class Rehearsal
     }
 
     // Other mods have errors of their own. So the same time is played without the event, and only what doesn't show up there is its fault.
-    private static IEnumerable<int> CheckErrors()
+    private static IEnumerable CheckErrors()
     {
         var found = NewErrors();
         if (found.Count == 0) yield break;
@@ -516,17 +514,17 @@ public static class Rehearsal
         Save("with");
         found.AddRange(NewErrors());
         Stage("before"); // The event is not to blame for a crash here.
-        foreach (int _ in Load("without")) yield return 0;
+        yield return Load("without");
         KnownErrors.ExceptWith(found.Select(Kind));
         LoggedOnce.Clear();
-        foreach (int _ in Ticks(until - Find.TickManager.TicksGame)) yield return 0;
+        yield return Ticks(until - Find.TickManager.TicksGame);
         Save("without"); // The next time goes on from here.
         NewErrors();
         Stage(was);
         found.RemoveAll(error => KnownErrors.Contains(Kind(error)));
         Problems.UnionWith(found.Take(5).Select(error => $"{stage}, the game reported an error: {Text.Clean(error, 500)}"));
         if (found.Count > 0) yield break;
-        foreach (int _ in Load("with")) yield return 0;
+        yield return Load("with");
         Pace.Start();
     }
 

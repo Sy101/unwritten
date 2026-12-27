@@ -20,13 +20,12 @@ public sealed class EventWriter
     private readonly CancellationTokenSource cancel = new();
     private readonly string rules = EventProtocol.WriterRules.Replace("[TYPES]", EventReference.TypeList);
     private readonly Draft draft;
-    private readonly string title;
     private Task<AiReply> asking;
     private Exchange asked;
     private Task<Built> building;
     private RehearsalRun rehearsal;
     private int lookups, fixes, failures;
-    private (Service service, string program, string address, string key, (string model, string effort, TimeSpan timeout) how) used;
+    private (Service service, string, string, string, (string, string, TimeSpan)) used;
     private bool counted, clicked;
     private Action next;
     private int waitUntil;
@@ -49,7 +48,6 @@ public sealed class EventWriter
     public EventWriter(Draft draft, Map map)
     {
         this.draft = draft;
-        title = draft.title;
         talk.Add($"=== IDEA ===\n{draft.title}: {draft.idea}\n\n=== WHO TELLS THE STORY (only for the voice of the letters) ===\n{GameMaster.Current.Personality}\n\n{Report(map)}\n=== YOUR TURN ===\nLook things up or send the code. {Briefing.Language}");
         (next, waitWhy) = (Begin, "about to start");
     }
@@ -74,14 +72,14 @@ public sealed class EventWriter
 
     private void Rehearse()
     {
-        if (RehearsalRun.EnoughMemory(out string memory)) rehearsal = new RehearsalRun(Source, title, draft.mapId);
+        if (RehearsalRun.EnoughMemory(out string memory)) rehearsal = new RehearsalRun(Source, draft.title, draft.mapId);
         else Wait(memory, Rehearse);
     }
 
     private void Wait(string why, Action then)
     {
         (next, waitWhy, waitUntil) = (then, why, Find.TickManager.TicksGame + 6 * GenDate.TicksPerHour);
-        Log.Message($"[Unwritten] The custom event \"{title}\" waits: {why}");
+        Log.Message($"[Unwritten] The custom event \"{draft.title}\" waits: {why}");
     }
 
     // The player may correct these or choose another service at any time. Every request has the whole talk in it, so any service can go on.
@@ -199,7 +197,7 @@ public sealed class EventWriter
 
     private void SendBack(string what, List<string> problems)
     {
-        Log.Message($"[Unwritten] Custom event \"{title}\": {what.ToLowerInvariant()}: {string.Join(" | ", problems.Take(6))}");
+        Log.Message($"[Unwritten] Custom event \"{draft.title}\": {what.ToLowerInvariant()}: {string.Join(" | ", problems.Take(6))}");
         if (fixes++ >= MaxFixes) { Problem = "it never got through the checks"; return; }
         string text = $"\n\n=== YOUR CODE ===\n{Source}\n\n=== {what} ===\n- {string.Join("\n- ", problems.Take(20))}";
         var types = problems.SelectMany(problem => Regex.Matches(problem, @"'(\w+)[.'(]").Select(match => match.Groups[1].Value)).Distinct().Where(name => Allowed.GameTypes.Any(full => full.EndsWith("." + name))).Take(3).ToList();

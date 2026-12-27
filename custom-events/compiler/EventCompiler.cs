@@ -70,7 +70,6 @@ public static class EventCompiler
 
     private static void CheckSource(CompilationUnitSyntax root, List<string> problems)
     {
-        void Refuse(SyntaxNode node, string why) => problems.Add($"line {node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: {why}");
         if (root.Members is not [ClassDeclarationSyntax { Identifier.Text: ClassName } only] || only.BaseList?.Types.ToString() != Base)
             problems.Add($"the code must be exactly one class and nothing else: public class {ClassName} : {Base}");
         if (root.ContainsDirectives) problems.Add("no # directives");
@@ -97,9 +96,11 @@ public static class EventCompiler
                 AttributeListSyntax => "no attributes",
                 _ => null,
             };
-            if (why != null) Refuse(node, why);
+            if (why != null) Refuse(problems, node, why);
         }
     }
+
+    private static void Refuse(List<string> problems, SyntaxNode node, string why) => problems.Add($"line {node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: {why}");
 
     private static readonly HashSet<string> Changes = ["Add", "AddRange", "AddDistinct", "AddItem", "Insert", "InsertRange", "Remove", "RemoveAt", "RemoveAll", "RemoveRange", "RemoveWhere", "RemoveLast", "Clear", "Sort", "SortBy",
         "SortByDescending", "SortStable", "Reverse", "Shuffle", "SetOrAdd", "TryAdd", "UnionWith", "ExceptWith", "IntersectWith", "Enqueue", "Dequeue", "Push", "Pop",
@@ -156,7 +157,7 @@ public static class EventCompiler
                 MemberAccessExpressionSyntax { Parent: not InvocationExpressionSyntax } group when Changes.Contains(group.Name.Identifier.ValueText) && model.GetSymbolInfo(group).Symbol is IMethodSymbol => group.Expression,
                 _ => null,
             };
-            foreach (var target in changed == null ? [] : Parts(changed)) for (var (part, inList) = (target, true); part != null;)
+            foreach (var target in Parts(changed)) for (var (part, inList) = (target, true); part != null;)
             {
                 bool Shared(ITypeSymbol type)
                 {
@@ -166,20 +167,17 @@ public static class EventCompiler
                 }
                 var symbol = model.GetSymbolInfo(part).Symbol;
                 var inner = Inner(part) ?? (part == target && assigned ? null : Source(symbol));
-                if (symbol is IFieldSymbol or IPropertySymbol && Shared(symbol.ContainingType) || inner != null && Shared(model.GetTypeInfo(inner).Type))
-                {
-                    problems.Add($"line {node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: never change a definition ({target}): it would change everything of that kind for good");
-                    break;
-                }
-                if (symbol is IFieldSymbol { IsStatic: true, IsConst: false })
-                {
-                    problems.Add($"line {node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: never change the game's own static data ({part}): it would stay changed until the game is restarted. Use a variable of your own, for a list or array a copy made with ToList()");
-                    break;
-                }
                 var type = model.GetTypeInfo(part).Type;
-                if (inList && IsList(type) && Kept(symbol, type))
+                string why = symbol is IFieldSymbol or IPropertySymbol && Shared(symbol.ContainingType) || inner != null && Shared(model.GetTypeInfo(inner).Type)
+                        ? $"never change a definition ({target}): it would change everything of that kind for good"
+                    : symbol is IFieldSymbol { IsStatic: true, IsConst: false }
+                        ? $"never change the game's own static data ({part}): it would stay changed until the game is restarted. Use a variable of your own, for a list or array a copy made with ToList()"
+                    : inList && IsList(type) && Kept(symbol, type)
+                        ? $"never change a list the game keeps ({part}): things would vanish from the colony. For a list of your own make a copy with ToList(), and to change the game use its methods, such as Destroy, DeSpawn or RemoveTrait"
+                    : null;
+                if (why != null)
                 {
-                    problems.Add($"line {node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: never change a list the game keeps ({part}): things would vanish from the colony. For a list of your own make a copy with ToList(), and to change the game use its methods, such as Destroy, DeSpawn or RemoveTrait");
+                    Refuse(problems, node, why);
                     break;
                 }
                 // Past a thing in the list it is no longer the list that is changed.
@@ -257,8 +255,10 @@ public static class EventCompiler
 
         private static BlockSyntax Guarded(StatementSyntax body) => body is BlockSyntax block ? block.WithStatements(block.Statements.Insert(0, Guard)) : SyntaxFactory.Block(Guard, body);
 
-        private static BlockSyntax Guarded(ExpressionSyntax value, bool nothing)
+        private BlockSyntax Guarded(SyntaxNode node, BlockSyntax block, ExpressionSyntax value)
         {
+            if (value == null) return Guarded(block);
+            bool nothing = (model.GetDeclaredSymbol(node) ?? model.GetSymbolInfo(node).Symbol) is IMethodSymbol { ReturnsVoid: true };
             value = value.WithLeadingTrivia(SyntaxFactory.Space);
             return SyntaxFactory.Block(Guard, nothing ? SyntaxFactory.ExpressionStatement(value) : SyntaxFactory.ReturnStatement(value));
         }
@@ -271,39 +271,33 @@ public static class EventCompiler
 
         public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node)
         {
-            bool nothing = model.GetDeclaredSymbol(node).ReturnsVoid;
             var it = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node);
-            return it.ExpressionBody == null ? it.WithBody(Guarded(it.Body)) : it.WithBody(Guarded(it.ExpressionBody.Expression, nothing)).WithExpressionBody(null).WithSemicolonToken(default);
+            return it.WithBody(Guarded(node, it.Body, it.ExpressionBody?.Expression)).WithExpressionBody(null).WithSemicolonToken(default);
         }
 
         public override SyntaxNode VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
         {
-            bool nothing = model.GetDeclaredSymbol(node).ReturnsVoid;
             var it = (LocalFunctionStatementSyntax)base.VisitLocalFunctionStatement(node);
-            return it.ExpressionBody == null ? it.WithBody(Guarded(it.Body)) : it.WithBody(Guarded(it.ExpressionBody.Expression, nothing)).WithExpressionBody(null).WithSemicolonToken(default);
+            return it.WithBody(Guarded(node, it.Body, it.ExpressionBody?.Expression)).WithExpressionBody(null).WithSemicolonToken(default);
         }
 
         public override SyntaxNode VisitPropertyDeclaration(PropertyDeclarationSyntax node)
         {
             var it = (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(node);
             if (it.ExpressionBody == null) return it;
-            var getter = SyntaxFactory.AccessorDeclaration(SyntaxKind.GetAccessorDeclaration, Guarded(it.ExpressionBody.Expression, nothing: false));
+            var getter = SyntaxFactory.AccessorDeclaration(SyntaxKind.GetAccessorDeclaration, Guarded(node, null, it.ExpressionBody.Expression));
             return it.WithAccessorList(SyntaxFactory.AccessorList([getter])).WithExpressionBody(null).WithSemicolonToken(default);
         }
 
         public override SyntaxNode VisitAccessorDeclaration(AccessorDeclarationSyntax node)
         {
             var it = (AccessorDeclarationSyntax)base.VisitAccessorDeclaration(node);
-            return it.ExpressionBody == null ? it.WithBody(Guarded(it.Body)) : it.WithBody(Guarded(it.ExpressionBody.Expression, !node.IsKind(SyntaxKind.GetAccessorDeclaration))).WithExpressionBody(null).WithSemicolonToken(default);
+            return it.WithBody(Guarded(node, it.Body, it.ExpressionBody?.Expression)).WithExpressionBody(null).WithSemicolonToken(default);
         }
 
         public override SyntaxNode VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) => Lambda(node, (LambdaExpressionSyntax)base.VisitSimpleLambdaExpression(node));
         public override SyntaxNode VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) => Lambda(node, (LambdaExpressionSyntax)base.VisitParenthesizedLambdaExpression(node));
 
-        private LambdaExpressionSyntax Lambda(LambdaExpressionSyntax node, LambdaExpressionSyntax it)
-        {
-            bool nothing = model.GetSymbolInfo(node).Symbol is IMethodSymbol { ReturnsVoid: true };
-            return it.Block != null ? it.WithBlock(Guarded(it.Block)) : it.WithExpressionBody(null).WithBlock(Guarded(it.ExpressionBody, nothing));
-        }
+        private LambdaExpressionSyntax Lambda(LambdaExpressionSyntax node, LambdaExpressionSyntax it) => it.WithExpressionBody(null).WithBlock(Guarded(node, it.Block, it.ExpressionBody));
     }
 }

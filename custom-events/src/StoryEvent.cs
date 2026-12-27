@@ -36,8 +36,9 @@ public abstract class StoryEvent
     {
         var usable = options.Select(RunningEvent.Savable).Where(option => Text.Clean(option, 120) != "").Take(4).ToList();
         if (usable.Count == 0) throw new ArgumentException("Ask needs at least one option with a text.");
-        var letter = (ChoiceLetter_Custom)LetterMaker.MakeLetter(Colony.ForPlayer(Text.Clean(title, 60)), Colony.ForPlayer(Text.Clean(text, 900, lines: true)), DefDatabase<LetterDef>.GetNamed("Unwritten_CustomChoice"));
-        letter.title = Colony.ForPlayer(Text.Clean(title, 60));
+        title = Colony.ForPlayer(Text.Clean(title, 60));
+        var letter = (ChoiceLetter_Custom)LetterMaker.MakeLetter(title, Colony.ForPlayer(Text.Clean(text, 900, lines: true)), DefDatabase<LetterDef>.GetNamed("Unwritten_CustomChoice"));
+        letter.title = title;
         letter.run = run.id;
         letter.options = usable;
         letter.StartTimeout(GenDate.TicksPerDay);
@@ -169,8 +170,7 @@ public class ChoiceLetter_Custom : ChoiceLetter
     public void Pick(string option)
     {
         if (answered) return;
-        answered = true;
-        Find.LetterStack.RemoveLetter(this);
+        Withdraw();
         Workshop.Current?.Answer(run, title, option);
     }
 
