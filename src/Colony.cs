@@ -1,11 +1,12 @@
-using System.Collections.Generic;
-using System.Linq;
 using System.Text.RegularExpressions;
-using RimWorld;
 using RimWorld.Planet;
-using Verse;
 
 namespace Unwritten;
+
+internal static class GameTime
+{
+    public static int Now => Find.TickManager.TicksGame;
+}
 
 public static class Colony
 {
@@ -15,14 +16,14 @@ public static class Colony
 
     public static Map HomeOf(int mapId) => Find.Maps.Find(map => map.uniqueID == mapId && Lived(map)) ?? Home;
 
-    private static bool Lived(Map map) => map.IsPlayerHome || (!map.IsPocketMap && map.mapPawns.FreeColonistsSpawnedCount > 0);
+    internal static bool Lived(Map map) => map.IsPlayerHome || (!map.IsPocketMap && map.mapPawns.FreeColonistsSpawnedCount > 0);
 
     public static List<(string key, IIncidentTarget target)> Places(Map home = null)
     {
         home ??= Home;
         var places = new List<(string, IIncidentTarget)>();
         if (home != null) places.Add(("home", home));
-        places.AddRange(Find.Maps.Where(map => map != home && !map.IsPocketMap && (map.IsPlayerHome || map.mapPawns.FreeColonistsSpawnedCount > 0))
+        places.AddRange(Find.Maps.Where(map => map != home && !map.IsPocketMap && Lived(map))
             .Take(2).Select(map => ("map" + map.uniqueID, (IIncidentTarget)map)));
         places.AddRange(Find.WorldObjects.Caravans.Where(caravan => caravan.IsPlayerControlled)
             .Take(2).Select(caravan => ("caravan" + caravan.ID, (IIncidentTarget)caravan)));
@@ -61,9 +62,7 @@ public static class Colony
     public static string ForPlayer(string text) => Regex.Replace(text, @" ?(?:[(（]#(?<id>\d+)[)）]|#(?<id>\d+))", match =>
     {
         string tag = "#" + match.Groups["id"].Value, before = text[..match.Index];
-        var people = People();
-        people.AddRange(Guests());
-        people.AddRange(NotForSteps());
+        List<Pawn> people = [.. People(), .. Guests(), .. NotForSteps()];
         var pawn = people.Concat(AllKnown).FirstOrDefault(pawn => pawn != null && "#" + pawn.thingIDNumber == tag);
         string name = pawn == null ? "" : Text.Clean(pawn.LabelShort, 30);
         // Those in a grave are not in the game's lists, but the history has them.
@@ -121,7 +120,7 @@ public static class Colony
 
     private static Phrase Alike(Phrase problem, string name, IEnumerable<string> names)
     {
-        string found = string.Join(", ", names.OrderByDescending(each => Text.Likeness(each, name) is var like && like > 0.3f ? like : 0).Take(5).Select(each => Text.Clean(each, 40)));
+        string found = names.OrderByDescending(each => Text.Likeness(each, name) is var like && like > 0.3f ? like : 0).Take(5).Select(each => Text.Clean(each, 40)).Listed();
         return found == "" ? problem : new("Unwritten.NextSentence", problem, new Phrase("Unwritten.DidYouMean", found));
     }
 
@@ -163,8 +162,24 @@ public static class Colony
     public static IEnumerable<Thing> Stock(Map map, ThingDef def) =>
         map.listerThings.ThingsOfDef(def).Where(thing => thing.Spawned && !thing.IsForbidden(RimWorld.Faction.OfPlayer) && !thing.Position.Fogged(map));
 
-    public static int Medicine(Map map) =>
-        map.listerThings.ThingsInGroup(ThingRequestGroup.Medicine).Where(thing => !thing.IsForbidden(RimWorld.Faction.OfPlayer) && !thing.Fogged()).Sum(thing => thing.stackCount);
+    public static IEnumerable<Thing> Stock(Map map, ThingRequestGroup group) =>
+        map.listerThings.ThingsInGroup(group).Where(thing => !thing.IsForbidden(RimWorld.Faction.OfPlayer) && !thing.Fogged());
+
+    internal static int Pieces(this IEnumerable<Thing> things) => things.Sum(thing => thing.stackCount);
+
+    public static int Medicine(Map map) => Stock(map, ThingRequestGroup.Medicine).Pieces();
+
+    internal static int Take(Map map, ThingDef def, int amount)
+    {
+        foreach (var thing in Stock(map, def).OrderBy(thing => thing.MarketValue).ToList())
+        {
+            if (amount <= 0) break;
+            int part = Math.Min(amount, thing.stackCount);
+            amount -= part;
+            thing.SplitOff(part).Destroy();
+        }
+        return amount;
+    }
 
     public static T Match<T>(string name, IEnumerable<T> pool, out string hint) where T : Def
     {
@@ -175,7 +190,7 @@ public static class Colony
         if (found != null) return found;
         var near = all.Select(def => (def, like: System.Math.Max(Text.Likeness(def.defName, name), Text.Likeness(def.label, name))))
             .Where(pair => pair.like > 0.3f).OrderByDescending(pair => pair.like).Take(5).Select(pair => pair.def.defName).ToList();
-        hint = near.Count > 0 ? " Did you mean: " + string.Join(", ", near) + "?" : "";
+        hint = near.Count > 0 ? $" Did you mean: {near.Listed()}?" : "";
         return null;
     }
 }

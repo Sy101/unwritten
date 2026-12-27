@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
     <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\..\mod\About\About.xml')), '(?&lt;=&lt;modVersion&gt;)[^&lt;]+'))</Version>
     <RimWorldDir>C:\Program Files (x86)\Steam\steamapps\common\RimWorld</RimWorldDir>
     <HarmonyDir>$(RimWorldDir)\..\..\workshop\content\294100\2009463077\1.7\Assemblies</HarmonyDir>
@@ -14,6 +15,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Using Include="System.Text.Json.Nodes;Verse;RimWorld" />
+    <Using Include="Unwritten.GameTime" Static="true" />
     <InternalsVisibleTo Include="Unwritten.CustomEvents" />
     <Reference Include="Assembly-CSharp;UnityStubs;Waylith;Waylith.Windowing" HintPath="$(RimWorldDir)\%(Identity).dll" Private="false" />
     <Reference Include="0Harmony" HintPath="$(HarmonyDir)\0Harmony.dll" Private="false" />

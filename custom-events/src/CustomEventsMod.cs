@@ -1,10 +1,5 @@
-using System;
-using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Threading.Tasks;
-using RimWorld;
 using UnityEngine;
-using Verse;
 
 namespace Unwritten;
 
@@ -97,20 +92,19 @@ public class CustomEventsMod : Mod
     }
 }
 
+// No type of Unwritten as a base: the game drops this whole DLL if an older Unwritten doesn't have it, and Mismatch is never shown.
 public class Dialog_CustomEvents : Window
 {
     internal float height;
     internal float Room => InitialSize.y - 2 * Margin - 48;
 
-    public override Vector2 InitialSize => new(680, 390);
-
     public Dialog_CustomEvents() => (forcePause, absorbInputAroundWindow) = (true, true);
+
+    public override Vector2 InitialSize => new(680, 390);
 
     public override void DoWindowContents(Rect inRect)
     {
-        Verse.Text.Font = GameFont.Medium;
-        Widgets.Label(new Rect(0, 0, inRect.width, 34), "Unwritten: Custom Events");
-        Verse.Text.Font = GameFont.Small;
+        UnwrittenMod.Title(new Rect(0, 0, inRect.width, 34), "Unwritten: Custom Events");
         var list = new Listing_Standard { ColumnWidth = inRect.width, maxOneColumn = true };
         list.Begin(new Rect(0, 40, inRect.width, inRect.height - 40));
         list.Label("Thank you for downloading this add-on! When nothing else fits the story, the AI can now invent a completely new event. This is experimental, and off until you switch it on.");
@@ -130,10 +124,7 @@ public class Dialog_CustomEvents : Window
             Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
         }
 
-        var size = Dialog_Welcome.ButtonSize;
-        var done = new Rect(inRect.center.x - size.x / 2, inRect.height - size.y, size.x, size.y);
-        TooltipHandler.TipRegion(done, "You can change this at any time under Options > Mod options > Unwritten > Advanced.");
-        if (Widgets.ButtonText(done, "Continue")) Close();
+        Dialog_Welcome.CloseButton(this, inRect, "Continue", "You can change this at any time under Options > Mod options > Unwritten > Advanced.");
     }
 
     public override void PostClose()

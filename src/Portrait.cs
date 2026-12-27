@@ -1,10 +1,5 @@
-using System;
-using System.IO;
-using System.Linq;
 using System.Security.Cryptography;
-using RimWorld;
 using UnityEngine;
-using Verse;
 using Waylith;
 using Waylith.Windowing;
 using static Unwritten.Phrase;
@@ -63,7 +58,7 @@ public static class Portrait
             catch (Exception e)
             {
                 Log.Warning("[Unwritten] The portrait could not be used. " + e);
-                Messages.Message(Say("Unwritten.BadPicture"), MessageTypeDefOf.RejectInput, false);
+                UnwrittenMod.Refuse("Unwritten.BadPicture");
             }
         }));
     }

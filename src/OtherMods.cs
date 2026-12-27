@@ -1,11 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
-using RimWorld;
-using Verse;
 
 namespace Unwritten;
 
@@ -16,24 +11,23 @@ public static class OtherMods
 
     static OtherMods()
     {
+        int readers = Adapt("the rules of other storytellers", StorytellerReaders, transpiler: new(typeof(OtherMods), nameof(SeeBackup)));
+        int raids = Adapt("the raids of other mods", RaidPoints, postfix: new(typeof(OtherMods), nameof(LimitPoints)));
+        if (Prefs.DevMode) Log.Message($"[Unwritten] Adapted {readers} methods to the backup storyteller, and {raids} kinds of raids.");
+    }
+
+    private static int Adapt(string what, Func<IEnumerable<MethodBase>> search, HarmonyMethod postfix = null, HarmonyMethod transpiler = null)
+    {
+        List<MethodBase> found;
+        try { found = search().ToList(); }
+        catch (Exception e) { Log.Warning($"[Unwritten] Could not look for {what}. {e}"); return 0; }
         var harmony = new Harmony("Sy101.Unwritten.OtherMods");
-        var readers = Found("the rules of other storytellers", StorytellerReaders);
-        var raids = Found("the raids of other mods", RaidPoints);
-        foreach (var method in readers) Patch(method, () => harmony.Patch(method, transpiler: new HarmonyMethod(typeof(OtherMods), nameof(SeeBackup))));
-        foreach (var method in raids) Patch(method, () => harmony.Patch(method, postfix: new HarmonyMethod(typeof(OtherMods), nameof(LimitPoints))));
-        if (Prefs.DevMode) Log.Message($"[Unwritten] Adapted {readers.Count} methods to the backup storyteller, and {raids.Count} kinds of raids.");
-    }
-
-    private static List<MethodBase> Found(string what, Func<IEnumerable<MethodBase>> search)
-    {
-        try { return search().ToList(); }
-        catch (Exception e) { Log.Warning($"[Unwritten] Could not look for {what}. {e}"); return []; }
-    }
-
-    private static void Patch(MethodBase method, Action patch)
-    {
-        try { patch(); }
-        catch (Exception e) { Log.Warning($"[Unwritten] {method.DeclaringType?.FullName}.{method.Name} could not be adapted, it works as if there were no Unwritten. {e.GetBaseException().Message}"); }
+        foreach (var method in found)
+        {
+            try { harmony.Patch(method, postfix: postfix, transpiler: transpiler); }
+            catch (Exception e) { Log.Warning($"[Unwritten] {method.DeclaringType?.FullName}.{method.Name} could not be adapted, it works as if there were no Unwritten. {e.GetBaseException().Message}"); }
+        }
+        return found.Count;
     }
 
     // Only the code a storyteller's own mod brings along, and the game's curves, are told it is the backup storyteller. All other code sees ours.
@@ -82,8 +76,8 @@ public static class OtherMods
     {
         foreach (var line in code)
         {
-            if (line.LoadsField(Def)) (line.opcode, line.operand) = (OpCodes.Call, AccessTools.Method(typeof(OtherMods), nameof(DefOf)));
-            else if (line.LoadsField(Comps)) (line.opcode, line.operand) = (OpCodes.Call, AccessTools.Method(typeof(OtherMods), nameof(CompsOf)));
+            string ours = line.LoadsField(Def) ? nameof(DefOf) : line.LoadsField(Comps) ? nameof(CompsOf) : null;
+            if (ours != null) (line.opcode, line.operand) = (OpCodes.Call, AccessTools.Method(typeof(OtherMods), ours));
             yield return line;
         }
     }

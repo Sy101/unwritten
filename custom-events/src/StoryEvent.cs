@@ -1,11 +1,6 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Xml;
-using RimWorld;
-using Verse;
 
 namespace Unwritten;
 
@@ -15,7 +10,7 @@ public abstract class StoryEvent
     internal RunningEvent run;
 
     protected Map Map => run.Map;
-    protected int HoursPassed => (Find.TickManager.TicksGame - run.startTick) / GenDate.TicksPerHour;
+    protected int HoursPassed => (Now - run.startTick) / GenDate.TicksPerHour;
     protected Dictionary<string, string> Memory => run.memory;
     protected float Points => run.Points;
     protected List<Pawn> Colonists => Map.mapPawns.FreeColonistsSpawned.ToList();
@@ -36,8 +31,9 @@ public abstract class StoryEvent
     {
         var usable = options.Select(RunningEvent.Savable).Where(option => Text.Clean(option, 120) != "").Take(4).ToList();
         if (usable.Count == 0) throw new ArgumentException("Ask needs at least one option with a text.");
-        var letter = (ChoiceLetter_Custom)LetterMaker.MakeLetter(Colony.ForPlayer(Text.Clean(title, 60)), Colony.ForPlayer(Text.Clean(text, 900, lines: true)), DefDatabase<LetterDef>.GetNamed("Unwritten_CustomChoice"));
-        letter.title = Colony.ForPlayer(Text.Clean(title, 60));
+        title = Colony.ForPlayer(Text.Clean(title, 60));
+        var letter = (ChoiceLetter_Custom)LetterMaker.MakeLetter(title, Colony.ForPlayer(Text.Clean(text, 900, lines: true)), DefDatabase<LetterDef>.GetNamed("Unwritten_CustomChoice"));
+        letter.title = title;
         letter.run = run.id;
         letter.options = usable;
         letter.StartTimeout(GenDate.TicksPerDay);
@@ -57,18 +53,12 @@ public abstract class StoryEvent
         return Find.Maps.SelectMany(map => map.listerThings.AllThings).Concat(PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive).FirstOrDefault(thing => thing.thingIDNumber == id && !thing.Destroyed) as T;
     }
 
-    protected int InStock(ThingDef def) => Colony.Stock(Map, def).Sum(thing => thing.stackCount);
+    protected int InStock(ThingDef def) => Colony.Stock(Map, def).Pieces();
 
     protected bool Take(ThingDef def, int amount)
     {
         if (amount <= 0 || InStock(def) < amount) return false;
-        foreach (var thing in Colony.Stock(Map, def).OrderBy(thing => thing.MarketValue).ToList())
-        {
-            if (amount <= 0) break;
-            int part = Math.Min(amount, thing.stackCount);
-            amount -= part;
-            thing.SplitOff(part).Destroy();
-        }
+        Colony.Take(Map, def, amount);
         return true;
     }
 }
@@ -169,8 +159,7 @@ public class ChoiceLetter_Custom : ChoiceLetter
     public void Pick(string option)
     {
         if (answered) return;
-        answered = true;
-        Find.LetterStack.RemoveLetter(this);
+        Withdraw();
         Workshop.Current?.Answer(run, title, option);
     }
 

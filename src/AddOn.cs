@@ -1,8 +1,6 @@
-using System;
-using System.Collections.Generic;
+using System.Collections;
 using System.Text;
-using System.Text.Json.Nodes;
-using Verse;
+using HarmonyLib;
 
 namespace Unwritten;
 
@@ -33,17 +31,26 @@ public class AddOn
     public virtual IEnumerable<(string when, string text)> Upcoming => [];
 }
 
+internal static class Scripts
+{
+    // As in Unity: a script that comes out of a script is played to its end, and anything else waits for the next frame.
+    internal static IEnumerable<int> Play(IEnumerable script)
+    {
+        foreach (object step in script) foreach (int _ in step is IEnumerable part ? Play(part) : [0]) yield return 0;
+    }
+}
+
 // Letters of an add-on that is gone stay as ordinary ones, instead of an error for each.
-[HarmonyLib.HarmonyPatch(typeof(BackCompatibility))]
+[HarmonyPatch(typeof(BackCompatibility))]
 internal static class LostLetters
 {
-    [HarmonyLib.HarmonyPostfix, HarmonyLib.HarmonyPatch(nameof(BackCompatibility.GetBackCompatibleType))]
+    [HarmonyPostfix, HarmonyPatch(nameof(BackCompatibility.GetBackCompatibleType))]
     private static void Class(string providedClassName, ref Type __result)
     {
         if (__result == null && providedClassName == "Unwritten.ChoiceLetter_Custom") __result = typeof(StandardLetter);
     }
 
-    [HarmonyLib.HarmonyPostfix, HarmonyLib.HarmonyPatch(nameof(BackCompatibility.BackCompatibleDefName))]
+    [HarmonyPostfix, HarmonyPatch(nameof(BackCompatibility.BackCompatibleDefName))]
     private static void Definition(ref string __result)
     {
         if (__result == "Unwritten_CustomChoice" && DefDatabase<LetterDef>.GetNamedSilentFail(__result) == null) __result = "NeutralEvent";

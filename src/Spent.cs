@@ -1,6 +1,4 @@
-using System;
 using System.Globalization;
-using Verse;
 using static Unwritten.Phrase;
 
 namespace Unwritten;

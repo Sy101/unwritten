@@ -1,16 +1,9 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Unwritten;
 
@@ -20,7 +13,7 @@ public sealed record PlanLimit(Phrase Name, int Percent, DateTimeOffset? Resets,
 
 public static class Programs
 {
-    private static readonly HashSet<Process> Running = [];
+    internal static readonly HashSet<Process> Running = [];
 
     static Programs() => AppDomain.CurrentDomain.ProcessExit += (_, _) =>
     {
@@ -40,15 +33,18 @@ public static class Programs
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string npm = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm", "node_modules");
-        var folders = new List<string> { Path.Combine(home, ".local", "bin") };
-        folders.AddRange((Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries));
-        folders.Add(Path.Combine(npm, "@anthropic-ai", "claude-code", "bin"));
         // npm puts only a script on the PATH. The real Codex is deep inside its package.
         var (package, target) = RuntimeInformation.OSArchitecture == Architecture.Arm64 ? ("codex-win32-arm64", "aarch64-pc-windows-msvc") : ("codex-win32-x64", "x86_64-pc-windows-msvc");
-        folders.Add(Path.Combine(npm, "@openai", "codex", "node_modules", "@openai", package, "vendor", target, "bin"));
-        folders.Add(Path.Combine(local, "Programs", "OpenAI", "Codex", "bin"));
-        folders.Add(Path.Combine(local, "agy", "bin"));
-        folders.AddRange(["/opt/homebrew/bin", "/usr/local/bin"]);
+        string[] folders =
+        [
+            Path.Combine(home, ".local", "bin"),
+            .. (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries),
+            Path.Combine(npm, "@anthropic-ai", "claude-code", "bin"),
+            Path.Combine(npm, "@openai", "codex", "node_modules", "@openai", package, "vendor", target, "bin"),
+            Path.Combine(local, "Programs", "OpenAI", "Codex", "bin"),
+            Path.Combine(local, "agy", "bin"),
+            "/opt/homebrew/bin", "/usr/local/bin",
+        ];
         return folders.Select(folder => Path.Combine(folder.Trim('"'), file)).FirstOrDefault(File.Exists);
     }
 
@@ -66,9 +62,7 @@ public static class Programs
                 "antigravity" => AntigravityArguments(service, model, effort),
                 _ =>
                 [
-                    .. NoSettings(service), "-p", "--model", model, "--effort", effort, "--safe-mode", "--tools", "", "--strict-mcp-config",
-                    "--disable-slash-commands", "--no-session-persistence", "--system-prompt", rules,
-                    "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--json-schema", schema,
+                    .. NoSettings(service), "-p", "--model", model, "--effort", effort, .. NothingExtra, "--system-prompt", rules, .. JsonLines, "--verbose", "--json-schema", schema,
                 ],
             };
             string message = string.Concat(talk);
@@ -168,6 +162,9 @@ public static class Programs
         return "";
     }
 
+    private static readonly string[] JsonLines = ["--input-format", "stream-json", "--output-format", "stream-json"],
+        NothingExtra = ["--safe-mode", "--tools", "", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"];
+
     // The player's settings files can also hold a key or another address, and "auth status" doesn't show the address.
     private static string[] NoSettings(Service service) => service.Id == "claude" ? ["--setting-sources", ""] : [];
 
@@ -199,9 +196,7 @@ public static class Programs
             }
             else if (service.Program == "claude")
             {
-                string method = "";
-                try { method = Json.Str(JsonNode.Parse(output) as JsonObject ?? [], "authMethod"); }
-                catch (JsonException) { }
+                string method = Json.Str(Json.Parse<JsonObject>(output) ?? [], "authMethod");
                 // Without CLAUDE_CODE_OAUTH_TOKEN it comes from an administrator's settings, and may be for another service.
                 // The token of a company's gateway is also called oauth_token, but is no plan.
                 bool token = method == "oauth_token", planToken = Has("CLAUDE_CODE_OAUTH_TOKEN");
@@ -238,12 +233,12 @@ public static class Programs
                 var (output, _, _) = await Run(service, program, arguments, Questions, timeout, default, until: "\"id\":2"); // In an error, the id comes last.
                 var root = JsonNode.Parse(output)["result"]["rateLimits"];
                 limits = new[] { root["primary"], root["secondary"] }.OfType<JsonObject>().Select(each => new PlanLimit(
-                    Json.Num(each, "windowDurationMins") switch { 300 => FiveHours, 10080 => Weekly, { } minutes => new("Unwritten.DayLimit", $"{minutes / 1440:0.#}"), _ => new("Unwritten.PlanLimit") },
+                    each.Num("windowDurationMins") switch { 300 => FiveHours, 10080 => Weekly, { } minutes => new("Unwritten.DayLimit", $"{minutes / 1440:0.#}"), _ => new("Unwritten.PlanLimit") },
                     (int)each["usedPercent"], (long?)each["resetsAt"] is { } seconds ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null)).ToList();
             }
             else if (service.Id == "claude")
             {
-                string[] arguments = [.. NoSettings(service), "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--safe-mode", "--tools", "", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"];
+                string[] arguments = [.. NoSettings(service), "-p", .. JsonLines, "--verbose", .. NothingExtra];
                 // Not "/usage": a version that doesn't know this refuses it, where a text could be sent to the model.
                 const string Question = """{"type":"control_request","request_id":"1","request":{"subtype":"get_usage"}}""" + "\n";
                 var (output, _, _) = await Run(service, program, arguments, Question, timeout, default, until: "\"control_response\"");
@@ -251,8 +246,8 @@ public static class Programs
                 foreach (var each in Json.List((JsonObject)JsonNode.Parse(output)["response"]["response"]["rate_limits"], "limits"))
                 {
                     string model = (string)each["scope"]?["model"]?["display_name"];
-                    var name = Json.Str(each, "kind") switch { "session" => FiveHours, "weekly_all" => Weekly, "weekly_scoped" when model != null => new Phrase("Unwritten.WeeklyLimitFor", model), _ => null };
-                    if (name != null && Json.Num(each, "percent") is { } percent) limits.Add(new PlanLimit(name, (int)percent, (DateTimeOffset?)each["resets_at"], model));
+                    var name = each.Str("kind") switch { "session" => FiveHours, "weekly_all" => Weekly, "weekly_scoped" when model != null => new Phrase("Unwritten.WeeklyLimitFor", model), _ => null };
+                    if (name != null && each.Num("percent") is { } percent) limits.Add(new PlanLimit(name, (int)percent, (DateTimeOffset?)each["resets_at"], model));
                 }
             }
             else return null; // shortcut: Antigravity's "agy usage --json" is not documented field by field, add it once its output has been seen.
@@ -284,7 +279,7 @@ public static class Programs
         // The level is part of the model name there, and "high" is the most that all of ours have.
         if (service.Models.Any(each => each.id == model)) model += "-" + (effort is "xhigh" or "max" ? "high" : effort);
         const string NoTools = """{"toolPermission":"strict","permissions":{"allow":[],"deny":["command(*)","read_file(*)","write_file(*)","read_url(*)","execute_url(*)","download_url(*)","mcp(*)"]}}""";
-        return ["--input-format", "stream-json", "--output-format", "stream-json", "--disable-slash-commands", "--no-server", "--model", model, "--settings", NoTools];
+        return [.. JsonLines, "--disable-slash-commands", "--no-server", "--model", model, "--settings", NoTools];
     }
 
     // With stream-json, Claude Code also writes a line for each thing it does.
@@ -296,12 +291,9 @@ public static class Programs
 
     public static AiReply ReadClaude(Phrase name, string output, string errors, int exitCode)
     {
-        JsonObject root = null;
-        try { root = JsonNode.Parse(output) as JsonObject; }
-        catch (JsonException) { }
-        if (root == null) return Stopped(name, output, errors, exitCode);
-        if (root["structured_output"] is JsonObject answer && !Json.Bool(root, "is_error")) return new AiReply(answer, null, Used: Costs.OfClaude(root));
-        return Said(name, Json.Str(root, "result")) with { Used = Costs.OfClaude(root) };
+        if (Json.Parse<JsonObject>(output) is not { } root) return Stopped(name, output, errors, exitCode);
+        if (root["structured_output"] is JsonObject answer && !root.Bool("is_error")) return new AiReply(answer, null, Used: Costs.OfClaude(root));
+        return Said(name, root.Str("result")) with { Used = Costs.OfClaude(root) };
     }
 
     private static AiReply ReadCodex(Phrase name, string output, string errors, int exitCode)
@@ -315,12 +307,9 @@ public static class Programs
     {
         foreach (string line in output.Split('\n').Reverse())
         {
-            JsonObject result;
-            try { result = (JsonNode.Parse(line) as JsonObject)?["result"] as JsonObject; }
-            catch (JsonException) { continue; }
-            if (result == null) continue;
-            return Json.Inside(Json.Str(result, "response")) is { } answer && Json.Str(result, "error") == "" ? new AiReply(answer, null)
-                : Said(name, Json.Str(result, "error") is { Length: > 0 } error ? error : Json.Str(result, "response"));
+            if (Json.Parse<JsonObject>(line)?["result"] is not JsonObject result) continue;
+            string error = result.Str("error"), said = result.Str("response");
+            return error == "" && Json.Inside(said) is { } answer ? new AiReply(answer, null) : Said(name, error == "" ? said : error);
         }
         return Stopped(name, output, errors, exitCode);
     }
@@ -334,7 +323,7 @@ public static class Programs
     private static AiReply Stopped(Phrase name, string output, string errors, int exitCode) =>
         new(null, new("Unwritten.Stopped", name, $"{exitCode}", Text.Clean(string.IsNullOrWhiteSpace(errors) ? output : errors, 200)));
 
-    private static void Kill(Process process)
+    internal static void Kill(Process process)
     {
         try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
         catch (Exception) { }

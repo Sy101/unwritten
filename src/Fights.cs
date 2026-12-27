@@ -1,10 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using HarmonyLib;
-using RimWorld;
 using RimWorld.Planet;
-using Verse;
 using Verse.AI;
 
 namespace Unwritten;
@@ -18,14 +13,10 @@ public enum Verdict { Easy, Costly, Narrow, Lost }
 public class Foe : IExposable
 {
     public int id;
-    public string group = "";
-    public string kind = "";
-    public string weapon = "";
+    public string group = "", kind = "", weapon = "";
     public float power;
-    public bool minor;
+    public bool minor, fleeing, fell;
     public Fate fate;
-    public bool fleeing;
-    public bool fell;
     public Pawn pawn; // Not saved: a link to a pawn that is gone for good breaks.
 
     public void ExposeData()
@@ -104,7 +95,7 @@ public class Fight : IExposable
         Scribe_Values.Look(ref points, "points");
         Scribe_Collections.Look(ref arrivals, "arrivals", LookMode.Value);
         Scribe_Collections.Look(ref foes, "foes", LookMode.Deep);
-        Scribe_Collections.Look(ref own, "own", LookMode.Deep);
+        GameMaster.Look(ref own, "own");
         Scribe_Values.Look(ref attackers, "attackers", "");
         Scribe_Values.Look(ref kinds, "kinds", "");
         Scribe_Values.Look(ref fates, "fates", "");
@@ -118,7 +109,6 @@ public class Fight : IExposable
         if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
         arrivals ??= [];
         able ??= [];
-        own = own?.Where(loss => loss != null).ToList() ?? [];
         foes?.RemoveAll(foe => foe == null);
         if (foes == null && attackers == "") foes = [];
     }
@@ -143,38 +133,38 @@ public class Fight : IExposable
 
     public string Kinds => foes == null ? kinds : Defences.Grouped(foes.Select(foe => foe.kind), 8);
 
-    public string Fates => foes == null ? fates : string.Join(", ", foes.GroupBy(foe => foe.fate).OrderBy(group => group.Key == Fate.Fighting ? 99 : (int)group.Key).Select(group => $"{group.Count()} " + group.Key switch
+    public string Fates => foes == null ? fates : foes.GroupBy(foe => foe.fate).OrderBy(group => group.Key == Fate.Fighting ? 99 : (int)group.Key).Select(group => $"{group.Count()} " + group.Key switch
     {
         Fate.Fighting => over ? "still there" : "still fighting",
         Fate.Left => "left",
         Fate.Calmed => "gave up or calmed down",
         var fate => fate.ToString().ToLowerInvariant(),
-    }));
+    }).Listed();
 
-    private string Names(Harm harm, string what, int most) => own.Where(loss => loss.person && loss.harm == harm).Select(loss => loss.name).ToList() is { Count: > 0 } names
-        ? $"{string.Join(", ", names.Take(most))}{(names.Count > most ? $" and {names.Count - most} others" : "")} {what}" : "";
+    private string Names(Harm harm, string what, int most) => own.Where(loss => loss.person && loss.harm == harm).Select(loss => loss.name).ToList() is not { Count: > 0 } names ? ""
+        : most == 0 ? $"{names.Count} {what}" : $"{names.Take(most).Listed()}{(names.Count > most ? $" and {names.Count - most} others" : "")} {what}";
 
     private string Ours(bool names)
     {
-        int most = names ? 12 : 3, downed = People(Harm.Downed), hurt = People(Harm.Hurt), others = own.Count(loss => !loss.person);
-        var parts = new[] { Names(Harm.Killed, "killed", most), Names(Harm.Kidnapped, "kidnapped", most), Names(Harm.LeftBehind, "left behind", most),
-            names ? Names(Harm.Downed, "downed", most) : downed > 0 ? $"{downed} downed" : "", names ? Names(Harm.Hurt, "hurt", most) : hurt > 0 ? $"{hurt} hurt" : "",
-            others == 0 ? "" : $"{others} animals or mechs killed" }.Where(part => part != "").ToList();
-        return parts.Count == 0 ? "nobody harmed" : string.Join(", ", parts);
+        int most = names ? 12 : 3, mostHurt = names ? 12 : 0, others = own.Count(loss => !loss.person);
+        return new[] { Names(Harm.Killed, "killed", most), Names(Harm.Kidnapped, "kidnapped", most), Names(Harm.LeftBehind, "left behind", most),
+            Names(Harm.Downed, "downed", mostHurt), Names(Harm.Hurt, "hurt", mostHurt), others == 0 ? "" : $"{others} animals or mechs killed" }.Where(part => part != "").Listed("nobody harmed");
     }
 
     private string Buildings => buildings == 0 ? "" : $" Buildings lost: {buildings}{(turrets > 0 ? $" ({turrets} turrets)" : "")}, worth {worth:0}.";
     private string How => arrivals.Count == 0 ? "" : $" Came by {string.Join("; then ", arrivals.Take(3))}{(arrivals.Count > 3 ? $"; then {arrivals.Count - 3} more" : "")}{(points > 0 ? $"; {points:0} points" : "")}.";
     private string Lasted => (lastDanger - start) / (float)GenDate.TicksPerHour is var hours && hours < 1 ? "under an hour" : $"{hours:0} hours";
 
+    private string Judged => $"{place}, {Verdict.ToString().ToLowerInvariant()}";
+
     // The log and the report keep only the first part of a long line, so what counts most comes first.
-    public string Summary => $"Fight {place}, {Verdict.ToString().ToLowerInvariant()}. Ours: {Ours(false)}. Against {Attackers}. {Fates}.";
+    public string Summary => $"Fight {Judged}. Ours: {Ours(false)}. Against {Attackers}. {Fates}.";
 
     public string Line => over
-        ? $"{Briefing.Day(start)}, {place}, {Verdict.ToString().ToLowerInvariant()}. Ours: {Ours(false)}.{Buildings} Lasted {Lasted}. Against {Attackers}. Enemies: {Fates}.{How}"
+        ? $"{Briefing.Day(start)}, {Judged}. Ours: {Ours(false)}.{Buildings} Lasted {Lasted}. Against {Attackers}. Enemies: {Fates}.{How}"
         : $"GOING ON NOW {place}, for {Lasted}. Ours: {Ours(false)}.{Buildings} Against {Attackers}. Enemies so far: {Fates}.{How}";
 
-    public string Detail => $"{(over ? Briefing.Day(start) : "GOING ON NOW")}, {place}, {Verdict.ToString().ToLowerInvariant()}{(over ? "" : " so far")}. Ours: {Ours(true)}. Against {Attackers}. Kinds: {Kinds}.{How} Enemies: {Fates}. "
+    public string Detail => $"{(over ? Briefing.Day(start) : "GOING ON NOW")}, {Judged}{(over ? "" : " so far")}. Ours: {Ours(true)}. Against {Attackers}. Kinds: {Kinds}.{How} Enemies: {Fates}. "
         + $"Able to fight: {had} at most, {Math.Min(had, least)} at the worst moment.{Buildings} Lasted {Lasted}.";
 
     public void Settle()
@@ -195,7 +185,6 @@ public class Fights : IExposable
     private List<Arrival> arrivals = [];
     private List<int> older = [];
 
-    private static int Now => Find.TickManager.TicksGame;
     public IReadOnlyList<Fight> All => fights;
 
     private static readonly Func<IAttackTarget, bool> IsDanger = AccessTools.Method(typeof(DangerWatcher), "AffectsStoryDanger") is { } rule
@@ -203,13 +192,10 @@ public class Fights : IExposable
 
     public void ExposeData()
     {
-        Scribe_Collections.Look(ref fights, "fights", LookMode.Deep);
-        Scribe_Collections.Look(ref arrivals, "arrivals", LookMode.Deep);
+        GameMaster.Look(ref fights, "fights");
+        GameMaster.Look(ref arrivals, "arrivals");
         Scribe_Collections.Look(ref older, "older", LookMode.Value);
-        if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
-        fights = fights?.Where(fight => fight != null).ToList() ?? [];
-        arrivals = arrivals?.Where(arrival => arrival != null).ToList() ?? [];
-        older ??= [];
+        if (Scribe.mode == LoadSaveMode.PostLoadInit) older ??= [];
     }
 
     private Fight Open(Map map) => fights.Find(fight => !fight.over && fight.mapId == map.uniqueID);
@@ -303,8 +289,12 @@ public class Fights : IExposable
         }
         if (fight.over || map == null) return;
         foreach (var pawn in map.mapPawns.FreeColonistsSpawned)
+        {
             if (pawn.mindState?.lastHarmTick >= fight.start && !fight.foes.Any(foe => foe.id == pawn.thingIDNumber)) Hit(fight, pawn, Harm.Hurt);
-        Count(fight, map);
+            if (Defences.WhyNot(pawn) == null) fight.able.Add(pawn.thingIDNumber);
+            else fight.able.Remove(pawn.thingIDNumber);
+        }
+        (fight.had, fight.least) = (Math.Max(fight.had, fight.able.Count), Math.Min(fight.least, fight.able.Count));
     }
 
     private static bool Undecided(Foe foe) => foe.fate is Fate.Fighting or Fate.Downed or Fate.Calmed;
@@ -323,16 +313,6 @@ public class Fights : IExposable
         }
         foe.fleeing = pawn.MentalStateDef == MentalStateDefOf.PanicFlee;
         return pawn.HostileTo(Faction.OfPlayer) ? Fate.Fighting : Fate.Calmed;
-    }
-
-    private static void Count(Fight fight, Map map)
-    {
-        foreach (var pawn in map.mapPawns.FreeColonistsSpawned)
-        {
-            if (Defences.WhyNot(pawn) == null) fight.able.Add(pawn.thingIDNumber);
-            else fight.able.Remove(pawn.thingIDNumber);
-        }
-        (fight.had, fight.least) = (Math.Max(fight.had, fight.able.Count), Math.Min(fight.least, fight.able.Count));
     }
 
     private void End(GameMaster master, Fight fight, Map map)
@@ -418,24 +398,22 @@ public class Fights : IExposable
         private static void Prefix(Building __instance, DestroyMode mode)
         {
             if (mode != DestroyMode.KillFinalize) return;
-            try
+            Recorder.Safely(master =>
             {
-                if (GameMaster.Current is not { Active: true } master || __instance.Faction != Faction.OfPlayer || __instance.Map is not { } map || master.Fights.Open(map) is not { } fight) return;
+                if (__instance.Faction != Faction.OfPlayer || __instance.Map is not { } map || master.Fights.Open(map) is not { } fight) return;
                 fight.buildings++;
                 if (__instance is Building_Turret) fight.turrets++;
                 fight.worth += __instance.GetStatValue(StatDefOf.MarketValueIgnoreHp);
-            }
-            catch (Exception e) { Log.WarningOnce("[Unwritten] Could not count a lost building. " + e, 0x51A6); }
+            }, "Could not count a lost building.", 0x51A6);
         }
     }
 
     public IEnumerable<string> Report()
     {
-        foreach (var fight in fights.Where(fight => !fight.over && !fight.Small)) yield return Text.Clean(fight.Line, 420);
         var ended = fights.Where(fight => fight.over).Reverse().ToList();
-        foreach (var fight in ended.Take(Listed)) yield return Text.Clean(fight.Line, 420);
+        foreach (var fight in fights.Where(fight => !fight.over && !fight.Small).Concat(ended.Take(Listed))) yield return Text.Clean(fight.Line, 420);
         var before = Enum.GetValues<Verdict>().Select(verdict => (verdict, count: ended.Skip(Listed).Count(fight => fight.Verdict == verdict) + older.ElementAtOrDefault((int)verdict))).Where(each => each.count > 0).ToList();
-        if (before.Count > 0) yield return $"{before.Sum(each => each.count)} fights before: {string.Join(", ", before.Select(each => $"{each.count} {each.verdict.ToString().ToLowerInvariant()}"))}";
+        if (before.Count > 0) yield return $"{before.Sum(each => each.count)} fights before: {before.Select(each => $"{each.count} {each.verdict.ToString().ToLowerInvariant()}").Listed()}";
     }
 
     public string Lookup(string query) => Defences.Fit(fights.Where(fight => fight.over || !fight.Small).Reverse().Select(fight => Text.Clean(fight.Detail, 900)).Where(line => Defences.Has(line, query)));

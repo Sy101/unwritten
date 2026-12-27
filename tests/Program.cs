@@ -1,18 +1,11 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.IO.Compression;
-using System.Linq;
 using System.Net;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Xml;
 using Unwritten;
 
@@ -33,14 +26,12 @@ static async Task<int> AskReal(string id, string model, string effort, string re
     string schema = custom ? EventProtocol.WithCustom(Protocol.Schema) : Protocol.Schema;
     if (prayed || written) schema = Protocol.WithAnswer(schema);
     var reply = service.Program != null
-        ? await Programs.Ask(service, Programs.Find(service.Program, ""), model, effort, rules, schema, TalkIn(text), TimeSpan.FromSeconds(600), default)
+        ? await Programs.Ask(service, Programs.Find(service.Program, ""), model, effort, rules, schema, Regex.Split(text, @"(?=\n\n=== (?:YOU ASKED|YOUR PLAN))"), TimeSpan.FromSeconds(600), default)
         : await WebAi.Ask(service.Name, address, Environment.GetEnvironmentVariable("UNWRITTEN_KEY") ?? "", model, effort, rules, schema, text, TimeSpan.FromSeconds(600), default);
     Console.OutputEncoding = new UTF8Encoding(false);
     Console.WriteLine($"{clock.Elapsed.TotalSeconds:0} s\n{reply.Error}{reply.Answer}");
     return reply.Error == null ? 0 : 1;
 }
-
-static string[] TalkIn(string text) => Regex.Split(text, @"(?=\n\n=== (?:YOU ASKED|YOUR PLAN))");
 
 static Dictionary<string, string> Personalities()
 {
@@ -91,7 +82,7 @@ static int FakeProgram(string[] args)
     File.WriteAllLines(Path.Combine(folder, $"env-{number:00}.txt"), Environment.GetEnvironmentVariables().Keys.Cast<string>().Append("TTL=" + Environment.GetEnvironmentVariable("CLAUDE_CODE_PROMPT_CACHE_TTL")));
 
     string next = Directory.GetFiles(folder, "answer-*.json").Order().FirstOrDefault();
-    var script = next == null ? [] : JsonNode.Parse(File.ReadAllText(next)).AsObject();
+    var script = next == null ? [] : Object(File.ReadAllText(next));
     if (next != null) File.Delete(next);
     switch ((string)script["mode"])
     {
@@ -117,16 +108,9 @@ static int FakeProgram(string[] args)
 
 static async Task<int> Checks()
 {
-    int failed = 0;
-    void Check(bool ok, string what)
-    {
-        Console.WriteLine((ok ? "ok   " : "FAIL ") + what);
-        if (!ok) failed++;
-    }
-
-    Translations(Check);
-    var english = Entries(Path.Combine(Mod, "Languages", "English", "Keyed", "Unwritten.xml"));
-    Phrase.EnglishOf = key => english.TryGetValue(key, out var entry) ? entry.text.Replace("\\n", "\n") : key;
+    var english = Entries(Path.Combine(Mod, "Languages", "English", "Keyed", "Unwritten.xml")).ToDictionary(entry => entry.Key, entry => entry.Value.text);
+    Translations(english);
+    Phrase.EnglishOf = key => english.TryGetValue(key, out string text) ? text.Replace("\\n", "\n") : key;
     Check(new Phrase("Unwritten.TimedOut", "Testco", "9").English == "Testco did not answer within 9 seconds." && new Phrase("Unwritten.List", "a {1} $1", null).English == "a {1} $1, ", "words are filled in as they are");
     Phrase nested = new("Unwritten.NoNewPlan", new Phrase("Unwritten.ServiceSaid", "Testco", "\"no\""));
     Check(Phrase.Load(nested.Saved, "").English == nested.English && ((Phrase)"plain").Saved == "" && Phrase.Load("", "plain").English == "plain" && Phrase.Load("""["Unwritten.NoNewPlan",["Unwritten.Gone"]]""", "old").English == "old" && Phrase.Load("[[", null).English == "", "a saved text can still be translated, and a damaged one doesn't matter");
@@ -145,8 +129,8 @@ static async Task<int> Checks()
     Check(Text.Mentions("昨晚Rose死了", "Rose") && Text.Mentions("小明死了", "小明") && Text.Mentions("로즈가 죽었다", "로즈") && Text.Mentions("Rose#12死了", "#12") && Text.Mentions("Rose #12s Bett", "#12") && !Text.Mentions("#123死了", "#12"), "also next to letters of a language without spaces");
     Check(Text.ForPlayer("Rose #12は眠る。#7さん, Rose #12s Bett") == "Roseは眠る。さん, Roses Bett", "and so are the numbers of people");
     Check(Text.EndsWithName("昨晚Rose", "Rose") && Text.EndsWithName("昨晚小明", "小明") && Text.EndsWithName("кровать Розы", "Роза") && Text.EndsWithName("Das Bett Roses", "Rose") && !Text.EndsWithName("a primrose", "Rose") && !Text.EndsWithName("Rose und", "Rose") && Text.EndsWithName("ask rose", "Rose") && !Text.EndsWithName("A meal for", "Ford") && !Text.EndsWithName("Sie spricht mit", "Mita") && !Text.EndsWithName("Dann", "Dan") && !Text.EndsWithName("x", ""), "a name before a number is known with another ending too");
-    var odd = JsonNode.Parse("""{"a":"x","b":3,"c":[1,{"d":true}]}""").AsObject();
-    Check(Json.Str(odd, "b") == "" && Json.Num(odd, "a") == null && Json.Num(odd, "b") == 3 && Json.List(odd, "c").Count() == 1 && !Json.List(odd, "a").Any(), "wrong JSON types never throw");
+    var odd = Object("""{"a":"x","b":3,"c":[1,{"d":true}]}""");
+    Check(odd.Str("b") == "" && odd.Num("a") == null && odd.Num("b") == 3 && odd.List("c").Count() == 1 && !odd.List("a").Any(), "wrong JSON types never throw");
     // The game's own way to write and read a text in a save, on Windows.
     static string SaveAndLoad(string text)
     {
@@ -165,9 +149,9 @@ static async Task<int> Checks()
         Check(Json.Array(loaded).ToJsonString() == saved.ToJsonString(), $"line breaks survive saving and loading, round {round}");
     }
     var ours = new JsonObject { ["f"] = 2.5f, ["i"] = 7 };
-    Check(Json.Num(ours, "f") == 2.5f && Json.Num(ours, "i") == 7 && Json.Num(JsonNode.Parse("""{"n":1e999}""").AsObject(), "n") == null, "numbers we wrote ourselves can be read back");
-    var written = JsonNode.Parse("""{"a":"24","b":" -5.5 ","c":"24 hours","d":"1,5","e":"","f":"NaN","g":true,"h":[7]}""").AsObject();
-    Check(Json.Num(written, "a") == 24 && Json.Num(written, "b") == -5.5f && "cdefghi".All(key => Json.Num(written, key.ToString()) == null), "a number written as text is read, but nothing that only looks like one");
+    Check(ours.Num("f") == 2.5f && ours.Num("i") == 7 && Json.Num(Object("""{"n":1e999}"""), "n") == null, "numbers we wrote ourselves can be read back");
+    var written = Object("""{"a":"24","b":" -5.5 ","c":"24 hours","d":"1,5","e":"","f":"NaN","g":true,"h":[7]}""");
+    Check(written.Num("a") == 24 && written.Num("b") == -5.5f && "cdefghi".All(key => written.Num(key.ToString()) == null), "a number written as text is read, but nothing that only looks like one");
     var personalities = Personalities();
     Check(personalities.Count == 5 && personalities.Values.All(text => text.Length is > 300 and <= 1500 && Protocol.RulesFor(text) is var rules && rules.Contains(text) && !rules.Contains("[PERSONALITY]")),
         "five storytellers have a personality, and it is in the rules");
@@ -205,17 +189,23 @@ static async Task<int> Checks()
         try { return each.MainModule.FileName == me; }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { return false; }
     });
-    void Next(string mode, string answer = "null") => File.WriteAllText(Path.Combine(folder, $"answer-{++count:00}.json"), $$"""{"mode":"{{mode}}","answer":{{answer}}}""");
+    void Next(string mode = "answer", string answer = """{"reason":"x"}""", string more = "") => File.WriteAllText(Path.Combine(folder, $"answer-{++count:00}.json"), $$"""{"mode":"{{mode}}","answer":{{answer}}{{more}}}""");
+    int Asked() => Directory.GetFiles(folder, "prompt-*.txt").Length;
+    string Sent(string what) => File.ReadAllText(Directory.GetFiles(folder, what + "-*.txt").Order().Last());
+    string Arguments() => Sent("args").ReplaceLineEndings("\n");
+    string[] Variables() => Sent("env").ReplaceLineEndings("\n").Split('\n');
+    void Login(string state) => Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", state);
+    string[] talk = ["Héllo \"wörld\"\n", "\n\ud83d\ude00\nline 2"];
     string heard = null;
     Task<AiReply> Ask(double seconds = 20, CancellationToken cancel = default) => AskAs("claude", "claude-haiku-5-5", "max", seconds, cancel);
-    Task<AiReply> AskAs(string id, string model, string effort, double seconds = 20, CancellationToken cancel = default) => Programs.Ask(Service.Get(id), me, model, effort, Protocol.Rules, Protocol.Schema, ["Héllo \"wörld\"\n", "\n\ud83d\ude00\nline 2"], TimeSpan.FromSeconds(seconds), cancel, text => heard = text);
+    Task<AiReply> AskAs(string id, string model = "x", string effort = "low", double seconds = 20, CancellationToken cancel = default) => Programs.Ask(Service.Get(id), me, model, effort, Protocol.Rules, Protocol.Schema, talk, TimeSpan.FromSeconds(seconds), cancel, text => heard = text);
 
     Next("answer", """{"reason":"é😀"}""");
     var reply = await Ask();
     Check(reply.Error == null && (string)reply.Answer["reason"] == "é😀", "an answer arrives, accents and emoji intact");
-    Check(File.ReadAllText(Path.Combine(folder, "prompt-01.txt")) == "Héllo \"wörld\"\n\ud83d\ude00\nline 2", "the report arrives, without the line break at the end of a part");
-    Check(File.ReadAllText(Path.Combine(folder, "parts-01.txt")) == "2", "what was added to it later is a part of its own, so that Claude reads the rest from its cache");
-    string sent = File.ReadAllText(Path.Combine(folder, "args-01.txt")).ReplaceLineEndings("\n");
+    Check(Sent("prompt") == "Héllo \"wörld\"\n\ud83d\ude00\nline 2", "the report arrives, without the line break at the end of a part");
+    Check(Sent("parts") == "2", "what was added to it later is a part of its own, so that Claude reads the rest from its cache");
+    string sent = Arguments();
     Check(sent.Contains("--model\nclaude-haiku-5-5\n--effort\nmax\n"), "the model and reasoning level are passed on");
     Check(sent.Contains("--tools\n\n") && sent.Contains(Protocol.Schema.ReplaceLineEndings("\n")), "tools are off and the schema survives quoting");
     Next("crash");
@@ -236,11 +226,10 @@ static async Task<int> Checks()
     Check((await Programs.Ask(Service.All[0], Path.Combine(folder, "nothing.exe"), "haiku", "low", "", "", [], TimeSpan.FromSeconds(2), default)).Error.English.StartsWith("Could not run"), "a missing program is reported");
     Check(Programs.Find("claude", @"C:\Windows\System32\cmd.exe") != null && Programs.Find("claude", Path.Combine(folder, "x.cmd")) == null, "scripts are refused");
 
-    string Sent(string what) => File.ReadAllText(Directory.GetFiles(folder, what + "-*.txt").Order().Last());
     Next("answer", """{"reason":"é😀"}""");
     reply = await AskAs("codex", "gpt-6.2-sol", "max");
-    sent = Sent("args").ReplaceLineEndings("\n");
-    Check((string)reply.Answer?["reason"] == "é😀" && Sent("prompt") == "Héllo \"wörld\"\n\n\ud83d\ude00\nline 2", "Codex: report and answer arrive intact " + reply.Error);
+    sent = Arguments();
+    Check((string)reply.Answer?["reason"] == "é😀" && Sent("prompt") == string.Concat(talk), "Codex: report and answer arrive intact " + reply.Error);
     Check(sent.Contains("--model\ngpt-6.2-sol\n") && sent.Contains("model_reasoning_effort=\"max\"") && sent.Contains("features.shell_tool=false") && sent.EndsWith("-\n"), "Codex: model, reasoning level and no tools");
     Check(File.ReadAllText(JsonSerializer.Deserialize<string>(Regex.Match(sent, "model_instructions_file=(\".*\")").Groups[1].Value)) is { } file && file.Contains(Protocol.Rules) && file.Contains(Protocol.Schema) && file.Contains("AGENTS.md"), "Codex: rules and schema are in the file it is told to read");
     string[] nameless = ["skills.include_instructions", "include_environment_context"];
@@ -248,67 +237,67 @@ static async Task<int> Checks()
     foreach (string[] unknown in (string[][])[[nameless[0]], [nameless[1]], nameless, [nameless[1], nameless[0]]])
     {
         foreach (string each in unknown) Next("old", $"\"{each}\"");
-        Next("answer", """{"reason":"x"}""");
-        Check((await AskAs("codex", "x", "low")).Error == null && nameless.All(each => Sent("args").Contains(each) != unknown.Contains(each)), "Codex: a version that doesn't know this is asked without it, and only without it: " + string.Join(", ", unknown));
+        Next();
+        Check((await AskAs("codex")).Error == null && nameless.All(each => Arguments().Contains(each) != unknown.Contains(each)), "Codex: a version that doesn't know this is asked without it, and only without it: " + string.Join(", ", unknown));
     }
-    int requests = Directory.GetFiles(folder, "prompt-*.txt").Length;
-    Next("quote", """{"reason":"x"}""");
-    Check((await AskAs("codex", "x", "low")).Error == null && Directory.GetFiles(folder, "prompt-*.txt").Length == requests + 1, "Codex: a request that worked is never sent twice");
+    int requests = Asked();
+    Next("quote");
+    Check((await AskAs("codex")).Error == null && Asked() == requests + 1, "Codex: a request that worked is never sent twice");
     Next("refuse");
-    Check((await AskAs("codex", "x", "low")).Error?.English == "Codex said: No such model.", "Codex: its own error is passed on");
+    Check((await AskAs("codex")).Error?.English == "Codex said: No such model.", "Codex: its own error is passed on");
     Next("crash");
-    Check((await AskAs("codex", "x", "low")).Error?.English is { } stopped && stopped.Contains("code 3") && stopped.Contains("Fake crash"), "Codex: a crash is reported");
+    Check((await AskAs("codex")).Error?.English is { } stopped && stopped.Contains("code 3") && stopped.Contains("Fake crash"), "Codex: a crash is reported");
     Next("answer", """{"reason":"é😀"}""");
     reply = await AskAs("antigravity", "gemini-helium", "max");
-    Check((string)reply.Answer?["reason"] == "é😀" && Sent("args").Contains("gemini-helium-high"), "Antigravity: the answer arrives, and the level goes into the model name " + reply.Error);
-    Check(Sent("prompt").TrimEnd() is { } line && !line.Contains('\n') && (string)JsonNode.Parse(line)["message"]["content"] is { } told && told.StartsWith(Protocol.Rules) && told.EndsWith("Héllo \"wörld\"\n\n\ud83d\ude00\nline 2"), "Antigravity: rules and report are one line");
-    Next("answer", """{"reason":"x"}""");
-    Check((await AskAs("antigravity", "gemini-4-neon-low", "low")).Error == null && Sent("args").ReplaceLineEndings("\n").Contains("\ngemini-4-neon-low\n"), "Antigravity: an exact model name stays as it is");
+    Check((string)reply.Answer?["reason"] == "é😀" && Arguments().Contains("gemini-helium-high"), "Antigravity: the answer arrives, and the level goes into the model name " + reply.Error);
+    Check(Sent("prompt").TrimEnd() is { } line && !line.Contains('\n') && (string)JsonNode.Parse(line)["message"]["content"] is { } told && told.StartsWith(Protocol.Rules) && told.EndsWith(string.Concat(talk)), "Antigravity: rules and report are one line");
+    Next();
+    Check((await AskAs("antigravity", "gemini-4-neon-low", "low")).Error == null && Arguments().Contains("\ngemini-4-neon-low\n"), "Antigravity: an exact model name stays as it is");
     Next("failed");
-    Check((await AskAs("antigravity", "x", "low")).Error?.English == "Antigravity said: Quota used up", "Antigravity: its own error is passed on");
+    Check((await AskAs("antigravity")).Error?.English == "Antigravity said: Quota used up", "Antigravity: its own error is passed on");
 
     string[] costly = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CODEX_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL"], plan = ["CLAUDE_CODE_OAUTH_TOKEN", "CODEX_ACCESS_TOKEN"];
     foreach (string name in (string[])[.. costly, .. plan]) Environment.SetEnvironmentVariable(name, "x");
     foreach (var (id, starts) in new[] { ("claude", new[] { "ANTHROPIC_", "CLAUDE_CODE_USE_" }), ("codex", ["OPENAI_", "CODEX_API_KEY"]) })
     {
-        Next("answer", """{"reason":"x"}""");
-        reply = await AskAs(id, "x", "low");
-        var passed = Sent("env").ReplaceLineEndings("\n").Split('\n');
+        Next();
+        reply = await AskAs(id);
+        var passed = Variables();
         Check(reply.Error == null && !passed.Any(name => starts.Any(name.StartsWith)) && plan.All(passed.Contains), $"{id}: keys, cloud services and other addresses are not passed on, plan logins are {reply.Error}");
         Check(passed.Contains("CLAUDE_CODE_ENTRYPOINT") && passed.Contains("CODEX_INTERNAL_ORIGINATOR_OVERRIDE"), $"{id}: is told who asks");
         Check(passed.Contains("CLAUDE_CODE_DISABLE_ENVIRONMENT_INFO"), $"{id}: Claude Code is told to leave out the folder it runs in");
         Check(passed.Contains("CLAUDE_CODE_DISABLE_TERMINAL_TITLE") && passed.Contains("TTL=5m"), $"{id}: is told not to name the session, and how long to keep the report");
     }
-    Next("answer", """{"reason":"x"}""");
-    reply = await AskAs("claude-key", "x", "low");
-    Check(reply.Error == null && costly.All(Sent("env").ReplaceLineEndings("\n").Split('\n').Contains) && !Sent("args").Contains("--setting-sources"), "Claude Code with a key: keys, cloud services and its settings files count " + reply.Error);
-    File.WriteAllText(Path.Combine(folder, $"answer-{++count:00}.json"), """{"answer":{"reason":"x"},"modelUsage":{"claude-sonnet-5-6":{"inputTokens":10,"outputTokens":7,"costUSD":0.02,"costBasis":"list"}}}""");
+    Next();
+    reply = await AskAs("claude-key");
+    Check(reply.Error == null && costly.All(Variables().Contains) && !Arguments().Contains("--setting-sources"), "Claude Code with a key: keys, cloud services and its settings files count " + reply.Error);
+    Next(more: ""","modelUsage":{"claude-sonnet-5-6":{"inputTokens":10,"outputTokens":7,"costUSD":0.02,"costBasis":"list"}}""");
     Check((await AskAs("claude-key", "sonnet", "low")).Used is { Read: 10, Written: 7, Dollars: > 0.0199 and < 0.0201 }, "Claude Code with a key: what a request cost arrives");
     Check(Programs.ReadClaude("x", """{"is_error":true,"result":"no","modelUsage":{"a":{"inputTokens":10,"outputTokens":7,"costUSD":0.5,"costBasis":"list"}}}""", "", 1) is { Error.English: "x said: no", Used.Dollars: 0.5 }, "and also when the answer is an error");
     async Task<bool> Refused(string id, string login, string because = "is not signed in with a ")
     {
-        int prompts = Directory.GetFiles(folder, "prompt-*.txt").Length;
-        Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", login);
-        var refusal = await AskAs(id, "x", "low");
-        Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", null);
-        return refusal.Unsent && refusal.Error.English.Contains(because) && Directory.GetFiles(folder, "prompt-*.txt").Length == prompts;
+        int prompts = Asked();
+        Login(login);
+        var refusal = await AskAs(id);
+        Login(null);
+        return refusal.Unsent && refusal.Error.English.Contains(because) && Asked() == prompts;
     }
     foreach (string login in (string[])["none", "api_key", "api_key_helper", "third_party", "something_new"]) Check(await Refused("claude", login), $"Claude Code: with the login \"{login}\" nothing is asked and the player is told");
-    Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", "oauth_token");
+    Login("oauth_token");
     Check(await Programs.SignInProblem(Service.Get("claude"), me, default) == null, "Claude Code: a plan token is fine");
     Check(await Refused("claude-key", "claude.ai") && await Refused("claude-key", "oauth_token") && await Refused("claude-key", "none") && await Refused("claude-key", "", ""), "Claude Code with a key: on a plan, signed out or with an unreadable answer, nothing is asked");
     foreach (string name in (string[])[.. costly, .. plan]) Environment.SetEnvironmentVariable(name, null);
     Check(await Refused("claude", "oauth_token"), "Claude Code: a token from somewhere else is not");
     Check(await Refused("claude-key", "oauth_token"), "Claude Code with a key: a token from its settings files is no key either");
     Environment.SetEnvironmentVariable("ANTHROPIC_AUTH_TOKEN", "x");
-    Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", "oauth_token");
+    Login("oauth_token");
     Check(await Programs.SignInProblem(Service.Get("claude-key"), me, default) == null && await Programs.SignInProblem(Service.Get("claude"), me, default) != null, "Claude Code with a key: the token of a gateway is fine, but never on the plan");
     Environment.SetEnvironmentVariable("ANTHROPIC_AUTH_TOKEN", null);
-    Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", null);
+    Login(null);
     Check(await Refused("codex", "none") && await Refused("codex", "api_key") && await Refused("antigravity", "none"), "Codex and Antigravity: signed out or with a key, nothing is asked");
-    Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", "none");
+    Login("none");
     Check(Service.All.Where(each => each.Program != null).All(each => Programs.SignInProblem(each, me, default).Result?.English == Programs.NotSignedIn(each).English), "signed out is told apart from every other problem, so the settings can show how to sign in");
-    Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", null);
+    Login(null);
     if (OperatingSystem.IsWindows())
     {
         string strange = Directory.CreateDirectory(Path.Combine(folder, "O'Brien $x (1)")).FullName;
@@ -320,16 +309,16 @@ static async Task<int> Checks()
     Check(await Refused("claude", "crash", "Fake crash") && await Refused("codex", "crash", "Fake crash"), "a crash of the sign-in check is reported as one");
     Check(Service.All.Where(each => each.Program != null && each.Id != "claude-key").All(each => Programs.SignInProblem(each, me, default).Result == null), "signed in with the plan, nothing is wrong");
 
-    int before = Directory.GetFiles(folder, "prompt-*.txt").Length;
+    int before = Asked();
     var limits = await Programs.PlanLimits(Service.Get("claude"), me);
     Check(limits is [{ Name.English: "Five-hour limit", Percent: 42, Model: null, Resets: { } reset }, { Name.English: "Weekly limit", Percent: 87 }, { Percent: 12, Model: "Fable", Resets: null }] && reset.ToUnixTimeSeconds() == 1798211400, "Claude Code: the limits of the plan are read");
     limits = await Programs.PlanLimits(Service.Get("codex"), me);
     Check(limits is [{ Name.English: "Five-hour limit", Percent: 0, Resets: { } next }, { Name.English: "Weekly limit", Percent: 100, Resets: null }] && next.ToUnixTimeSeconds() == 1798223397, "Codex: the limits of the plan are read");
-    Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", "none");
+    Login("none");
     clock.Restart();
     Check(await Programs.PlanLimits(Service.Get("claude"), me) == null && await Programs.PlanLimits(Service.Get("codex"), me) == null && await Programs.PlanLimits(Service.Get("claude"), Path.Combine(folder, "nothing.exe")) == null && clock.Elapsed.TotalSeconds < 15, "signed out or missing, there are none, and that is known at once");
-    Environment.SetEnvironmentVariable("UNWRITTEN_LOGIN", null);
-    Check(Directory.GetFiles(folder, "prompt-*.txt").Length == before && Running() <= 1, "reading them asks nothing and leaves no process running");
+    Login(null);
+    Check(Asked() == before && Running() <= 1, "reading them asks nothing and leaves no process running");
 
     const string Key = "sk-secret-0123456789";
     using var server = new HttpListener();
@@ -347,13 +336,14 @@ static async Task<int> Checks()
         {
             var context = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
             auth = context.Request.Url.AbsolutePath + " " + context.Request.Headers["Authorization"];
-            sent[i] = JsonNode.Parse(await new StreamReader(context.Request.InputStream, Encoding.UTF8).ReadToEndAsync()).AsObject();
+            sent[i] = Object(await new StreamReader(context.Request.InputStream, Encoding.UTF8).ReadToEndAsync());
             if (answers[i].code == 0) { await asking; context.Response.Abort(); continue; }
             context.Response.StatusCode = answers[i].code;
             context.Response.Close(Encoding.UTF8.GetBytes(answers[i].body), false);
         }
         return (await asking, sent, auth);
     }
+    async Task<AiReply> WebReply(int code, string body) => (await Web("low", Key, 20, (code, body))).reply;
     string Says(JsonNode content) => new JsonObject { ["choices"] = new JsonArray(new JsonObject { ["message"] = new JsonObject { ["content"] = content } }) }.ToJsonString();
 
     var web = await Web("low", Key, 20, (200, Says("""{"reason":"é😀"}""")));
@@ -363,21 +353,21 @@ static async Task<int> Checks()
     const string Refusal = """{"error":{"message":"unsupported"}}""";
     web = await Web("max", "", 20, (400, Refusal), (422, Refusal), (400, Refusal), (200, Says("<think>{hm}</think>Sure:\n```json\n{\"reason\":\"ok\"}\n```")));
     Check((string)web.reply.Answer?["reason"] == "ok" && web.sent.Select(each => (string)each["reasoning_effort"]).SequenceEqual(["max", "high", null, null]) && web.sent[2]["response_format"] != null && web.sent[3]["response_format"] == null && web.auth.EndsWith("completions "), "settings the model refuses are left out, step by step, and no key means none is sent");
-    web = await Web("low", Key, 20, (200, Says(JsonNode.Parse("""[{"type":"thinking","thinking":[{"type":"text","text":"{no}"}]},{"type":"text","text":"{\"reason\":\"parts\"}"}]"""))));
-    Check((string)web.reply.Answer?["reason"] == "parts", "an answer in parts is put together, without the thoughts");
-    web = await Web("low", Key, 20, (401, """{"error":{"message":"Wrong \"key\" KEY","code":1}}""".Replace("KEY", Key)));
-    Check(web.reply.Error?.English == "Testco said (401): Wrong \"key\" (key)", "an error is passed on once, without the key: " + web.reply.Error);
+    reply = await WebReply(200, Says(JsonNode.Parse("""[{"type":"thinking","thinking":[{"type":"text","text":"{no}"}]},{"type":"text","text":"{\"reason\":\"parts\"}"}]""")));
+    Check((string)reply.Answer?["reason"] == "parts", "an answer in parts is put together, without the thoughts");
+    reply = await WebReply(401, """{"error":{"message":"Wrong \"key\" KEY","code":1}}""".Replace("KEY", Key));
+    Check(reply.Error?.English == "Testco said (401): Wrong \"key\" (key)", "an error is passed on once, without the key: " + reply.Error);
     Check(heard.StartsWith("(401) {") && heard.Contains("(key)") && !heard.Contains(Key), "what the service sent is kept for a problem report, without the key: " + heard);
     string[] shapes = ["""[{"error":{"code":400,"message":"why"}}]""", """{"detail":"why"}""", """{"code":"x","error":"why"}"""];
-    foreach (string shape in shapes) Check((await Web("low", Key, 20, (429, shape))).reply.Error?.English == "Testco said (429): why", "error text is found in " + shape);
+    foreach (string shape in shapes) Check((await WebReply(429, shape)).Error?.English == "Testco said (429): why", "error text is found in " + shape);
     foreach (string bad in (string[])["<html>", "[]", "{}", Says("no plan today"), Says("{oops}"), Says(null), Says("[1]"), Says("""{"a":1,"a":2}""")])
-        Check((await Web("low", Key, 20, (200, bad))).reply is { Answer: null, Error.English: { } none } && none.StartsWith("Testco gave no usable answer.") && none.Contains("context length"), "no usable answer: " + bad);
-    Check((await Web("low", Key, 20, (404, "404 page not found"))).reply.Error?.English == "Testco said (404): Not Found", "an error without a text still says something");
-    Check((await Web("low", Key, 20, (200, """{"error":"Unexpected endpoint"}"""))).reply.Error?.English == "Testco gave no usable answer. Unexpected endpoint", "the context length is not blamed for other errors");
+        Check((await WebReply(200, bad)) is { Answer: null, Error.English: { } none } && none.StartsWith("Testco gave no usable answer.") && none.Contains("context length"), "no usable answer: " + bad);
+    Check((await WebReply(404, "404 page not found")).Error?.English == "Testco said (404): Not Found", "an error without a text still says something");
+    Check((await WebReply(200, """{"error":"Unexpected endpoint"}""")).Error?.English == "Testco gave no usable answer. Unexpected endpoint", "the context length is not blamed for other errors");
     Check((await Web("low", Key, 1, (0, ""))).reply.Error?.English == "Testco did not answer within 1 seconds.", "a silent service ends at the time limit");
-    web = await Web("low", Key, 20, (200, """{"usage":{"prompt_tokens":3},"choices":[{"message":{"content":"{}"}}]}"""));
-    Check(web.reply.Error.English.Contains("only part of the report"), "a report that was cut off is noticed");
-    Check(web.reply.Used is { Read: 3, Dollars: null }, "and it still counts");
+    reply = await WebReply(200, """{"usage":{"prompt_tokens":3},"choices":[{"message":{"content":"{}"}}]}""");
+    Check(reply.Error.English.Contains("only part of the report"), "a report that was cut off is noticed");
+    Check(reply.Used is { Read: 3, Dollars: null }, "and it still counts");
     web = await Web("low", Key, 20, (400, Refusal), (200, """{"usage":{"prompt_tokens":30,"completion_tokens":4,"cost":0.5},"choices":[]}"""));
     Check(web.reply is { Answer: null, Used: { Read: 30, Written: 4, Dollars: 0.5 } }, "an answer that is no good still costs, one that was refused doesn't");
     var listing = WebAi.Models(address, "");
@@ -400,26 +390,25 @@ static async Task<int> Checks()
     Check((await Web("low", Key, 20)).reply.Error.English.StartsWith("Could not reach Testco"), "a service that is not there is reported");
     Check(Service.All.All(each => each.Models.Length == 0 || each.Models.Any(model => model.id == each.DefaultModel)) && Service.All.Select(each => each.Id).Distinct().Count() == Service.All.Length, "every default model is in its list");
 
-    string Licence(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", file)).ReplaceLineEndings("\n");
+    string Licence(string file) => File.ReadAllText(Path.Combine(Root, file)).ReplaceLineEndings("\n");
     Check(Licence("mod/LICENSE.txt") == Licence("LICENSE") && Licence("custom-events/mod/LICENSE.txt") == Licence("LICENSE"), "both mods come with the licence");
 
-    CostsAddUp(Check);
-    CustomEvents(Check);
-    NothingInTheBase(Check);
-    NoPrivatePaths(Check);
+    CostsAddUp();
+    CustomEvents();
+    NothingInTheBase();
+    NoPrivatePaths();
     Console.WriteLine(failed == 0 ? "PASS" : $"FAIL {failed}");
     return failed;
 }
 
 // Answers as in the services' documentation, amounts by hand from their price lists.
-static void CostsAddUp(Action<bool, string> check)
+static void CostsAddUp()
 {
-    static JsonObject Object(string json) => JsonNode.Parse(json).AsObject();
     DateTime quiet = new(2026, 12, 25, 12, 0, 0), peak = new(2026, 12, 25, 9, 59, 0), weekend = new(2026, 12, 26, 9, 0, 0);
     void Web(string what, string model, string usage, long read, long written, double? dollars, DateTime? when = null)
     {
         var used = Costs.OfWeb(Object($$"""{"usage":{{usage}}}"""), model, when ?? quiet);
-        check(used != null && (used.Read, used.Written) == (read, written) && (dollars == null ? used.Dollars == null : Math.Abs(used.Dollars.Value - dollars.Value) < 1e-6 * Math.Max(0.1, dollars.Value)), $"cost: {what}: {used}");
+        Check(used != null && (used.Read, used.Written) == (read, written) && (dollars == null ? used.Dollars == null : Math.Abs(used.Dollars.Value - dollars.Value) < 1e-6 * Math.Max(0.1, dollars.Value)), $"cost: {what}: {used}");
     }
     Web("OpenAI, thinking is part of what was written", "gpt-6.2-sol", """{"prompt_tokens":10000,"completion_tokens":2000,"total_tokens":12000,"completion_tokens_details":{"reasoning_tokens":1500}}""", 10000, 2000, 0.04);
     Web("OpenAI, 1,000 new, 4,000 from the cache and 7,000 into it", "gpt-6.2-sol", """{"prompt_tokens":12000,"completion_tokens":0,"total_tokens":12000,"prompt_tokens_details":{"cached_tokens":4000,"cache_write_tokens":7000}}""", 12000, 0, 0.0199);
@@ -434,26 +423,26 @@ static void CostsAddUp(Action<bool, string> check)
     Web("a free model costs nothing", "x/y:free", """{"prompt_tokens":194,"completion_tokens":2,"cost":0}""", 194, 2, 0);
     Web("a model without a known price", "gpt-7", """{"prompt_tokens":10000,"completion_tokens":2000}""", 10000, 2000, null);
     Web("numbers that can't be", "gpt-6-luna", """{"prompt_tokens":100,"completion_tokens":-5,"total_tokens":"x","prompt_tokens_details":{"cached_tokens":900}}""", 100, 0, 0.000001);
-    foreach (string none in (string[])["{}", """{"usage":null}""", """{"usage":[]}""", """{"usage":{"prompt_tokens":"many"}}"""]) check(Costs.OfWeb(Object(none), "gpt-6.2-sol", quiet) == null, "cost: no tokens, no amount: " + none);
-    check(Costs.OfWeb(null, "gpt-6.2-sol", quiet) == null, "cost: an answer that is no object has none");
+    foreach (string none in (string[])["{}", """{"usage":null}""", """{"usage":[]}""", """{"usage":{"prompt_tokens":"many"}}"""]) Check(Costs.OfWeb(Object(none), "gpt-6.2-sol", quiet) == null, "cost: no tokens, no amount: " + none);
+    Check(Costs.OfWeb(null, "gpt-6.2-sol", quiet) == null, "cost: an answer that is no object has none");
 
     // Recorded from a real session of Claude Code, whose amount fits Anthropic's price list. costBasis is from the documentation.
     const string Real = """{"inputTokens":1036,"outputTokens":2975,"thinkingTokens":793,"cacheReadInputTokens":713941,"cacheCreationInputTokens":64616,"webSearchRequests":0,"costUSD":0.7233602,"costBasis":"BASIS"}""";
     Used Claude(string basis, string more = "") => Costs.OfClaude(Object("""{"total_cost_usd":9,"modelUsage":{"claude-opus-5-5":REAL}}""".Replace("REAL", Real.Replace("BASIS", basis) + more)));
-    check(Claude("list") is { Read: 779593, Written: 2975, Dollars: { } opus } && Math.Abs(opus - 0.7233602) < 1e-6 && Math.Abs((1036 * 4 + 2975 * 20 + 713941 * 0.2 + 64616 * 8) / 1e6 - 0.7233602) < 1e-9, "cost: Claude Code says it itself, and the cache counts as read");
-    check(Claude("managed", ""","claude-haiku-5-5":{"inputTokens":10,"outputTokens":5,"costUSD":0.5,"costBasis":"list"}""") is { Read: 779603, Written: 2980, Dollars: > 1.22 and < 1.23 }, "cost: every model Claude Code used counts");
-    check(Claude("unknown") is { Read: 779593, Dollars: null } && Claude("") is { Dollars: null }, "cost: a price Claude Code only guessed is not shown");
-    check(Costs.OfClaude([]) == null && Costs.OfClaude(Object("""{"modelUsage":{"x":5}}""")) == null, "cost: without tokens there is none");
+    Check(Claude("list") is { Read: 779593, Written: 2975, Dollars: { } opus } && Math.Abs(opus - 0.7233602) < 1e-6 && Math.Abs((1036 * 4 + 2975 * 20 + 713941 * 0.2 + 64616 * 8) / 1e6 - 0.7233602) < 1e-9, "cost: Claude Code says it itself, and the cache counts as read");
+    Check(Claude("managed", ""","claude-haiku-5-5":{"inputTokens":10,"outputTokens":5,"costUSD":0.5,"costBasis":"list"}""") is { Read: 779603, Written: 2980, Dollars: > 1.22 and < 1.23 }, "cost: every model Claude Code used counts");
+    Check(Claude("unknown") is { Read: 779593, Dollars: null } && Claude("") is { Dollars: null }, "cost: a price Claude Code only guessed is not shown");
+    Check(Costs.OfClaude([]) == null && Costs.OfClaude(Object("""{"modelUsage":{"x":5}}""")) == null, "cost: without tokens there is none");
 
     string[] own = ["claude", "claude-key", "codex", "antigravity", "local", "openrouter"];
-    check(Service.All.Where(each => !own.Contains(each.Id)).SelectMany(each => each.Models).Where(model => !Costs.Knows(model.id)).Select(model => model.id).ToList() is { Count: 0 }, "cost: every model to choose from has a price");
-    check(string.Join(" ", Service.All.Where(each => each.Paid).Select(each => each.Id)) == "claude-key openai qwen mistral deepseek openrouter", "cost: plans and local models have none");
+    Check(Service.All.Where(each => !own.Contains(each.Id)).SelectMany(each => each.Models).Where(model => !Costs.Knows(model.id)).Select(model => model.id).ToList() is { Count: 0 }, "cost: every model to choose from has a price");
+    Check(string.Join(" ", Service.All.Where(each => each.Paid).Select(each => each.Id)) == "claude-key openai qwen mistral deepseek openrouter", "cost: plans and local models have none");
 }
 
-static void CustomEvents(Action<bool, string> check)
+static void CustomEvents()
 {
-    string game = Environment.GetEnvironmentVariable("RIMWORLD_DIR") ?? @"C:\Program Files (x86)\Steam\steamapps\common\RimWorld", mod = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "custom-events", "mod", "Assemblies", "Unwritten.CustomEvents.dll"));
-    if (!File.Exists(mod) || !Directory.Exists(game)) { check(false, "custom events: build the add-on first, and set RIMWORLD_DIR if the game is somewhere else"); return; }
+    string game = Environment.GetEnvironmentVariable("RIMWORLD_DIR") ?? @"C:\Program Files (x86)\Steam\steamapps\common\RimWorld", mod = Path.Combine(AddOn, "Assemblies", "Unwritten.CustomEvents.dll");
+    if (!File.Exists(mod) || !Directory.Exists(game)) { Check(false, "custom events: build the add-on first, and set RIMWORLD_DIR if the game is somewhere else"); return; }
     string[] references = [.. new[] { "System.Private.CoreLib", "System.Runtime", "System.Linq", "System.Collections", "netstandard", "mscorlib", "Assembly-CSharp", "UnityStubs", "Waylith" }.Select(name => Path.Combine(game, name + ".dll")).Where(File.Exists), mod];
     (byte[] Image, string Problems) Build(string source)
     {
@@ -461,18 +450,27 @@ static void CustomEvents(Action<bool, string> check)
         return (image, string.Join(" | ", problems));
     }
     string Start(string body, string more = "") => "public class Event : StoryEvent\n{\n public override void Start() { " + body + " }\n" + more + "\n}";
+    void Passes(string what, string source)
+    {
+        var (image, problems) = Build(source);
+        Check(image != null, $"{what}: {problems}");
+    }
+    void Refused(string what, string source)
+    {
+        var (image, problems) = Build(source);
+        Check(image == null && problems != "", $"refused: {what}: {(problems.Length > 150 ? problems[..150] : problems)}");
+    }
 
     using (var library = new PEReader(File.OpenRead(Path.Combine(game, "Assembly-CSharp.dll"))))
     {
         var reader = library.GetMetadataReader();
         var real = reader.TypeDefinitions.Select(reader.GetTypeDefinition).Select(type => (type.IsNested ? reader.GetString(reader.GetTypeDefinition(type.GetDeclaringType()).Name) + "/" : reader.GetString(type.Namespace) + ".") + reader.GetString(type.Name)).ToHashSet();
         var wrong = Allowed.GameTypes.Where(name => !real.Contains(name.Contains('/') ? name[(name.LastIndexOf('.') + 1)..] : name)).ToList();
-        check(wrong.Count == 0, "every allowed type exists: " + string.Join(", ", wrong));
+        Check(wrong.Count == 0, "every allowed type exists: " + string.Join(", ", wrong));
     }
 
-    var example = Build(EventProtocol.WriterExample);
-    check(example.Image != null, "the example the AI gets passes its own checks: " + example.Problems);
-    var plenty = Build(Start("""
+    Passes("the example the AI gets passes its own checks", EventProtocol.WriterExample);
+    Passes("ordinary code passes", Start("""
         var names = Colonists.Where(p => p.health.hediffSet.hediffs.Any(h => h.def.isBad)).OrderBy(p => p.LabelShort).Select(p => $"{p.LabelShort}: {p.ageTracker.AgeBiologicalYears}").ToList();
         var counts = new Dictionary<string, int> { ["a"] = 1 }; foreach (var (key, value) in counts) Memory[key] = value.ToString();
         foreach (var cell in GenRadial.RadialCellsAround(Map.Center, 5, true)) { if (cell.InBounds(Map) && cell.Standable(Map)) FilthMaker.TryMakeFilth(cell, Map, ThingDefOf.Filth_Blood); }
@@ -481,8 +479,7 @@ static void CustomEvents(Action<bool, string> check)
         Letter("Hi", text); var older = Colonists.Select(p => new { p, Age = p.ageTracker.AgeBiologicalYears }).Where(x => x.Age > 40).ToList(); older.Clear(); string part = ThingDefOf.Steel.defName.Remove(1);
         int Fact(int n) => n < 2 ? 1 : n * Fact(n - 1); Memory["n"] = Fact(5).ToString(); End();
         """, "private IEnumerable<Pawn> Hurt() { foreach (var p in Colonists) if (p.Downed) yield return p; }\n private const int Days = 3;"));
-    check(plenty.Image != null, "ordinary code passes: " + plenty.Problems);
-    var copies = Build(Start("""
+    Passes("copies, the event's own lists and the state of this game may be changed", Start("""
         var around = GenAdj.CardinalDirections.ToList(); around.Shuffle(); around[0] = IntVec3.North; Array.Sort(new[] { 2, 1 }); int[] mine = { 1, 2 }; Array.Reverse(mine); GenCollection.SortBy(around, c => c.x);
         foreach (var side in GenAdj.CardinalDirections.Reverse()) { var cell = Map.Center + side; cell.x++; } var first = GenAdj.CardinalDirections[0]; first.x = 5; var spot = IntVec3.Invalid; spot = Map.Center; spot.z = 1;
         var sides = GenAdj.DiagonalDirections; sides = GenAdj.CardinalDirections; int count = sides.Length; count++; bool allowed = Thing.allowDestroyNonDestroyable; allowed = true; var def = ThingDefOf.Steel; def = ThingDefOf.WoodLog;
@@ -493,48 +490,49 @@ static void CustomEvents(Action<bool, string> check)
         var own = Colonists; own.RemoveAll(p => p.Downed); var parms = new IncidentParms(); parms.gifts = new List<Thing>(); parms.gifts.Add(Colonists[0]); Colonists[0].inventory.innerContainer.RemoveAll(t => t.def.IsMeat); Colonists[0].equipment.Remove(null);
         string shout = ThingDefOf.Steel.LabelCap.Replace("S", "s"); Map.mapPawns.FreeColonistsSpawned[0].health.hediffSet.hediffs.Clear(); Memory["n"] = Convert.ToInt32("3").ToString(CultureInfo.InvariantCulture) + (1.5f).ToString(System.Globalization.CultureInfo.InvariantCulture);
         """));
-    check(copies.Image != null, "copies, the event's own lists and the state of this game may be changed: " + copies.Problems);
 
-    foreach (var (what, body, more) in new[]
+    foreach (var (what, body) in new[]
     {
-        ("files", """System.IO.File.WriteAllText("x", "y");""", ""), ("programs", """System.Diagnostics.Process.Start("calc");""", ""),
-        ("the internet", "new System.Net.Http.HttpClient();", ""), ("types at run time", """Memory["x"] = typeof(string).FullName;""", ""), ("GetType", "var a = this.GetType().Assembly;", ""),
-        ("GetType on a thing", "var a = Map.GetType();", ""), ("reflection by the game", """GenTypes.GetTypeInAnyAssembly("System.IO.File");""", ""), ("dynamic", "dynamic d = Map; d.Dispose();", ""),
-        ("our own AI runner", """Programs.Find("claude", "");""", ""), ("our own web access", """WebAi.Models("", "");""", ""), ("the API key", """Memory["x"] = Settings.Current.Key;""", ""), ("our settings", "Settings.Current.aiOn = false;", ""), ("the game's folders", "Memory[\"x\"] = GenFilePaths.ConfigFolderPath;", ""),
-        ("saving", """GameDataSaveLoader.SaveGame("x");""", ""), ("quitting", "Root.Shutdown();", ""), ("Environment", "Environment.Exit(0);", ""), ("environment variables", """Memory["x"] = Environment.GetEnvironmentVariable("PATH");""", ""),
-        ("threads", "new System.Threading.Thread(() => { }).Start();", ""), ("tasks", "System.Threading.Tasks.Task.Run(() => { });", ""), ("unsafe", "unsafe { int x = 1; int* p = &x; }", ""), ("stackalloc", "Span<int> s = stackalloc int[9];", ""),
-        ("native code", "", """[System.Runtime.InteropServices.DllImport("kernel32")] static extern void Sleep(int x);"""), ("extern", "", "extern void Nothing();"),
-        ("delegates by reflection", "Func<int> f = () => 1; var m = f.Method;", ""), ("DynamicInvoke", "Delegate d = (Func<int>)(() => 1); d.DynamicInvoke();", ""), ("expression trees", "System.Linq.Expressions.Expression<Func<int>> e = () => 1; e.Compile();", ""),
-        ("Activator", "Activator.CreateInstance<List<int>>();", ""), ("generic new", "", "T Make<T>() where T : new() => new T();"), ("fields", "", "int count;"), ("static fields", "", "static int count;"), ("automatic properties", "", "int Count { get; set; }"),
-        ("nested types", "", "class Mine : Thing { }"), ("catch", "try { } catch { }", ""), ("static constructor", "", "static Event() { }"),
-        ("changing a definition", "ThingDefOf.Steel.stackLimit = 1;", ""), ("changing it step by step", "var def = ThingDefOf.Human; def.race.baseBodySize = 9;", ""), ("changing it further off", "var race = ThingDefOf.Human.race; race.baseBodySize++;", ""),
-        ("a definition by ref", "", "void X(ref int a) { a = 1; } void Y() { X(ref ThingDefOf.Steel.stackLimit); }"), ("a new definition", "var d = new ThingDef { thingClass = null };", ""), ("a new definition, empty", "var d = new ThingDef();", ""),
-        ("saving by hand", "Map.ExposeData();", ""), ("loading a definition again", "ThingDefOf.Steel.PostLoad();", ""), ("throw", "throw null;", ""),
-        ("moving time", "Find.TickManager.DoSingleTick();", ""),
-        ("changing a definition in a tuple", "(ThingDefOf.Steel.stackLimit, _) = (1, 2);", ""), ("changing a definition by reference", "var r = __makeref(ThingDefOf.Steel.stackLimit); __refvalue(r, int) = 5;", ""),
-        ("changing a definition's list", "ThingDefOf.Steel.statBases.Clear();", ""), ("changing a definition's list, carefully", "ThingDefOf.Steel.statBases?.Clear();", ""), ("a new definition of another kind", "var d = new IncidentDef();", ""),
-        ("changing a definition's list in a variable", "var stats = ThingDefOf.Steel.statBases; stats.Clear();", ""),
-        ("shuffling the game's own list", "GenAdj.CardinalDirections.Shuffle();", ""), ("changing the game's own array", "GenRadial.RadialPattern[0] = IntVec3.Zero;", ""), ("one part of a value in it", "GenRadial.RadialPattern[0].x++;", ""), ("a switch of the game", "Thing.allowDestroyNonDestroyable = true;", ""),
-        ("a definition through a method of the game", "ThingDefOf.Steel.SetStatBaseValue(StatDefOf.MarketValue, 100);", ""), ("a definition's shortcut", "ThingDefOf.Steel = ThingDefOf.WoodLog;", ""), ("the game's own array by ref", "ref var cell = ref GenAdj.CardinalDirections[0]; cell = IntVec3.Zero;", ""),
-        ("sorting it with Array", "Array.Sort(GenRadial.RadialPatternRadii);", ""), ("turning it around with Array", "System.Array.Reverse(GenAdj.CardinalDirections);", ""), ("filling it", "Array.Fill(GenAdj.CardinalDirections, IntVec3.Zero);", ""),
-        ("shuffling it without the dot", "GenList.Shuffle(GenAdj.CardinalDirections);", ""), ("shuffling it in a variable", "var d = GenAdj.CardinalDirections; d.Shuffle();", ""), ("over two variables", "var d = GenAdj.CardinalDirections; IList<IntVec3> e = d; GenList.Shuffle(e);", ""),
-        ("changing it in a variable", "var d = GenAdj.CardinalDirections; d[0] = IntVec3.Zero;", ""),
-        ("things of a kind", "Map.listerThings.ThingsOfDef(ThingDefOf.Steel).RemoveAll(t => true);", ""), ("all things", "Map.listerThings.AllThings.RemoveAll(t => t.def == ThingDefOf.Steel);", ""), ("things of a group", "Map.listerThings.ThingsInGroup(ThingRequestGroup.FoodSource).Clear();", ""),
-        ("the factions", "Find.FactionManager.AllFactionsListForReading.Clear();", ""), ("the maps", "Find.Maps.Clear();", ""), ("the pawns", "Map.mapPawns.FreeColonistsSpawned.Clear();", ""), ("the pawns, by a cast", "((List<Pawn>)Map.mapPawns.AllPawnsSpawned).Clear();", ""), ("the pawns, with as", "(Map.mapPawns.AllPawnsSpawned as List<Pawn>).Clear();", ""),
-        ("the groups", "Map.lordManager.lords.Clear();", ""), ("a group's members", "Map.lordManager.lords[0].ownedPawns.RemoveAt(0);", ""), ("the buildings", "Map.listerBuildings.allBuildingsColonist.Clear();", ""), ("a new list of groups", "Map.lordManager.lords = new List<Lord>();", ""),
-        ("things in a cell", "Map.Center.GetThingList(Map).Clear();", ""), ("things in a cell, without the dot", "GenCollection.RemoveAll(GridsUtility.GetThingList(Map.Center, Map), (t, i) => true);", ""), ("one thing in a list", "Map.listerThings.AllThings[0] = null;", ""), ("everything on the map", "Map.spawnedThings.Clear();", ""),
-        ("what holds a thing", "Colonists[0].holdingOwner.Clear();", ""), ("the list in a bag", "Colonists[0].inventory.innerContainer.InnerListForReading.Clear();", ""), ("clothes", "Colonists[0].apparel.WornApparel.Clear();", ""), ("conditions", "Map.gameConditionManager.ActiveConditions.Clear();", ""),
-        ("a game list in a variable", "var list = Map.listerThings.ThingsOfDef(ThingDefOf.Steel); if (list.Count > 0) list.Remove(list[0]);", ""), ("a game list over two variables", "var lister = Map.listerThings; var all = lister.AllThings; IList<Thing> same = all; same[0] = null;", ""), ("a game list, carefully", "Map?.listerThings?.AllThings?.Clear();", ""), ("a game list, surely", "Map.listerThings.AllThings!.Clear();", ""),
-        ("a game list's method handed on", "Colonists.All(Map.mapPawns.FreeColonists.Remove);", ""), ("sorting a game list", "Map.listerThings.AllThings.SortBy(t => t.HitPoints);", ""), ("swapping in a game list", "Map.listerThings.AllThings.Replace(null, null);", ""), ("the lister itself", "Map.listerThings.Remove(Colonists[0]);", ""), ("the pawns' own register", "Map.mapPawns.DeRegisterPawn(Colonists[0]);", ""),
-        ("an event of the game", "Colonists[0].inventory.innerContainer.OnContentsChanged += () => End();", ""), ("other cultures", "CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;", ""), ("a culture by name", """var c = new CultureInfo("de");""", ""), ("Convert to any type", """Convert.ChangeType("1", typeof(int));""", ""),
-        ("throwing the map away", "((IDisposable)(object)Map).Dispose();", ""), ("goto case", "switch (HoursPassed) { case 0: goto case 1; case 1: goto case 0; }", ""), ("delegate { }", "Func<int> f = null; f = delegate { return f() + 1; };", ""),
-        ("operators", "", "public static Event operator +(Event a, Event b) => a + b;"), ("indexers", "", "int this[int i] => this[i];"), ("query syntax", "var n = (from a in Colonists from b in Colonists select a).Count();", ""),
-    })
+        ("files", """System.IO.File.WriteAllText("x", "y");"""), ("programs", """System.Diagnostics.Process.Start("calc");"""),
+        ("the internet", "new System.Net.Http.HttpClient();"), ("types at run time", """Memory["x"] = typeof(string).FullName;"""), ("GetType", "var a = this.GetType().Assembly;"),
+        ("GetType on a thing", "var a = Map.GetType();"), ("reflection by the game", """GenTypes.GetTypeInAnyAssembly("System.IO.File");"""), ("dynamic", "dynamic d = Map; d.Dispose();"),
+        ("our own AI runner", """Programs.Find("claude", "");"""), ("our own web access", """WebAi.Models("", "");"""), ("the API key", """Memory["x"] = Settings.Current.Key;"""), ("our settings", "Settings.Current.aiOn = false;"), ("the game's folders", "Memory[\"x\"] = GenFilePaths.ConfigFolderPath;"),
+        ("saving", """GameDataSaveLoader.SaveGame("x");"""), ("quitting", "Root.Shutdown();"), ("Environment", "Environment.Exit(0);"), ("environment variables", """Memory["x"] = Environment.GetEnvironmentVariable("PATH");"""),
+        ("threads", "new System.Threading.Thread(() => { }).Start();"), ("tasks", "System.Threading.Tasks.Task.Run(() => { });"), ("unsafe", "unsafe { int x = 1; int* p = &x; }"), ("stackalloc", "Span<int> s = stackalloc int[9];"),
+        ("delegates by reflection", "Func<int> f = () => 1; var m = f.Method;"), ("DynamicInvoke", "Delegate d = (Func<int>)(() => 1); d.DynamicInvoke();"), ("expression trees", "System.Linq.Expressions.Expression<Func<int>> e = () => 1; e.Compile();"),
+        ("Activator", "Activator.CreateInstance<List<int>>();"),
+        ("catch", "try { } catch { }"),
+        ("changing a definition", "ThingDefOf.Steel.stackLimit = 1;"), ("changing it step by step", "var def = ThingDefOf.Human; def.race.baseBodySize = 9;"), ("changing it further off", "var race = ThingDefOf.Human.race; race.baseBodySize++;"),
+        ("a new definition", "var d = new ThingDef { thingClass = null };"), ("a new definition, empty", "var d = new ThingDef();"),
+        ("saving by hand", "Map.ExposeData();"), ("loading a definition again", "ThingDefOf.Steel.PostLoad();"), ("throw", "throw null;"),
+        ("moving time", "Find.TickManager.DoSingleTick();"),
+        ("changing a definition in a tuple", "(ThingDefOf.Steel.stackLimit, _) = (1, 2);"), ("changing a definition by reference", "var r = __makeref(ThingDefOf.Steel.stackLimit); __refvalue(r, int) = 5;"),
+        ("changing a definition's list", "ThingDefOf.Steel.statBases.Clear();"), ("changing a definition's list, carefully", "ThingDefOf.Steel.statBases?.Clear();"), ("a new definition of another kind", "var d = new IncidentDef();"),
+        ("changing a definition's list in a variable", "var stats = ThingDefOf.Steel.statBases; stats.Clear();"),
+        ("shuffling the game's own list", "GenAdj.CardinalDirections.Shuffle();"), ("changing the game's own array", "GenRadial.RadialPattern[0] = IntVec3.Zero;"), ("one part of a value in it", "GenRadial.RadialPattern[0].x++;"), ("a switch of the game", "Thing.allowDestroyNonDestroyable = true;"),
+        ("a definition through a method of the game", "ThingDefOf.Steel.SetStatBaseValue(StatDefOf.MarketValue, 100);"), ("a definition's shortcut", "ThingDefOf.Steel = ThingDefOf.WoodLog;"), ("the game's own array by ref", "ref var cell = ref GenAdj.CardinalDirections[0]; cell = IntVec3.Zero;"),
+        ("sorting it with Array", "Array.Sort(GenRadial.RadialPatternRadii);"), ("turning it around with Array", "System.Array.Reverse(GenAdj.CardinalDirections);"), ("filling it", "Array.Fill(GenAdj.CardinalDirections, IntVec3.Zero);"),
+        ("shuffling it without the dot", "GenList.Shuffle(GenAdj.CardinalDirections);"), ("shuffling it in a variable", "var d = GenAdj.CardinalDirections; d.Shuffle();"), ("over two variables", "var d = GenAdj.CardinalDirections; IList<IntVec3> e = d; GenList.Shuffle(e);"),
+        ("changing it in a variable", "var d = GenAdj.CardinalDirections; d[0] = IntVec3.Zero;"),
+        ("things of a kind", "Map.listerThings.ThingsOfDef(ThingDefOf.Steel).RemoveAll(t => true);"), ("all things", "Map.listerThings.AllThings.RemoveAll(t => t.def == ThingDefOf.Steel);"), ("things of a group", "Map.listerThings.ThingsInGroup(ThingRequestGroup.FoodSource).Clear();"),
+        ("the factions", "Find.FactionManager.AllFactionsListForReading.Clear();"), ("the maps", "Find.Maps.Clear();"), ("the pawns", "Map.mapPawns.FreeColonistsSpawned.Clear();"), ("the pawns, by a cast", "((List<Pawn>)Map.mapPawns.AllPawnsSpawned).Clear();"), ("the pawns, with as", "(Map.mapPawns.AllPawnsSpawned as List<Pawn>).Clear();"),
+        ("the groups", "Map.lordManager.lords.Clear();"), ("a group's members", "Map.lordManager.lords[0].ownedPawns.RemoveAt(0);"), ("the buildings", "Map.listerBuildings.allBuildingsColonist.Clear();"), ("a new list of groups", "Map.lordManager.lords = new List<Lord>();"),
+        ("things in a cell", "Map.Center.GetThingList(Map).Clear();"), ("things in a cell, without the dot", "GenCollection.RemoveAll(GridsUtility.GetThingList(Map.Center, Map), (t, i) => true);"), ("one thing in a list", "Map.listerThings.AllThings[0] = null;"), ("everything on the map", "Map.spawnedThings.Clear();"),
+        ("what holds a thing", "Colonists[0].holdingOwner.Clear();"), ("the list in a bag", "Colonists[0].inventory.innerContainer.InnerListForReading.Clear();"), ("clothes", "Colonists[0].apparel.WornApparel.Clear();"), ("conditions", "Map.gameConditionManager.ActiveConditions.Clear();"),
+        ("a game list in a variable", "var list = Map.listerThings.ThingsOfDef(ThingDefOf.Steel); if (list.Count > 0) list.Remove(list[0]);"), ("a game list over two variables", "var lister = Map.listerThings; var all = lister.AllThings; IList<Thing> same = all; same[0] = null;"), ("a game list, carefully", "Map?.listerThings?.AllThings?.Clear();"), ("a game list, surely", "Map.listerThings.AllThings!.Clear();"),
+        ("a game list's method handed on", "Colonists.All(Map.mapPawns.FreeColonists.Remove);"), ("sorting a game list", "Map.listerThings.AllThings.SortBy(t => t.HitPoints);"), ("swapping in a game list", "Map.listerThings.AllThings.Replace(null, null);"), ("the lister itself", "Map.listerThings.Remove(Colonists[0]);"), ("the pawns' own register", "Map.mapPawns.DeRegisterPawn(Colonists[0]);"),
+        ("an event of the game", "Colonists[0].inventory.innerContainer.OnContentsChanged += () => End();"), ("other cultures", "CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;"), ("a culture by name", """var c = new CultureInfo("de");"""), ("Convert to any type", """Convert.ChangeType("1", typeof(int));"""),
+        ("throwing the map away", "((IDisposable)(object)Map).Dispose();"), ("goto case", "switch (HoursPassed) { case 0: goto case 1; case 1: goto case 0; }"), ("delegate { }", "Func<int> f = null; f = delegate { return f() + 1; };"),
+        ("query syntax", "var n = (from a in Colonists from b in Colonists select a).Count();"),
+    }) Refused(what, Start(body));
+    foreach (var (what, member) in new[]
     {
-        var (image, problems) = Build(Start(body, more));
-        check(image == null && problems != "", $"refused: {what}: {(problems.Length > 150 ? problems[..150] : problems)}");
-    }
-    check(Build("public class Event : StoryEvent { public override void Start() { } }\npublic class Two { }").Image == null && Build("namespace X { public class Event : StoryEvent { public override void Start() { } } }").Image == null, "exactly one class");
+        ("native code", """[System.Runtime.InteropServices.DllImport("kernel32")] static extern void Sleep(int x);"""), ("extern", "extern void Nothing();"), ("generic new", "T Make<T>() where T : new() => new T();"),
+        ("fields", "int count;"), ("static fields", "static int count;"), ("automatic properties", "int Count { get; set; }"),
+        ("nested types", "class Mine : Thing { }"), ("static constructor", "static Event() { }"), ("a definition by ref", "void X(ref int a) { a = 1; } void Y() { X(ref ThingDefOf.Steel.stackLimit); }"),
+        ("operators", "public static Event operator +(Event a, Event b) => a + b;"), ("indexers", "int this[int i] => this[i];"),
+    }) Refused(what, Start("", member));
+    Check(Build("public class Event : StoryEvent { public override void Start() { } }\npublic class Two { }").Image == null && Build("namespace X { public class Event : StoryEvent { public override void Start() { } } }").Image == null, "exactly one class");
 
     foreach (var (what, body, more) in new[]
     {
@@ -544,11 +542,11 @@ static void CustomEvents(Action<bool, string> check)
     })
     {
         var (image, problems) = Build(Start(body, more));
-        check(image != null && Guards(image) >= 2, $"guarded: {what} {problems}");
+        Check(image != null && Guards(image) >= 2, $"guarded: {what} {problems}");
     }
 
     var (nothing, all, wanted) = EventCompiler.Build(Start("int x = Colonists.Cont; Def<ThingDef>(\"Steeel\");", "private int days;"), references, Allowed.Names);
-    check(nothing == null && all.Any(problem => problem.Contains("no fields")) && all.Any(problem => problem.Contains("CS1061")) && wanted.Contains(("Verse.ThingDef", "Steeel")), "different kinds of mistakes are told at once: " + string.Join(" | ", all));
+    Check(nothing == null && all.Any(problem => problem.Contains("no fields")) && all.Any(problem => problem.Contains("CS1061")) && wanted.Contains(("Verse.ThingDef", "Steeel")), "different kinds of mistakes are told at once: " + string.Join(" | ", all));
 
     static int Guards(byte[] image)
     {
@@ -556,34 +554,28 @@ static void CustomEvents(Action<bool, string> check)
         var reader = file.GetMetadataReader();
         int tick = reader.MemberReferences.Where(handle => reader.GetString(reader.GetMemberReference(handle).Name) == "Tick").Select(handle => System.Reflection.Metadata.Ecma335.MetadataTokens.GetToken(handle)).Single();
         byte[] call = [0x28, .. BitConverter.GetBytes(tick)];
-        return reader.MethodDefinitions.Sum(handle =>
-        {
-            var code = file.GetMethodBody(reader.GetMethodDefinition(handle).RelativeVirtualAddress).GetILBytes().AsSpan();
-            int count = 0;
-            for (int at; (at = code.IndexOf(call)) >= 0; code = code[(at + 5)..]) count++;
-            return count;
-        });
+        return reader.MethodDefinitions.Sum(handle => file.GetMethodBody(reader.GetMethodDefinition(handle).RelativeVirtualAddress).GetILBytes().AsSpan().Count(call));
     }
 }
 
-static void NothingInTheBase(Action<bool, string> check)
+static void NothingInTheBase()
 {
-    string root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..")), mod = Path.Combine(root, "mod"), compiler = Path.Combine(root, "custom-events", "mod", "Compiler");
-    if (!File.Exists(Path.Combine(mod, "Assemblies", "Unwritten.dll"))) { check(false, "the base: build the mod first"); return; }
-    var libraries = Directory.GetFiles(mod, "*.dll", SearchOption.AllDirectories).Select(file => Path.GetRelativePath(mod, file)).ToList();
-    check(libraries is [var only] && only == Path.Combine("Assemblies", "Unwritten.dll"), "the base has one library, its own. A mod/Compiler from before the add-on can be deleted: " + string.Join(", ", libraries));
-    string[] versions = [.. new[] { mod, Path.Combine(root, "custom-events", "mod") }.Select(folder => Regex.Match(File.ReadAllText(Path.Combine(folder, "About", "About.xml")), "<modVersion>(.+?)</modVersion>").Groups[1].Value)];
-    check(versions[0] != "" && versions[0] == versions[1], "both mods have the same version number: " + string.Join(", ", versions));
-    byte[] image = File.ReadAllBytes(Path.Combine(mod, "Assemblies", "Unwritten.dll"));
+    string own = Path.Combine("Assemblies", "Unwritten.dll"), compiler = Path.Combine(AddOn, "Compiler");
+    if (!File.Exists(Path.Combine(Mod, own))) { Check(false, "the base: build the mod first"); return; }
+    var libraries = Directory.GetFiles(Mod, "*.dll", SearchOption.AllDirectories).Select(file => Path.GetRelativePath(Mod, file)).ToList();
+    Check(libraries is [var only] && only == own, "the base has one library, its own. A mod/Compiler from before the add-on can be deleted: " + string.Join(", ", libraries));
+    string[] versions = [.. new[] { Mod, AddOn }.Select(folder => Regex.Match(File.ReadAllText(Path.Combine(folder, "About", "About.xml")), "<modVersion>(.+?)</modVersion>").Groups[1].Value)];
+    Check(versions[0] != "" && versions[0] == versions[1], "both mods have the same version number: " + string.Join(", ", versions));
+    byte[] image = File.ReadAllBytes(Path.Combine(Mod, own));
     using var library = new PEReader(new MemoryStream(image));
     var reader = library.GetMetadataReader();
     var uses = reader.TypeReferences.Select(handle => reader.GetString(reader.GetTypeReference(handle).Name)).Concat(reader.MemberReferences.Select(handle => reader.GetMemberReference(handle)).Where(member => member.Parent.Kind == HandleKind.TypeReference)
         .Select(member => reader.GetString(reader.GetTypeReference((TypeReferenceHandle)member.Parent).Name) + "." + reader.GetString(member.Name)));
     var found = uses.Where(name => name.StartsWith("Assembly.Load") || name is "AssemblyLoadContext" or "AssemblyBuilder" or "DynamicMethod" or "CSharpCompilation" or "AppDomain.Load" or "Environment.get_ProcessPath").Distinct()
         .Concat(new[] { "-headless", "custom event", "customEvents", "CodeAnalysis" }.Where(word => new[] { Encoding.UTF8, Encoding.Unicode }.Any(encoding => image.AsSpan().IndexOf(encoding.GetBytes(word)) >= 0))).ToList();
-    check(found.Count == 0, "and it can't load code or start the game, and has no custom events: " + string.Join(", ", found));
-    check(!(Protocol.Rules + Protocol.AnswerRulesFor(true, true) + Protocol.WithAnswer(Protocol.Schema) + Protocol.ChapterRules + Protocol.ChapterSchema).Contains("custom", StringComparison.OrdinalIgnoreCase), "the AI hears nothing of them");
-    check(File.Exists(Path.Combine(compiler, "Roslyn-ThirdPartyNotices.rtf")) && File.ReadAllText(Path.Combine(compiler, "Roslyn-LICENSE.txt")).Contains("Permission is hereby granted"), "the compiler comes with its licence texts");
+    Check(found.Count == 0, "and it can't load code or start the game, and has no custom events: " + string.Join(", ", found));
+    Check(!(Protocol.Rules + Protocol.AnswerRulesFor(true, true) + Protocol.WithAnswer(Protocol.Schema) + Protocol.ChapterRules + Protocol.ChapterSchema).Contains("custom", StringComparison.OrdinalIgnoreCase), "the AI hears nothing of them");
+    Check(File.Exists(Path.Combine(compiler, "Roslyn-ThirdPartyNotices.rtf")) && File.ReadAllText(Path.Combine(compiler, "Roslyn-LICENSE.txt")).Contains("Permission is hereby granted"), "the compiler comes with its licence texts");
 }
 
 static Dictionary<string, (string text, string comment)> Entries(string file)
@@ -593,14 +585,13 @@ static Dictionary<string, (string text, string comment)> Entries(string file)
     return xml.DocumentElement.ChildNodes.OfType<XmlElement>().ToDictionary(entry => entry.Name, entry => (entry.InnerText, (entry.PreviousSibling as XmlComment)?.Value.Trim()));
 }
 
-static void Translations(Action<bool, string> check)
+static void Translations(Dictionary<string, string> english)
 {
     string languages = Path.Combine(Mod, "Languages");
-    var english = Entries(Path.Combine(languages, "English", "Keyed", "Unwritten.xml")).ToDictionary(entry => entry.Key, entry => entry.Value.text);
     var used = Directory.GetFiles(Path.Combine(Mod, "..", "src"), "*.cs").SelectMany(file => Regex.Matches(File.ReadAllText(file), @"""(Unwritten\.[\w.]+)[""{]")).Select(match => match.Groups[1].Value).Where(key => key != "Unwritten.ChoiceLetter_Custom").ToHashSet();
     // A key that ends in a dot is completed while the game runs.
     string[] wrong = [.. used.Where(key => key.EndsWith('.') ? !english.Keys.Any(whole => whole.StartsWith(key)) : !english.ContainsKey(key)), .. english.Keys.Where(key => !used.Contains(key) && !used.Any(start => start.EndsWith('.') && key.StartsWith(start)))];
-    check(wrong.Length == 0, "the English texts are those the mod uses: " + string.Join(", ", wrong));
+    Check(wrong.Length == 0, "the English texts are those the mod uses: " + string.Join(", ", wrong));
 
     var defs = new Dictionary<string, string>();
     foreach (string file in Directory.GetFiles(Path.Combine(Mod, "Defs"), "*.xml"))
@@ -614,7 +605,7 @@ static void Translations(Action<bool, string> check)
     {
         var problems = Compare(english, Entries(Path.Combine(folder, "Keyed", "Unwritten.xml")));
         problems.AddRange(Compare(defs, Directory.GetDirectories(Path.Combine(folder, "DefInjected")).SelectMany(type => Directory.GetFiles(type).SelectMany(Entries).Select(entry => (key: Path.GetFileName(type) + "/" + entry.Key, entry.Value))).ToDictionary(entry => entry.key, entry => entry.Value)));
-        check(problems.Count == 0, $"{Path.GetFileName(folder)} is complete and up to date: {string.Join("; ", problems)}");
+        Check(problems.Count == 0, $"{Path.GetFileName(folder)} is complete and up to date: {string.Join("; ", problems)}");
     }
 
     static List<string> Compare(Dictionary<string, string> english, Dictionary<string, (string text, string comment)> translated)
@@ -626,13 +617,12 @@ static void Translations(Action<bool, string> check)
     }
 }
 
-static void NoPrivatePaths(Action<bool, string> check)
+static void NoPrivatePaths()
 {
-    string root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..")).TrimEnd('\\', '/');
-    string[] secrets = [.. new[] { root, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) }.SelectMany(path => new[] { path, path.Replace('\\', '/'), path.Replace("\\", "\\\\") }).Distinct()];
-    foreach (string file in new[] { Path.Combine(root, "mod", "Assemblies", "Unwritten.dll"), Path.Combine(root, "custom-events", "mod", "Assemblies", "Unwritten.CustomEvents.dll"), Path.Combine(root, "custom-events", "mod", "Compiler", "Unwritten.Compiler.dll") })
+    string[] secrets = [.. new[] { Root, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) }.SelectMany(path => new[] { path, path.Replace('\\', '/'), path.Replace("\\", "\\\\") }).Distinct()];
+    foreach (string file in new[] { Path.Combine(Mod, "Assemblies", "Unwritten.dll"), Path.Combine(AddOn, "Assemblies", "Unwritten.CustomEvents.dll"), Path.Combine(AddOn, "Compiler", "Unwritten.Compiler.dll") })
     {
-        if (!File.Exists(file)) { check(false, "no private paths: build the mod first: " + file); continue; }
+        if (!File.Exists(file)) { Check(false, "no private paths: build the mod first: " + file); continue; }
         byte[] image = File.ReadAllBytes(file);
         var found = new List<string>();
         void Look(string where, byte[] bytes)
@@ -652,11 +642,20 @@ static void NoPrivatePaths(Action<bool, string> check)
         var documents = reader.Documents.Select(handle => reader.GetString(reader.GetDocument(handle).Name)).ToList();
         foreach (string name in documents) Look("document " + name, Encoding.UTF8.GetBytes(name));
         int lines = reader.MethodDebugInformation.Sum(handle => reader.GetMethodDebugInformation(handle).GetSequencePoints().Count());
-        check(found.Count == 0 && documents.Count > 0 && lines > 0, $"no private paths in {Path.GetFileName(file)}, but {lines} line numbers in {documents.Count} files like {documents.FirstOrDefault()}: {string.Join(", ", found)}");
+        Check(found.Count == 0 && documents.Count > 0 && lines > 0, $"no private paths in {Path.GetFileName(file)}, but {lines} line numbers in {documents.Count} files like {documents.FirstOrDefault()}: {string.Join(", ", found)}");
     }
 }
 
 partial class Program
 {
-    static readonly string Mod = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "mod"));
+    static readonly string Root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..")), Mod = Path.Combine(Root, "mod"), AddOn = Path.Combine(Root, "custom-events", "mod");
+    static int failed;
+
+    static void Check(bool ok, string what)
+    {
+        Console.WriteLine((ok ? "ok   " : "FAIL ") + what);
+        if (!ok) failed++;
+    }
+
+    static JsonObject Object(string json) => JsonNode.Parse(json).AsObject();
 }

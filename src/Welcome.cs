@@ -1,6 +1,4 @@
-using RimWorld;
 using UnityEngine;
-using Verse;
 using static Unwritten.Phrase;
 
 namespace Unwritten;
@@ -10,9 +8,16 @@ public class Dialog_Welcome : Window
     internal float height;
     internal float Room => InitialSize.y - 2 * Margin - 48;
 
+    public Dialog_Welcome() => (forcePause, absorbInputAroundWindow) = (true, true);
+
     public override Vector2 InitialSize => new(680, 350);
 
-    public Dialog_Welcome() => (forcePause, absorbInputAroundWindow) = (true, true);
+    internal static void CloseButton(Window window, Rect inRect, string label, string tip)
+    {
+        var button = new Rect(inRect.center.x - ButtonSize.x / 2, inRect.height - ButtonSize.y, ButtonSize.x, ButtonSize.y);
+        TooltipHandler.TipRegion(button, tip);
+        if (Widgets.ButtonText(button, label)) window.Close();
+    }
 
     internal static string Status(Settings settings)
     {
@@ -30,9 +35,7 @@ public class Dialog_Welcome : Window
     {
         var settings = Settings.Current;
         UnwrittenMod.Instance.LookAround(settings);
-        Verse.Text.Font = GameFont.Medium;
-        Widgets.Label(new Rect(0, 0, inRect.width, 34), Say("Unwritten.Welcome"));
-        Verse.Text.Font = GameFont.Small;
+        UnwrittenMod.Title(new Rect(0, 0, inRect.width, 34), Say("Unwritten.Welcome"));
         Widgets.Label(new Rect(0, 40, inRect.width, 24), Say("Unwritten.ThankYou"));
 
         height = 76;
@@ -48,9 +51,7 @@ public class Dialog_Welcome : Window
         if (Step(ref height, inRect.width, Say("Unwritten.YourStoryteller"), Say(ours ? "Unwritten.PlayedByAi" : "Unwritten.NotPlayedByAi", (string)teller.LabelCap), ours, Say("Unwritten.ChooseStoryteller")))
             Find.WindowStack.Add(new Page_SelectStorytellerInGame());
 
-        var start = new Rect(inRect.center.x - ButtonSize.x / 2, inRect.height - ButtonSize.y, ButtonSize.x, ButtonSize.y);
-        TooltipHandler.TipRegion(start, Say("Unwritten.StartPlaying.Tip"));
-        if (Widgets.ButtonText(start, Say("Unwritten.StartPlaying"))) Close();
+        CloseButton(this, inRect, Say("Unwritten.StartPlaying"), Say("Unwritten.StartPlaying.Tip"));
     }
 
     internal static readonly Vector2 ButtonSize = new(190, 38);
@@ -65,9 +66,7 @@ public class Dialog_Welcome : Window
         float y = box.center.y - text / 2;
         Widgets.Label(new Rect(Padding, y, textWidth, TitleHeight), title);
         if (done) GUI.DrawTexture(new Rect(Padding + Verse.Text.CalcSize(title).x + 6, y + 1, 20, 20), Widgets.CheckboxOnTex);
-        GUI.color = ColoredText.SubtleGrayColor;
-        Widgets.Label(new Rect(Padding, y + TitleHeight, textWidth, statusHeight), status);
-        GUI.color = Color.white;
+        UnwrittenMod.Gray(new Rect(Padding, y + TitleHeight, textWidth, statusHeight), status);
         return Widgets.ButtonText(new Rect(box.xMax - Padding - ButtonSize.x, box.center.y - ButtonSize.y / 2, ButtonSize.x, ButtonSize.y), button);
     }
 

@@ -1,12 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using HarmonyLib;
-using RimWorld;
 using RimWorld.Planet;
 using RimWorld.QuestGen;
-using Verse;
 using Verse.AI;
 
 namespace Unwritten;
@@ -159,7 +154,7 @@ public static class Recorder
     // The counters can't tell this: people get a number when they are made, even if they never come.
     private static string Seen() => string.Join(",", Find.Maps.SelectMany(map => (object[])
         [
-            map.listerThings.AllThings.Sum(thing => thing.stackCount), map.mapPawns.AllPawnsSpawned.Sum(pawn => (pawn.health?.hediffSet?.hediffs.Count ?? 0) + (pawn.mindState?.mentalStateHandler?.InMentalState == true ? 1 : 0)),
+            map.listerThings.AllThings.Pieces(), map.mapPawns.AllPawnsSpawned.Sum(pawn => (pawn.health?.hediffSet?.hediffs.Count ?? 0) + (pawn.mindState?.mentalStateHandler?.InMentalState == true ? 1 : 0)),
             map.gameConditionManager.ActiveConditions.Count, map.weatherManager.curWeather?.defName, map.passingShipManager.passingShips.Count,
         ]).Concat(
         [
@@ -214,7 +209,7 @@ public static class Recorder
         }
     }
 
-    private static void Safely(Action<GameMaster> record)
+    internal static void Safely(Action<GameMaster> record, string failure = "Could not write down an event.", int key = 0x51A2)
     {
         try
         {
@@ -222,7 +217,7 @@ public static class Recorder
         }
         catch (Exception e)
         {
-            Log.WarningOnce("[Unwritten] Could not write down an event. " + e, 0x51A2);
+            Log.WarningOnce($"[Unwritten] {failure} {e}", key);
         }
     }
 
@@ -286,23 +281,13 @@ public static class Recorder
     [HarmonyPatch(typeof(TaleRecorder), nameof(TaleRecorder.RecordTale))]
     private static class TaleHook
     {
-        private static void Postfix(TaleDef def, object[] args)
+        private static void Postfix(TaleDef def, object[] args) => Safely(master =>
         {
-            if (def != TaleDefOf.Marriage && def != TaleDefOf.GaveBirth && def != TaleDefOf.SoldPrisoner) return;
-            Safely(master =>
-            {
-                if (def == TaleDefOf.SoldPrisoner)
-                {
-                    if (args is [_, Pawn sold, ..]) Gone(master, sold, "was sold");
-                    return;
-                }
-                var pawns = (args ?? []).OfType<Pawn>().ToList();
-                if (def == TaleDefOf.GaveBirth && (pawns.FirstOrDefault() is not { RaceProps.Humanlike: true, Faction.IsPlayer: true } mother || Unheard(mother))) return;
-                var people = pawns.Select(Colony.Tag).ToList();
-                if (def == TaleDefOf.GaveBirth) master.Milestone(new("Unwritten.HadChild", people[0]));
-                else if (people is [var one, var other, ..]) master.Milestone(new("Unwritten.Married", one, other));
-            });
-        }
+            var pawns = (args ?? []).OfType<Pawn>().ToList();
+            if (def == TaleDefOf.SoldPrisoner && args is [_, Pawn sold, ..]) Gone(master, sold, "was sold");
+            else if (def == TaleDefOf.GaveBirth && pawns is [{ RaceProps.Humanlike: true, Faction.IsPlayer: true } mother, ..] && !Unheard(mother)) master.Milestone(new("Unwritten.HadChild", Colony.Tag(mother)));
+            else if (def == TaleDefOf.Marriage && pawns is [var one, var other, ..]) master.Milestone(new("Unwritten.Married", Colony.Tag(one), Colony.Tag(other)));
+        });
     }
 
     [HarmonyPatch]

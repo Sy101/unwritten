@@ -1,11 +1,7 @@
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace Unwritten;
@@ -58,6 +54,8 @@ public static class Text
         static string Escaped(string plain) => string.Concat(plain.Select(c => char.IsAsciiLetterOrDigit(c) ? c.ToString()
             : $@"(?:{(char.IsLetterOrDigit(c) ? c.ToString() : @"\\*[\W_]")}|\\+u{(int)c:x4}|{Regex.Escape(Uri.EscapeDataString(c.ToString()))})"));
     }
+
+    public static string Listed(this IEnumerable<string> entries, string none = "") => string.Join(", ", entries) is { Length: > 0 } text ? text : none;
 
     public static string ForPlayer(string text) => Regex.Replace(text, @" ?#\d+", "");
 
@@ -113,19 +111,27 @@ public static class Json
 {
     public static readonly JsonSerializerOptions Readable = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    public static string Str(JsonObject obj, string key) => obj[key] is JsonValue v && v.TryGetValue(out string s) ? s : "";
+    public static string Str(this JsonObject obj, string key) => obj[key] is JsonValue v && v.TryGetValue(out string s) ? s : "";
 
-    public static bool Bool(JsonObject obj, string key) => obj[key] is JsonValue v && v.TryGetValue(out bool b) && b;
+    public static string Said(this JsonObject obj, string key, int max, bool lines = false) => Text.Clean(obj.Str(key), max, lines);
+
+    public static bool Bool(this JsonObject obj, string key) => obj[key] is JsonValue v && v.TryGetValue(out bool b) && b;
 
     // Through text, because a number we put in ourselves only comes out as the exact type it went in with.
     // Some models write "24" for 24.
     public static float? Num(JsonNode node) =>
         node is JsonValue v && double.TryParse(v.TryGetValue(out string s) ? s : v.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double d) && double.IsFinite(d) ? (float)Math.Clamp(d, -1e6, 1e6) : null;
 
-    public static float? Num(JsonObject obj, string key) => Num(obj[key]);
+    public static float? Num(this JsonObject obj, string key) => Num(obj[key]);
 
-    public static IEnumerable<JsonObject> List(JsonObject obj, string key) =>
+    public static IEnumerable<JsonObject> List(this JsonObject obj, string key) =>
         obj[key] is JsonArray array ? array.OfType<JsonObject>() : [];
+
+    public static T Parse<T>(string text, JsonDocumentOptions options = default) where T : JsonNode
+    {
+        try { return JsonNode.Parse(text, null, options) as T; }
+        catch (JsonException) { return null; }
+    }
 
     public static JsonObject Inside(string text)
     {
@@ -133,14 +139,9 @@ public static class Json
         if (thoughts >= 0) text = text[thoughts..];
         int from = text.IndexOf('{'), to = text.LastIndexOf('}');
         // A repeated field would otherwise only break when it is read.
-        try { return from < 0 || to < from ? null : JsonNode.Parse(text[from..(to + 1)], null, new JsonDocumentOptions { AllowDuplicateProperties = false }) as JsonObject; }
-        catch (JsonException) { return null; }
+        return from < 0 || to < from ? null : Parse<JsonObject>(text[from..(to + 1)], new() { AllowDuplicateProperties = false });
     }
 
-    public static JsonArray Array(string json)
-    {
-        // In a save, the game turns every \n inside a text into a real line break, which JSON does not allow. After the next save it is \r\n.
-        try { return JsonNode.Parse((json ?? "").Replace("\r", "").Replace("\n", "\\n")) as JsonArray ?? []; }
-        catch (JsonException) { return []; }
-    }
+    // In a save, the game turns every \n inside a text into a real line break, which JSON does not allow. After the next save it is \r\n.
+    public static JsonArray Array(string json) => Parse<JsonArray>((json ?? "").Replace("\r", "").Replace("\n", "\\n")) ?? [];
 }

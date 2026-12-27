@@ -1,10 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Text.Json.Nodes;
-using RimWorld;
-using Verse;
 
 namespace Unwritten;
 
@@ -55,11 +49,10 @@ public class Workshop : AddOn
 
     private static GameMaster Master => GameMaster.Current;
     private static bool On => Rehearsal.On || CustomEventsSettings.Current.customEvents; // The hidden copy is only started when it is on, but may not find that on the disk yet.
-    private static int Now => Find.TickManager.TicksGame;
 
     public bool WantsIdea => On && drafts.Count == 0 && Now >= nextIdeaTick && Master.Plans.Count(IsCustom) < MaxUpcoming;
 
-    public static bool IsCustom(Planned item) => Json.Array(item.steps) is [JsonObject step, ..] && Json.Str(step, "do") == "custom";
+    public static bool IsCustom(Planned item) => Json.Array(item.steps) is [JsonObject step, ..] && step.Str("do") == "custom";
 
     public override void Offer(ref string rules, ref string schema)
     {
@@ -70,10 +63,10 @@ public class Workshop : AddOn
     public override Action Read(JsonObject answer, int mapId)
     {
         if (!offered || answer["custom"] is not JsonObject idea) return null;
-        string what = Text.Clean(Json.Str(idea, "idea"), 1000, lines: true), missing = Text.Clean(Json.Str(idea, "missing"), 400), title = Text.Clean(Json.Str(idea, "title"), 60), why = Text.Clean(Json.Str(idea, "why"), 200);
+        string what = idea.Said("idea", 1000, lines: true), missing = idea.Said("missing", 400), title = idea.Said("title", 60), why = idea.Said("why", 200);
         if (what == "" || missing == "") return null;
         Log.Message("[Unwritten] A custom event is needed: " + missing);
-        float days = Math.Clamp(Json.Num(idea, "in_days") ?? 5, MinDays, MaxDays);
+        float days = Math.Clamp(idea.Num("in_days") ?? 5, MinDays, MaxDays);
         return () =>
         {
             if (WantsIdea) Add(new Draft { id = Master.NextId(), title = title == "" ? "Something new" : title, idea = what, why = why, due = Now + (int)(days * GenDate.TicksPerDay), mapId = mapId });
@@ -86,8 +79,9 @@ public class Workshop : AddOn
             .Concat(running.Select(run => $"{run.title} (going on now)")), 600);
     }
 
-    public override IEnumerable<string> OpenLetters => Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Custom>()
-        .Select(letter => $"{Text.Clean(letter.title, 80)}{Briefing.TimeLeft(letter)}, from a custom event: {string.Join(" / ", letter.options.Select(option => Text.Clean(option, 80)))}");
+    public static IEnumerable<ChoiceLetter_Custom> Questions => Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Custom>();
+
+    public override IEnumerable<string> OpenLetters => Questions.Select(letter => $"{Text.Clean(letter.title, 80)}{Briefing.TimeLeft(letter)}, from a custom event: {string.Join(" / ", letter.options.Select(option => Text.Clean(option, 80)))}");
 
     public override string Progress => On && drafts.Count > 0 ? $" A custom event is {Status}." : "";
     public override IEnumerable<(string when, string text)> Upcoming => (On ? drafts : []).Select(draft => ("custom event", $"{Text.ForPlayer(draft.title)} ({Status}): {Text.ForPlayer(draft.idea)}"));
@@ -104,10 +98,7 @@ public class Workshop : AddOn
         Drop(draft => ids.Contains(draft.id));
     }
 
-    public override void Forget(Pawn gone)
-    {
-        Drop(draft => Steps.Names(draft.title + "\n" + draft.idea, gone));
-    }
+    public override void Forget(Pawn gone) => Drop(draft => Steps.Names(draft.title + "\n" + draft.idea, gone));
 
     private void Drop(Predicate<Draft> which)
     {
@@ -186,13 +177,11 @@ public class Workshop : AddOn
 
     public Outcome Begin(JsonObject step, Scene scene)
     {
-        string code = Json.Str(step, "name");
+        string code = step.Str("name");
         if (!On) return scene.Fail("custom events are switched off");
-        if (Json.Bool(step, "threat") && scene.NoBigThreatNow(scene.Map)) return Outcome.Later;
-        if (GameDataSaveLoader.SavingIsTemporarilyDisabled) return Outcome.Later;
+        if (step.Bool("threat") && scene.NoBigThreatNow(scene.Map) || GameDataSaveLoader.SavingIsTemporarilyDisabled) return Outcome.Later;
         var built = EventBuilder.Approved(code);
         if (built == null) return scene.Fail("this computer has not tested it, so it is not started");
-        built.Wait();
         if (built.Result.Type == null || EventBuilder.Missing(built.Result).Count > 0) return scene.Fail("it no longer fits this game");
         string title = scene.Item.title.English;
         int mapId = scene.Map.uniqueID;
@@ -203,7 +192,7 @@ public class Workshop : AddOn
         {
             if (!Find.GameInfo.permadeathMode) GameDataSaveLoader.SaveGame("Before a custom event");
             // Not in that save, where the event never comes.
-            if (Json.Bool(step, "threat")) Master.RecordThreat($"custom event \"{title}\"", PastThreat.ByAi, Colony.HomeOf(mapId));
+            if (step.Bool("threat")) Master.RecordThreat($"custom event \"{title}\"", PastThreat.ByAi, Colony.HomeOf(mapId));
             if (why != "") Master.Decide($"{title}: {why}");
             Start(code, title, Colony.HomeOf(mapId));
         };
@@ -238,7 +227,7 @@ public class Workshop : AddOn
             }
         }
         if (Rehearsal.On) return; // There, a question that outlives its event is a mistake to report.
-        foreach (var letter in Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Custom>().Where(letter => running.All(run => run.id != letter.run)).ToList())
+        foreach (var letter in Questions.Where(letter => running.All(run => run.id != letter.run)).ToList())
         {
             letter.Withdraw();
             Master.Note($"The letter \"{letter.title}\" was withdrawn, because its event is over.");
@@ -256,15 +245,14 @@ public class Workshop : AddOn
     {
         if (run.story == null)
         {
-            var built = EventBuilder.Approved(run.code);
-            built?.Wait();
-            if (built?.Result.Type == null)
+            var type = EventBuilder.Approved(run.code)?.Result.Type;
+            if (type == null)
             {
                 running.Remove(run);
                 Master.Note($"\"{run.title}\" ended early: this computer has not tested it, or it no longer fits this game.");
                 return;
             }
-            run.story = (StoryEvent)Activator.CreateInstance(built.Result.Type);
+            run.story = (StoryEvent)Activator.CreateInstance(type);
             run.story.run = run;
         }
         string problem = Rehearsal.On ? Rehearsal.Watch(run, part) : run.Call(part);
@@ -287,23 +275,18 @@ public class Workshop : AddOn
     {
         drafts.Clear();
         running.Clear();
-        foreach (var letter in Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Custom>().ToList()) letter.Withdraw();
+        foreach (var letter in Questions.ToList()) letter.Withdraw();
     }
 
     public override void ExposeData()
     {
         if (!Scribe.EnterNode("workshop")) return;
-        try { ExposeOwn(); }
+        try
+        {
+            GameMaster.Look(ref drafts, "drafts");
+            GameMaster.Look(ref running, "running");
+            Scribe_Values.Look(ref nextIdeaTick, "nextIdeaTick");
+        }
         finally { Scribe.ExitNode(); }
-    }
-
-    private void ExposeOwn()
-    {
-        Scribe_Collections.Look(ref drafts, "drafts", LookMode.Deep);
-        Scribe_Collections.Look(ref running, "running", LookMode.Deep);
-        Scribe_Values.Look(ref nextIdeaTick, "nextIdeaTick");
-        if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
-        drafts = drafts?.Where(entry => entry != null).ToList() ?? [];
-        running = running?.Where(entry => entry != null).ToList() ?? [];
     }
 }

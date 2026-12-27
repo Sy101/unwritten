@@ -1,13 +1,6 @@
-using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using RimWorld;
 using UnityEngine;
-using Verse;
 using static Unwritten.Phrase;
 
 namespace Unwritten;
@@ -56,6 +49,8 @@ public class Settings : ModSettings
     public (string model, string effort, TimeSpan timeout) Correcting =>
         (Own(correctionModel) ?? Model, correctionEffort == "" ? effort : correctionEffort, correctionEffort == "" ? Timeout : Limit(Seconds(correctionEffort)));
 
+    internal Access With((string model, string effort, TimeSpan timeout) how) => new(Service, ProgramPath, Address, Key, how);
+
     internal static string Own(string typed) => ModelName.IsMatch(typed) ? typed : null;
     internal static int Seconds(string effort) => Efforts.First(each => each.id == effort).seconds;
 
@@ -91,6 +86,9 @@ public class Settings : ModSettings
         : Model == "" ? new("Unwritten.NoLocalModel") : null;
 
     public bool AtLimit => CallsUsed >= callLimit;
+    public string WhyNoRequest(string busy = null) =>
+        !aiOn ? Say("Unwritten.AiIsOff") : Untouched ? NoneChosen.Shown : busy ?? (AtLimit ? GameMaster.LimitText.Shown : null);
+
     public Phrase Usage
     {
         get
@@ -176,9 +174,9 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref address, "address", Service.LocalAddress);
         Scribe_Collections.Look(ref keys, "keys", LookMode.Value, LookMode.Value);
         Scribe_Values.Look(ref effort, "effort", "low");
-        Scribe_Values.Look(ref callLimit, "callLimit", 40);
+        Number(ref callLimit, "callLimit", 40, 1, MaxCallLimit);
         Scribe_Values.Look(ref callPeriod, "callPeriod", Period.Hour);
-        Scribe_Values.Look(ref timeoutSeconds, "timeoutSeconds", 90);
+        Number(ref timeoutSeconds, "timeoutSeconds", 90, 5, 600);
         Scribe_Values.Look(ref planDays, "planDays", 1);
         Scribe_Values.Look(ref backup, "standIn", "Cassandra"); // The name in existing settings files.
         Scribe_Values.Look(ref personality, "personality", "");
@@ -188,13 +186,13 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref talk, "talk");
         Scribe_Values.Look(ref correctionModel, "correctionModel", "");
         Scribe_Values.Look(ref correctionEffort, "correctionEffort", "");
-        Scribe_Values.Look(ref peopleListed, "peopleListed", 24);
-        Scribe_Values.Look(ref factionsListed, "factionsListed", 20);
-        Scribe_Values.Look(ref activeQuestsListed, "activeQuestsListed", 12);
-        Scribe_Values.Look(ref recentDays, "recentDays", 7);
-        Scribe_Values.Look(ref eventsListed, "eventsListed", 150);
-        Scribe_Values.Look(ref questsListed, "questsListed", 60);
-        Scribe_Values.Look(ref settlementsListed, "settlementsListed", 10);
+        Number(ref peopleListed, "peopleListed", 24, 5, 100);
+        Number(ref factionsListed, "factionsListed", 20, 5, 60);
+        Number(ref activeQuestsListed, "activeQuestsListed", 12, 3, 40);
+        Number(ref recentDays, "recentDays", 7, 3, 20);
+        Number(ref eventsListed, "eventsListed", 150, 50, 400);
+        Number(ref questsListed, "questsListed", 60, 10, 200);
+        Number(ref settlementsListed, "settlementsListed", 10, 3, 40);
         Scribe_Collections.Look(ref leftToGame, "leftToGame", LookMode.Value);
         AddUp();
         Scribe_Collections.Look(ref spent, "spent", LookMode.Value, LookMode.Deep);
@@ -209,19 +207,16 @@ public class Settings : ModSettings
         if (service != Service.Id) (service, model, correctionModel, serviceChosen) = (Service.Id, Service.DefaultModel, "", false); // One we no longer have. The player chooses again.
         keys.RemoveAll(each => Service.Get(each.Key).Id != each.Key);
         program = program.Replace("\n", "\\n"); // The game turns the \n in a path like C:\npm into a line break.
-        callLimit = Mathf.Clamp(callLimit, 1, MaxCallLimit);
-        timeoutSeconds = Mathf.Clamp(timeoutSeconds, 5, 600);
         planDays = Mathf.Clamp(planDays, 0.5f, 3);
-        peopleListed = Mathf.Clamp(peopleListed, 5, 100);
-        factionsListed = Mathf.Clamp(factionsListed, 5, 60);
-        activeQuestsListed = Mathf.Clamp(activeQuestsListed, 3, 40);
-        recentDays = Mathf.Clamp(recentDays, 3, 20);
-        eventsListed = Mathf.Clamp(eventsListed, 50, 400);
-        questsListed = Mathf.Clamp(questsListed, 10, 200);
-        settlementsListed = Mathf.Clamp(settlementsListed, 3, 40);
         model = Model;
         if (!Efforts.Any(each => each.id == effort)) effort = "low";
         if (!Efforts.Any(each => each.id == correctionEffort)) correctionEffort = "";
+
+        static void Number(ref int value, string name, int normal, int least, int most)
+        {
+            Scribe_Values.Look(ref value, name, normal);
+            if (Scribe.mode == LoadSaveMode.LoadingVars) value = Mathf.Clamp(value, least, most);
+        }
     }
 }
 
@@ -285,7 +280,7 @@ public class UnwrittenMod : Mod
         {
             var names = installed.Result.Where(name => Settings.ModelName.IsMatch(name)).ToList();
             installed = null;
-            if (names.Count == 0) Messages.Message(Say("Unwritten.NoModelsFound"), MessageTypeDefOf.RejectInput, historical: false);
+            if (names.Count == 0) Refuse("Unwritten.NoModelsFound");
             showInstalled(names);
         }
         inRect.yMin += TabDrawer.TabHeight;
@@ -382,7 +377,7 @@ public class UnwrittenMod : Mod
         TakeLimit(settings, Widgets.DelayedTextField(number, settings.callLimit.ToString(), ref limitText, focused, LimitBox));
         focused = GUI.GetNameOfFocusedControl();
         if (Widgets.ButtonText(period, PeriodLabel(settings.callPeriod)))
-            Find.WindowStack.Add(new FloatMenu(Enum.GetValues<Period>().Select(each => new FloatMenuOption(PeriodLabel(each), () => settings.callPeriod = each)).ToList()));
+            Menu(Enum.GetValues<Period>().Select(each => new FloatMenuOption(PeriodLabel(each), () => settings.callPeriod = each)));
         Hint(list, settings.Usage.Shown, settings.UsageDetails);
     }
 
@@ -458,11 +453,7 @@ public class UnwrittenMod : Mod
         {
             string command = Programs.SignInCommand(service, program);
             Todo(list, test.Result.Shown, command + (service.Id is "claude" or "codex" ? "\n\n" + Say("Unwritten.KeyNotUsed") : ""),
-                (Say("Unwritten.CopyCommand"), () =>
-                {
-                    GUIUtility.systemCopyBuffer = command;
-                    Messages.Message(Say("Unwritten.CommandCopied"), MessageTypeDefOf.NeutralEvent, historical: false);
-                }));
+                (Say("Unwritten.CopyCommand"), () => Copy(command, "Unwritten.CommandCopied")));
             Hint(list, Say(OperatingSystem.IsWindows() ? "Unwritten.SignInWindows" : "Unwritten.SignInTerminal"));
             if (service.Id == "claude-key") Warn(list, Say("Unwritten.SwitchesToPaid", Service.Get("claude").Label));
         }
@@ -540,13 +531,13 @@ public class UnwrittenMod : Mod
         list.GapLine();
 
         list.Label(Say("Unwritten.MostTold"), -1, new TipSignal(Say(service.Local ? "Unwritten.MostToldLocal.Tip" : "Unwritten.MostTold.Tip")));
-        settings.peopleListed = Slide(list, "Unwritten.People", settings.peopleListed, 5, 100, tooltip: Say("Unwritten.People.Tip"));
-        settings.factionsListed = Slide(list, "Unwritten.Factions", settings.factionsListed, 5, 60);
-        settings.settlementsListed = Slide(list, "Unwritten.Settlements", settings.settlementsListed, 3, 40, tooltip: Say("Unwritten.Settlements.Tip"));
-        settings.activeQuestsListed = Slide(list, "Unwritten.ActiveQuests", settings.activeQuestsListed, 3, 40);
-        settings.recentDays = Slide(list, "Unwritten.RecentDays", settings.recentDays, 3, 20, tooltip: Say("Unwritten.RecentDays.Tip"));
-        settings.eventsListed = Slide(list, "Unwritten.Events", settings.eventsListed, 50, 400, 10, Say("Unwritten.Events.Tip"));
-        settings.questsListed = Slide(list, "Unwritten.NewQuests", settings.questsListed, 10, 200, 10);
+        Slide(list, "Unwritten.People", ref settings.peopleListed, 5, 100, tooltip: Say("Unwritten.People.Tip"));
+        Slide(list, "Unwritten.Factions", ref settings.factionsListed, 5, 60);
+        Slide(list, "Unwritten.Settlements", ref settings.settlementsListed, 3, 40, tooltip: Say("Unwritten.Settlements.Tip"));
+        Slide(list, "Unwritten.ActiveQuests", ref settings.activeQuestsListed, 3, 40);
+        Slide(list, "Unwritten.RecentDays", ref settings.recentDays, 3, 20, tooltip: Say("Unwritten.RecentDays.Tip"));
+        Slide(list, "Unwritten.Events", ref settings.eventsListed, 50, 400, 10, Say("Unwritten.Events.Tip"));
+        Slide(list, "Unwritten.NewQuests", ref settings.questsListed, 10, 200, 10);
     }
 
     internal void Job(Listing_Standard list, Settings settings, string label, string model, string used, Action<string> setModel, string effort, Action<string> setEffort, string same, string tooltip)
@@ -557,15 +548,17 @@ public class UnwrittenMod : Mod
             setModel(Widgets.TextField(row.LeftPart(0.8f), model).Trim());
             if (!Widgets.ButtonText(row.RightPart(0.18f), Say("OK"))) return;
             if (model == "" || Settings.ModelName.IsMatch(model)) typing = null;
-            else Messages.Message(Say("Unwritten.NoModelName"), MessageTypeDefOf.RejectInput, historical: false);
+            else Refuse("Unwritten.NoModelName");
             return;
         }
         var (left, right) = Halves(row);
         string shown = installed != null && looking == label ? Say("Unwritten.Looking") : model == "" && same != null ? same : used == "" ? Say("Unwritten.Choose") : ModelLabel(used);
         if (Widgets.ButtonText(left, shown.Truncate(left.width - 20)))
-            ModelMenu(settings, label, setModel, [.. same == null ? (FloatMenuOption[])[] : [new(same, () => setModel(""))], new(Say("Unwritten.TypeName"), () => typing = label)]);
+            ModelMenu(settings, label, setModel, [.. Same(setModel), new(Say("Unwritten.TypeName"), () => typing = label)]);
         if (Widgets.ButtonText(right, effort == "" ? Say("Unwritten.Same") : EffortLabel(effort)))
-            Find.WindowStack.Add(new FloatMenu([.. same == null ? (FloatMenuOption[])[] : [new(same, () => setEffort(""))], .. Settings.Efforts.Select(each => new FloatMenuOption(EffortLabel(each.id), () => setEffort(each.id)))]));
+            Menu([.. Same(setEffort), .. Settings.Efforts.Select(each => new FloatMenuOption(EffortLabel(each.id), () => setEffort(each.id)))]);
+
+        FloatMenuOption[] Same(Action<string> set) => same == null ? [] : [new(same, () => set(""))];
     }
 
     private void ModelMenu(Settings settings, string label, Action<string> pick, params FloatMenuOption[] more)
@@ -576,7 +569,7 @@ public class UnwrittenMod : Mod
         void Show(IEnumerable<string> names)
         {
             List<FloatMenuOption> options = [.. names.Select(name => new FloatMenuOption(ModelLabel(name), () => pick(name))), .. more];
-            if (options.Count > 0) Find.WindowStack.Add(new FloatMenu(options));
+            if (options.Count > 0) Menu(options);
         }
     }
 
@@ -595,13 +588,13 @@ public class UnwrittenMod : Mod
         string label = key == "" ? Say("Unwritten.KeyNotNeeded") : key.Length > 12 ? Say("Unwritten.KeySavedEnds", key[^4..]) : Say("Unwritten.KeySaved");
         if (!list.ButtonTextLabeledPct(label, Say(key == "" ? "Unwritten.PasteFromClipboard" : "Unwritten.Change"), 0.6f, TextAnchor.MiddleLeft, null, KeyTooltip)) return;
         if (key == "") { Paste(); return; }
-        Find.WindowStack.Add(new FloatMenu([new FloatMenuOption(Say("Unwritten.PasteFromClipboard"), Paste), new FloatMenuOption(Say("Unwritten.Remove"), () => settings.Key = "")]));
+        Menu(new(Say("Unwritten.PasteFromClipboard"), Paste), new(Say("Unwritten.Remove"), () => settings.Key = ""));
 
         void Paste()
         {
             string pasted = (GUIUtility.systemCopyBuffer ?? "").Trim();
             if (pasted.Length is > 0 and <= 500 && pasted.All(c => c is > ' ' and <= '~')) settings.Key = pasted;
-            else Messages.Message(Say("Unwritten.NoKeyOnClipboard"), MessageTypeDefOf.RejectInput, historical: false);
+            else Refuse("Unwritten.NoKeyOnClipboard");
         }
     }
 
@@ -652,12 +645,36 @@ public class UnwrittenMod : Mod
 
     private static string EffortLabel(string id) => Say("Unwritten.Effort." + id);
 
-    private static int Slide(Listing_Standard list, string key, int now, int min, int max, int step = 1, string tooltip = null) =>
-        Mathf.RoundToInt(list.SliderLabeled(Say(key, $"{now}"), now, min, max, 0.6f, tooltip) / step) * step;
+    private static void Slide(Listing_Standard list, string key, ref int value, int min, int max, int step = 1, string tooltip = null) =>
+        value = Mathf.RoundToInt(list.SliderLabeled(Say(key, $"{value}"), value, min, max, 0.6f, tooltip) / step) * step;
 
-    private static void Choose<T>(Listing_Standard list, string label, string now, IEnumerable<T> options, Func<T, string> name, Action<T> pick, string tooltip)
+    internal static void Choose<T>(Listing_Standard list, string label, string now, IEnumerable<T> options, Func<T, string> name, Action<T> pick, string tooltip, float labelPart = 0.6f)
     {
-        if (list.ButtonTextLabeledPct(label, now, 0.6f, TextAnchor.MiddleLeft, null, tooltip))
-            Find.WindowStack.Add(new FloatMenu(options.Select(option => new FloatMenuOption(name(option), () => pick(option))).ToList()));
+        if (list.ButtonTextLabeledPct(label, now, labelPart, TextAnchor.MiddleLeft, null, tooltip))
+            Menu(options.Select(option => new FloatMenuOption(name(option), () => pick(option))));
+    }
+
+    internal static void Menu(params IEnumerable<FloatMenuOption> options) => Find.WindowStack.Add(new FloatMenu([.. options]));
+
+    internal static void Refuse(string why) => Messages.Message(Say(why), MessageTypeDefOf.RejectInput, historical: false);
+
+    internal static void Title(Rect rect, string text)
+    {
+        Verse.Text.Font = GameFont.Medium;
+        Widgets.Label(rect, text);
+        Verse.Text.Font = GameFont.Small;
+    }
+
+    internal static void Gray(Rect rect, string text)
+    {
+        GUI.color = ColoredText.SubtleGrayColor;
+        Widgets.Label(rect, text);
+        GUI.color = Color.white;
+    }
+
+    internal static void Copy(string text, string done)
+    {
+        GUIUtility.systemCopyBuffer = text;
+        Messages.Message(Say(done), MessageTypeDefOf.NeutralEvent, historical: false);
     }
 }

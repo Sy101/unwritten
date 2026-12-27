@@ -2,9 +2,11 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Using Include="System.Text.Json.Nodes" />
     <Compile Include="..\src\Service.cs;..\src\Programs.cs;..\src\WebAi.cs;..\src\Costs.cs;..\src\Text.cs;..\src\Phrase.cs;..\src\Protocol.cs;..\custom-events\src\EventProtocol.cs;..\custom-events\src\Allowed.cs" />
     <ProjectReference Include="..\custom-events\compiler\Unwritten.Compiler.csproj" />
   </ItemGroup>

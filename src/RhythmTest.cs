@@ -1,23 +1,13 @@
 #if DEBUG
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using HarmonyLib;
-using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
-using Verse;
 
 namespace Unwritten;
 
 public partial class SelfTest
 {
-    private static string ThreatsPart(Map map)
-    {
-        var scan = new Scan();
-        return Briefing.Write(Master, scan, map, out _).Split("\n--- THREATS ---\n")[1].Split("\n--- ")[0].Trim();
-    }
+    private static string ThreatsPart() => ReportOf(new()).Split("\n--- THREATS ---\n")[1].Split("\n--- ")[0].Trim();
 
     private static readonly System.Reflection.FieldInfo LastBig = AccessTools.Field(typeof(StoryState), "lastThreatBigTick");
 
@@ -42,13 +32,11 @@ public partial class SelfTest
         public FloatRange randomPointsFactorRange = new(0.5f, 1.5f);
     }
 
-    private static IEnumerable<int> RhythmAndBackup()
+    private static IEnumerable RhythmAndBackup()
     {
         Set.aiOn = false;
-        foreach (var pawn in Map.mapPawns.AllPawnsSpawned.Where(pawn => pawn.HostileTo(Faction.OfPlayer)).ToList()) pawn.Destroy();
-        var plans = (List<Planned>)Master.Plans;
-        plans.Clear();
-        var past = (List<PastThreat>)Master.Threats;
+        DestroyPawns(Map, pawn => pawn.HostileTo(Faction.OfPlayer));
+        PlanList.Clear();
         NoThreats();
 
         float scale = Find.Storyteller.difficulty.threatScale;
@@ -62,7 +50,7 @@ public partial class SelfTest
         {
             Master.Backup = Named(name);
             var rhythm = Master.Rhythm;
-            string part = ThreatsPart(Map);
+            string part = ThreatsPart();
             texts.Add($"===== {name} =====\n{part}");
             Check(!rhythm.Borrowed && (rhythm.FirstDay, rhythm.GapDays, rhythm.MaxStrength) == (first, gap, top) && Math.Abs(rhythm.CycleDays - cycle) < 0.05f && part.Contains(words) && GameMaster.Gap(Rare.BigThreat) == (int)(Math.Max(gap, 3) * GenDate.TicksPerDay),
                 $"{name}'s rhythm is read from the game: day {rhythm.FirstDay}, {rhythm.GapDays} days apart, {rhythm.CycleDays:0.0} days, up to {rhythm.MaxStrength}, {rhythm.Big(Map)}. Small ones: {rhythm.Small(Map)}");
@@ -73,13 +61,13 @@ public partial class SelfTest
             return string.Join(" ", ((float[])[0, 0.3f, 0.6f, 1, 1.55f, 2.2f, 5]).Select(each =>
             {
                 Find.Storyteller.difficulty.threatScale = each;
-                return ThreatsPart(Map).Split("at least ")[1].Split(' ')[0];
+                return ThreatsPart().Split("at least ")[1].Split(' ')[0];
             }));
         }
         string gaps = $"{Gaps("Cassandra")} / {Gaps("Phoebe")} / {Gaps("Randy")}";
         Check(gaps == "6 6 5 3 1.9 1.9 1.9 / 8 8 8 8 8 8 8 / 6 6 5 3 1.9 1.4 1", "the easier the difficulty, the further apart: " + gaps);
         Find.Storyteller.difficulty.threatScale = scale;
-        File.WriteAllText(Path.Combine(GenFilePaths.SaveDataFolderPath, "threats.txt"), string.Join("\n\n", texts));
+        SaveText("threats.txt", string.Join("\n\n", texts));
         Check(texts[2].Contains("at strength 0.5 to 1.5") && texts[0].Contains("at strength 1.") && texts.All(text => text.Contains("No big threat so far.") && text.Contains("possible from now on")), "the report tells the strength, and that nothing happened yet");
 
         var silent = new Rhythm(new StorytellerDef { defName = "Silent", label = "silent" });
@@ -93,10 +81,10 @@ public partial class SelfTest
         var both = new Rhythm(new StorytellerDef { defName = "Both", comps = [new CopiedCycle(big), .. StorytellerDefOf.Cassandra.comps] });
         Check((both.FirstDay, both.GapDays) == (11, 1.9f), $"next to a timer of the game's it changes nothing: {both.Big(Map)}");
         var wrong = odd.Select(comp => new Rhythm(new StorytellerDef { defName = "Odd", comps = [comp] })).ToList();
-        Check(wrong.All(rhythm => rhythm.Borrowed && (rhythm.FirstDay, rhythm.GapDays) == (11, 1.9f)), "but one with nonsense in it is measured by Cassandra's: " + string.Join(", ", wrong.Select(rhythm => rhythm.Borrowed)));
+        Check(wrong.All(rhythm => rhythm.Borrowed && (rhythm.FirstDay, rhythm.GapDays) == (11, 1.9f)), "but one with nonsense in it is measured by Cassandra's: " + Commas(wrong.Select(rhythm => rhythm.Borrowed)));
 
         Master.Backup = Named("Phoebe");
-        AccessTools.Field(typeof(GameMaster), "threatsInAll").SetValue(Master, 0);
+        SetField("threatsInAll", Master, 0);
         Master.RecordThreat("RaidEnemy", PastThreat.ByAi, Map);
         Master.OwnPersonality = "You are <b>Bo</b>.\n- Voice: \"dry\" {0}";
         string pictures = Path.Combine(GenFilePaths.SaveDataFolderPath, "portrait-test.png"), broken = Path.ChangeExtension(pictures, ".jpg");
@@ -119,11 +107,10 @@ public partial class SelfTest
         Set.callPeriod = period;
         Set.Write();
         var ours = Master;
-        var instance = AccessTools.Field(typeof(GameMaster), "instance");
         Check(new GameMaster(Current.Game).Backup.defName == "Randy", "and a new colony begins with it");
-        instance.SetValue(null, ours);
+        AccessTools.Field(typeof(GameMaster), "instance").SetValue(null, ours);
         bool OursTells() => Find.Storyteller.def == Catalog.Ours && Find.Storyteller.storytellerComps.Count == Catalog.Ours.comps.Count(comp => comp.Enabled);
-        foreach (int _ in Load("unwritten-backup")) yield return 0;
+        yield return Load("unwritten-backup");
         Check(OursTells(), "and so does loading: " + Find.Storyteller.def);
         Check(Master.Backup.defName == "Phoebe" && Master.Threats is [{ what: "RaidEnemy", by: "you", place: "home" }] && Master.ThreatsInAll == 1, $"the colony keeps its own backup storyteller and its threats: {Master.Backup.defName}, {Master.Threats.Count}");
         Check(Master.Personality.ReplaceLineEndings("\n") == "You are Bo.\n- Voice: \"dry\" (0)", "and the personality the player wrote: " + Master.Personality);
@@ -154,37 +141,37 @@ public partial class SelfTest
         text = text.Replace("<def>Phoebe</def>", "<def>Unwritten_Muffalo</def>");
         File.WriteAllText(save, System.Text.RegularExpressions.Regex.Replace(text, @"<unwrittenStoryteller>\w+</unwrittenStoryteller>|<backup>\w+</backup>|<threatsInAll>\d+</threatsInAll>|<threats>.*?</threats>|<personality>.*?</personality>|<portrait>.*?</portrait>", "", System.Text.RegularExpressions.RegexOptions.Singleline));
         Find.StoryWatcher.statsRecord.numThreatBigs = 7;
-        foreach (int _ in Load("unwritten-backup")) yield return 0;
+        yield return Load("unwritten-backup");
         Check(OursTells(), "a save from before still loads our storyteller: " + Find.Storyteller.def);
         Check(Master.Backup.defName == "Randy" && Master.Threats.Count == 0 && Master.ThreatsInAll == Find.StoryWatcher.statsRecord.numThreatBigs, $"an old save takes over the value of the settings, and the game's own count: {Master.Backup.defName}, {Master.ThreatsInAll}");
         Check(Master.Personality == Protocol.Balanced, "and an old colony stays with the balanced personality");
         Check(Master.Portrait == "", "and with the normal portrait");
 
-        (plans, past) = ((List<Planned>)Master.Plans, (List<PastThreat>)Master.Threats);
+        var past = (List<PastThreat>)Master.Threats;
         Master.Backup = Named("Cassandra");
         NoThreats();
-        var picky = DefDatabase<IncidentDef>.GetNamed("UnwrittenTest_Picky");
+        var picky = IncidentDef.Named("UnwrittenTest_Picky");
         var category = picky.category;
         picky.category = IncidentCategoryDefOf.ThreatBig;
         IncidentWorker_Picky.Needs = 0;
-        int now = Find.TickManager.TicksGame;
+        int now = NowTick;
         var traveller = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
         var caravan = CaravanMaker.MakeCaravan([traveller], Faction.OfPlayer, Map.Tile, true);
         picky.Worker.TryExecute(new IncidentParms { target = caravan, points = 100, forced = true });
-        string ambushed = ThreatsPart(Map);
+        string ambushed = ThreatsPart();
         Check(past is [{ place: "a caravan" }] && Master.AllowedTick(Map, Rare.BigThreat) == now + GameMaster.Gap(Rare.BigThreat) && ambushed.Contains("0 days ago: UnwrittenTest_Picky, a caravan, sent by the game") && ambushed.Contains($"{Conversation.Hours(GameMaster.Gap(Rare.BigThreat))} hours from now"), "an ambush on a caravan counts for the gap: " + ambushed.Split('\n').Last());
 
         Planned Due(bool promised) => new() { title = "Due", steps = """[{"do":"event","name":"UnwrittenTest_Picky","target":"home"}]""", tick = now, giveUpTick = now + GenDate.TicksPerDay / 2, promised = promised };
         void Run(Planned item) => Steps.RunList(Json.Array(item.steps), new Scene(Master, Map, item));
         IncidentWorker_Picky.Fired.Clear();
         Run(Due(false));
-        Check(IncidentWorker_Picky.Fired.Count == 0 && plans.RemoveAll(item => item.title.English == "Due") == 1, "a planned big threat that comes due right after another one waits");
+        Check(IncidentWorker_Picky.Fired.Count == 0 && Unplan("Due") == 1, "a planned big threat that comes due right after another one waits");
         Run(Due(true));
         Check(IncidentWorker_Picky.Fired.Count == 1 && past.Count == 2 && past[1] is { by: PastThreat.ByAi, place: "home" }, "what the player chose comes all the same");
         foreach (var threat in past) threat.tick -= GameMaster.Gap(Rare.BigThreat);
         LastBig.SetValue(Map.StoryState, -1);
         Run(Due(false));
-        Check(IncidentWorker_Picky.Fired.Count == 2 && !Master.Plans.Any(item => item.title.English == "Due"), "and once the gap is over, planned ones do too");
+        Check(IncidentWorker_Picky.Fired.Count == 2 && !InPlans("Due"), "and once the gap is over, planned ones do too");
 
         var eager = new StorytellerDef { defName = "UnwrittenTest_Eager", label = "eager", comps = [new StorytellerCompProperties_CategoryMTB { category = IncidentCategoryDefOf.ThreatBig, mtbDays = 0.0001f, allowedTargetTags = [IncidentTargetTagDefOf.Map_PlayerHome] }] };
         DefDatabase<StorytellerDef>.Add(eager);
@@ -204,68 +191,58 @@ public partial class SelfTest
         foreach (var (def, chance, royalty) in chances) (def.baseChance, def.baseChanceWithRoyalty) = (chance, royalty);
         Master.Backup = before;
         stand.Run(Master);
-        Check(AccessTools.Field(typeof(StandIn), "def").GetValue(stand) == before, "a new choice counts at once");
+        Check(FieldOf("def", stand) == before, "a new choice counts at once");
         AccessTools.Method(typeof(DefDatabase<StorytellerDef>), "Remove").Invoke(null, [eager]);
         picky.category = category;
         caravan.Destroy();
         Find.WorldPawns.RemoveAndDiscardPawnViaGC(traveller); // The game sometimes fails on a pawn left alive without a caravan.
 
         for (int i = 0; i < 200; i++) Master.RecordThreat(new string('x', 200), "the game, a quest or a mod", Map);
-        string longest = ThreatsPart(Map);
+        string longest = ThreatsPart();
         Check(past.Count == 50 && Master.ThreatsInAll > 200 && longest.Length < 1800 && longest.Contains("Next big threat"), $"fifty threats are kept, and their part of the report stays small: {longest.Length}");
         NoThreats();
 
         Check(Harmony.GetPatchInfo(AccessTools.Method(typeof(StorytellerUI), nameof(StorytellerUI.DrawStorytellerSelectionInterface)))?.Transpilers.Count == 1, "the storyteller screen has the choice");
-        Check(StorytellerScreen.Options.Select(def => def.defName).Take(3).SequenceEqual(["Cassandra", "Phoebe", "Randy"]) && !StorytellerScreen.Options.Any(def => Catalog.IsOurs(def) || def.defName == "Tutor"), "it offers every visible storyteller but ours: " + string.Join(", ", StorytellerScreen.Options.Select(def => def.label)));
+        Check(StorytellerScreen.Options.Select(def => def.defName).Take(3).SequenceEqual(["Cassandra", "Phoebe", "Randy"]) && !StorytellerScreen.Options.Any(def => Catalog.IsOurs(def) || def.defName == "Tutor"), "it offers every visible storyteller but ours: " + Commas(StorytellerScreen.Options.Select(def => def.label)));
         var (difficulty, values) = (Find.Storyteller.difficultyDef, Find.Storyteller.difficulty);
         foreach (string shot in (string[])["storyteller", "storyteller-custom", "storyteller-cassandra"])
         {
             if (shot == "storyteller-custom") Find.Storyteller.difficultyDef = DefDatabase<DifficultyDef>.AllDefs.First(def => def.isCustom);
             if (shot == "storyteller-cassandra") (Find.Storyteller.def, Find.Storyteller.difficultyDef) = (StorytellerDefOf.Cassandra, difficulty);
-            Find.WindowStack.Add(new Page_SelectStorytellerInGame());
-            foreach (int _ in Frames(120)) yield return 0; // The screen may still fade in after loading.
-            ScreenshotTaker.TakeNonSteamShot(shot);
-            foreach (int _ in Frames(20)) yield return 0;
-            Find.WindowStack.TryRemove(typeof(Page_SelectStorytellerInGame), false);
+            ShowStorytellers();
+            yield return ShotThenClose<Page_SelectStorytellerInGame>(shot, 120); // The screen may still fade in after loading.
         }
         (Find.Storyteller.difficultyDef, Find.Storyteller.difficulty) = (difficulty, values);
 
         var all = DefDatabase<StorytellerDef>.AllDefs.Where(Catalog.IsOurs).OrderBy(def => def.listOrder).ToList();
-        Check(all.Count == 6 && all[0] == Catalog.Ours && all.All(def => def.comps.Count == Catalog.Ours.comps.Count), "six storytellers are ours, with the same parts: " + string.Join(", ", all.Select(def => def.label)));
+        Check(all.Count == 6 && all[0] == Catalog.Ours && all.All(def => def.comps.Count == Catalog.Ours.comps.Count), "six storytellers are ours, with the same parts: " + Commas(all.Select(def => def.label)));
         Set.aiOn = true;
         Find.Storyteller.def = Catalog.Ours;
-        foreach (int _ in PlanRound()) yield return 0;
+        yield return PlanRound();
         Find.Storyteller.def = all[1];
         int later = Master.NextPlanTick;
-        foreach (int _ in Ticks(250)) yield return 0;
-        Check(Master.NextPlanTick < later && Master.NextPlanTick <= Find.TickManager.TicksGame + GenDate.TicksPerDay / 4, $"a new storyteller of ours plans soon: {later} to {Master.NextPlanTick}");
+        yield return Ticks(250);
+        Check(Master.NextPlanTick < later && Master.NextPlanTick <= NowTick + GenDate.TicksPerDay / 4, $"a new storyteller of ours plans soon: {later} to {Master.NextPlanTick}");
         foreach (var def in all)
         {
-            Find.Storyteller.def = def;
-            Find.Storyteller.Notify_DefChanged();
+            Tell(def.defName);
             int asked = Asked;
-            foreach (int _ in PlanRound()) yield return 0;
-            string told = File.ReadAllText(Directory.GetFiles(Fake, "args-*.txt").Order().Last()).ReplaceLineEndings("\n"), who = Master.Personality.ReplaceLineEndings("\n");
+            yield return PlanRound();
+            string told = LastArguments.ReplaceLineEndings("\n"), who = Master.Personality.ReplaceLineEndings("\n");
             Check(Master.Active && Master.AiInCharge && Asked == asked + 1 && told.Contains(who) && (def == Catalog.Ours) == (who == Protocol.Balanced.ReplaceLineEndings("\n")), $"the AI plays {def.label}: {who.Split('\n')[0]} {Master.Problem}");
-            Find.WindowStack.Add(new Page_SelectStorytellerInGame());
-            foreach (int _ in Shot("personality-" + def.defName)) yield return 0;
-            Find.WindowStack.TryRemove(typeof(Page_SelectStorytellerInGame), false);
+            ShowStorytellers();
+            yield return ShotThenClose<Page_SelectStorytellerInGame>("personality-" + def.defName);
         }
-        Find.Storyteller.def = Catalog.Ours;
-        Find.Storyteller.Notify_DefChanged();
-        foreach (int _ in PlanRound()) yield return 0;
-        Master.Portrait = Portrait.Add(Path.Combine(GenFilePaths.SaveDataFolderPath, "portrait-test.png"));
-        Find.WindowStack.Add(new Page_SelectStorytellerInGame());
-        foreach (int _ in Shot("portrait-own")) yield return 0;
+        Tell(Catalog.Ours.defName);
+        yield return PlanRound();
+        Master.Portrait = Portrait.Add(pictures);
+        ShowStorytellers();
+        yield return Shot("portrait-own");
         (Master.Portrait, Master.OwnPersonality) = ("", "You are Bo.");
-        foreach (int _ in Frames(10)) yield return 0;
-        ScreenshotTaker.TakeNonSteamShot("portrait-default");
-        foreach (int _ in Frames(10)) yield return 0;
-        Find.WindowStack.TryRemove(typeof(Page_SelectStorytellerInGame), false);
+        yield return ShotThenClose<Page_SelectStorytellerInGame>("portrait-default");
         Master.OwnPersonality = "";
         Find.WindowStack.Add(new Dialog_Personality(Master));
-        foreach (int _ in Shot("personality-own")) yield return 0;
-        Find.WindowStack.TryRemove(typeof(Dialog_Personality), false);
+        yield return ShotThenClose<Dialog_Personality>("personality-own");
     }
 }
 #endif

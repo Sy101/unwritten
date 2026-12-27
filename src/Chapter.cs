@@ -1,12 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
-using RimWorld;
-using UnityEngine;
-using Verse;
 using static Unwritten.Phrase;
 
 namespace Unwritten;
@@ -18,7 +10,7 @@ public sealed class ChapterWriter
     private readonly CancellationTokenSource cancel = new();
     private readonly Service service = Settings.Current.Service;
     private readonly Exchange asked;
-    private readonly int tick = Find.TickManager.TicksGame;
+    private readonly int tick = Now;
 
     public LogLine Result { get; private set; }
     public Phrase Problem
@@ -32,8 +24,7 @@ public sealed class ChapterWriter
     }
 
     public static string WhyNot(GameMaster master) =>
-        !Settings.Current.aiOn ? Say("Unwritten.AiIsOff") : Settings.Current.Untouched ? Settings.NoneChosen.Shown : Settings.Current.AtLimit ? GameMaster.LimitText.Shown
-        : !(master.Log.LastOrDefault(line => line.told)?.tick > Since(master)) ? Say("Unwritten.NothingNew") : null;
+        Settings.Current.WhyNoRequest() ?? (master.Log.LastOrDefault(line => line.told)?.tick > Since(master) ? null : Say("Unwritten.NothingNew"));
 
     private static int Since(GameMaster master) => master.Chapters.Count > 0 ? master.Chapters[^1].tick : -1;
 
@@ -41,13 +32,10 @@ public sealed class ChapterWriter
     {
         var settings = Settings.Current;
         if (settings.Missing is { } missing) { Problem = new("Unwritten.SeeSettings", missing); return; }
-        string message = Write(master), rules = Protocol.ChapterRules.Replace("[PERSONALITY]", master.Personality), program = settings.ProgramPath, address = settings.Address, key = settings.Key;
-        var (model, effort, timeout) = settings.Planning;
+        string message = Write(master);
         if (!settings.TryUseCall()) { Problem = GameMaster.LimitText; return; }
-        var sent = asked = ProblemReport.Sent("Writing a chapter", service, program, model, effort, message);
-        sent.Reply = Task.Run(() => service.Program != null
-            ? Programs.Ask(service, program, model, effort, rules, Protocol.ChapterSchema, [message], timeout, cancel.Token, sent.Hear)
-            : WebAi.Ask(service.Name, address, key, model, effort, rules, Protocol.ChapterSchema, message, timeout, cancel.Token, sent.Hear));
+        asked = Exchange.Start("Writing a chapter", settings.With(settings.Planning),
+            Protocol.ChapterRules.Replace("[PERSONALITY]", master.Personality), Protocol.ChapterSchema, [message], cancel.Token);
     }
 
     public void Cancel() => cancel.Cancel();
@@ -59,7 +47,7 @@ public sealed class ChapterWriter
         var reply = asked.Reply.Result; // Ask never throws.
         Settings.Current.Answered(service, reply);
         if (reply.Answer == null) { Problem = reply.Error; return true; }
-        string title = Text.ForPlayer(Text.Clean(Json.Str(reply.Answer, "title"), 60)), text = Text.ForPlayer(Text.Clean(Json.Str(reply.Answer, "text"), 12_000, lines: true));
+        string title = Text.ForPlayer(reply.Answer.Said("title", 60)), text = Text.ForPlayer(reply.Answer.Said("text", 12_000, lines: true));
         if (title == "" || text == "") Problem = new("Unwritten.NoChapterInAnswer");
         else Result = new LogLine { tick = tick, text = title + "\n" + text };
         return true;
@@ -70,7 +58,6 @@ public sealed class ChapterWriter
         int since = Since(master);
         var lines = Newest(master.Log.Where(line => line.told && line.tick > since), MaxRecord);
         var before = Newest(master.Chronicle.Where(line => line.tick < lines[0].tick), MaxBefore);
-        string record = Told(lines);
 
         var here = Colony.People();
         var guests = Colony.Guests();
@@ -84,7 +71,7 @@ public sealed class ChapterWriter
             + $"The colony: {Text.Clean(Faction.OfPlayer.Name, 40)}\n\n--- WHO IS WHO (today) ---\n{string.Join("\n", who)}"
             + (before.Count == 0 ? "" : $"\n\n--- WHAT CAME BEFORE (only so that you know it) ---\n{Told(before)}")
             + (master.Chapters.Count == 0 ? "" : $"\n\n--- THE LAST CHAPTER (already told) ---\n{master.Chapters[^1].text}")
-            + $"\n\n--- THE RECORD (tell this) ---\n{record}\n\n=== YOUR TURN ===\nWrite the chapter. {Briefing.Language}";
+            + $"\n\n--- THE RECORD (tell this) ---\n{Told(lines)}\n\n=== YOUR TURN ===\nWrite the chapter. {Briefing.Language}";
 
         static string Told(List<LogLine> lines) => string.Join("\n", lines.Select(line => $"{Briefing.Day(line.tick)}: {Text.ForPlayer(line.text)}"));
     }
@@ -96,10 +83,6 @@ public sealed class ChapterWriter
     public static void Read(LogLine chapter)
     {
         string title = TitleOf(chapter), text = chapter.text[(chapter.text.IndexOf('\n') + 1)..].Replace("\r", ""); // Loading a save adds these.
-        Find.WindowStack.Add(new Dialog_MessageBox(text, Say("Close"), null, Say("Copy"), () =>
-        {
-            GUIUtility.systemCopyBuffer = title + "\n\n" + text;
-            Messages.Message(Say("Unwritten.ChapterCopied"), MessageTypeDefOf.NeutralEvent, historical: false);
-        }, title, cancelAction: () => { }) { closeOnClickedOutside = true }); // Without a cancel action, Escape would not close it.
+        Find.WindowStack.Add(new Dialog_MessageBox(text, Say("Close"), null, Say("Copy"), () => UnwrittenMod.Copy(title + "\n\n" + text, "Unwritten.ChapterCopied"), title, cancelAction: () => { }) { closeOnClickedOutside = true }); // Without a cancel action, Escape would not close it.
     }
 }

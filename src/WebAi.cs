@@ -1,15 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Unwritten;
 
@@ -75,19 +67,15 @@ public static class WebAi
 
     public static JsonObject Read(string output)
     {
-        try
-        {
-            if (JsonNode.Parse(output) is not JsonObject root || Json.List(root, "choices").FirstOrDefault()?["message"] is not JsonObject message) return null;
-            // Mistral sends a list of parts when it has been reasoning.
-            return Json.Inside(message["content"] is JsonArray ? string.Concat(Json.List(message, "content").Select(part => Json.Str(part, "text"))) : Json.Str(message, "content"));
-        }
-        catch (JsonException) { return null; }
+        if (Json.Parse<JsonObject>(output) is not { } root || root.List("choices").FirstOrDefault()?["message"] is not JsonObject message) return null;
+        // Mistral sends a list of parts when it has been reasoning.
+        return Json.Inside(message["content"] is JsonArray ? string.Concat(message.List("content").Select(part => part.Str("text"))) : message.Str("content"));
     }
 
     private static Used UsedIn(string output, string model)
     {
-        try { return Costs.OfWeb(JsonNode.Parse(output) as JsonObject, model, DateTime.UtcNow); }
-        catch (Exception e) when (e is JsonException or ArgumentException) { return null; } // ArgumentException: a field that is there twice.
+        try { return Costs.OfWeb(Json.Parse<JsonObject>(output), model, DateTime.UtcNow); }
+        catch (ArgumentException) { return null; } // A field that is there twice.
     }
 
     public static async Task<List<string>> Models(string address, string key)
@@ -98,8 +86,8 @@ public static class WebAi
             using var request = new HttpRequestMessage(HttpMethod.Get, address.TrimEnd('/') + "/models");
             if (key != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
             using var response = await Http.SendAsync(request, limit.Token);
-            var root = JsonNode.Parse(await response.Content.ReadAsStringAsync(limit.Token)) as JsonObject ?? [];
-            return Json.List(root, "data").Select(each => Json.Str(each, "id")).Where(id => id != "").Order().Take(100).ToList();
+            var root = Json.Parse<JsonObject>(await response.Content.ReadAsStringAsync(limit.Token)) ?? [];
+            return root.List("data").Select(each => each.Str("id")).Where(id => id != "").Order().Take(100).ToList();
         }
         catch (Exception) { return []; }
     }
@@ -107,7 +95,6 @@ public static class WebAi
     private static string ErrorIn(string output)
     {
         var found = Regex.Match(output, @"""(?:message|detail|error)""\s*:\s*(""(?:[^""\\]|\\.)*"")");
-        try { return found.Success ? (string)JsonNode.Parse(found.Groups[1].Value) : ""; }
-        catch (JsonException) { return ""; }
+        return found.Success ? (string)Json.Parse<JsonValue>(found.Groups[1].Value) ?? "" : "";
     }
 }

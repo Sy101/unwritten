@@ -1,7 +1,3 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
-
 namespace Unwritten;
 
 public sealed record Found(string Address, string Model);

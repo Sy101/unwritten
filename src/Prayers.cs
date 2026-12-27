@@ -1,12 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Text.Json.Nodes;
 using HarmonyLib;
-using RimWorld;
 using UnityEngine;
-using Verse;
 using Verse.AI;
 using static Unwritten.Phrase;
 
@@ -67,14 +61,14 @@ public class Prayers : IExposable
         if (GameMaster.Current?.AiInCharge != true) return Phrase.Say("Unwritten.FarAway", Name);
         if (all.Any(plea => plea.waiting && !plea.Direct)) return Phrase.Say("Unwritten.NotAnsweredYet", Name);
         if (!ritual && PawnsFinder.AllMaps_FreeColonistsSpawned.FirstOrDefault(pawn => pawn.jobs?.curDriver is JobDriver_Pray) is { } busy) return Phrase.Say("Unwritten.PraysAlready", busy.LabelShortCap);
-        int next = all.Where(plea => !plea.Direct).Select(plea => plea.tick).DefaultIfEmpty(-GenDate.TicksPerDay).Max() + GenDate.TicksPerDay - Find.TickManager.TicksGame;
+        int next = all.Where(plea => !plea.Direct).Select(plea => plea.tick).DefaultIfEmpty(-GenDate.TicksPerDay).Max() + GenDate.TicksPerDay - Now;
         return ritual || next <= 0 ? null : Phrase.Say("Unwritten.OnceADay", Name, next.ToStringTicksToPeriod());
     }
 
     public void Say(Plea plea)
     {
         var master = GameMaster.Current;
-        plea.tick = Find.TickManager.TicksGame;
+        plea.tick = Now;
         plea.words = Text.Clean(plea.words, MaxWords, lines: true).Replace("«", "\"").Replace("»", "\"");
         all.Add(plea);
         if (all.Count > Kept) all.RemoveAt(0);
@@ -119,7 +113,7 @@ public class Prayers : IExposable
         var before = all.Where(plea => !plea.waiting && plea.Direct == direct).TakeLast(direct ? 8 : 4).ToList();
         if (before.Count > 0) text.Append("Before that:\n");
         foreach (var plea in before)
-            text.Append($"{Briefing.Day(plea.tick)}, {(plea.Direct ? "the player" : plea.who == "" ? "the colony" : plea.who)}{(plea.Direct ? "" : $" ({plea.tone}{(plea.with == "" ? "" : ", " + plea.with)})")}: «{Text.Clean(plea.words, 200)}» You: {(plea.answer == "" ? "silence" : Text.Clean(plea.answer, 300))}\n");
+            text.Append($"{Briefing.Day(plea.tick)}, {(plea.Direct ? "the player" : $"{(plea.who == "" ? "the colony" : plea.who)} ({plea.tone}{(plea.with == "" ? "" : ", " + plea.with)})")}: «{Text.Clean(plea.words, 200)}» You: {(plea.answer == "" ? "silence" : Text.Clean(plea.answer, 300))}\n");
         return text.ToString();
     }
 
@@ -127,10 +121,11 @@ public class Prayers : IExposable
     {
         if (plan.Heard.Count > 0)
         {
-            string text = plan.Answer == null ? "" : Json.Str(plan.Answer, "text"), choices = (plan.Answer?["choices"] as JsonArray)?.ToJsonString() ?? "[]";
+            string text = plan.Answer == null ? "" : plan.Answer.Str("text"), choices = (plan.Answer?["choices"] as JsonArray)?.ToJsonString() ?? "[]";
             foreach (var plea in plan.Heard) (plea.waiting, plea.answer) = (false, Colony.ForPlayer(text));
-            if (plan.Heard.Any(plea => !plea.Direct)) master.Record(text == "" ? "You ignored them" : $"You answered: {text}", told: true);
-            if (plan.Heard.Any(plea => !plea.Direct) || choices != "[]") SendLetter(text, choices, plan.MapId, plan.Heard[0].who);
+            bool prayed = plan.Heard.Any(plea => !plea.Direct);
+            if (prayed) master.Record(text == "" ? "You ignored them" : $"You answered: {text}", told: true);
+            if (prayed || choices != "[]") SendLetter(text, choices, plan.MapId, plan.Heard[0].who);
         }
         if (all.Any(plea => plea.waiting && plea.Direct)) master.PlanNow(byPlayer: true);
         else if (Waiting.Count > 0 && plan.Heard.Any(plea => plea.Direct)) master.PlanSoon();
@@ -149,10 +144,9 @@ public class Prayers : IExposable
 
     public void ExposeData()
     {
-        Scribe_Collections.Look(ref all, "all", LookMode.Deep);
+        GameMaster.Look(ref all, "all");
         Scribe_Deep.Look(ref coming, "coming");
         Scribe_Values.Look(ref comingFrom, "comingFrom");
-        if (Scribe.mode == LoadSaveMode.PostLoadInit) all = all?.Where(plea => plea != null).ToList() ?? [];
     }
 
     public static bool MayPray(Pawn pawn) => !ModsConfig.IdeologyActive || Settings.Current.everyonePrays || pawn.Ideo?.GetRole(pawn)?.def is { } role && (role.leaderRole || role == PreceptDefOf.IdeoRole_Moralist);
@@ -186,21 +180,18 @@ public class Prayers : IExposable
     [HarmonyPatch(typeof(RitualOutcomeEffectWorker_FromQuality), nameof(RitualOutcomeEffectWorker_FromQuality.GetOutcome))]
     private static class RitualHook
     {
-        private static void Postfix(RitualOutcomeEffectWorker_FromQuality __instance, float quality, LordJob_Ritual ritual, RitualOutcomePossibility __result)
+        private static void Postfix(RitualOutcomeEffectWorker_FromQuality __instance, float quality, LordJob_Ritual ritual, RitualOutcomePossibility __result) => Recorder.Safely(master =>
         {
-            try
-            {
-                if (GameMaster.Current is not { Active: true } master || __result is not { Positive: true } || ritual?.Ritual == null || __instance is RitualOutcomeEffectWorker_ChildBirth) return;
-                if (ritual.Map?.IsPlayerHome != true || master.Prayers.WhyNot(ritual: true) != null) return;
-                var letter = (Letter_Listening)LetterMaker.MakeLetter(DefDatabase<LetterDef>.GetNamed("Unwritten_Listening"));
-                letter.Label = Listens.Shown;
-                letter.with = $"{Text.Clean(ritual.Ritual.LabelCap, 60)}, {Text.Clean(__result.label, 30)}, quality {quality:P0}, {ritual.lord.ownedPawns.Count} people";
-                letter.what = Phrase.Say("Unwritten.ListensNow", Text.Clean(ritual.Ritual.LabelCap, 60), Text.Clean(__result.label, 30).ToLowerInvariant(), Name);
-                letter.disappearAtTick = Find.TickManager.TicksGame + GenDate.TicksPerDay / 2;
-                Find.LetterStack.ReceiveLetter(letter, delayTicks: 60); // After the game's own letter on how it went.
-            }
-            catch (Exception e) { Log.WarningOnce("[Unwritten] A ritual was not heard. " + e, 0x51A9); }
-        }
+            if (__result is not { Positive: true } || ritual?.Ritual == null || __instance is RitualOutcomeEffectWorker_ChildBirth) return;
+            if (ritual.Map?.IsPlayerHome != true || master.Prayers.WhyNot(ritual: true) != null) return;
+            var letter = (Letter_Listening)LetterMaker.MakeLetter(DefDatabase<LetterDef>.GetNamed("Unwritten_Listening"));
+            letter.Label = Listens.Shown;
+            string name = Text.Clean(ritual.Ritual.LabelCap, 60), outcome = Text.Clean(__result.label, 30);
+            letter.with = $"{name}, {outcome}, quality {quality:P0}, {ritual.lord.ownedPawns.Count} people";
+            letter.what = Phrase.Say("Unwritten.ListensNow", name, outcome.ToLowerInvariant(), Name);
+            letter.disappearAtTick = Now + GenDate.TicksPerDay / 2;
+            Find.LetterStack.ReceiveLetter(letter, delayTicks: 60); // After the game's own letter on how it went.
+        }, "A ritual was not heard.", 0x51A9);
     }
 }
 
@@ -328,10 +319,8 @@ public class Dialog_Plea : Window
         GUI.SetNextControlName("UnwrittenPlea");
         words = Widgets.TextArea(box, words);
         if (words.Length > Prayers.MaxWords) words = words[..Prayers.MaxWords];
-        GUI.color = ColoredText.SubtleGrayColor;
-        if (words == "" && GUI.GetNameOfFocusedControl() != "UnwrittenPlea") Widgets.Label(box.ContractedBy(6), Say("Unwritten.OwnWords"));
-        Widgets.Label(new Rect(left, inRect.height - 72, width, 24), Say(pawn == null ? "Unwritten.AnswerSoon" : "Unwritten.AnswerWithPlan"));
-        GUI.color = Color.white;
+        if (words == "" && GUI.GetNameOfFocusedControl() != "UnwrittenPlea") UnwrittenMod.Gray(box.ContractedBy(6), Say("Unwritten.OwnWords"));
+        UnwrittenMod.Gray(new Rect(left, inRect.height - 72, width, 24), Say(pawn == null ? "Unwritten.AnswerSoon" : "Unwritten.AnswerWithPlan"));
 
         var buttons = new Rect(left, inRect.height - 36, width, 36);
         if (Widgets.ButtonText(buttons.LeftPartPixels(150), Say("Cancel"))) Close();
