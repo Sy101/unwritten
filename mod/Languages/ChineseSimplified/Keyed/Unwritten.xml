@@ -699,6 +699,10 @@
   <Unwritten.Kidnapped>{0}被绑架</Unwritten.Kidnapped>
   <!-- EN: {0} was left behind -->
   <Unwritten.LeftBehind>{0}被留下了</Unwritten.LeftBehind>
+  <!-- EN: {0} joined the colony -->
+  <Unwritten.Joined>{0}加入了殖民地</Unwritten.Joined>
+  <!-- EN: {0} came home -->
+  <Unwritten.CameHome>{0}回家了</Unwritten.CameHome>
 
   <!-- What the game wants to happen, and the AI allows, changes, delays or prevents. {0} = a name -->
   <!-- {1} = the kind of mental break, {2} = how bad it is -->
@@ -951,4 +955,16 @@
   <!-- {0} = a number -->
   <!-- EN: there are {0} camps near the colony already -->
   <Unwritten.EnoughCamps>殖民地附近已有{0}个营地</Unwritten.EnoughCamps>
+  <!-- {0} = a name -->
+  <!-- EN: {0} can't come home now -->
+  <Unwritten.CantComeHome>{0}现在无法回家</Unwritten.CantComeHome>
+  <!-- {0} = a name, {1} = a number -->
+  <!-- EN: {0} has not been gone for {1} days yet -->
+  <Unwritten.NotGoneLong>{0}离开还不到{1}天</Unwritten.NotGoneLong>
+  <!-- EN: the colony has enough people for now -->
+  <Unwritten.EnoughPeople>殖民地目前人手已经足够</Unwritten.EnoughPeople>
+  <!-- EN: nobody like that could be found -->
+  <Unwritten.NobodyLikeThat>找不到这样的人</Unwritten.NobodyLikeThat>
+  <!-- EN: nobody can get to the colony -->
+  <Unwritten.NoWayHere>没有人能到达殖民地</Unwritten.NoWayHere>
 </LanguageData>

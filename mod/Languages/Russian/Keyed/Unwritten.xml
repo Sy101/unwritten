@@ -699,6 +699,10 @@
   <Unwritten.Kidnapped>Похищение: {0}</Unwritten.Kidnapped>
   <!-- EN: {0} was left behind -->
   <Unwritten.LeftBehind>{0} остаётся позади</Unwritten.LeftBehind>
+  <!-- EN: {0} joined the colony -->
+  <Unwritten.Joined>{0} теперь в вашем поселении</Unwritten.Joined>
+  <!-- EN: {0} came home -->
+  <Unwritten.CameHome>{0} снова дома</Unwritten.CameHome>
 
   <!-- What the game wants to happen, and the AI allows, changes, delays or prevents. {0} = a name -->
   <!-- {1} = the kind of mental break, {2} = how bad it is -->
@@ -951,4 +955,16 @@
   <!-- {0} = a number -->
   <!-- EN: there are {0} camps near the colony already -->
   <Unwritten.EnoughCamps>рядом с вашим поселением уже достаточно лагерей: {0}</Unwritten.EnoughCamps>
+  <!-- {0} = a name -->
+  <!-- EN: {0} can't come home now -->
+  <Unwritten.CantComeHome>{0} сейчас не может вернуться домой</Unwritten.CantComeHome>
+  <!-- {0} = a name, {1} = a number -->
+  <!-- EN: {0} has not been gone for {1} days yet -->
+  <Unwritten.NotGoneLong>{0} отсутствует ещё слишком мало, нужно дней: {1}</Unwritten.NotGoneLong>
+  <!-- EN: the colony has enough people for now -->
+  <Unwritten.EnoughPeople>в вашем поселении пока достаточно людей</Unwritten.EnoughPeople>
+  <!-- EN: nobody like that could be found -->
+  <Unwritten.NobodyLikeThat>никого подходящего найти не удалось</Unwritten.NobodyLikeThat>
+  <!-- EN: nobody can get to the colony -->
+  <Unwritten.NoWayHere>никто не может добраться до вашего поселения</Unwritten.NoWayHere>
 </LanguageData>
