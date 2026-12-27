@@ -51,8 +51,8 @@ public class Dialog_Personality : Window
         var buttons = new Rect(0, inRect.height - 36, inRect.width, 36);
         if (Widgets.ButtonText(buttons.LeftPartPixels(150), Say("Cancel"))) Close();
         if (Widgets.ButtonText(new Rect(buttons.center.x - 75, buttons.y, 150, buttons.height), Say("Unwritten.StartFrom")))
-            Find.WindowStack.Add(new FloatMenu(DefDatabase<StorytellerDef>.AllDefs.Where(Catalog.IsOurs).OrderBy(def => def.listOrder)
-                .Select(def => new FloatMenuOption(def == Catalog.Ours ? Say("Unwritten.Balanced") : def.LabelCap, () => text = Catalog.PersonalityOf(def) is { Length: > 0 } own ? own : Protocol.Balanced)).ToList()));
+            UnwrittenMod.Menu(DefDatabase<StorytellerDef>.AllDefs.Where(Catalog.IsOurs).OrderBy(def => def.listOrder)
+                .Select(def => new FloatMenuOption(def == Catalog.Ours ? Say("Unwritten.Balanced") : def.LabelCap, () => text = Catalog.PersonalityOf(def) is { Length: > 0 } own ? own : Protocol.Balanced)));
         if (!Widgets.ButtonText(buttons.RightPartPixels(150), Say("Save"))) return;
         master.OwnPersonality = text;
         Close();

@@ -24,8 +24,11 @@ public class MainTabWindow_Story : MainTabWindow
     private readonly List<TabRecord> tabs = [];
     private Vector2 scroll;
     private float height;
-    private List<(int tick, string when, string text, bool quiet, LogLine chapter)> history = [];
+    private List<Entry> history = [];
     internal string message = "";
+
+    // Lines carry ticks, because turning one into a date is slow and only needed for those that are drawn.
+    private readonly record struct Entry(string Text, string When = null, int Tick = 0, bool Quiet = false, LogLine Chapter = null);
 
     public override Vector2 RequestedTabSize => new(760, 560);
 
@@ -56,7 +59,7 @@ public class MainTabWindow_Story : MainTabWindow
 
         if (Widgets.ButtonText(new Rect(inRect.width - 125, 0, 125, 32), Say("Unwritten.Settings"))) Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
         bool send = master.AwaitsClick;
-        string whyNot = send ? null : !settings.aiOn ? Say("Unwritten.AiIsOff") : settings.Untouched ? Settings.NoneChosen.Shown : master.Thinking ? Say("Unwritten.AlreadyPlanning") : settings.AtLimit ? GameMaster.LimitText.Shown : null;
+        string whyNot = send ? null : settings.WhyNoRequest(master.Thinking ? Say("Unwritten.AlreadyPlanning") : null);
         var planNow = new Rect(inRect.width - 260, 0, 125, 32);
         TooltipHandler.TipRegion(planNow, whyNot ?? (send ? Alert_Send.What : Say("Unwritten.PlanNow.Tip")));
         if (Widgets.ButtonText(planNow, send ? Say("Unwritten.Send") : Say("Unwritten.PlanNow"), active: whyNot == null) && !master.JustClicked)
@@ -72,11 +75,7 @@ public class MainTabWindow_Story : MainTabWindow
         y += detailsHeight;
         var report = new Rect(inRect.width - 170, y, 170, 28);
         TooltipHandler.TipRegion(report, Say("Unwritten.CopyReport.Tip"));
-        if (Widgets.ButtonText(report, Say("Unwritten.CopyReport")))
-        {
-            GUIUtility.systemCopyBuffer = ProblemReport.Write();
-            Messages.Message(Say("Unwritten.ReportCopied"), MessageTypeDefOf.NeutralEvent, historical: false);
-        }
+        if (Widgets.ButtonText(report, Say("Unwritten.CopyReport"))) UnwrittenMod.Copy(ProblemReport.Write(), "Unwritten.ReportCopied");
         string used = settings.Usage.Shown;
         float usedHeight = Mathf.Max(24, Verse.Text.CalcHeight(used, report.x - 10));
         if (settings.aiOn)
@@ -110,11 +109,7 @@ public class MainTabWindow_Story : MainTabWindow
 
             var copy = new Rect(body.xMax - copyWidth, body.y, copyWidth, 28);
             TooltipHandler.TipRegion(copy, Say("Unwritten.CopyHistory.Tip"));
-            if (Button(copy, copyLabel, master.History.Count > 0))
-            {
-                GUIUtility.systemCopyBuffer = History(master);
-                Messages.Message(Say("Unwritten.HistoryCopied"), MessageTypeDefOf.NeutralEvent, historical: false);
-            }
+            if (Button(copy, copyLabel, master.History.Count > 0)) UnwrittenMod.Copy(History(master), "Unwritten.HistoryCopied");
             body.yMin += 34;
         }
         else if (page == Page.Talk)
@@ -151,7 +146,7 @@ public class MainTabWindow_Story : MainTabWindow
 
     private void WriteMessage(Rect row, GameMaster master)
     {
-        string whyNot = !Settings.Current.aiOn ? Say("Unwritten.AiIsOff") : Settings.Current.Untouched ? Settings.NoneChosen.Shown : master.Prayers.Waiting.Any(plea => plea.Direct) ? Say("Unwritten.TimeHasToRun", Prayers.Name) : Settings.Current.AtLimit ? GameMaster.LimitText.Shown : null;
+        string whyNot = Settings.Current.WhyNoRequest(master.Prayers.Waiting.Any(plea => plea.Direct) ? Say("Unwritten.TimeHasToRun", Prayers.Name) : null);
         bool enter = Event.current.type == EventType.KeyDown && Event.current.keyCode is KeyCode.Return or KeyCode.KeypadEnter && GUI.GetNameOfFocusedControl() == "UnwrittenTalk";
         if (enter) Event.current.Use();
         GUI.SetNextControlName("UnwrittenTalk");
@@ -174,39 +169,38 @@ public class MainTabWindow_Story : MainTabWindow
             .Aggregate((some, more) => new("Unwritten.NextSentence", some, more)).Shown;
     }
 
-    // Lines carry ticks, because turning one into a date is slow and only needed for those that are drawn.
-    private static IEnumerable<(int tick, string when, string text, bool quiet, LogLine chapter)> Lines(GameMaster master)
+    private static IEnumerable<Entry> Lines(GameMaster master)
     {
         switch (page)
         {
             case Page.Decisions:
-                foreach (var line in master.Decisions.Reverse()) yield return (line.tick, null, line.Shown, line.problem, null);
+                foreach (var line in master.Decisions.Reverse()) yield return new(line.Shown, Tick: line.tick, Quiet: line.problem);
                 break;
             case Page.Chronicle:
                 int number = master.Chapters.Count;
                 foreach (var line in master.History.Concat(master.Chapters).OrderBy(line => line.tick).Reverse())
-                    yield return master.Chapters.Contains(line) ? (line.tick, null, Say("Unwritten.Chapter", $"{number--}", ChapterWriter.TitleOf(line)), false, line) : (line.tick, null, line.Shown, false, null);
+                    yield return master.Chapters.Contains(line) ? new(Say("Unwritten.Chapter", $"{number--}", ChapterWriter.TitleOf(line)), Tick: line.tick, Chapter: line) : new(line.Shown, Tick: line.tick);
                 break;
             case Page.Talk:
                 foreach (var plea in master.Prayers.All.Where(plea => plea.Direct).Reverse())
                 {
-                    yield return (0, Prayers.Name, plea.waiting ? "..." : plea.answer == "" ? Say("Unwritten.IgnoredYou") : plea.answer, plea.waiting, null);
-                    yield return (0, Say("Unwritten.You"), plea.words, false, null);
+                    yield return new(plea.waiting ? "..." : plea.answer == "" ? Say("Unwritten.IgnoredYou") : plea.answer, Prayers.Name, Quiet: plea.waiting);
+                    yield return new(plea.words, Say("Unwritten.You"));
                 }
                 break;
             case Page.Plans when spoilers:
-                foreach (var item in master.Plans.OrderBy(item => item.tick)) yield return (0, Say("Unwritten.In", Math.Max(0, item.tick - Find.TickManager.TicksGame).ToStringTicksToPeriod()), item.title.Shown, false, null);
-                foreach (var (when, text) in master.AddOn.Upcoming) yield return (0, when, text, false, null);
-                foreach (var roll in master.Held) yield return (0, Say("Unwritten.Undecided"), roll.what.Shown, false, null);
-                foreach (var entry in master.Sky) yield return (0, Say("Unwritten.WeatherAhead"), Say("Unwritten.WeatherFor", (string)DefDatabase<WeatherDef>.GetNamedSilentFail(entry.weather)?.LabelCap ?? entry.weather, entry.ticks.ToStringTicksToPeriod()), false, null);
-                if (master.Notes != "") yield return (0, Say("Unwritten.Notes"), Text.ForPlayer(master.Notes), false, null);
+                foreach (var item in master.Plans.OrderBy(item => item.tick)) yield return new(item.title.Shown, Say("Unwritten.In", Math.Max(0, item.tick - Find.TickManager.TicksGame).ToStringTicksToPeriod()));
+                foreach (var (when, text) in master.AddOn.Upcoming) yield return new(text, when);
+                foreach (var roll in master.Held) yield return new(roll.what.Shown, Say("Unwritten.Undecided"));
+                foreach (var entry in master.Sky) yield return new(Say("Unwritten.WeatherFor", (string)DefDatabase<WeatherDef>.GetNamedSilentFail(entry.weather)?.LabelCap ?? entry.weather, entry.ticks.ToStringTicksToPeriod()), Say("Unwritten.WeatherAhead"));
+                if (master.Notes != "") yield return new(Text.ForPlayer(master.Notes), Say("Unwritten.Notes"));
                 break;
         }
     }
 
     internal static string When(int tick) => GenDate.DateShortStringAt(GenDate.TickGameToAbs(tick), Find.CurrentMap != null ? Find.WorldGrid.LongLatOf(Find.CurrentMap.Tile) : Vector2.zero);
 
-    private void DrawLines(Rect rect, List<(int tick, string when, string text, bool quiet, LogLine chapter)> lines, string none)
+    private void DrawLines(Rect rect, List<Entry> lines, string none)
     {
         if (lines.Count == 0)
         {
@@ -222,29 +216,30 @@ public class MainTabWindow_Story : MainTabWindow
         float y = 0;
         for (int i = 0; i < lines.Count; i++)
         {
-            float rowHeight = Mathf.Max(28, Verse.Text.CalcHeight(lines[i].text, view.width - whenWidth) + 8);
-            if (lines[i].when is { } who) rowHeight = Mathf.Max(rowHeight, Verse.Text.CalcHeight(who, whenWidth - 8) + 8);
+            var line = lines[i];
+            float rowHeight = Mathf.Max(28, Verse.Text.CalcHeight(line.Text, view.width - whenWidth) + 8);
+            if (line.When is { } who) rowHeight = Mathf.Max(rowHeight, Verse.Text.CalcHeight(who, whenWidth - 8) + 8);
             var row = new Rect(0, y, view.width, rowHeight);
             y += rowHeight;
             if (row.yMax < scroll.y || row.y > scroll.y + rect.height) continue;
             if (i % 2 == 1) Widgets.DrawLightHighlight(row);
             GUI.color = ColoredText.SubtleGrayColor;
-            string when = WhenOf(lines[i]);
+            string when = WhenOf(line);
             if (i == 0 || when != WhenOf(lines[i - 1])) Widgets.Label(new Rect(4, row.y + 4, whenWidth - 8, rowHeight), when);
-            if (!lines[i].quiet) GUI.color = Color.white;
-            if (lines[i].chapter is { } chapter)
+            if (!line.Quiet) GUI.color = Color.white;
+            if (line.Chapter is { } chapter)
             {
                 GUI.color = Mouse.IsOver(row) ? Widgets.MouseoverOptionColor : Widgets.NormalOptionColor;
                 TooltipHandler.TipRegion(row, Say("Unwritten.OpenChapter"));
                 if (Widgets.ButtonInvisible(row)) ChapterWriter.Read(chapter);
             }
-            Widgets.Label(new Rect(whenWidth, row.y + 4, view.width - whenWidth, rowHeight), lines[i].text);
+            Widgets.Label(new Rect(whenWidth, row.y + 4, view.width - whenWidth, rowHeight), line.Text);
             GUI.color = Color.white;
         }
         height = y;
         Widgets.EndScrollView();
 
-        static string WhenOf((int tick, string when, string text, bool quiet, LogLine chapter) line) => line.when ?? When(line.tick);
+        static string WhenOf(Entry line) => line.When ?? When(line.Tick);
     }
 }
 

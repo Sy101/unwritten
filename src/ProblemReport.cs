@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using RimWorld;
 using Verse;
@@ -24,10 +25,21 @@ public sealed class Exchange(string about, string program, string request)
             if (value != null) ProblemReport.failed = this;
         }
     }
-    private volatile string heard;
+    public volatile string Heard;
 
-    public string Heard => heard;
-    public void Hear(string text) => heard = text;
+    // The request runs on another thread, so it must not read the settings, which the player may be changing.
+    public static Exchange Start(string what, Service service, string program, string address, string key, (string model, string effort, TimeSpan timeout) how, string rules, string schema, string[] parts, CancellationToken cancel)
+    {
+        var (model, effort, timeout) = how;
+        string text = string.Concat(parts);
+        var asked = ProblemReport.Sent(what, service, program, model, effort, text);
+        asked.Reply = Task.Run(() => service.Program != null
+            ? Programs.Ask(service, program, model, effort, rules, schema, parts, timeout, cancel, asked.Hear)
+            : WebAi.Ask(service.Name, address, key, model, effort, rules, schema, text, timeout, cancel, asked.Hear));
+        return asked;
+    }
+
+    public void Hear(string text) => Heard = text;
 }
 
 public static class ProblemReport

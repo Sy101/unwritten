@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json.Nodes;
+using HarmonyLib;
 using Verse;
 
 namespace Unwritten;
@@ -34,16 +35,16 @@ public class AddOn
 }
 
 // Letters of an add-on that is gone stay as ordinary ones, instead of an error for each.
-[HarmonyLib.HarmonyPatch(typeof(BackCompatibility))]
+[HarmonyPatch(typeof(BackCompatibility))]
 internal static class LostLetters
 {
-    [HarmonyLib.HarmonyPostfix, HarmonyLib.HarmonyPatch(nameof(BackCompatibility.GetBackCompatibleType))]
+    [HarmonyPostfix, HarmonyPatch(nameof(BackCompatibility.GetBackCompatibleType))]
     private static void Class(string providedClassName, ref Type __result)
     {
         if (__result == null && providedClassName == "Unwritten.ChoiceLetter_Custom") __result = typeof(StandardLetter);
     }
 
-    [HarmonyLib.HarmonyPostfix, HarmonyLib.HarmonyPatch(nameof(BackCompatibility.BackCompatibleDefName))]
+    [HarmonyPostfix, HarmonyPatch(nameof(BackCompatibility.BackCompatibleDefName))]
     private static void Definition(ref string __result)
     {
         if (__result == "Unwritten_CustomChoice" && DefDatabase<LetterDef>.GetNamedSilentFail(__result) == null) __result = "NeutralEvent";

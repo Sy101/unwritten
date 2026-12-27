@@ -63,7 +63,7 @@ public static class Portrait
             catch (Exception e)
             {
                 Log.Warning("[Unwritten] The portrait could not be used. " + e);
-                Messages.Message(Say("Unwritten.BadPicture"), MessageTypeDefOf.RejectInput, false);
+                UnwrittenMod.Refuse("Unwritten.BadPicture");
             }
         }));
     }

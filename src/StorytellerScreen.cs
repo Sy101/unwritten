@@ -33,7 +33,7 @@ public static class StorytellerScreen
             {
                 yield return new CodeInstruction(OpCodes.Ldarg_1); // ref StorytellerDef chosenStoryteller
                 yield return new CodeInstruction(OpCodes.Ldind_Ref);
-                yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(StorytellerScreen), nameof(Describe)));
+                yield return CodeInstruction.Call(typeof(StorytellerScreen), nameof(Describe));
                 done = true;
                 continue;
             }
@@ -63,14 +63,11 @@ public static class StorytellerScreen
             if (list.ButtonTextLabeledPct(Say("Unwritten.Portrait"), Say(master.Portrait == "" ? "Default" : "Unwritten.YourOwn"), 0.45f, TextAnchor.MiddleLeft, null, Say("Unwritten.Portrait.Tip")))
             {
                 if (master.Portrait == "") Portrait.Choose(master);
-                else Find.WindowStack.Add(new FloatMenu([new FloatMenuOption(Say("Unwritten.OtherPicture"), () => Portrait.Choose(master)), new FloatMenuOption(Say("Default"), () => master.Portrait = "")]));
+                else UnwrittenMod.Menu(new(Say("Unwritten.OtherPicture"), () => Portrait.Choose(master)), new(Say("Default"), () => master.Portrait = ""));
             }
         }
-        if (list.ButtonTextLabeledPct(Say("Unwritten.Backup"), master.Backup.LabelCap, 0.45f, TextAnchor.MiddleLeft, null, Tooltip))
-            Find.WindowStack.Add(new FloatMenu(Options.Select(def => new FloatMenuOption(def.LabelCap, () => master.Backup = def)).ToList()));
-        GUI.color = ColoredText.SubtleGrayColor;
-        list.Label(Say("Unwritten.Backup.Hint"), -1, (TipSignal?)Tooltip);
-        GUI.color = Color.white;
-        list.Gap(6);
+        UnwrittenMod.Choose(list, Say("Unwritten.Backup"), master.Backup.LabelCap, Options, def => def.LabelCap, def => master.Backup = def, Tooltip, 0.45f);
+        UnwrittenMod.Hint(list, Say("Unwritten.Backup.Hint"), Tooltip);
+        list.Gap(2);
     }
 }

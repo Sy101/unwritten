@@ -113,14 +113,14 @@ public class GameMaster : GameComponent
 
     private List<Planned> plans = [];
     private List<HeldRoll> held = [];
-    private List<SkyPlan> sky = [];
+    public List<SkyPlan> Sky = [];
     private List<LogLine> log = [];
     private List<LogLine> chronicle = []; // Only what the AI reads. The player's own is the history.
     private List<LogLine> history = [];
     private List<LogLine> chapters = [];
     private List<LogLine> decisions = [];
     private Dictionary<int, int> breakHeldSince = [];
-    private string notes = "";
+    public string Notes = "";
     private Phrase problem;
     private int nextId = 1;
     private int nextPlanTick;
@@ -128,9 +128,9 @@ public class GameMaster : GameComponent
     private int coveredUntil;
     private int condensedUntil;
     private int failures;
-    private readonly AddOn addOn = AddOn.Make();
-    private Fights fights = new();
-    private Prayers prayers = new();
+    public readonly AddOn AddOn = AddOn.Make();
+    public Fights Fights = new();
+    public Prayers Prayers = new();
     public int lastSettlementTick = -1;
     private string backup = Settings.Current.backup;
     private string personality = Settings.Current.personality;
@@ -163,13 +163,13 @@ public class GameMaster : GameComponent
         this.game = game;
         instance?.talk?.Cancel();
         instance?.writer?.Cancel();
-        instance?.addOn.Stop();
+        instance?.AddOn.Stop();
         instance = this;
     }
 
     public static GameMaster Current => instance != null && instance.game == Verse.Current.Game ? instance : null;
 
-    public bool Active => !addOn.Alone && game.storyteller?.def is { } def && Catalog.IsOurs(def);
+    public bool Active => !AddOn.Alone && game.storyteller?.def is { } def && Catalog.IsOurs(def);
     private static int Now => Find.TickManager.TicksGame;
 
     public bool AiInCharge => Active && Settings.Current.aiOn && (Now < coveredUntil || (failures == 0 && Thinking && talk?.AwaitsClick != true));
@@ -210,9 +210,8 @@ public class GameMaster : GameComponent
     public Rhythm Rhythm => rhythm?.Of == Backup ? rhythm : rhythm = new Rhythm(Backup);
 
     public bool Thinking => talk != null || scan != null;
-    public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || addOn.AwaitsClick);
+    public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || AddOn.AwaitsClick);
     public Phrase Problem => problem;
-    public string Notes => notes;
     public int NextPlanTick => nextPlanTick;
     public IReadOnlyList<Planned> Plans => plans;
     public IReadOnlyList<HeldRoll> Held => held;
@@ -222,10 +221,6 @@ public class GameMaster : GameComponent
     public IReadOnlyList<LogLine> Chapters => chapters;
     public bool WritesChapter => writer != null;
     public IReadOnlyList<LogLine> Decisions => decisions;
-    public List<SkyPlan> Sky => sky;
-    public AddOn AddOn => addOn;
-    public Fights Fights => fights;
-    public Prayers Prayers => prayers;
     public int NextId() => nextId++;
     public int CondensedUntil => condensedUntil;
     public bool ChronicleFull => ChronicleLength(lasting: false) > FullChronicle;
@@ -233,8 +228,8 @@ public class GameMaster : GameComponent
 
     public override void GameComponentTick()
     {
-        if (Active || addOn.Alone) addOn.Tick();
-        if (addOn.Alone) return;
+        if (Active || AddOn.Alone) AddOn.Tick();
+        if (AddOn.Alone) return;
         int now = Now;
         if (now % 60 == 7) RunDue();
         if (!Active) { LetRollsGo(); return; }
@@ -247,7 +242,7 @@ public class GameMaster : GameComponent
 
     public override void GameComponentUpdate()
     {
-        if (addOn.Alone) { addOn.Update(); return; }
+        if (AddOn.Alone) { AddOn.Update(); return; }
         // The scenario's own introduction, which pauses the game too, comes first.
         if (!Settings.Current.welcomed && !Find.WindowStack.WindowsForcePause) Find.WindowStack.Add(new Dialog_Welcome());
         if (!Active && Find.WindowStack.IsOpen<Page_SelectStorytellerInGame>()) return; // There, a click to read about a storyteller already chooses it.
@@ -270,8 +265,8 @@ public class GameMaster : GameComponent
 
     private void Work()
     {
-        if (Active) addOn.Update();
-        else addOn.Stop();
+        if (Active) AddOn.Update();
+        else AddOn.Stop();
         if (!Active || !Settings.Current.aiOn)
         {
             talk?.Cancel();
@@ -342,7 +337,7 @@ public class GameMaster : GameComponent
         clickedAt = UnityEngine.Time.realtimeSinceStartup;
         if (talk?.AwaitsClick == true) talk.Click();
         else if (readyToPlan) (Clicked, readyToPlan) = (true, false);
-        else addOn.Click();
+        else AddOn.Click();
         TakeLetter();
     }
 
@@ -395,23 +390,23 @@ public class GameMaster : GameComponent
         foreach (var title in plans.Where(item => plan.Cancel.Contains(item.id)).Select(item => item.title).ToList())
             Record($"You cancelled \"{title}\"");
         plans.RemoveAll(item => plan.Cancel.Contains(item.id));
-        addOn.Cancel(plan.Cancel);
+        AddOn.Cancel(plan.Cancel);
         plan.Extra?.Invoke();
         // From now, not from the report: a long think at full speed can take a day, and everything would come at once.
         foreach (var item in plan.Events)
             Schedule(item.Title, item.Steps, Now + Steps.Hours(item.InHours), mapId: plan.MapId).why = item.Why;
         if (plan.Weather.Count > 0 && Colony.HomeOf(plan.MapId) is { } map)
         {
-            sky.RemoveAll(entry => entry.mapId == map.uniqueID);
-            sky.AddRange(plan.Weather.Select(entry => new SkyPlan { mapId = map.uniqueID, weather = entry.Name, ticks = Steps.Hours(entry.Hours) }));
+            Sky.RemoveAll(entry => entry.mapId == map.uniqueID);
+            Sky.AddRange(plan.Weather.Select(entry => new SkyPlan { mapId = map.uniqueID, weather = entry.Name, ticks = Steps.Hours(entry.Hours) }));
             Rolls.StartPlannedWeather(map);
         }
         foreach (var choice in plan.Rolls) DecideRoll(choice);
-        prayers.Answer(this, plan); // Before the next line, because its answer can be a letter about them.
+        Prayers.Answer(this, plan); // Before the next line, because its answer can be a letter about them.
         foreach (var pawn in goneMeanwhile) Forget(pawn);
         if (planAgainSoon) PlanSoon();
 
-        if (plan.Notes != "" || plan.Heard.Count == 0) notes = plan.Notes; // A plan that is hardly more than an answer must not wipe them.
+        if (plan.Notes != "" || plan.Heard.Count == 0) Notes = plan.Notes; // A plan that is hardly more than an answer must not wipe them.
         if (plan.ChronicleRewrite != "" && ChronicleFull)
         {
             chronicle.RemoveAll(line => !line.lasting);
@@ -489,7 +484,7 @@ public class GameMaster : GameComponent
     public void Forget(Pawn gone)
     {
         if (talk != null) goneMeanwhile.Add(gone);
-        addOn.Forget(gone);
+        AddOn.Forget(gone);
         held.RemoveAll(roll => Steps.Strip([JsonNode.Parse(roll.step)], gone));
         foreach (var item in plans.ToList())
         {
@@ -570,10 +565,7 @@ public class GameMaster : GameComponent
         if (breakHeldSince.Count == 0) return;
         var people = Colony.People().ToDictionary(pawn => pawn.thingIDNumber);
         foreach (int id in breakHeldSince.Keys.ToList())
-        {
-            if (people.TryGetValue(id, out var pawn) && Colony.MoodAllows(pawn) != MentalBreakIntensity.None) continue;
-            ForgetHold(id);
-        }
+            if (!people.TryGetValue(id, out var pawn) || Colony.MoodAllows(pawn) == MentalBreakIntensity.None) ForgetHold(id);
     }
 
     private void LetRollsGo()
@@ -583,17 +575,17 @@ public class GameMaster : GameComponent
         breakHeldSince.Clear();
     }
 
-    private void TendSky() => sky.RemoveAll(entry => Settings.Current.leftToGame.Contains("weather") || !Find.Maps.Any(map => map.uniqueID == entry.mapId));
+    private void TendSky() => Sky.RemoveAll(entry => Settings.Current.leftToGame.Contains("weather") || !Find.Maps.Any(map => map.uniqueID == entry.mapId));
 
     public (WeatherDef def, int ticks) NextWeather(Map map)
     {
-        while (sky.Find(entry => entry.mapId == map.uniqueID) is { } next)
+        while (Sky.Find(entry => entry.mapId == map.uniqueID) is { } next)
         {
             var def = DefDatabase<WeatherDef>.GetNamedSilentFail(next.weather);
             bool possible = def != null && Rolls.PossibleWeather(map).Contains(def);
             // The game makes rain much more likely then. 0.1 is where rain begins in WeatherDecider.
             if (possible && def.rainRate <= 0.1f && map.fireWatcher.LargeFireDangerPresent) return default;
-            sky.Remove(next);
+            Sky.Remove(next);
             if (possible) return (def, next.ticks);
         }
         return default;
@@ -637,7 +629,7 @@ public class GameMaster : GameComponent
         bool now = Colony.Home?.dangerWatcher.DangerRating == StoryDanger.High;
         if (fighting && !now) PlanSoon();
         fighting = now;
-        try { fights.Look(this); }
+        try { Fights.Look(this); }
         catch (Exception e) { Verse.Log.WarningOnce("[Unwritten] Could not follow a fight. " + e, 0x51A4); }
     }
 
@@ -674,8 +666,7 @@ public class GameMaster : GameComponent
 
     public List<(Rare what, int tick)> RareTicks(Map map, HashSet<int> cancelled)
     {
-        var found = new List<(Rare, int)>();
-        found.AddRange(ThreatTicks(map).Select(tick => (Rare.BigThreat, tick)));
+        List<(Rare, int)> found = [.. ThreatTicks(map).Select(tick => (Rare.BigThreat, tick))];
         foreach (var other in Find.Maps.Where(other => (other == map || other.IsPlayerHome) && Catalog.ShipSiege(other)))
         {
             // One for every day, so that nothing fits in before the ship is ready.
@@ -697,16 +688,17 @@ public class GameMaster : GameComponent
 
     public override void ExposeData()
     {
-        Scribe_Collections.Look(ref plans, "plans", LookMode.Deep);
-        Scribe_Collections.Look(ref held, "held", LookMode.Deep);
-        Scribe_Collections.Look(ref sky, "sky", LookMode.Deep);
-        Scribe_Collections.Look(ref log, "log", LookMode.Deep);
-        Scribe_Collections.Look(ref chronicle, "chronicle", LookMode.Deep);
-        Scribe_Collections.Look(ref history, "history", LookMode.Deep);
-        Scribe_Collections.Look(ref chapters, "chapters", LookMode.Deep);
-        Scribe_Collections.Look(ref decisions, "decisions", LookMode.Deep);
+        Look(ref plans, "plans");
+        Look(ref held, "held");
+        Look(ref Sky, "sky");
+        Look(ref log, "log");
+        Look(ref chronicle, "chronicle");
+        history ??= chronicle; // Older saves have only the chronicle.
+        Look(ref history, "history");
+        Look(ref chapters, "chapters");
+        Look(ref decisions, "decisions");
         Scribe_Collections.Look(ref breakHeldSince, "breakHeldSince", LookMode.Value, LookMode.Value);
-        Scribe_Values.Look(ref notes, "notes", "");
+        Scribe_Values.Look(ref Notes, "notes", "");
         Look(ref problem, "problem");
         Scribe_Values.Look(ref nextId, "nextId", 1);
         Scribe_Values.Look(ref nextPlanTick, "nextPlanTick");
@@ -714,29 +706,20 @@ public class GameMaster : GameComponent
         Scribe_Values.Look(ref coveredUntil, "coveredUntil");
         Scribe_Values.Look(ref condensedUntil, "condensedUntil");
         Scribe_Values.Look(ref failures, "failures");
-        addOn.ExposeData();
-        Scribe_Deep.Look(ref fights, "fights");
-        Scribe_Deep.Look(ref prayers, "prayers");
+        AddOn.ExposeData();
+        Scribe_Deep.Look(ref Fights, "fights");
+        Scribe_Deep.Look(ref Prayers, "prayers");
         Scribe_Values.Look(ref lastSettlementTick, "lastSettlementTick", -1);
         Scribe_Values.Look(ref backup, "backup", Settings.Current.backup, forceSave: true); // forceSave, because the default is a setting that can change later.
         Scribe_Values.Look(ref personality, "personality", "");
         Scribe_Values.Look(ref portrait, "portrait", "");
-        Scribe_Collections.Look(ref threats, "threats", LookMode.Deep);
+        Look(ref threats, "threats");
         Scribe_Values.Look(ref threatsInAll, "threatsInAll", -1);
         if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
-        plans = Whole(plans);
-        held = Whole(held);
-        sky = Whole(sky);
-        log = Whole(log);
-        chronicle = Whole(chronicle);
-        history = Whole(history ?? chronicle); // Older saves have only the chronicle.
-        chapters = Whole(chapters);
-        decisions = Whole(decisions);
-        threats = Whole(threats);
         breakHeldSince ??= [];
         if (problem?.English == "") problem = null;
-        fights ??= new Fights();
-        prayers ??= new Prayers();
+        Fights ??= new Fights();
+        Prayers ??= new Prayers();
     }
 
     public override void LoadedGame()
@@ -746,10 +729,14 @@ public class GameMaster : GameComponent
             plans.Remove(item);
             Note(new("Unwritten.ModMissing", item.title));
         }
-        addOn.Loaded();
+        AddOn.Loaded();
     }
 
-    private static List<T> Whole<T>(List<T> list) => list?.Where(entry => entry != null).ToList() ?? [];
+    private static void Look<T>(ref List<T> list, string name)
+    {
+        Scribe_Collections.Look(ref list, name, LookMode.Deep);
+        if (Scribe.mode == LoadSaveMode.PostLoadInit) list = list?.Where(entry => entry != null).ToList() ?? [];
+    }
 }
 
 public sealed class StandIn
@@ -759,8 +746,16 @@ public sealed class StandIn
 
     public List<StorytellerComp> CompsOf(StorytellerDef backup)
     {
-        if (def != backup) Load(backup);
-        return comps;
+        if (def == backup) return comps;
+        def = backup;
+        // Skip what our own storyteller already runs, or endings and story quests would come twice.
+        return comps = def.comps.Where(props => props.Enabled && !Catalog.Ours.comps.Any(own => Same(own, props))).Select(props =>
+        {
+            var comp = (StorytellerComp)Activator.CreateInstance(props.compClass);
+            comp.props = props;
+            comp.Initialize();
+            return comp;
+        }).ToList();
     }
 
     public void Run(GameMaster master)
@@ -790,19 +785,6 @@ public sealed class StandIn
                 catch (Exception e) { Log.Warning($"[Unwritten] The event {incident.def.defName} failed and was skipped. {e}"); }
             }
         }
-    }
-
-    private void Load(StorytellerDef backup)
-    {
-        def = backup;
-        // Skip what our own storyteller already runs, or endings and story quests would come twice.
-        comps = def.comps.Where(props => props.Enabled && !Catalog.Ours.comps.Any(own => Same(own, props))).Select(props =>
-        {
-            var comp = (StorytellerComp)Activator.CreateInstance(props.compClass);
-            comp.props = props;
-            comp.Initialize();
-            return comp;
-        }).ToList();
     }
 
     private static bool Same(StorytellerCompProperties a, StorytellerCompProperties b) =>

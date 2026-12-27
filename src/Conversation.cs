@@ -104,7 +104,7 @@ public sealed class Conversation
             Log.Warning("[Unwritten] Could not use the AI's answer. " + e);
             Problem = new("Unwritten.AnswerUnusable", Text.Clean(e.GetBaseException().Message, 120));
         }
-        if (Problem != null && asked != null) asked.Problem = Problem;
+        if (Problem != null) asked?.Problem = Problem;
         if (Problem != null && firstAnswer != null && Read(firstAnswer, [], replaceBroken: true) is { Empty: false } rest)
         {
             Log.Message("[Unwritten] No correction, so only the good parts of the plan are used: " + Problem);
@@ -129,13 +129,9 @@ public sealed class Conversation
         if (clock.Elapsed > 2.5 * planning.timeout) { Problem = new("Unwritten.TookTooLong"); return; }
         if (missing != null) { (Problem, Unsent) = (new("Unwritten.SeeSettings", missing), true); return; }
         if (!Settings.Current.TryUseCall()) { (Problem, HitLimit) = (GameMaster.LimitText, true); return; }
-        string[] parts = [.. talk];
-        string text = string.Concat(parts);
-        var (model, effort, timeout) = corrected ? correcting : planning;
-        var asking = asked = ProblemReport.Sent(corrected ? "Correcting a plan" : lookupRounds > 0 ? "Planning, after a lookup" : "Planning", service, program, model, effort, text);
-        waiting = asking.Reply = Task.Run(() => service.Program != null
-            ? Programs.Ask(service, program, model, effort, rules, schema, parts, timeout, cancel.Token, asking.Hear)
-            : WebAi.Ask(service.Name, address, key, model, effort, rules, schema, text, timeout, cancel.Token, asking.Hear));
+        asked = Exchange.Start(corrected ? "Correcting a plan" : lookupRounds > 0 ? "Planning, after a lookup" : "Planning", service, program, address, key,
+            corrected ? correcting : planning, rules, schema, [.. talk], cancel.Token);
+        waiting = asked.Reply;
     }
 
     private void Handle(JsonObject answer)
@@ -171,31 +167,32 @@ public sealed class Conversation
         var plan = new Plan
         {
             MapId = map.uniqueID,
-            Reason = Text.Clean(Json.Str(answer, "reason"), 400),
-            Notes = Text.Clean(Json.Str(answer, "notes"), GameMaster.MaxNotes, lines: true),
-            ChronicleAdd = Text.Clean(Json.Str(answer, "chronicle_add"), 400),
-            ChronicleRewrite = Text.Clean(Json.Str(answer, "chronicle_rewrite"), 2000, lines: true),
+            Reason = Said(answer, "reason", 400),
+            Notes = Said(answer, "notes", GameMaster.MaxNotes, lines: true),
+            ChronicleAdd = Said(answer, "chronicle_add", 400),
+            ChronicleRewrite = Said(answer, "chronicle_rewrite", 2000, lines: true),
             CondensedUntil = condensedUntil,
             Cancel = (answer["cancel"] as JsonArray ?? []).Select(node => Json.Num(node) is { } id && id == (int)id ? (int)id : -1)
                 .Where(id => !master.Plans.Any(item => item.id == id && item.promised)).ToHashSet(),
         };
 
-        float horizon = Horizon;
         var rares = master.RareTicks(map, plan.Cancel);
-        int waiting = master.Plans.Count(item => item.rollKey == "" && !plan.Cancel.Contains(item.id));
-        bool worldMoves = master.Plans.Any(item => !plan.Cancel.Contains(item.id) && Steps.MovesWorld(item.steps));
-        var swayed = Steps.Swayed(master.Plans.Where(item => !plan.Cancel.Contains(item.id)).SelectMany(item => Json.Array(item.steps).OfType<JsonObject>())).ToHashSet();
-        var planned = master.Plans.Where(item => item.rollKey == "" && !plan.Cancel.Contains(item.id)).SelectMany(item => Steps.Times(Json.Array(item.steps), item.tick)).ToList();
+        var kept = master.Plans.Where(item => !plan.Cancel.Contains(item.id)).ToList();
+        bool worldMoves = kept.Any(item => Steps.MovesWorld(item.steps));
+        var swayed = Steps.Swayed(kept.SelectMany(item => Json.Array(item.steps).OfType<JsonObject>())).ToHashSet();
+        kept.RemoveAll(item => item.rollKey != "");
+        int waiting = kept.Count;
+        var planned = kept.SelectMany(item => Steps.Times(Json.Array(item.steps), item.tick)).ToList();
         int number = 0;
         foreach (var item in Json.List(answer, "events").Take(4))
         {
-            Phrase title = Text.Clean(Json.Str(item, "title"), 60) is { Length: > 0 } named ? named : new Phrase("Unwritten.Event");
+            Phrase title = Said(item, "title", 60) is { Length: > 0 } named ? named : new Phrase("Unwritten.Event");
             var check = new Check(scan, map) { At = $"event {++number} \"{title}\"" };
             float hours = Json.Num(item, "in_hours") ?? 0;
             int tick = check.StartTick + Steps.Hours(hours), latest = tick;
             (check.Tick, check.Latest, check.Rares, check.WorldMoves, check.Swayed) = (tick, latest, rares, worldMoves, swayed);
             if (waiting + plan.Events.Count >= MaxWaiting) check.Fail($"too many events are already waiting, at most {MaxWaiting}. Cancel some or leave this out");
-            if (hours < 0 || hours > horizon) check.Fail($"in_hours must be from 0 to {horizon:0}");
+            if (hours < 0 || hours > Horizon) check.Fail($"in_hours must be from 0 to {Horizon:0}");
             var steps = (item["steps"] as JsonArray)?.DeepClone() as JsonArray;
             if (steps != null && Steps.Repeats(steps, tick, planned) is { Count: > 0 } repeats)
             {
@@ -208,20 +205,20 @@ public sealed class Conversation
             worldMoves = check.WorldMoves;
             if (check.Errors.Count == 0)
             {
-                plan.Events.Add(new PlannedEvent(title, hours, steps, Text.Clean(Json.Str(item, "why"), 200)));
+                plan.Events.Add(new PlannedEvent(title, hours, steps, Said(item, "why", 200)));
                 rares.AddRange(Steps.RareTicks(steps, ref tick, ref latest));
                 continue;
             }
             errors.AddRange(check.Errors);
             if (replaceBroken && waiting + plan.Events.Count < MaxWaiting && scan.NormalEvent() is { } normal)
-                plan.Events.Add(new PlannedEvent((string)normal.LabelCap, Math.Clamp(hours, 0, horizon), [new JsonObject { ["do"] = "event", ["name"] = normal.defName, ["target"] = "home", ["strength"] = 1 }], ""));
+                plan.Events.Add(new PlannedEvent((string)normal.LabelCap, Math.Clamp(hours, 0, Horizon), [new JsonObject { ["do"] = "event", ["name"] = normal.defName, ["target"] = "home", ["strength"] = 1 }], ""));
         }
 
         foreach (var entry in Settings.Current.leftToGame.Contains("weather") ? [] : Json.List(answer, "weather").Take(5))
         {
             var found = Colony.Match(Json.Str(entry, "name"), Unwritten.Rolls.PossibleWeather(map), out string hint);
             if (found != null) plan.Weather.Add(new WeatherChoice(found.defName, Math.Clamp(Json.Num(entry, "hours") ?? 12, 1, 72)));
-            else errors.Add($"weather: \"{Text.Clean(Json.Str(entry, "name"), 40)}\" does not fit this place and season.{hint}");
+            else errors.Add($"weather: \"{Said(entry, "name", 40)}\" does not fit this place and season.{hint}");
         }
 
         plan.Extra = master.AddOn.Read(answer, map.uniqueID);
@@ -231,11 +228,13 @@ public sealed class Conversation
         return plan;
     }
 
+    internal static string Said(JsonObject said, string key, int max, bool lines = false) => Text.Clean(Json.Str(said, key), max, lines);
+
     private void ReadAnswer(JsonObject said, Plan plan, List<string> errors)
     {
         plan.Heard = heard;
-        if (said["ignore"] is JsonValue ignore && ignore.TryGetValue(out bool ignored) && ignored) { plan.Answer = []; return; }
-        string text = Text.Clean(Json.Str(said, "text"), 900, lines: true);
+        if (Json.Bool(said, "ignore")) { plan.Answer = []; return; }
+        string text = Said(said, "text", 900, lines: true);
         if (text == "") { errors.Add("answer: has no text, but somebody spoke to you. Set ignore to true if you mean to ignore them"); return; }
         plan.Answer = new JsonObject { ["do"] = "letter", ["title"] = "Answer", ["text"] = text, ["choices"] = said["choices"]?.DeepClone() };
         var check = new Check(scan, map) { At = "answer" };
@@ -257,13 +256,13 @@ public sealed class Conversation
             var to = roll.kind != "mental_break" || pawn == null ? null : Colony.Match(Json.Str(entry, "to"), DefDatabase<MentalBreakDef>.AllDefs, out _);
             if (to == null || !Steps.BreakFits(pawn, to))
             {
-                errors.Add($"roll {roll.id}: can't change to \"{Text.Clean(Json.Str(entry, "to"), 40)}\"." + (roll.kind == "mental_break" && pawn != null ? " " + Steps.PossibleBreaks(pawn) : " Only mental breaks can change."));
+                errors.Add($"roll {roll.id}: can't change to \"{Said(entry, "to", 40)}\"." + (roll.kind == "mental_break" && pawn != null ? " " + Steps.PossibleBreaks(pawn) : " Only mental breaks can change."));
                 return;
             }
             step["name"] = to.defName;
         }
         else if (action is not ("release" or "delay" or "drop")) { errors.Add($"roll {roll.id}: unknown action"); return; }
-        plan.Rolls.Add(new RollChoice(roll.id, action, Math.Clamp(Json.Num(entry, "hours") ?? 12, 1, 48), step, Text.Clean(Json.Str(entry, "why"), 200)));
+        plan.Rolls.Add(new RollChoice(roll.id, action, Math.Clamp(Json.Num(entry, "hours") ?? 12, 1, 48), step, Said(entry, "why", 200)));
     }
 
     public static float Horizon => Settings.Current.planDays * 24 + 12;
