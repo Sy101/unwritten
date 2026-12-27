@@ -114,13 +114,13 @@ public static class Colony
         var found = Faction(name);
         problem = found != null ? null
             : Text.Likeness(RimWorld.Faction.OfPlayer.Name, name) >= 0.8f ? "that is the player's own faction. What others think of the player only changes with goodwill"
-            : Alike(new("Unwritten.NoSuchFaction", Text.Clean(name)), name, Factions.Select(faction => faction.Name));
+            : Alike(new("Unwritten.NoSuchFaction", Text.Clean(name, 40)), name, Factions.Select(faction => faction.Name));
         return found;
     }
 
     private static Phrase Alike(Phrase problem, string name, IEnumerable<string> names)
     {
-        string found = names.OrderByDescending(each => Text.Likeness(each, name) is var like && like > 0.3f ? like : 0).Take(5).Select(each => Text.Clean(each)).Listed();
+        string found = names.OrderByDescending(each => Text.Likeness(each, name) is var like && like > 0.3f ? like : 0).Take(5).Select(each => Text.Clean(each, 40)).Listed();
         return found == "" ? problem : new("Unwritten.NextSentence", problem, new Phrase("Unwritten.DidYouMean", found));
     }
 
@@ -143,7 +143,7 @@ public static class Colony
         var all = Settlements;
         float best = all.Select(place => Text.Likeness(place.Name, name)).Append(0.8f).Max();
         var found = all.Where(place => Text.Likeness(place.Name, name) >= best).ToList();
-        problem = found.Count == 1 ? null : Alike(new(found.Count > 1 ? "Unwritten.SeveralSettlements" : "Unwritten.NoSuchSettlement", Text.Clean(name)), name, Nearest(home, all).Select(near => near.place.Name));
+        problem = found.Count == 1 ? null : Alike(new(found.Count > 1 ? "Unwritten.SeveralSettlements" : "Unwritten.NoSuchSettlement", Text.Clean(name, 40)), name, Nearest(home, all).Select(near => near.place.Name));
         return found.Count == 1 ? found[0] : null;
     }
 
@@ -157,7 +157,7 @@ public static class Colony
     }
 
     public static string NameOf(Def def, Def related = null) =>
-        Text.Clean(!def.label.NullOrEmpty() ? def.label : !(related?.label).NullOrEmpty() ? related.label : GenText.SplitCamelCase(def.defName));
+        Text.Clean(!def.label.NullOrEmpty() ? def.label : !(related?.label).NullOrEmpty() ? related.label : GenText.SplitCamelCase(def.defName), 40);
 
     public static IEnumerable<Thing> Stock(Map map, ThingDef def) =>
         map.listerThings.ThingsOfDef(def).Where(thing => thing.Spawned && !thing.IsForbidden(RimWorld.Faction.OfPlayer) && !thing.Position.Fogged(map));

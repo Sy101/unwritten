@@ -11,7 +11,7 @@ public static class Text
     private static readonly Regex Tags = new(@"</?[A-Za-z][\w-]*(?:(?: [^<>\n=]{0,60})?=[^<>\n]{0,60})? */?>|<#[0-9A-Fa-f]{3,8}>|\(\*[^()\n]{0,60}\)|\(/[^()\n]{0,60}\)", RegexOptions.Compiled);
 
     // For everything from the AI, mods and players: a save can't hold some characters, and the game's text formatter reacts to { }.
-    public static string Clean(string text, int max = 40, bool lines = false)
+    public static string Clean(string text, int max, bool lines = false)
     {
         if (string.IsNullOrEmpty(text)) return "";
         text = Tags.Replace(text, "");

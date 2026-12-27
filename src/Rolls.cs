@@ -92,8 +92,9 @@ public static class Rolls
 
         private static bool Prefix(MentalBreaker __instance, Pawn ___pawn, ref bool __result)
         {
-            if (!HoldPerson("mental_break", ___pawn, () => CanBreak(___pawn) && __instance.TryGetRandomMentalBreak((MentalBreakIntensity)Intensity.Invoke(__instance, null), out var def)
-                ? (Who(___pawn, "name", def.defName), new("Unwritten.About.Break", Colony.Tag(___pawn), Colony.NameOf(def, def.mentalState), new Phrase($"Unwritten.Intensity.{def.intensity}"))) : null)) return true;
+            bool held = HoldPerson("mental_break", ___pawn, () => CanBreak(___pawn) && __instance.TryGetRandomMentalBreak((MentalBreakIntensity)Intensity.Invoke(__instance, null), out var def)
+                ? (Who(___pawn, "name", def.defName), new("Unwritten.About.Break", Colony.Tag(___pawn), Colony.NameOf(def, def.mentalState), new Phrase($"Unwritten.Intensity.{def.intensity}"))) : null);
+            if (!held) return true;
             __result = false;
             return false;
         }
@@ -215,6 +216,6 @@ public static class Rolls
     {
         private static bool Prefix(CompBreakdownable __instance) =>
             !BreakdownRoll.Rolling || __instance.parent.Faction != Faction.OfPlayer || !Hold("breakdown", __instance.parent.ThingID,
-                () => (new JsonObject { ["name"] = __instance.parent.ThingID }, new("Unwritten.About.Breakdown", Text.Clean(__instance.parent.LabelNoCount))));
+                () => (new JsonObject { ["name"] = __instance.parent.ThingID }, new("Unwritten.About.Breakdown", Text.Clean(__instance.parent.LabelNoCount, 40))));
     }
 }

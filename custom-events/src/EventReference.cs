@@ -27,7 +27,7 @@ public static class EventReference
         var type = GenTypes.GetTypeInAnyAssembly(kind) ?? GenTypes.GetTypeInAnyAssembly("RimWorld." + kind);
         if (type == null || !typeof(Def).IsAssignableFrom(type)) return "not a kind of definition";
         IEnumerable<Def> all = GenDefDatabase.GetAllDefsInDatabaseForDef(type);
-        return (words == "" ? all.Take(40) : Briefing.Search(all, words, 40)).Select(def => $"{def.defName} ({Text.Clean(def.label)})").Listed("nothing found");
+        return (words == "" ? all.Take(40) : Briefing.Search(all, words, 40)).Select(def => $"{def.defName} ({Text.Clean(def.label, 40)})").Listed("nothing found");
     }
 
     private static string Members(string name)

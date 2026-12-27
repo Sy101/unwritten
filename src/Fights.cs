@@ -244,8 +244,8 @@ public class Fights : IExposable
         var fight = new Fight
         {
             mapId = map.uniqueID, start = Now, lastDanger = Now, home = map.IsPlayerHome,
-            place = map.IsPlayerHome ? Find.Maps.Count(other => other.IsPlayerHome) > 1 ? "at " + Text.Clean(map.Parent?.LabelCap) : "at home"
-                : map.Parent is CaravansBattlefield or Camp ? "at a caravan's camp" : "away at " + Text.Clean(map.Parent?.LabelCap),
+            place = map.IsPlayerHome ? Find.Maps.Count(other => other.IsPlayerHome) > 1 ? "at " + Text.Clean(map.Parent?.LabelCap, 40) : "at home"
+                : map.Parent is CaravansBattlefield or Camp ? "at a caravan's camp" : "away at " + Text.Clean(map.Parent?.LabelCap, 40),
         };
         fights.Add(fight);
         return fight;
@@ -275,7 +275,7 @@ public class Fights : IExposable
         if (pawn.RaceProps.IsMechanoid) return ("mechanoid", false, false);
         if (pawn.RaceProps.Insect) return ("insect", pawn.Faction == null, false);
         if (pawn.IsEntity || pawn.IsMutant) return ("inhuman creature", false, false);
-        if (pawn.Faction is { } faction) return ($"of {Text.Clean(faction.Name)} ({Text.Clean(faction.def.label, 30)})", false, pawn.RaceProps.Humanlike);
+        if (pawn.Faction is { } faction) return ($"of {Text.Clean(faction.Name, 40)} ({Text.Clean(faction.def.label, 30)})", false, pawn.RaceProps.Humanlike);
         return pawn.RaceProps.Humanlike ? ("stranger", false, true) : ("wild animal", true, false);
     }
 

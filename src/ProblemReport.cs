@@ -6,7 +6,10 @@ using System.Text.RegularExpressions;
 
 namespace Unwritten;
 
-internal sealed record Access(Service Service, string Program, string Address, string Key, (string model, string effort, TimeSpan timeout) How);
+internal sealed record Access(Service Service, string Program, string Address, string Key, (string model, string effort, TimeSpan timeout) How)
+{
+    public override string ToString() => Service.Id; // The usual one has the key in it, which must not get into a log.
+}
 
 public sealed class Exchange(string about, string program, string request)
 {

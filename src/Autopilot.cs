@@ -150,6 +150,7 @@ public partial class SelfTest
         for (int row = 0; row <= top; row++)
         {
             string line = Blueprint[top - row];
+            if (line.Length != Width) throw new InvalidOperationException($"Row {row} of the blueprint has {line.Length} cells");
             for (int column = 0; column < Width; column++)
             {
                 var cell = At(column, row);

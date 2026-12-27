@@ -392,7 +392,7 @@ public static partial class Steps
         if (needed && (step.Str("title") == "" || step.Str("text") == "")) check.Fail("needs a title and a text");
     }
 
-    private static string CleanName(string name) => Text.Clean(name);
+    private static string CleanName(string name) => Text.Clean(name, 40);
 
     private static T Name<T>(JsonObject step, Check check, IEnumerable<T> pool, string what, string key = "name") where T : Def
     {

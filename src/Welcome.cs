@@ -3,25 +3,21 @@ using static Unwritten.Phrase;
 
 namespace Unwritten;
 
-public abstract class Dialog_Intro : Window
+public class Dialog_Welcome : Window
 {
     internal float height;
     internal float Room => InitialSize.y - 2 * Margin - 48;
 
-    protected Dialog_Intro() => (forcePause, absorbInputAroundWindow) = (true, true);
+    public Dialog_Welcome() => (forcePause, absorbInputAroundWindow) = (true, true);
 
-    protected void CloseButton(Rect inRect, string label, string tip)
-    {
-        var size = Dialog_Welcome.ButtonSize;
-        var button = new Rect(inRect.center.x - size.x / 2, inRect.height - size.y, size.x, size.y);
-        TooltipHandler.TipRegion(button, tip);
-        if (Widgets.ButtonText(button, label)) Close();
-    }
-}
-
-public class Dialog_Welcome : Dialog_Intro
-{
     public override Vector2 InitialSize => new(680, 350);
+
+    internal static void CloseButton(Window window, Rect inRect, string label, string tip)
+    {
+        var button = new Rect(inRect.center.x - ButtonSize.x / 2, inRect.height - ButtonSize.y, ButtonSize.x, ButtonSize.y);
+        TooltipHandler.TipRegion(button, tip);
+        if (Widgets.ButtonText(button, label)) window.Close();
+    }
 
     internal static string Status(Settings settings)
     {
@@ -55,7 +51,7 @@ public class Dialog_Welcome : Dialog_Intro
         if (Step(ref height, inRect.width, Say("Unwritten.YourStoryteller"), Say(ours ? "Unwritten.PlayedByAi" : "Unwritten.NotPlayedByAi", (string)teller.LabelCap), ours, Say("Unwritten.ChooseStoryteller")))
             Find.WindowStack.Add(new Page_SelectStorytellerInGame());
 
-        CloseButton(inRect, Say("Unwritten.StartPlaying"), Say("Unwritten.StartPlaying.Tip"));
+        CloseButton(this, inRect, Say("Unwritten.StartPlaying"), Say("Unwritten.StartPlaying.Tip"));
     }
 
     internal static readonly Vector2 ButtonSize = new(190, 38);

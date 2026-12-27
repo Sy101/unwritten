@@ -92,8 +92,14 @@ public class CustomEventsMod : Mod
     }
 }
 
-public class Dialog_CustomEvents : Dialog_Intro
+// No type of Unwritten as a base: the game drops this whole DLL if an older Unwritten doesn't have it, and Mismatch is never shown.
+public class Dialog_CustomEvents : Window
 {
+    internal float height;
+    internal float Room => InitialSize.y - 2 * Margin - 48;
+
+    public Dialog_CustomEvents() => (forcePause, absorbInputAroundWindow) = (true, true);
+
     public override Vector2 InitialSize => new(680, 390);
 
     public override void DoWindowContents(Rect inRect)
@@ -118,7 +124,7 @@ public class Dialog_CustomEvents : Dialog_Intro
             Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
         }
 
-        CloseButton(inRect, "Continue", "You can change this at any time under Options > Mod options > Unwritten > Advanced.");
+        Dialog_Welcome.CloseButton(this, inRect, "Continue", "You can change this at any time under Options > Mod options > Unwritten > Advanced.");
     }
 
     public override void PostClose()

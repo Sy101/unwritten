@@ -638,7 +638,7 @@ public class GameMaster : GameComponent
         threats.Add(new PastThreat
         {
             tick = Now, what = Text.Clean(what, 60), by = Text.Clean(by, 60),
-            place = target is Caravan ? "a caravan" : target is Map map && map != Colony.Home ? Text.Clean(map.Parent?.LabelCap ?? "another map") : "home",
+            place = target is Caravan ? "a caravan" : target is Map map && map != Colony.Home ? Text.Clean(map.Parent?.LabelCap ?? "another map", 40) : "home",
         });
         if (threats.Count > MaxThreats) threats.RemoveAt(0);
     }

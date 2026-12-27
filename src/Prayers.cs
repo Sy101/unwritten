@@ -52,7 +52,7 @@ public class Prayers : IExposable
     // Never both kinds in one answer: the colony knows nothing of a player.
     public List<Plea> Next => Waiting is var waiting && waiting.Any(plea => plea.Direct) ? waiting.Where(plea => plea.Direct).ToList() : waiting;
 
-    public static string Name => Text.Clean(Find.Storyteller.def.LabelCap);
+    public static string Name => Text.Clean(Find.Storyteller.def.LabelCap, 40);
     public static Phrase Listens => new("Unwritten.Listens", Name);
 
     // A ritual has its own waiting time in the game.
@@ -233,7 +233,7 @@ public class ChoiceLetter_Answer : ChoiceLetter_Story
 {
     public StorytellerDef teller;
 
-    public override Phrase Title => new("Unwritten.Answers", Unwritten.Text.Clean((teller ?? Find.Storyteller.def).LabelCap));
+    public override Phrase Title => new("Unwritten.Answers", Unwritten.Text.Clean((teller ?? Find.Storyteller.def).LabelCap, 40));
     private bool Deal => choices != "[]";
     public override bool CanDismissWithRightClick => !Deal;
     public override IEnumerable<DiaOption> Choices => Deal ? base.Choices : [Option_Close];
@@ -330,7 +330,7 @@ public class Dialog_Plea : Window
     internal void Send()
     {
         var plea = pawn == null ? new Plea { way = Way.Ritual, with = listening.with }
-            : new Plea { way = Way.Prayer, who = Colony.Tag(pawn), with = pawn.Ideo?.GetRole(pawn) is { } role ? Text.Clean(role.LabelForPawn(pawn)) : "" };
+            : new Plea { way = Way.Prayer, who = Colony.Tag(pawn), with = pawn.Ideo?.GetRole(pawn) is { } role ? Text.Clean(role.LabelForPawn(pawn), 40) : "" };
         (plea.tone, plea.words) = (Prayers.Tones[tone].said, words);
         if (pawn == null)
         {

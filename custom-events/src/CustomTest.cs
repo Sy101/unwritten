@@ -14,7 +14,6 @@ public static class CustomTest
     private static Map Map => Find.CurrentMap;
     private static CustomEventsSettings Own => CustomEventsSettings.Current;
 
-
     private const string Asks = "public class Event : StoryEvent { public override void Start() => Ask(\"Still there?\", \"y\", \"Yes\"); }";
 
     private static string Code(string start, string more = "") => "public class Event : StoryEvent { public override void Start() { " + start + " } " + more + " }";
@@ -201,8 +200,10 @@ public static class CustomTest
             if (!shown && Workshop.Status == "in rehearsal" && !LongEventHandler.AnyEventNowOrWaiting)
             {
                 shown = true;
+                ShowStory();
                 (MainTabWindow_Story.page, MainTabWindow_Story.spoilers) = (MainTabWindow_Story.Page.Plans, true);
-                yield return StoryShot("custom-rehearsal");
+                yield return Shot("custom-rehearsal");
+                CloseStory();
                 string own = GenFilePaths.ConfigFolderPath, copy = Path.Combine(Path.GetTempPath(), "Unwritten-rehearsal-" + Environment.ProcessId, "Config");
                 int With(string folder) => Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Count(file => File.ReadAllText(file).Contains(Set.Key));
                 Check(With(own) == 1 + strange.Length && With(copy) == 0, $"API keys are not copied for the rehearsal: {With(own)} files with one, {With(copy)} copied");
