@@ -126,6 +126,16 @@ public partial class SelfTest
         Check(Told() == 1, "one that does something without a letter still is");
         Forget();
 
+        var help = new Verse.Grammar.RulePack();
+        AccessTools.Field(typeof(Verse.Grammar.RulePack), "rulesStrings").SetValue(help, new List<string> { "questName->Help", "questDescription->[asker_nameDef] asks for help against {wolves}." });
+        var asks = new QuestScriptDef { defName = "UnwrittenTest_Asks", questDescriptionRules = help, modContentPack = OurMod.Content };
+        var brings = new IncidentDef { defName = "UnwrittenTest_Brings", workerClass = typeof(IncidentWorker_GiveQuest), category = IncidentCategoryDefOf.GiveQuest, questScriptDef = asks, modContentPack = OurMod.Content };
+        Check(((Def[])[asks, brings]).All(def => Catalog.Describe(def).EndsWith(") [asker_nameDef] asks for help against (wolves).")), $"the AI reads what a mod's quest is about: {Catalog.Describe(asks)} / {Catalog.Describe(brings)}");
+        var dummy = new Verse.Grammar.RulePack();
+        AccessTools.Field(typeof(Verse.Grammar.RulePack), "rulesStrings").SetValue(dummy, new List<string> { "questDescription->Placeholder." });
+        asks.questDescriptionRules = dummy;
+        Check(((Def[])[asks, brings]).All(def => Catalog.Describe(def).EndsWith(")")), $"but not the dummy text of a quest without a description: {Catalog.Describe(asks)} / {Catalog.Describe(brings)}");
+
         int Written() => Master.Log.Count(line => line.text.StartsWith("[UnwrittenTest_Odd, "));
         void Break(Action<IncidentParms> does)
         {
