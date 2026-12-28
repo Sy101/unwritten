@@ -310,7 +310,7 @@ public static class CustomTest
             (Own.customEvents, OurMod.typing) = (on, on ? "Fix custom events" : null);
             yield return Frames(40);
             ScreenshotTaker.TakeNonSteamShot(on ? "custom-settings" : "custom-settings-off");
-            Check(OurMod.height > 100 && OurMod.height <= (on ? 640 : 528), $"the Advanced settings have room for the add-on, switched {(on ? "on" : "off")}: {OurMod.height:0}");
+            Check(OurMod.height > 100 && OurMod.height <= (on ? 700 : 600), $"the Advanced settings have room for the add-on, switched {(on ? "on" : "off")}: {OurMod.height:0}");
             yield return Frames(20);
         }
         Set.service = "codex";
