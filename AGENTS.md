@@ -22,6 +22,23 @@ Never write:
 
 If code needs a comment to say what it does, use a better name instead. Keep a comment to one short line. When you change code, delete or correct the comments it makes wrong, and don't add comments to code you didn't change.
 
+## Tests
+
+Test only what your change can realistically affect. Think about what could break, run what would show it, and stop there. This also goes for reviewing and merging: a run that somebody already made on the same code counts, so don't repeat it.
+
+| Your change | Run |
+|---|---|
+| Documents, comments, pictures, scripts the mod doesn't use | nothing |
+| Any code or text of the mod | `dotnet run --project tests` (seconds) |
+| What happens in the game | also `./test.ps1 -Only <parts>` with the [parts](README.md#parts-of-the-test-in-the-game) that cover it, usually one or two |
+| The add-on, `AddOn.cs`, or what is saved | also `./test.ps1 -Custom` |
+| Something nearly everything depends on, such as `GameMaster.cs`, or the shared code that runs every step, or something no part covers | the full `./test.ps1`, once, at the end |
+
+- If a check fails that your change can't have caused, run that part once more. If it still fails, say so in the pull request and go on. Don't repeat the whole suite for it.
+- **Only when the user asks for it:** `-Long`, `-Live`, `-Compare`, `-Mods`, `-Bench`, and anything else that takes more than a few minutes or asks a real AI. If you think one is needed, say why and let the user decide.
+- A test with a real AI uses the user's Claude plan with Sonnet or Haiku (`-Service claude -Model sonnet` or `haiku`), and as few requests as answer the question. Never use a local model unless the user names it: it slows down the whole computer. The same goes for other services.
+- Say in the pull request what you ran, and what you left out.
+
 ## Code
 
 Leave nothing behind that is no longer used: methods, parameters, fields, settings, usings, files, or handling for cases that can't happen. Other mods and damaged saves cause many cases the plain game never has, so those guards stay.
