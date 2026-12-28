@@ -390,7 +390,7 @@ public partial class SelfTest(Game game) : GameComponent
         Prepare();
         TestFactions();
         SpawnNear(ThingMaker.MakeThing(AnyMachine), OurPeople.First().Position, 8).SetFaction(Faction.OfPlayer);
-        Find.TickManager.DebugSetTicksGame(NowTick + 20 * GenDate.TicksPerDay); // The game allows no quests or raids in the first days.
+        if (!Only.Contains(nameof(EveryBlock))) Find.TickManager.DebugSetTicksGame(NowTick + 20 * GenDate.TicksPerDay); // The game allows no quests or raids in the first days. EveryBlock skips them itself.
         IncidentWorker_Broken.CheckBreaks = false;
         yield return QuietPlan();
         foreach (string part in Only)
