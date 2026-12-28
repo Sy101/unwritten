@@ -106,7 +106,7 @@ public partial class SelfTest
         (geese.acceptanceTick, geese.acceptanceExpireTick) = (-1, NowTick + GenDate.TicksPerHour);
         Check(LineOf(geese).Contains("(offered, 1 hours left to accept)"), "the last hours of an offer are not 0 days: " + LineOf(geese));
 
-        string full = new('W', 100);
+        string full = string.Concat(Enumerable.Repeat("wide ", 30));
         for (int i = 0; i < 40; i++) Made($"{i} {full}", new QuestPart_Counter { done = full }, new QuestPart_Counter { done = full }, new QuestPart_Counter { done = full }, new QuestPart_InvolvedFactions { factions = [.. Colony.Factions] }, new QuestPart_LookTargets { targets = [.. OurPeople] });
         string many = Section();
         Check(many.Length is > 2300 and < 3100 && many.Split('\n').Count(entry => entry.Contains(" (")) < 12 && many.Contains(" more not listed)"), $"many quests don't make the report longer: {many.Length} characters");
