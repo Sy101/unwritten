@@ -20,6 +20,9 @@ public partial class SelfTest
         const string Wish = "We are exiled nobles of House Varn, and nobody here says why.\nNo insect attacks.\nLeave Ann's baby out of it.";
         Master.ToKnow = Wish.Replace("exiled", "<b>exiled</b>");
         Check(Master.ToKnow == Wish, "what the player writes is cleaned: " + Master.ToKnow);
+        Master.ToKnow = "We are «Varn».";
+        Check(Briefing.ToKnow(Master).EndsWith("\n«We are \"Varn\".»"), "marks in it can't end it early: " + Briefing.ToKnow(Master));
+        Master.ToKnow = Wish;
         foreach (string teller in (string[])["Unwritten_Drusilla", Catalog.Ours.defName])
         {
             Tell(teller);

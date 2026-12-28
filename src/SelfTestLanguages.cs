@@ -114,7 +114,6 @@ public partial class SelfTest
             CloseSettings();
 
             FillStory();
-            Master.ToKnow = "";
             said.UnionWith(Master.Decisions.Select(line => MainTabWindow_Story.When(line.tick)));
             foreach (var page in Enum.GetValues<MainTabWindow_Story.Page>())
             {

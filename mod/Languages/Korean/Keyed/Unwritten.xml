@@ -410,7 +410,7 @@
   <!-- EN: What the storyteller should know -->
   <Unwritten.ToKnow>이야기꾼이 알아야 할 것</Unwritten.ToKnow>
   <!-- EN: Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits. -->
-  <Unwritten.ToKnow.Help>이 정착지에 언제나 해당하는 것을 AI에게 알려주세요. 어떤 언어로 써도 됩니다. 정착민이 어떤 사람들인지, 어떤 세계인지, 이야기에 나오지 않았으면 하는 것은 무엇인지 적으세요.\n\nAI에게 이를 따르도록 부탁하지만, 놓치는 것이 있을 수 있습니다. 예비 이야기꾼은 이 글을 읽지 않으며, 퀘스트와 다른 모드, 게임 자체도 마찬가지입니다. 모드의 규칙과 제한은 바뀌지 않습니다.</Unwritten.ToKnow.Help>
+  <Unwritten.ToKnow.Help>이 정착지에 언제나 해당하는 것을 AI에게 알려주세요. 어떤 언어로 써도 됩니다. 정착민이 어떤 사람들인지, 어떤 세계인지, 이야기에 나오지 않았으면 하는 것은 무엇인지 적으세요.\n\nAI에게 이를 따르도록 부탁하지만, 놓치는 것이 있을 수 있습니다. 예비 이야기꾼은 이 글을 읽지 않으며, 임무와 다른 모드, 게임 자체도 마찬가지입니다. 모드의 규칙과 제한은 바뀌지 않습니다.</Unwritten.ToKnow.Help>
   <!-- EN: For example: We are exiled nobles. No insect attacks. -->
   <Unwritten.ToKnow.Example>예: 우리는 추방된 귀족이다. 곤충 습격은 없다.</Unwritten.ToKnow.Example>
 
