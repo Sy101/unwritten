@@ -451,7 +451,7 @@ public class UnwrittenMod : Mod
             return;
         }
         if (plan.Result == null) { if (!Failed) Hint(list, Say("Unwritten.PlanUseUnknown", service.Name, service.Uses)); return; }
-        string[] used = [settings.Model, settings.Correcting.model, .. OtherModels()];
+        string[] used = [settings.Model, settings.Correcting.model, .. settings.BackupAis.Where(each => each.Service == service).Select(each => each.Model), .. OtherModels()];
         foreach (var limit in plan.Result.Where(each => each.Model == null || used.Any(model => model.Contains(each.Model, StringComparison.OrdinalIgnoreCase))))
             Bar(Row(list, limit.Name.Shown, Say("Unwritten.PlanUse.Tip", service.Uses)), limit.Percent / 100f,
                 limit.Resets is { } resets ? Say("Unwritten.PlanUseResets", $"{limit.Percent}", $"{resets.ToLocalTime():yyyy-MM-dd HH:mm}") : Say("Unwritten.PlanUse", $"{limit.Percent}"));

@@ -311,6 +311,7 @@ public class GameMaster : GameComponent
             scan = null;
             // Ticks run before GameComponentUpdate, so aiOn may be off already.
             if (done.Map == null || done.Map != Colony.Home || done.Service != Settings.Current.Service || !Settings.Current.aiOn) return;
+            if (done.Missing && Settings.Current.Missing == null) return; // Nobody was asked for the click it needs now.
             goneMeanwhile.Clear();
             planAgainSoon = Clicked = false;
             talk = new Conversation(this, done, done.Map);

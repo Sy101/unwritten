@@ -255,7 +255,7 @@ public class ChoiceLetter_Send : ChoiceLetter
 {
     public override IEnumerable<DiaOption> Choices =>
     [
-        new DiaOption(Say("Unwritten.Send")) { resolveTree = true, action = () => GameMaster.Current?.Click() },
+        new DiaOption(Say("Unwritten.Send")) { resolveTree = true, action = () => { if (GameMaster.Current is { } master && master.SendLetter == this) master.Click(); } },
         Option_Postpone,
     ];
 

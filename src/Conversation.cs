@@ -94,6 +94,8 @@ public sealed class Conversation
     public bool Poll()
     {
         if (Problem == null && !Hear()) return false;
+        // The player may be in the middle of adding one or typing its model.
+        if (Problem != null && !over && Settings.Current.backupAis.Count > 0 && Find.WindowStack.IsOpen<Dialog_ModSettings>()) return false;
         while (Problem != null && AskNext()) { }
         if (Problem != null && first.answer != null)
         {

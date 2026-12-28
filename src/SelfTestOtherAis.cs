@@ -99,7 +99,35 @@ public partial class SelfTest
         Check(InPlans("Past the missing key") && LastDecision.Contains("no API key for OpenAI"), "one without a key is passed over: " + LastDecision);
 
         Try(("local", "qwen3:8b"));
+        Say(null, "crash");
+        local.Enqueue(Planned("Once the settings are closed"));
+        before = got.Count;
+        ShowSettings();
+        Master.PlanNow();
+        yield return WaitForTalk();
+        var reply = (Task)FieldOf("waiting", Talk(Master));
+        while (!reply.IsCompleted) yield return 0;
+        yield return Frames(20);
+        bool waited = got.Count == before && Master.Thinking;
+        CloseSettings();
+        yield return WhileThinking();
+        Check(waited && got.Count == before + 1 && Master.Problem == null, $"nobody on the list is asked while the player may still be changing it: {got.Count - before}, {Master.Problem}");
+
         Set.askFirst = true;
+        PlanList.Clear();
+        asked = Asked;
+        Set.program = @"C:\nowhere\x.exe";
+        Master.PlanNow();
+        for (int i = 0; i < 600 && !Master.Thinking; i++) yield return Ticks(1);
+        bool scanning = Master.Thinking && Talk(Master) == null;
+        Set.program = program;
+        yield return Ticks(900);
+        Check(scanning && Asked == asked && Master.AwaitsClick, $"an AI that can be asked again meanwhile still needs its click: {scanning}, {Asked - asked}");
+        var old = Master.SendLetter;
+        Master.SendLetter = null;
+        old?.Choices.First().action();
+        Check(old != null && Master.AwaitsClick, "a letter that no longer counts sends nothing");
+
         foreach (string then in new[] { "click", "removed", "other model", "too late", "off" })
         {
             PlanList.Clear();

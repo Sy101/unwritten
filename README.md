@@ -173,7 +173,7 @@ A service can be overloaded, which happens often with free ones. Normally the ne
 - Only services on the list are asked. Each gets the same report on your colony, and may cost money.
 - A plan still shows its risk before you add it, and switches on **Ask me before each request** for all of them unless you decided about that yourself. With it on, each AI needs a click of its own, and the letter says who would be asked.
 - The request limit counts all of them together. If you pay for a service, its tokens and cost are shown below it.
-- All of them share one time limit, so several slow ones don't add up. After two or three that never answer, the mod stops and tries again later.
+- All of them share one time limit, so several slow ones don't add up. After a few that never answer, the mod stops and tries again later.
 - The **Story** tab says which AI made the plan, and why the ones before it didn't.
 - Chapters and custom events only use your first AI.
 

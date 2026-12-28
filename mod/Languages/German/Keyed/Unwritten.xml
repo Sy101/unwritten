@@ -287,7 +287,7 @@
   <!-- EN: If your AI can't make a plan, for example because its service is overloaded, the next one on this list is asked. It gets the same report on your colony, and a request to it can cost money. Every request counts towards your request limit. A service that is not on this list is never asked.\n\nThis is not your backup storyteller, who only stands in when none of these AIs made a plan either. -->
   <Unwritten.OtherAis.Tip>Kann deine KI keinen Plan machen, zum Beispiel weil ihr Dienst überlastet ist, wird die nächste auf dieser Liste gefragt. Sie bekommt denselben Bericht über deine Kolonie, und eine Anfrage an sie kann Geld kosten. Jede Anfrage zählt zu deinem Anfragelimit. Ein Dienst, der nicht auf dieser Liste steht, wird nie gefragt.\n\nDas ist nicht dein Ersatzerzähler: Der springt erst ein, wenn auch keine dieser KIs einen Plan gemacht hat.</Unwritten.OtherAis.Tip>
   <!-- EN: If {0} makes no plan, these are asked from top to bottom, with the same report on your colony. The next plan starts with {0} again. -->
-  <Unwritten.OtherAis.Hint>Kommt von {0} kein Plan, werden diese von oben nach unten gefragt, mit demselben Bericht über deine Kolonie. Der nächste Plan beginnt wieder mit {0}.</Unwritten.OtherAis.Hint>
+  <Unwritten.OtherAis.Hint>Macht {0} keinen Plan, werden diese von oben nach unten gefragt, mit demselben Bericht über deine Kolonie. Beim nächsten Plan ist {0} wieder zuerst dran.</Unwritten.OtherAis.Hint>
   <!-- EN: Add an AI -->
   <Unwritten.AddAi>KI hinzufügen</Unwritten.AddAi>
   <!-- EN: Ask this one earlier -->
