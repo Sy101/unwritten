@@ -49,7 +49,7 @@ public partial class SelfTest
 
         foreach (string name in (string[])["TradeRequest", "OpportunitySite_BanditCamp", "Hospitality_Refugee", "PawnLend", "AncientComplex_Standard", "Hack_Spacedrone", "ThreatReward_Raid_Joiner"])
         {
-            if (DefDatabase<QuestScriptDef>.GetNamedSilentFail(name) is not { } def) continue;
+            if (DefDatabase<QuestScriptDef>.GetNamedSilentFail(name) is not { } def || def.IsRootRandomSelected && !def.CanRun(1000, Find.World)) continue;
             var quest = QuestUtility.GenerateQuestAndMakeAvailable(def, 1000);
             foreach (var rewards in quest.PartsListForReading.OfType<QuestPart_Choice>().Where(part => part.choices.Count > 1).ToList()) rewards.Choose(rewards.choices[0]);
             string offered = LineOf(quest);
@@ -108,8 +108,11 @@ public partial class SelfTest
 
         string full = string.Concat(Enumerable.Repeat("wide ", 30));
         for (int i = 0; i < 40; i++) Made($"{i} {full}", new QuestPart_Counter { done = full }, new QuestPart_Counter { done = full }, new QuestPart_Counter { done = full }, new QuestPart_InvolvedFactions { factions = [.. Colony.Factions] }, new QuestPart_LookTargets { targets = [.. OurPeople] });
+        int listed = Set.activeQuestsListed;
+        Set.activeQuestsListed = 22;
         string many = Section();
-        Check(many.Length is > 2300 and < 3100 && many.Split('\n').Count(entry => entry.Contains(" (")) < 12 && many.Contains(" more not listed)"), $"many quests don't make the report longer: {many.Length} characters");
+        Set.activeQuestsListed = listed;
+        Check(many.Length is > 2800 and < 3100 && many.Split('\n').Count(entry => entry.Contains(" (")) < 22 && many.Contains(" more not listed)"), $"many quests don't make the report longer: {many.Length} characters");
         foreach (var quest in manager.QuestsListForReading.ToList()) manager.Remove(quest);
     }
 }
