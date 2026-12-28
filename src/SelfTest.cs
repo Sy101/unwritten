@@ -47,6 +47,7 @@ public partial class SelfTest(Game game) : GameComponent
             : Long ? LongRun()
             : Bench ? Benchmark()
             : Live ? LiveScript()
+            : Saved == "unwritten-plain" ? BackAgain()
             : Saved != null ? WithoutAddOn()
             : Mods ? ModScript()
             : OnlyPrayers != "" ? PrayersAlone()
@@ -1036,6 +1037,7 @@ public partial class SelfTest(Game game) : GameComponent
         yield return ShortRemarks();
         three = SameOne(three);
         yield return Theft();
+        yield return StoryForRimTalk();
 
         yield return TwoColonies();
         yield return PlansAndMemory();

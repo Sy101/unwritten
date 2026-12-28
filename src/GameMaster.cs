@@ -74,6 +74,7 @@ public class LogLine : IExposable
     public bool lasting;
     public bool problem;
     public bool told; // The player saw it happen, so a chapter may tell it. The rest is only for the AI.
+    public bool common; // RimTalk finds it in the game itself: the game's own letters, and moods.
 
     // Kept, because a long list of these is drawn many times a second.
     public string Shown => shown ??= phrase?.Shown ?? Text.ForPlayer(text);
@@ -88,6 +89,7 @@ public class LogLine : IExposable
         Scribe_Values.Look(ref lasting, "lasting");
         Scribe_Values.Look(ref problem, "problem");
         Scribe_Values.Look(ref told, "told");
+        Scribe_Values.Look(ref common, "common");
     }
 }
 
@@ -630,9 +632,9 @@ public class GameMaster : GameComponent
         return default;
     }
 
-    public void Record(string text, bool told = false)
+    public void Record(string text, bool told = false, bool common = false)
     {
-        log.Add(new LogLine { tick = Now, text = Text.Clean(text, 260), told = told });
+        log.Add(new LogLine { tick = Now, text = Text.Clean(text, 260), told = told, common = common });
         if (log.Count > MaxLogLines) log.RemoveRange(0, log.Count - MaxLogLines);
     }
 

@@ -36,11 +36,13 @@
   <Unwritten.Uses.Key>clave API</Unwritten.Uses.Key>
   <!-- EN: API key, Singapore region -->
   <Unwritten.Uses.KeySingapore>clave API, región de Singapur</Unwritten.Uses.KeySingapore>
-  <!-- EN: API key, most models -->
-  <Unwritten.Uses.KeyMostModels>clave API, muchos modelos</Unwritten.Uses.KeyMostModels>
+  <!-- EN: free models or API key -->
+  <Unwritten.Uses.FreeOrKey>modelos gratuitos o clave API</Unwritten.Uses.FreeOrKey>
   <!-- {0} = the name of an AI model, for example "Newest Sonnet" -->
   <!-- EN: Newest {0} -->
   <Unwritten.NewestModel>{0} más reciente</Unwritten.NewestModel>
+  <!-- EN: Free models -->
+  <Unwritten.FreeModels>Modelos gratuitos</Unwritten.FreeModels>
   <!-- EN: The mod starts your own Claude Code and never sees your login. Anthropic has not approved it, and asks developers to use API keys instead. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
   <Unwritten.Risk.claude>El mod inicia tu propio Claude Code y nunca ve tus datos de acceso. Anthropic no lo ha aprobado y pide a los desarrolladores que usen claves API. No nos consta ninguna expulsión confirmada por usar así un plan, pero no podemos descartarla.</Unwritten.Risk.claude>
   <!-- EN: The mod starts your own Codex and never sees your login. OpenAI lets local and open-source apps use a plan, but says so clearly only for existing ones. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
@@ -65,10 +67,24 @@
   <Unwritten.AiService.Tip>Con un plan, el mod inicia en tu ordenador el programa de esa empresa, con tu sesión. Un modelo local es gratis y nada sale de tu ordenador. Con una clave API, pagas al servicio por cada petición.</Unwritten.AiService.Tip>
   <!-- EN: Choose -->
   <Unwritten.Choose>Elegir</Unwritten.Choose>
-  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. Other running programs, such as KoboldCpp or llama.cpp, are listed here for you to choose. -->
-  <Unwritten.LocalIsSafest>Un modelo local es gratis y lo más seguro: no interviene la cuenta de ninguna empresa. Si Ollama o LM Studio ya está en marcha con un modelo, se elige solo. Los demás programas en marcha, como KoboldCpp o llama.cpp, aparecen aquí para que elijas.</Unwritten.LocalIsSafest>
-  <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
-  <Unwritten.PlanOrKey>También puedes usar tu plan de Claude, ChatGPT o Google AI. Ninguna empresa ha aprobado este mod, así que antes podrás leer lo que eso supone. Con una clave API pagas por cada petición.</Unwritten.PlanOrKey>
+  <!-- EN: An AI has to tell the story, and you choose which. These two ways are free: -->
+  <Unwritten.TwoFreeWays>Una IA tiene que contar la historia, y tú eliges cuál. Estas dos opciones son gratuitas:</Unwritten.TwoFreeWays>
+  <!-- EN: Free models from OpenRouter -->
+  <Unwritten.FreeChoice.Title>Modelos gratuitos de OpenRouter</Unwritten.FreeChoice.Title>
+  <!-- EN: Free, without a card. You only sign in with your browser.\n\nLimits: 50 requests a day, enough for about 20 days in the game. The free models are often overloaded, and your backup storyteller then takes over.\n\nYou need: a free OpenRouter account, for people aged 18 or over.\n\nThe report on your colony goes to OpenRouter and the company that runs the model. The mod only asks companies that say they don't train their AI with it. Some keep it for up to 30 days. -->
+  <Unwritten.FreeChoice>Gratis y sin tarjeta. Solo tienes que iniciar sesión en el navegador.\n\nLímites: 50 peticiones al día, suficientes para unos 20 días en el juego. Los modelos gratuitos suelen estar saturados; entonces toma el relevo tu narrador suplente.\n\nNecesitas: una cuenta gratuita de OpenRouter, para mayores de 18 años.\n\nEl informe sobre tu colonia se envía a OpenRouter y a la empresa que aloja el modelo. El mod solo recurre a empresas que afirman no entrenar su IA con él. Algunas lo guardan hasta 30 días.</Unwritten.FreeChoice>
+  <!-- EN: Sign in with your browser -->
+  <Unwritten.SignInBrowser>Iniciar sesión (navegador)</Unwritten.SignInBrowser>
+  <!-- EN: A model on your own computer -->
+  <Unwritten.OwnComputerChoice.Title>Un modelo en tu ordenador</Unwritten.OwnComputerChoice.Title>
+  <!-- EN: Free, without an account, and nothing leaves your computer.\n\nLimits: no daily limit. Small models make more mistakes than those of the big companies.\n\nYou need: a graphics card with at least 12 GB of memory, better 16 GB. Also Ollama or LM Studio, both free, and a model to download, about 12 GB.\n\nIf one of them is already running with a model, it is chosen for you. -->
+  <Unwritten.OwnComputerChoice>Gratis, sin cuenta, y nada sale de tu ordenador.\n\nLímites: sin límite diario. Los modelos pequeños cometen más errores que los de las grandes empresas.\n\nNecesitas: una tarjeta gráfica con al menos 12 GB de memoria, mejor 16 GB. También Ollama o LM Studio, ambos gratuitos, y descargar un modelo de unos 12 GB.\n\nSi uno de los dos ya está en marcha con un modelo, se elige solo.</Unwritten.OwnComputerChoice>
+  <!-- EN: Set it up -->
+  <Unwritten.SetUp>Configurar</Unwritten.SetUp>
+  <!-- EN: Do you already have a Claude, ChatGPT or Google AI plan, or an API key? -->
+  <Unwritten.HavePlanOrKey>¿Ya tienes un plan de Claude, ChatGPT o Google AI, o una clave API?</Unwritten.HavePlanOrKey>
+  <!-- EN: Other ways -->
+  <Unwritten.OtherWays>Otras opciones</Unwritten.OtherWays>
   <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
   <Unwritten.SendsOnClick>No se envía nada a la IA por su cuenta: el mod espera a que hagas clic en "Enviar" (recibirás una notificación a la derecha de la pantalla, donde aparecen los eventos). Puedes cambiarlo en Avanzado.</Unwritten.SendsOnClick>
   <!-- EN: Requests are sent by themselves, because "Ask me before each request" is off under Advanced. -->
@@ -209,6 +225,23 @@
   <Unwritten.GetKey>Obtener clave</Unwritten.GetKey>
   <!-- EN: Create a key on that page and copy it. Then come back and click "Paste". -->
   <Unwritten.CreateKey>Crea una clave en esa página y cópiala. Después vuelve y haz clic en "Pegar".</Unwritten.CreateKey>
+  <!-- EN: Free: 50 requests a day, about 20 days in the game. The best free model is nearly always overloaded, and a simpler one then takes its place. If that is not good enough, "Newest DeepSeek Flash" usually costs less than a cent for a plan, but needs credits on OpenRouter. -->
+  <Unwritten.FreeModels.Hint>Gratis: 50 peticiones al día, unos 20 días en el juego. El mejor modelo gratuito está casi siempre saturado, y entonces lo sustituye uno más sencillo. Si no te basta, "DeepSeek Flash más reciente" suele costar menos de un céntimo por plan, pero necesitas saldo en OpenRouter.</Unwritten.FreeModels.Hint>
+  <!-- EN: You are not signed in to OpenRouter yet. -->
+  <Unwritten.NotConnected>Todavía no has iniciado sesión en OpenRouter.</Unwritten.NotConnected>
+  <!-- EN: The page suggests a spending limit of {0} for the key. Keep it: free models cost nothing, and with a limit no mistake can get expensive. -->
+  <Unwritten.SpendingLimit>La página propone un límite de gasto de {0} para la clave. Déjalo: los modelos gratuitos no cuestan nada y, con un límite, ningún error puede salir caro.</Unwritten.SpendingLimit>
+  <!-- EN: Approve the sign-in in your browser, then come back. -->
+  <Unwritten.WaitingForBrowser>Aprueba el inicio de sesión en el navegador y vuelve aquí.</Unwritten.WaitingForBrowser>
+  <!-- EN: Or use a key you make yourself -->
+  <Unwritten.OrPasteKey>O usa una clave creada por ti</Unwritten.OrPasteKey>
+  <!-- EN: The sign-in did not work. {0} -->
+  <Unwritten.SignInFailed>No se ha podido iniciar sesión. {0}</Unwritten.SignInFailed>
+  <!-- Shown in the browser after signing in -->
+  <!-- EN: It worked. You can close this page and go back to the game. -->
+  <Unwritten.SignInDone>Ha funcionado. Puedes cerrar esta página y volver al juego.</Unwritten.SignInDone>
+  <!-- EN: This sign-in did not work. Go back to the game. If it is still waiting there, click "{0}", then try again. -->
+  <Unwritten.SignInNotDone>Este inicio de sesión no ha funcionado. Vuelve al juego. Si todavía está esperando, haz clic en "{0}" e inténtalo de nuevo.</Unwritten.SignInNotDone>
   <!-- EN: API key (usually not needed) -->
   <Unwritten.KeyNotNeeded>Clave API (no suele hacer falta)</Unwritten.KeyNotNeeded>
   <!-- EN: API key: saved -->
@@ -264,6 +297,10 @@
   <Unwritten.Remarks>Breves comentarios del narrador</Unwritten.Remarks>
   <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
   <Unwritten.Remarks.Tip>De vez en cuando, tu narrador comenta la colonia en una línea arriba a la izquierda, como mucho cada 8 horas de juego. Puedes volver a leer estas líneas en la pestaña Relato. La IA las escribe junto con cada plan, así que no cuestan ninguna petición más, solo unos pocos tokens.</Unwritten.Remarks.Tip>
+  <!-- EN: Your people talk about the story ({0}) -->
+  <Unwritten.Gossip>Tu gente habla de la historia ({0})</Unwritten.Gossip>
+  <!-- EN: Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer. -->
+  <Unwritten.Gossip.Tip>Le cuenta a {0} lo que ya has visto de la historia, para que tu gente pueda hablar de ello. El texto se envía al servicio de IA que elegiste en {0} y alarga un poco cada una de sus peticiones.</Unwritten.Gossip.Tip>
   <!-- EN: Check the facts in each chapter -->
   <Unwritten.CheckChapters>Comprobar los hechos de cada capítulo</Unwritten.CheckChapters>
   <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
@@ -361,8 +398,8 @@
   <Unwritten.LookingForAi>Buscando una IA en este ordenador...</Unwritten.LookingForAi>
   <!-- EN: The test found a problem. The settings show what to do. -->
   <Unwritten.TestFailed>La prueba ha detectado un problema. En los ajustes se explica qué hacer.</Unwritten.TestFailed>
-  <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
-  <Unwritten.WaysToConnect>Con un plan de Claude, ChatGPT o Google AI,\nun modelo gratuito en tu ordenador o una clave API.</Unwritten.WaysToConnect>
+  <!-- EN: Free with OpenRouter or a model on your own computer,\nor with a plan or API key you already have. -->
+  <Unwritten.WaysToConnect>Gratis con OpenRouter o un modelo en tu ordenador,\no con un plan o una clave API que ya tengas.</Unwritten.WaysToConnect>
   <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
   <Unwritten.FoundToChoose>Encontrado en este ordenador: {0}.\nPuedes elegirlo en los ajustes.</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->

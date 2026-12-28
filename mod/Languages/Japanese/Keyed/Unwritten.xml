@@ -36,11 +36,13 @@
   <Unwritten.Uses.Key>APIキー</Unwritten.Uses.Key>
   <!-- EN: API key, Singapore region -->
   <Unwritten.Uses.KeySingapore>APIキー、シンガポール</Unwritten.Uses.KeySingapore>
-  <!-- EN: API key, most models -->
-  <Unwritten.Uses.KeyMostModels>APIキー、モデル最多</Unwritten.Uses.KeyMostModels>
+  <!-- EN: free models or API key -->
+  <Unwritten.Uses.FreeOrKey>無料モデルまたはAPIキー</Unwritten.Uses.FreeOrKey>
   <!-- {0} = the name of an AI model, for example "Newest Sonnet" -->
   <!-- EN: Newest {0} -->
   <Unwritten.NewestModel>最新の{0}</Unwritten.NewestModel>
+  <!-- EN: Free models -->
+  <Unwritten.FreeModels>無料モデル</Unwritten.FreeModels>
   <!-- EN: The mod starts your own Claude Code and never sees your login. Anthropic has not approved it, and asks developers to use API keys instead. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
   <Unwritten.Risk.claude>このModはあなた自身のClaude Codeを起動するだけで、ログイン情報には触れません。AnthropicはこのModを承認しておらず、開発者にはAPIキーを使うよう求めています。このようなプラン利用でアカウントが停止された確かな例は把握していませんが、可能性は否定できません。</Unwritten.Risk.claude>
   <!-- EN: The mod starts your own Codex and never sees your login. OpenAI lets local and open-source apps use a plan, but says so clearly only for existing ones. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
@@ -65,10 +67,24 @@
   <Unwritten.AiService.Tip>プランを使う場合、このModは提供元の公式プログラムをあなたのPC上で、あなたのログイン状態のまま起動します。ローカルモデルは無料で、データがPCの外に出ることはありません。APIキーを使う場合は、リクエストごとにサービスへの料金がかかります。</Unwritten.AiService.Tip>
   <!-- EN: Choose -->
   <Unwritten.Choose>選択</Unwritten.Choose>
-  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. Other running programs, such as KoboldCpp or llama.cpp, are listed here for you to choose. -->
-  <Unwritten.LocalIsSafest>ローカルモデルは無料で、どの会社のアカウントも使わない最も安全な選択です。OllamaかLM Studioでモデルがすでに動いていれば、自動で選ばれます。KoboldCppやllama.cppなど、動作中のほかのプログラムはここに表示され、選択できます。</Unwritten.LocalIsSafest>
-  <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
-  <Unwritten.PlanOrKey>お持ちのClaude、ChatGPT、Google AIのプランも使えます。このModを承認している会社はないため、先に注意事項をお読みいただきます。APIキーの場合は、リクエストごとに料金がかかります。</Unwritten.PlanOrKey>
+  <!-- EN: An AI has to tell the story, and you choose which. These two ways are free: -->
+  <Unwritten.TwoFreeWays>物語を語るAIが必要です。どのAIにするかはあなたが選べます。次の2つは無料です。</Unwritten.TwoFreeWays>
+  <!-- EN: Free models from OpenRouter -->
+  <Unwritten.FreeChoice.Title>OpenRouterの無料モデル</Unwritten.FreeChoice.Title>
+  <!-- EN: Free, without a card. You only sign in with your browser.\n\nLimits: 50 requests a day, enough for about 20 days in the game. The free models are often overloaded, and your backup storyteller then takes over.\n\nYou need: a free OpenRouter account, for people aged 18 or over.\n\nThe report on your colony goes to OpenRouter and the company that runs the model. The mod only asks companies that say they don't train their AI with it. Some keep it for up to 30 days. -->
+  <Unwritten.FreeChoice>無料で、カードも不要です。ブラウザでサインインするだけです。\n\n制限：1日50リクエスト、ゲーム内で約20日分です。無料モデルはよく混雑し、そのときは代理ストーリーテラーが引き継ぎます。\n\n必要なもの：OpenRouterの無料アカウント（18歳以上）。\n\nコロニーのレポートは、OpenRouterとモデルの運営会社に送られます。このModは、AIの学習に使わないと表明している会社だけを利用します。最長30日間保存する会社もあります。</Unwritten.FreeChoice>
+  <!-- EN: Sign in with your browser -->
+  <Unwritten.SignInBrowser>ブラウザでサインイン</Unwritten.SignInBrowser>
+  <!-- EN: A model on your own computer -->
+  <Unwritten.OwnComputerChoice.Title>自分のPCで動かすモデル</Unwritten.OwnComputerChoice.Title>
+  <!-- EN: Free, without an account, and nothing leaves your computer.\n\nLimits: no daily limit. Small models make more mistakes than those of the big companies.\n\nYou need: a graphics card with at least 12 GB of memory, better 16 GB. Also Ollama or LM Studio, both free, and a model to download, about 12 GB.\n\nIf one of them is already running with a model, it is chosen for you. -->
+  <Unwritten.OwnComputerChoice>無料でアカウントも不要、データがPCの外に出ることはありません。\n\n制限：1日の上限はありません。小さなモデルは、大手企業のモデルより間違いが多くなります。\n\n必要なもの：メモリ12GB以上（できれば16GB）のグラフィックボード。さらに、無料のOllamaかLM Studioと、ダウンロードするモデル（約12GB）。\n\nどちらかでモデルがすでに動いていれば、自動で選ばれます。</Unwritten.OwnComputerChoice>
+  <!-- EN: Set it up -->
+  <Unwritten.SetUp>設定する</Unwritten.SetUp>
+  <!-- EN: Do you already have a Claude, ChatGPT or Google AI plan, or an API key? -->
+  <Unwritten.HavePlanOrKey>Claude、ChatGPT、Google AIのプランやAPIキーをすでにお持ちですか？</Unwritten.HavePlanOrKey>
+  <!-- EN: Other ways -->
+  <Unwritten.OtherWays>その他の方法</Unwritten.OtherWays>
   <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
   <Unwritten.SendsOnClick>AIに何かが勝手に送信されることはありません。あなたが「送信」をクリックするまで待ちます（画面右側の、イベントが表示される場所に通知が出ます）。これは「詳細設定」で変更できます。</Unwritten.SendsOnClick>
   <!-- EN: Requests are sent by themselves, because "Ask me before each request" is off under Advanced. -->
@@ -209,6 +225,23 @@
   <Unwritten.GetKey>キーを取得</Unwritten.GetKey>
   <!-- EN: Create a key on that page and copy it. Then come back and click "Paste". -->
   <Unwritten.CreateKey>開いたページでキーを作成してコピーし、ここに戻って「ペースト」をクリックしてください。</Unwritten.CreateKey>
+  <!-- EN: Free: 50 requests a day, about 20 days in the game. The best free model is nearly always overloaded, and a simpler one then takes its place. If that is not good enough, "Newest DeepSeek Flash" usually costs less than a cent for a plan, but needs credits on OpenRouter. -->
+  <Unwritten.FreeModels.Hint>無料：1日50リクエスト、ゲーム内で約20日分です。最も優れた無料モデルはほぼ常に混雑しており、その場合はより簡易なモデルが代わりに答えます。物足りない場合は「最新のDeepSeek Flash」が使えます。1回の計画は通常1セント未満ですが、OpenRouterのクレジットが必要です。</Unwritten.FreeModels.Hint>
+  <!-- EN: You are not signed in to OpenRouter yet. -->
+  <Unwritten.NotConnected>まだOpenRouterにサインインしていません。</Unwritten.NotConnected>
+  <!-- EN: The page suggests a spending limit of {0} for the key. Keep it: free models cost nothing, and with a limit no mistake can get expensive. -->
+  <Unwritten.SpendingLimit>開いたページで、キーの利用上限として{0}が提案されます。そのままにしてください。無料モデルに料金はかからず、上限があれば間違えても高額にはなりません。</Unwritten.SpendingLimit>
+  <!-- EN: Approve the sign-in in your browser, then come back. -->
+  <Unwritten.WaitingForBrowser>ブラウザでサインインを承認し、ここに戻ってください。</Unwritten.WaitingForBrowser>
+  <!-- EN: Or use a key you make yourself -->
+  <Unwritten.OrPasteKey>または自分で作成したキーを使う</Unwritten.OrPasteKey>
+  <!-- EN: The sign-in did not work. {0} -->
+  <Unwritten.SignInFailed>サインインできませんでした。{0}</Unwritten.SignInFailed>
+  <!-- Shown in the browser after signing in -->
+  <!-- EN: It worked. You can close this page and go back to the game. -->
+  <Unwritten.SignInDone>完了しました。このページを閉じて、ゲームに戻ってください。</Unwritten.SignInDone>
+  <!-- EN: This sign-in did not work. Go back to the game. If it is still waiting there, click "{0}", then try again. -->
+  <Unwritten.SignInNotDone>サインインできませんでした。ゲームに戻ってください。まだ待機中の場合は「{0}」をクリックしてから、もう一度お試しください。</Unwritten.SignInNotDone>
   <!-- EN: API key (usually not needed) -->
   <Unwritten.KeyNotNeeded>APIキー（通常は不要）</Unwritten.KeyNotNeeded>
   <!-- EN: API key: saved -->
@@ -264,6 +297,10 @@
   <Unwritten.Remarks>ストーリーテラーの短いひとこと</Unwritten.Remarks>
   <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
   <Unwritten.Remarks.Tip>ときどき、ストーリーテラーが画面左上に1行でコロニーについてコメントします。多くてもゲーム内の8時間に1回です。「ストーリー」タブで読み返せます。AIが計画と一緒に書くため、リクエストは増えず、トークンが少し増えるだけです。</Unwritten.Remarks.Tip>
+  <!-- EN: Your people talk about the story ({0}) -->
+  <Unwritten.Gossip>入植者がストーリーについて話す（{0}）</Unwritten.Gossip>
+  <!-- EN: Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer. -->
+  <Unwritten.Gossip.Tip>あなたがすでに見たストーリーの内容を{0}に伝え、入植者たちが話題にできるようにします。このテキストは{0}で選んだAIサービスに送られ、リクエストが毎回少し長くなります。</Unwritten.Gossip.Tip>
   <!-- EN: Check the facts in each chapter -->
   <Unwritten.CheckChapters>各章の事実を確認する</Unwritten.CheckChapters>
   <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
@@ -361,8 +398,8 @@
   <Unwritten.LookingForAi>このPCでAIを探しています...</Unwritten.LookingForAi>
   <!-- EN: The test found a problem. The settings show what to do. -->
   <Unwritten.TestFailed>テストで問題が見つかりました。対処方法は設定に表示されています。</Unwritten.TestFailed>
-  <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
-  <Unwritten.WaysToConnect>Claude、ChatGPT、Google AIのプラン、\n自分のPCの無料モデル、またはAPIキーが使えます。</Unwritten.WaysToConnect>
+  <!-- EN: Free with OpenRouter or a model on your own computer,\nor with a plan or API key you already have. -->
+  <Unwritten.WaysToConnect>OpenRouterか自分のPCのモデルなら無料です。\nお持ちのプランやAPIキーも使えます。</Unwritten.WaysToConnect>
   <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
   <Unwritten.FoundToChoose>このPCで見つかりました：{0}。\n設定で選択できます。</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
