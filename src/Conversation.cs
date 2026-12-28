@@ -71,8 +71,9 @@ public sealed class Conversation
         bool weather = !Settings.Current.leftToGame.Contains("weather");
         (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality, weather, Settings.Current.unusualEvents), Protocol.SchemaFor(weather));
         master.AddOn.Offer(ref rules, ref schema);
+        rules += Protocol.ToKnowRulesFor(master.ToKnow);
         if (heard.Count > 0) (rules, schema) = (rules + Protocol.AnswerRulesFor(heard.Any(plea => !plea.Direct), heard.Any(plea => plea.Direct)), Protocol.WithAnswer(schema));
-        report = Briefing.Write(master, scan, map, out condensedUntil) + master.Prayers.Report(heard);
+        report = Briefing.Write(master, scan, map, out condensedUntil) + Briefing.ToKnow(master) + master.Prayers.Report(heard);
         talk.Add(report);
         if (Use(Settings.Current)) Send();
     }

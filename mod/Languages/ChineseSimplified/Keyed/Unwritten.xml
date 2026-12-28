@@ -427,6 +427,14 @@
   <!-- EN: Start from... -->
   <Unwritten.StartFrom>以此为基础...</Unwritten.StartFrom>
 
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <!-- EN: What the storyteller should know -->
+  <Unwritten.ToKnow>叙事者应该知道的事</Unwritten.ToKnow>
+  <!-- EN: Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits. -->
+  <Unwritten.ToKnow.Help>告诉AI这个殖民地始终如此的事，用什么语言都可以：你的人是谁、他们的世界是什么样，或者故事里不该出现什么。\n\nAI会被要求遵守这些内容，但可能会有疏漏。备用叙事者不会读它，任务、其他Mod和游戏本身也不会。它不能改变本Mod的规则和限制。</Unwritten.ToKnow.Help>
+  <!-- EN: For example: We are exiled nobles. No insect attacks. -->
+  <Unwritten.ToKnow.Example>例如：我们是流亡贵族。不要虫族袭击。</Unwritten.ToKnow.Example>
+
   <!-- The Story tab: its title, which says what the AI is doing -->
   <!-- EN: The AI is off -->
   <Unwritten.State.Off>AI已关闭</Unwritten.State.Off>
