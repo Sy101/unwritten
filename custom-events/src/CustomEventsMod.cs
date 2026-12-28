@@ -13,7 +13,7 @@ public class CustomEventsSettings : ModSettings
     public string repairModel = "", repairEffort = "";
     public string service = "claude";
 
-    private string Own(string typed) => service == Settings.Current.service ? Settings.Own(typed) : null;
+    private string Own(string typed) => service == Settings.Current.service ? Settings.Current.Own(typed) : null;
 
     private string CustomModel => Own(customModel) ?? (Settings.Current.Service.Id == "claude" ? "opus" : Settings.Current.Model);
     public (string model, string effort, TimeSpan timeout) Writing => Coding(CustomModel, customEffort);
@@ -31,6 +31,7 @@ public class CustomEventsSettings : ModSettings
         Scribe_Values.Look(ref repairEffort, "repairEffort", "");
         Scribe_Values.Look(ref service, "service", "claude");
         if (Scribe.mode != LoadSaveMode.LoadingVars) return;
+        (customModel, repairModel) = (customModel.Replace("\n", "\\n"), repairModel.Replace("\n", "\\n")); // The game turns the \n in a path like C:\new into a line break.
         if (!Settings.Efforts.Any(each => each.id == customEffort)) customEffort = "medium";
         if (!Settings.Efforts.Any(each => each.id == repairEffort)) repairEffort = "";
     }

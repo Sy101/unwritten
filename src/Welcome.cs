@@ -26,7 +26,8 @@ public class Dialog_Welcome : Window
         if (UnwrittenMod.Instance.Looking) return Say("Unwritten.LookingForAi");
         if (UnwrittenMod.Instance.Failed) return Say("Unwritten.TestFailed");
         if (settings.MissingWith(UnwrittenMod.ShownPath(settings)) is { } missing)
-            return settings.Untouched ? Say("Unwritten.WaysToConnect") : missing.Shown;
+            return !settings.Untouched ? missing.Shown
+                : UnwrittenMod.Instance.here is { Count: > 0 } here ? Say("Unwritten.FoundToChoose", string.Join(", ", here.Select(each => each.Program))) : Say("Unwritten.WaysToConnect");
         return service.Program == null ? Say("Unwritten.ChosenNotTested", service.Label)
             : Say("Unwritten.ProgramNotTested", service.Label) + (service.OnPlan ? "\n" + Say("Unwritten.OwnRisk") : "");
     }

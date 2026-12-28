@@ -28,8 +28,8 @@
   <Unwritten.Uses.ChatGptPlan>ChatGPT-Abo</Unwritten.Uses.ChatGptPlan>
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>Google-AI-Abo</Unwritten.Uses.GooglePlan>
-  <!-- EN: Ollama or LM Studio, free -->
-  <Unwritten.Uses.Local>Ollama/LM Studio, gratis</Unwritten.Uses.Local>
+  <!-- EN: free -->
+  <Unwritten.Uses.Local>gratis</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>API-Schlüssel/Cloud, bezahlt</Unwritten.Uses.PaidKey>
   <!-- EN: API key -->
@@ -65,8 +65,8 @@
   <Unwritten.AiService.Tip>Mit einem Abo startet die Mod das Programm des Anbieters auf deinem Computer, angemeldet mit deinem Konto. Ein lokales Modell ist kostenlos, und nichts verlässt deinen Computer. Mit einem API-Schlüssel bezahlst du den Dienst für jede Anfrage.</Unwritten.AiService.Tip>
   <!-- EN: Choose -->
   <Unwritten.Choose>Wählen</Unwritten.Choose>
-  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. -->
-  <Unwritten.LocalIsSafest>Ein lokales Modell ist kostenlos und die sicherste Wahl: Es ist kein Konto bei einem Anbieter im Spiel. Läuft Ollama oder LM Studio bereits mit einem Modell, wird es für dich ausgewählt.</Unwritten.LocalIsSafest>
+  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. Other running programs, such as KoboldCpp or llama.cpp, are listed here for you to choose. -->
+  <Unwritten.LocalIsSafest>Ein lokales Modell ist kostenlos und die sicherste Wahl: Es ist kein Konto bei einem Anbieter im Spiel. Läuft Ollama oder LM Studio bereits mit einem Modell, wird es für dich ausgewählt. Andere laufende Programme wie KoboldCpp oder llama.cpp stehen hier zur Auswahl.</Unwritten.LocalIsSafest>
   <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
   <Unwritten.PlanOrKey>Du kannst auch dein Claude-, ChatGPT- oder Google-AI-Abo nutzen. Kein Anbieter hat diese Mod genehmigt, deshalb liest du zuerst, was das bedeutet. Mit einem API-Schlüssel bezahlst du für jede Anfrage.</Unwritten.PlanOrKey>
   <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
@@ -79,6 +79,10 @@
   <Unwritten.UseMyPlan>Mein Abo nutzen</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>Adresse</Unwritten.Address>
+  <!-- EN: Found on this computer -->
+  <Unwritten.FoundHere>Auf diesem Computer gefunden</Unwritten.FoundHere>
+  <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
+  <Unwritten.FoundHere.Tip>KI-Programme, die gerade auf diesem Computer laufen. Mit der Wahl wird seine Adresse eingetragen.</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
   <Unwritten.Model>Modell</Unwritten.Model>
   <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
@@ -94,10 +98,12 @@
   <Unwritten.Get>{0} holen</Unwritten.Get>
   <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
   <Unwritten.InstallLocal>Installiere eines der beiden und lade dort ein Modell herunter. Starte in LM Studio außerdem den Server, auf der Seite „Developer“.</Unwritten.InstallLocal>
-  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
-  <Unwritten.ContextLength>Stelle in Ollama oder LM Studio die Kontextlänge auf mindestens 32.000 Tokens, sonst entgeht der KI ein Teil des Berichts.</Unwritten.ContextLength>
-  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
-  <Unwritten.NoModelsFound>Unter dieser Adresse sind keine Modelle. Starte zuerst Ollama oder LM Studio und lade dort ein Modell herunter. Falls ein API-Schlüssel nötig ist, trage ihn unter „Erweitert“ ein.</Unwritten.NoModelsFound>
+  <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>Stelle in deinem KI-Programm die Kontextlänge auf mindestens 32.000 Tokens, sonst entgeht der KI ein Teil des Berichts.</Unwritten.ContextLength>
+  <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
+  <Unwritten.KoboldLimits>Stelle in KoboldCpp „Context Size“ auf mindestens 32768 und „Default Gen Amt“ auf 8192, sonst entgeht der KI ein Teil des Berichts und ihre Antworten brechen ab.</Unwritten.KoboldLimits>
+  <!-- EN: No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>Unter dieser Adresse sind keine Modelle. Starte zuerst dein KI-Programm und lade dort ein Modell. Falls ein API-Schlüssel nötig ist, trage ihn unter „Erweitert“ ein.</Unwritten.NoModelsFound>
   <!-- EN: Request limit -->
   <Unwritten.RequestLimit>Anfragelimit</Unwritten.RequestLimit>
   <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
@@ -349,6 +355,8 @@
   <Unwritten.TestFailed>Der Test hat ein Problem gefunden. Was zu tun ist, steht in den Einstellungen.</Unwritten.TestFailed>
   <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
   <Unwritten.WaysToConnect>Mit einem Abo von Claude, ChatGPT oder Google AI,\neinem kostenlosen Modell auf deinem Computer oder einem API-Schlüssel.</Unwritten.WaysToConnect>
+  <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
+  <Unwritten.FoundToChoose>Auf diesem Computer gefunden: {0}.\nDu kannst es in den Einstellungen wählen.</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
   <Unwritten.ChosenNotTested>{0} ist ausgewählt, aber noch nicht getestet.</Unwritten.ChosenNotTested>
   <!-- EN: {0} was found, but not tested yet. -->
