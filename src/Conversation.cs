@@ -16,6 +16,7 @@ public sealed class Plan
     public HashSet<int> Cancel = [];
     public string Reason = "", Notes = "", ChronicleAdd = "", ChronicleRewrite = "";
     public int CondensedUntil;
+    public Dictionary<string, string> Remarks = [];
     public IReadOnlyList<Plea> Heard = [];
     public JsonObject Answer;
     public Phrase ByBackupAi; // Null if the first AI made it.
@@ -69,7 +70,7 @@ public sealed class Conversation
     public Conversation(GameMaster master, Scan scan, Map map)
     {
         bool weather = !Settings.Current.leftToGame.Contains("weather");
-        (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality, weather, Settings.Current.unusualEvents), Protocol.SchemaFor(weather));
+        (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality, weather, Settings.Current.unusualEvents, Settings.Current.remarks), Protocol.SchemaFor(weather, Settings.Current.remarks));
         master.AddOn.Offer(ref rules, ref schema);
         rules += Protocol.ToKnowRulesFor(master.ToKnow);
         if (heard.Count > 0) (rules, schema) = (rules + Protocol.AnswerRulesFor(heard.Any(plea => !plea.Direct), heard.Any(plea => plea.Direct)), Protocol.WithAnswer(schema));
@@ -217,6 +218,7 @@ public sealed class Conversation
             ChronicleAdd = answer.Said("chronicle_add", 400),
             ChronicleRewrite = answer.Said("chronicle_rewrite", 2000, lines: true),
             CondensedUntil = condensedUntil,
+            Remarks = Briefing.Safely("the remarks", () => Unwritten.Remarks.Read(answer)) ?? [],
             Cancel = (answer["cancel"] as JsonArray ?? []).Select(node => Json.Num(node) is { } id && id == (int)id ? (int)id : -1)
                 .Where(id => !master.Plans.Any(item => item.id == id && item.promised)).ToHashSet(),
         };
