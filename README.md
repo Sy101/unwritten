@@ -383,6 +383,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | Lasting changes to a person, opinions and moods | `LastingChanges`, `Feelings` |
 | `if` and waiting for an answer, ending a condition, theft | `IfAndWait`, `EndingConditions`, `Theft` |
 | Links in letters | `LetterLinks` |
+| What RimTalk hears of the story | `StoryForRimTalk`, also with `-WorkshopMods 2009463077,3551203752` |
 | What the AI is told about people, fights | `WhatTheAiKnows`, `FightRecords` |
 | Plans, notes and history, more than one colony | `PlansAndMemory`, `TwoColonies` |
 | Prayers and rituals | `PrayersTest` |
