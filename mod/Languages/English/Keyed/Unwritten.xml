@@ -18,7 +18,7 @@
   <Unwritten.Uses.ClaudePlan>Claude plan</Unwritten.Uses.ClaudePlan>
   <Unwritten.Uses.ChatGptPlan>ChatGPT plan</Unwritten.Uses.ChatGptPlan>
   <Unwritten.Uses.GooglePlan>Google AI plan</Unwritten.Uses.GooglePlan>
-  <Unwritten.Uses.Local>Ollama or LM Studio, free</Unwritten.Uses.Local>
+  <Unwritten.Uses.Local>free</Unwritten.Uses.Local>
   <Unwritten.Uses.PaidKey>paid API key or cloud service</Unwritten.Uses.PaidKey>
   <Unwritten.Uses.Key>API key</Unwritten.Uses.Key>
   <Unwritten.Uses.KeySingapore>API key, Singapore region</Unwritten.Uses.KeySingapore>
@@ -53,6 +53,9 @@
   <Unwritten.SafestChoices>The safest choices are a local model or an API key.</Unwritten.SafestChoices>
   <Unwritten.UseMyPlan>Use my plan</Unwritten.UseMyPlan>
   <Unwritten.Address>Address</Unwritten.Address>
+  <!-- {0} = the names of AI programs, for example "KoboldCpp, Jan" -->
+  <Unwritten.FoundHere>Found on this computer: {0}</Unwritten.FoundHere>
+  <Unwritten.FoundHere.Tip>AI programs that are running on this computer now. Choosing one fills in its address.</Unwritten.FoundHere.Tip>
   <Unwritten.Model>Model</Unwritten.Model>
   <Unwritten.LocalModel.Tip>Bigger models tell better stories, small ones make more mistakes.</Unwritten.LocalModel.Tip>
   <Unwritten.ClaudeModels.Tip>Haiku is fastest and uses the least of your plan, then Sonnet, then Opus. Fable is the most capable and uses the most. "Newest" moves on by itself when a new version comes out.</Unwritten.ClaudeModels.Tip>
@@ -61,8 +64,9 @@
   <!-- A button that opens a download page. {0} = Ollama or LM Studio -->
   <Unwritten.Get>Get {0}</Unwritten.Get>
   <Unwritten.InstallLocal>Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page.</Unwritten.InstallLocal>
-  <Unwritten.ContextLength>In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report.</Unwritten.ContextLength>
-  <Unwritten.NoModelsFound>No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced.</Unwritten.NoModelsFound>
+  <Unwritten.ContextLength>Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report.</Unwritten.ContextLength>
+  <Unwritten.KoboldLimits>In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off.</Unwritten.KoboldLimits>
+  <Unwritten.NoModelsFound>No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced.</Unwritten.NoModelsFound>
   <Unwritten.RequestLimit>Request limit</Unwritten.RequestLimit>
   <Unwritten.RequestLimit.Tip>A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again.</Unwritten.RequestLimit.Tip>
   <!-- Shown after the number of requests. "Real" means not an hour in the game -->
@@ -208,6 +212,7 @@
   <Unwritten.LookingForAi>Looking for an AI on this computer...</Unwritten.LookingForAi>
   <Unwritten.TestFailed>The test found a problem. The settings show what to do.</Unwritten.TestFailed>
   <Unwritten.WaysToConnect>Free with OpenRouter or a model on your own computer,\nor with a plan or API key you already have.</Unwritten.WaysToConnect>
+  <Unwritten.FoundToChoose>Found on this computer: {0}.\nYou can choose it in the settings.</Unwritten.FoundToChoose>
   <Unwritten.ChosenNotTested>{0} is chosen, but not tested yet.</Unwritten.ChosenNotTested>
   <Unwritten.ProgramNotTested>{0} was found, but not tested yet.</Unwritten.ProgramNotTested>
   <Unwritten.OwnRisk>Using a plan is at your own risk.</Unwritten.OwnRisk>
@@ -238,6 +243,11 @@
   <Unwritten.OwnPersonality.Help>Tell the AI who it is, in any language: what it wants, what it likes to send, how often big threats come compared to normal, what it does when the colony is struggling or thriving, and how it sounds. The limits of your difficulty and your backup storyteller still count.</Unwritten.OwnPersonality.Help>
   <Unwritten.Characters>{0} of {1} characters. It counts from the next plan on.</Unwritten.Characters>
   <Unwritten.StartFrom>Start from...</Unwritten.StartFrom>
+
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <Unwritten.ToKnow>What the storyteller should know</Unwritten.ToKnow>
+  <Unwritten.ToKnow.Help>Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits.</Unwritten.ToKnow.Help>
+  <Unwritten.ToKnow.Example>For example: We are exiled nobles. No insect attacks.</Unwritten.ToKnow.Example>
 
   <!-- The Story tab: its title, which says what the AI is doing -->
   <Unwritten.State.Off>The AI is off</Unwritten.State.Off>

@@ -28,8 +28,8 @@
   <Unwritten.Uses.ChatGptPlan>ChatGPTプラン</Unwritten.Uses.ChatGptPlan>
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>Google AIプラン</Unwritten.Uses.GooglePlan>
-  <!-- EN: Ollama or LM Studio, free -->
-  <Unwritten.Uses.Local>Ollama/LM Studio、無料</Unwritten.Uses.Local>
+  <!-- EN: free -->
+  <Unwritten.Uses.Local>無料</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>有料APIキー/クラウド</Unwritten.Uses.PaidKey>
   <!-- EN: API key -->
@@ -95,6 +95,10 @@
   <Unwritten.UseMyPlan>プランを使う</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>アドレス</Unwritten.Address>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>このPCで見つかったもの：{0}</Unwritten.FoundHere>
+  <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
+  <Unwritten.FoundHere.Tip>今このPCで動いているAIプログラムです。選ぶとアドレスが入力されます。</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
   <Unwritten.Model>モデル</Unwritten.Model>
   <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
@@ -110,10 +114,12 @@
   <Unwritten.Get>{0}を入手</Unwritten.Get>
   <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
   <Unwritten.InstallLocal>どちらかをインストールし、その中でモデルをダウンロードしてください。LM Studioの場合は、Developerページでサーバーも起動してください。</Unwritten.InstallLocal>
-  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
-  <Unwritten.ContextLength>OllamaまたはLM Studioで、コンテキスト長を32,000トークン以上に設定してください。短いと、AIがレポートの一部を読み落とします。</Unwritten.ContextLength>
-  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
-  <Unwritten.NoModelsFound>このアドレスにモデルが見つかりません。先にOllamaかLM Studioを起動し、モデルをダウンロードしてください。APIキーが必要な場合は「詳細設定」で入力できます。</Unwritten.NoModelsFound>
+  <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>お使いのAIプログラムで、コンテキスト長を32,000トークン以上に設定してください。短いと、AIがレポートの一部を読み落とします。</Unwritten.ContextLength>
+  <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
+  <Unwritten.KoboldLimits>KoboldCppで「Context Size」を32768以上、「Default Gen Amt」を8192に設定してください。そうしないと、AIがレポートの一部を読み落とし、回答も途中で切れます。</Unwritten.KoboldLimits>
+  <!-- EN: No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>このアドレスにモデルが見つかりません。先にAIプログラムを起動し、モデルを読み込んでください。APIキーが必要な場合は「詳細設定」で入力できます。</Unwritten.NoModelsFound>
   <!-- EN: Request limit -->
   <Unwritten.RequestLimit>リクエスト上限</Unwritten.RequestLimit>
   <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
@@ -382,6 +388,8 @@
   <Unwritten.TestFailed>テストで問題が見つかりました。対処方法は設定に表示されています。</Unwritten.TestFailed>
   <!-- EN: Free with OpenRouter or a model on your own computer,\nor with a plan or API key you already have. -->
   <Unwritten.WaysToConnect>OpenRouterか自分のPCのモデルなら無料です。\nお持ちのプランやAPIキーも使えます。</Unwritten.WaysToConnect>
+  <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
+  <Unwritten.FoundToChoose>このPCで見つかりました：{0}。\n設定で選択できます。</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
   <Unwritten.ChosenNotTested>{0}を選択しました（未テスト）。</Unwritten.ChosenNotTested>
   <!-- EN: {0} was found, but not tested yet. -->
@@ -438,6 +446,14 @@
   <Unwritten.Characters>文字数：{0}/{1}。次の計画から反映されます。</Unwritten.Characters>
   <!-- EN: Start from... -->
   <Unwritten.StartFrom>元にする性格...</Unwritten.StartFrom>
+
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <!-- EN: What the storyteller should know -->
+  <Unwritten.ToKnow>ストーリーテラーに伝えておくこと</Unwritten.ToKnow>
+  <!-- EN: Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits. -->
+  <Unwritten.ToKnow.Help>このコロニーでいつも変わらないことをAIに伝えましょう。言語は問いません。入植者が何者なのか、どんな世界なのか、物語に出してほしくないものは何か。\n\nAIにはこれに従うよう頼みますが、見落とすこともあります。代理ストーリーテラーはこれを読みません。クエスト、ほかのMod、ゲーム本体も同じです。Modのルールや制限は変わりません。</Unwritten.ToKnow.Help>
+  <!-- EN: For example: We are exiled nobles. No insect attacks. -->
+  <Unwritten.ToKnow.Example>例：私たちは追放された貴族。虫の襲撃はなし。</Unwritten.ToKnow.Example>
 
   <!-- The Story tab: its title, which says what the AI is doing -->
   <!-- EN: The AI is off -->

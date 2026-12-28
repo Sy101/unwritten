@@ -28,8 +28,8 @@
   <Unwritten.Uses.ChatGptPlan>ChatGPT订阅</Unwritten.Uses.ChatGptPlan>
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>Google AI订阅</Unwritten.Uses.GooglePlan>
-  <!-- EN: Ollama or LM Studio, free -->
-  <Unwritten.Uses.Local>Ollama或LM Studio，免费</Unwritten.Uses.Local>
+  <!-- EN: free -->
+  <Unwritten.Uses.Local>免费</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>付费API密钥或云服务</Unwritten.Uses.PaidKey>
   <!-- EN: API key -->
@@ -95,6 +95,10 @@
   <Unwritten.UseMyPlan>使用我的订阅</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>地址</Unwritten.Address>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>在这台电脑上找到：{0}</Unwritten.FoundHere>
+  <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
+  <Unwritten.FoundHere.Tip>这台电脑上正在运行的AI程序。选择后会自动填入地址。</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
   <Unwritten.Model>模型</Unwritten.Model>
   <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
@@ -110,10 +114,12 @@
   <Unwritten.Get>获取{0}</Unwritten.Get>
   <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
   <Unwritten.InstallLocal>安装其中一个，并在里面下载一个模型。使用LM Studio时，还需在它的Developer页面启动服务器。</Unwritten.InstallLocal>
-  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
-  <Unwritten.ContextLength>请在Ollama或LM Studio中将上下文长度设为32000个token或更多，否则AI会漏读部分报告。</Unwritten.ContextLength>
-  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
-  <Unwritten.NoModelsFound>在此地址没有找到模型。请先启动Ollama或LM Studio，并在里面下载一个模型。如果需要API密钥，请在「高级」中输入。</Unwritten.NoModelsFound>
+  <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>请在你的AI程序中将上下文长度设为32000个token或更多，否则AI会漏读部分报告。</Unwritten.ContextLength>
+  <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
+  <Unwritten.KoboldLimits>请在KoboldCpp中将“Context Size”设为32768或更多，将“Default Gen Amt”设为8192，否则AI会漏读部分报告，回答也会被截断。</Unwritten.KoboldLimits>
+  <!-- EN: No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>在此地址没有找到模型。请先启动你的AI程序，并在里面载入一个模型。如果需要API密钥，请在「高级」中输入。</Unwritten.NoModelsFound>
   <!-- EN: Request limit -->
   <Unwritten.RequestLimit>请求上限</Unwritten.RequestLimit>
   <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
@@ -382,6 +388,8 @@
   <Unwritten.TestFailed>测试发现了问题。设置中会说明该怎么做。</Unwritten.TestFailed>
   <!-- EN: Free with OpenRouter or a model on your own computer,\nor with a plan or API key you already have. -->
   <Unwritten.WaysToConnect>可免费使用OpenRouter或自己电脑上的模型，\n也可使用已有的订阅或API密钥。</Unwritten.WaysToConnect>
+  <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
+  <Unwritten.FoundToChoose>在这台电脑上找到：{0}。\n你可以在设置中选用。</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
   <Unwritten.ChosenNotTested>已选择{0}，但尚未测试。</Unwritten.ChosenNotTested>
   <!-- EN: {0} was found, but not tested yet. -->
@@ -438,6 +446,14 @@
   <Unwritten.Characters>字符数：{0}/{1}。从下次计划起生效。</Unwritten.Characters>
   <!-- EN: Start from... -->
   <Unwritten.StartFrom>以此为基础...</Unwritten.StartFrom>
+
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <!-- EN: What the storyteller should know -->
+  <Unwritten.ToKnow>叙事者应该知道的事</Unwritten.ToKnow>
+  <!-- EN: Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits. -->
+  <Unwritten.ToKnow.Help>告诉AI这个殖民地始终如此的事，用什么语言都可以：你的人是谁、他们的世界是什么样，或者故事里不该出现什么。\n\nAI会被要求遵守这些内容，但可能会有疏漏。备用叙事者不会读它，任务、其他Mod和游戏本身也不会。它不能改变本Mod的规则和限制。</Unwritten.ToKnow.Help>
+  <!-- EN: For example: We are exiled nobles. No insect attacks. -->
+  <Unwritten.ToKnow.Example>例如：我们是流亡贵族。不要虫族袭击。</Unwritten.ToKnow.Example>
 
   <!-- The Story tab: its title, which says what the AI is doing -->
   <!-- EN: The AI is off -->

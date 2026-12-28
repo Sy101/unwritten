@@ -28,8 +28,8 @@
   <Unwritten.Uses.ChatGptPlan>ChatGPT 요금제</Unwritten.Uses.ChatGptPlan>
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>Google AI 요금제</Unwritten.Uses.GooglePlan>
-  <!-- EN: Ollama or LM Studio, free -->
-  <Unwritten.Uses.Local>Ollama 또는 LM Studio, 무료</Unwritten.Uses.Local>
+  <!-- EN: free -->
+  <Unwritten.Uses.Local>무료</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>유료 API 키 또는 클라우드 서비스</Unwritten.Uses.PaidKey>
   <!-- EN: API key -->
@@ -95,6 +95,10 @@
   <Unwritten.UseMyPlan>내 요금제 사용</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>주소</Unwritten.Address>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>이 컴퓨터에서 찾음: {0}</Unwritten.FoundHere>
+  <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
+  <Unwritten.FoundHere.Tip>지금 이 컴퓨터에서 실행 중인 AI 프로그램입니다. 선택하면 주소가 입력됩니다.</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
   <Unwritten.Model>모델</Unwritten.Model>
   <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
@@ -110,10 +114,12 @@
   <Unwritten.Get>{0} 받기</Unwritten.Get>
   <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
   <Unwritten.InstallLocal>둘 중 하나를 설치하고 그 안에서 모델을 다운로드하세요. LM Studio는 Developer 페이지에서 서버도 시작해야 합니다.</Unwritten.InstallLocal>
-  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
-  <Unwritten.ContextLength>Ollama나 LM Studio에서 컨텍스트 길이를 32,000토큰 이상으로 설정하세요. 그러지 않으면 AI가 보고서의 일부를 놓칩니다.</Unwritten.ContextLength>
-  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
-  <Unwritten.NoModelsFound>이 주소에서 모델을 찾지 못했습니다. 먼저 Ollama나 LM Studio를 실행하고 모델을 다운로드하세요. API 키가 필요하다면 고급 페이지에서 입력하세요.</Unwritten.NoModelsFound>
+  <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>사용하는 AI 프로그램에서 컨텍스트 길이를 32,000토큰 이상으로 설정하세요. 그러지 않으면 AI가 보고서의 일부를 놓칩니다.</Unwritten.ContextLength>
+  <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
+  <Unwritten.KoboldLimits>KoboldCpp에서 "Context Size"를 32768 이상, "Default Gen Amt"를 8192로 설정하세요. 그러지 않으면 AI가 보고서의 일부를 놓치고 답변이 중간에 잘립니다.</Unwritten.KoboldLimits>
+  <!-- EN: No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>이 주소에서 모델을 찾지 못했습니다. 먼저 AI 프로그램을 실행하고 모델을 불러오세요. API 키가 필요하다면 고급 페이지에서 입력하세요.</Unwritten.NoModelsFound>
   <!-- EN: Request limit -->
   <Unwritten.RequestLimit>요청 한도</Unwritten.RequestLimit>
   <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
@@ -382,6 +388,8 @@
   <Unwritten.TestFailed>테스트에서 문제가 발견되었습니다. 설정에서 해결 방법을 확인하세요.</Unwritten.TestFailed>
   <!-- EN: Free with OpenRouter or a model on your own computer,\nor with a plan or API key you already have. -->
   <Unwritten.WaysToConnect>OpenRouter나 내 컴퓨터의 모델로 무료로 연결하거나,\n이미 있는 요금제나 API 키를 쓸 수 있습니다.</Unwritten.WaysToConnect>
+  <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
+  <Unwritten.FoundToChoose>이 컴퓨터에서 찾음: {0}.\n설정에서 선택할 수 있습니다.</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
   <Unwritten.ChosenNotTested>{0}: 선택됨, 아직 테스트하지 않음.</Unwritten.ChosenNotTested>
   <!-- EN: {0} was found, but not tested yet. -->
@@ -438,6 +446,14 @@
   <Unwritten.Characters>{1}자 중 {0}자. 다음 계획부터 적용됩니다.</Unwritten.Characters>
   <!-- EN: Start from... -->
   <Unwritten.StartFrom>바탕 선택...</Unwritten.StartFrom>
+
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <!-- EN: What the storyteller should know -->
+  <Unwritten.ToKnow>이야기꾼이 알아야 할 것</Unwritten.ToKnow>
+  <!-- EN: Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits. -->
+  <Unwritten.ToKnow.Help>이 정착지에 언제나 해당하는 것을 AI에게 알려주세요. 어떤 언어로 써도 됩니다. 정착민이 어떤 사람들인지, 어떤 세계인지, 이야기에 나오지 않았으면 하는 것은 무엇인지 적으세요.\n\nAI에게 이를 따르도록 부탁하지만, 놓치는 것이 있을 수 있습니다. 예비 이야기꾼은 이 글을 읽지 않으며, 임무와 다른 모드, 게임 자체도 마찬가지입니다. 모드의 규칙과 제한은 바뀌지 않습니다.</Unwritten.ToKnow.Help>
+  <!-- EN: For example: We are exiled nobles. No insect attacks. -->
+  <Unwritten.ToKnow.Example>예: 우리는 추방된 귀족이다. 곤충 습격은 없다.</Unwritten.ToKnow.Example>
 
   <!-- The Story tab: its title, which says what the AI is doing -->
   <!-- EN: The AI is off -->

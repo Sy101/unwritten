@@ -7,7 +7,7 @@ namespace Unwritten;
 
 public static class WebAi
 {
-    internal static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
+    internal static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 16 << 20 };
 
     // Best first. The names stay when a newer model of the family comes. Both hosts say that they don't train on what is sent (28 December 2026).
     private static readonly string[] FreeModels = ["~z-ai/glm-latest:free", "~recursive/flint-latest:free"];
@@ -30,7 +30,8 @@ public static class WebAi
         try
         {
             // Not every model knows every reasoning level or JSON mode, and some refuse what they don't know. So ask again with less.
-            var attempts = new List<(string effort, bool json)> { (effort, true), (null, true), (null, false) };
+            // LM Studio knows no JSON mode, but may know the level.
+            var attempts = new List<(string effort, bool json)> { (effort, true), (null, true), (effort, false), (null, false) };
             if (effort is "xhigh" or "max") attempts.Insert(1, ("high", true));
             Phrase refused = null;
             string[] free = service.Id == "openrouter" && model == Service.FreeModels ? await FreeNow(address) : [];
@@ -109,7 +110,10 @@ public static class WebAi
 
     public static bool CanBeKey(string text) => text.Length is > 0 and <= 500 && text.All(c => c is > ' ' and <= '~');
 
-    public static async Task<List<string>> Models(string address, string key, string filter = "")
+    public static async Task<List<string>> Models(string address, string key, string filter = "") =>
+        [.. (await Listed(address, key, filter)).Select(each => each.Str("id")).Where(id => id != "").Order().Take(100)];
+
+    public static async Task<List<JsonObject>> Listed(string address, string key, string filter = "")
     {
         try
         {
@@ -118,7 +122,8 @@ public static class WebAi
             if (key != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
             using var response = await Http.SendAsync(request, limit.Token);
             var root = Json.Parse<JsonObject>(await response.Content.ReadAsStringAsync(limit.Token)) ?? [];
-            return root.List("data").Select(each => each.Str("id")).Where(id => id != "").Order().Take(100).ToList();
+            // Jan also lists the models of online services, and with a local model nothing may leave the computer.
+            return root.List("data").Where(each => each.Str("owned_by") != "remote").ToList();
         }
         catch (Exception) { return []; }
     }

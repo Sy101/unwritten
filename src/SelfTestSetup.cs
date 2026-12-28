@@ -14,6 +14,7 @@ public partial class SelfTest
     private static void NewPlayer()
     {
         (Set.service, Set.model, Set.program, Set.serviceChosen) = ("claude", "sonnet", FakeProgram, false);
+        OurMod.here = null;
         SetField("looked", OurMod, null);
         SetField("lookAgain", OurMod, float.MaxValue); // Or a local model on this computer is chosen meanwhile.
     }

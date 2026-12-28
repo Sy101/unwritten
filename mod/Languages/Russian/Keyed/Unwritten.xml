@@ -28,7 +28,7 @@
   <Unwritten.Uses.ChatGptPlan>подписка ChatGPT</Unwritten.Uses.ChatGptPlan>
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>подписка Google AI</Unwritten.Uses.GooglePlan>
-  <!-- EN: Ollama or LM Studio, free -->
+  <!-- EN: free -->
   <Unwritten.Uses.Local>бесплатно</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>платный ключ API/облако</Unwritten.Uses.PaidKey>
@@ -95,6 +95,10 @@
   <Unwritten.UseMyPlan>Использовать подписку</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>Адрес</Unwritten.Address>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>Найдено на этом компьютере: {0}</Unwritten.FoundHere>
+  <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
+  <Unwritten.FoundHere.Tip>Программы ИИ, которые сейчас работают на этом компьютере. При выборе подставляется её адрес.</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
   <Unwritten.Model>Модель</Unwritten.Model>
   <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
@@ -110,10 +114,12 @@
   <Unwritten.Get>Скачать {0}</Unwritten.Get>
   <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
   <Unwritten.InstallLocal>Установите одну из этих программ и скачайте в ней модель. В LM Studio нужно ещё запустить сервер на странице Developer.</Unwritten.InstallLocal>
-  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
-  <Unwritten.ContextLength>Задайте в Ollama или LM Studio длину контекста не меньше 32 000 токенов, иначе ИИ увидит только часть сводки.</Unwritten.ContextLength>
-  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
-  <Unwritten.NoModelsFound>По этому адресу моделей нет. Сначала запустите Ollama или LM Studio и скачайте там модель. Если нужен ключ API, укажите его в разделе «Расширенные».</Unwritten.NoModelsFound>
+  <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>Задайте в своей программе ИИ длину контекста не меньше 32 000 токенов, иначе ИИ увидит только часть сводки.</Unwritten.ContextLength>
+  <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
+  <Unwritten.KoboldLimits>Задайте в KoboldCpp «Context Size» не меньше 32768 и «Default Gen Amt» 8192, иначе ИИ увидит только часть сводки, а его ответы будут обрываться.</Unwritten.KoboldLimits>
+  <!-- EN: No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>По этому адресу моделей нет. Сначала запустите свою программу ИИ и загрузите в ней модель. Если нужен ключ API, укажите его в разделе «Расширенные».</Unwritten.NoModelsFound>
   <!-- EN: Request limit -->
   <Unwritten.RequestLimit>Лимит запросов</Unwritten.RequestLimit>
   <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
@@ -382,6 +388,8 @@
   <Unwritten.TestFailed>При проверке возникла проблема. Что делать, написано в настройках.</Unwritten.TestFailed>
   <!-- EN: Free with OpenRouter or a model on your own computer,\nor with a plan or API key you already have. -->
   <Unwritten.WaysToConnect>Бесплатно через OpenRouter или модель на вашем компьютере\nлибо с подпиской или ключом API, которые у вас уже есть.</Unwritten.WaysToConnect>
+  <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
+  <Unwritten.FoundToChoose>Найдено на этом компьютере: {0}.\nВыбрать можно в настройках.</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
   <Unwritten.ChosenNotTested>Выбрано, но ещё не проверено: {0}.</Unwritten.ChosenNotTested>
   <!-- EN: {0} was found, but not tested yet. -->
@@ -438,6 +446,14 @@
   <Unwritten.Characters>Символов: {0} из {1}. Действует со следующего плана.</Unwritten.Characters>
   <!-- EN: Start from... -->
   <Unwritten.StartFrom>Взять за основу...</Unwritten.StartFrom>
+
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <!-- EN: What the storyteller should know -->
+  <Unwritten.ToKnow>Что должен знать рассказчик</Unwritten.ToKnow>
+  <!-- EN: Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits. -->
+  <Unwritten.ToKnow.Help>Объясните ИИ, что всегда верно для этого поселения, на любом языке: кто ваши люди, каков их мир или чего не должно быть в истории.\n\nИИ просят этого придерживаться, но он может что-то упустить. Запасной рассказчик этого не читает, как и задания, другие моды и сама игра. Правила и ограничения мода это не меняет.</Unwritten.ToKnow.Help>
+  <!-- EN: For example: We are exiled nobles. No insect attacks. -->
+  <Unwritten.ToKnow.Example>Например: Мы изгнанные дворяне. Никаких нападений насекомых.</Unwritten.ToKnow.Example>
 
   <!-- The Story tab: its title, which says what the AI is doing -->
   <!-- EN: The AI is off -->
