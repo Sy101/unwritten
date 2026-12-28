@@ -14,7 +14,9 @@ A RimWorld 1.7 mod that makes an AI the storyteller. It reads what is going on i
 
 You need RimWorld 1.7 and [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077). Without Harmony the mod stays switched off. DLCs are optional.
 
-There is no ready-made download yet, so you build it once:
+Take `Unwritten-<version>.zip` from [Releases](https://github.com/Sy101/unwritten/releases), not the source code, and unpack it into RimWorld's `Mods` folder (by default `C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods`). Then turn on Harmony and Unwritten in the game's mod list.
+
+If there is no release yet, or you want the newest state, build it yourself:
 
 1. Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and subscribe to Harmony on Steam.
 2. Download this repository and run this in its folder:
@@ -44,7 +46,7 @@ You find the same page later under **Options > Mod options > Unwritten**. What y
 | Claude Code with an API key or cloud service, paid per request | [Claude Code](https://code.claude.com/docs), set up with your key. The mod never sees it |
 | API key, paid per request | A key from OpenAI, Qwen, Mistral, DeepSeek or OpenRouter. Click **Get a key**, copy it there, then click **Paste** |
 
-The Claude plan is the best tested. All ChatGPT and Gemini models in the list have run a colony for a few days in our tests. LM Studio and the API keys have not yet made a real plan.
+The Claude plan is the best tested. All ChatGPT and Gemini models in the list have run a colony for a few days in our tests. API keys from OpenAI are tested too. LM Studio, and keys for Qwen, Mistral, DeepSeek, OpenRouter and Claude Code, have not yet made a real plan.
 
 Using a plan starts that company's own program on your computer. The mod never reads your login, and tells Claude Code and Codex that it is the one asking. The Claude and ChatGPT plan services use only the plan: an API key or cloud service set up on your computer is ignored, because it would cost extra.
 
@@ -188,7 +190,7 @@ As a last resort, when neither the game's events nor the AI's own mix of buildin
 
 Each one takes several requests and memory for the second copy. The game is saved as "Before a custom event" just before one starts, except in commitment mode. If you load that save, the event won't come again. Only Claude has written real ones so far, and big modded colonies are not tested.
 
-To install it, run this too, copy `custom-events/mod` into RimWorld's `Mods` folder as `UnwrittenCustomEvents`, and turn it on below Unwritten in the mod list:
+To install it, unpack `UnwrittenCustomEvents-<version>.zip` from the same [release](https://github.com/Sy101/unwritten/releases) as Unwritten into RimWorld's `Mods` folder, and turn it on below Unwritten in the mod list. If you build it yourself, run this too, and copy `custom-events/mod` there as `UnwrittenCustomEvents`:
 
 ```
 dotnet build custom-events/compiler -c Release
@@ -215,7 +217,12 @@ The AI service gets a report on your colony: people with their past, health, moo
 | "The request limit per ... is reached" | Wait, or raise the request limit |
 | "... did not answer within ..." | Choose a smaller model or a lower reasoning level. For a local model, see also [whether it fits on the graphics card](#set-up-a-local-model) |
 | "... read only part of the report" | Raise the context length in Ollama or LM Studio |
-| Anything else | Click **Copy problem report** in the **Story** tab and paste it into [a new issue](https://github.com/Sy101/unwritten/issues). It has the last request to the AI and its answer. API keys and your user name are left out, but your colony and spoilers are in it, so read it before you post it. If the game itself shows errors, add your `Player.log` too (that one can contain your user name), from `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs` |
+| "... said (402)" or "(429)", or that a limit is reached | A limit or your credit is used up. Wait, or top up at your AI service |
+| "... said (500)", "(503)" or "(529)" | The service is overloaded. Try again later, or choose another model |
+| "... said (401)" or "(403)" | The API key is wrong. Copy it again from the service's page, and paste it in the settings |
+| "Could not reach ..." | Check your internet connection. For a local model, check that Ollama or LM Studio is running |
+| It got worse with an update | [Go back to an older version](#go-back-to-an-older-version) |
+| Anything else | Click **Copy problem report** in the **Story** tab, then **Report it on GitHub**, and paste it into a new [issue](https://github.com/Sy101/unwritten/issues). Everyone can read what you post there. It has the last request to the AI and its answer. API keys, your user name and the paths of your folders are left out, but your colony and spoilers are in it, so read it first. If the game itself shows errors, add your `Player.log` too (that one can contain your user name), from `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs` |
 
 ### Uninstalling
 
