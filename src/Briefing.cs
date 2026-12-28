@@ -37,6 +37,7 @@ public static class Briefing
         }
         Part(text, "RECENT DAYS", master.Log.Where(line => line.tick >= recentFrom).ToList(), line => $"{Day(line.tick)} {Hour(line.tick, map)}h: {line.text}", Math.Max(5000, 720 * settings.recentDays), newest: true);
         Part(text, "YOUR NOTES", [master.Notes], GameMaster.MaxNotes + 100); // Longer than the notes, because a line that does not fit is left out as a whole.
+        if (settings.remarks && master.Remarks.Said.Count > 0) Part(text, "YOUR LAST REMARKS", master.Remarks.Said, 600);
         Part(text, "ALREADY PLANNED (id: hours from now, title: the steps still to come)", Planned(master), 3600);
         var open = Lines("OPEN LETTERS", () => Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().Where(letter => letter.choices != "[]").Select(OpenLetter).Concat(master.AddOn.OpenLetters));
         if (open.Count > 0) Part(text, "LETTERS THE PLAYER HAS NOT ANSWERED YET", open, 1500);
@@ -282,7 +283,7 @@ public static class Briefing
                 yield return $"{Name(one)} and {Name(other)}: {(kind == FactionRelationKind.Ally ? "allies" : "hostile")}";
     }
 
-    private static float LooseFood(Map map) => Colony.Stock(map, ThingRequestGroup.FoodSourceNotPlantOrTree)
+    internal static float LooseFood(Map map) => Colony.Stock(map, ThingRequestGroup.FoodSourceNotPlantOrTree)
         .Where(thing => thing.def is { category: ThingCategory.Item, IsCorpse: false, ingestible.HumanEdible: true } && !thing.IsInAnyStorage())
         .Sum(thing => thing.GetStatValue(StatDefOf.Nutrition) * thing.stackCount);
 

@@ -254,6 +254,10 @@
   <Unwritten.TalkDirectly>Escribir directamente al narrador</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>Añade a la pestaña Relato una página donde puedes hablar con la IA en tu propio nombre. Eso rompe un poco la inmersión: dentro de la historia, es tu gente quien puede rezar al narrador. Cada mensaje es una petición aparte, con el informe completo de tu colonia.</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Short remarks from the storyteller -->
+  <Unwritten.Remarks>Breves comentarios del narrador</Unwritten.Remarks>
+  <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
+  <Unwritten.Remarks.Tip>De vez en cuando, tu narrador comenta la colonia en una línea arriba a la izquierda, como mucho cada 8 horas de juego. Puedes volver a leer estas líneas en la pestaña Relato. La IA las escribe junto con cada plan, así que no cuestan ninguna petición más, solo unos pocos tokens.</Unwritten.Remarks.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->

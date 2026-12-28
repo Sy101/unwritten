@@ -254,6 +254,10 @@
   <Unwritten.TalkDirectly>ストーリーテラーと直接話す</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>「ストーリー」タブに、あなた自身としてAIと話せるページを追加します。没入感は少し損なわれます。物語の中では、代わりに入植者たちがストーリーテラーに祈ることができます。メッセージは1通ごとに1回のリクエストになり、コロニーの全レポートも一緒に送られます。</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Short remarks from the storyteller -->
+  <Unwritten.Remarks>ストーリーテラーの短いひとこと</Unwritten.Remarks>
+  <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
+  <Unwritten.Remarks.Tip>ときどき、ストーリーテラーが画面左上に1行でコロニーについてコメントします。多くてもゲーム内の8時間に1回です。「ストーリー」タブで読み返せます。AIが計画と一緒に書くため、リクエストは増えず、トークンが少し増えるだけです。</Unwritten.Remarks.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->

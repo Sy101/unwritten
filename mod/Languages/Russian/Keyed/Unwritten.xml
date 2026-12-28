@@ -254,6 +254,10 @@
   <Unwritten.TalkDirectly>Писать рассказчику напрямую</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>Добавляет на вкладку «Сюжет» страницу, где вы можете говорить с ИИ от своего лица. Это немного мешает погружению: внутри истории рассказчику могут молиться сами поселенцы. Каждое сообщение — отдельный запрос с полной сводкой о поселении.</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Short remarks from the storyteller -->
+  <Unwritten.Remarks>Короткие замечания рассказчика</Unwritten.Remarks>
+  <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
+  <Unwritten.Remarks.Tip>Время от времени рассказчик комментирует жизнь поселения одной строкой слева вверху, не чаще чем раз в 8 игровых часов. Эти строки можно перечитать на вкладке «Сюжет». ИИ пишет их вместе с каждым планом, поэтому дополнительных запросов они не требуют, лишь немного больше токенов.</Unwritten.Remarks.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->

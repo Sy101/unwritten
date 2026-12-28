@@ -407,6 +407,7 @@ public static class Recorder
         }
         master.Milestone(new(what == AdaptationEvent.Died ? "Unwritten.Died" : what == AdaptationEvent.Kidnapped ? "Unwritten.Kidnapped" : "Unwritten.LeftBehind", Colony.Tag(pawn)));
         master.Forget(pawn);
+        master.Remarks.Drop(); // Such as a joke about somebody idle, right after a death.
         master.PlanSoon();
     });
 }

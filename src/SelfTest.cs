@@ -998,6 +998,8 @@ public partial class SelfTest(Game game) : GameComponent
         yield return OddEvents();
         yield return EndingConditions();
         yield return LastingChanges();
+        yield return ShortRemarks();
+        three = SameOne(three);
         yield return Theft();
 
         yield return TwoColonies();
@@ -2306,7 +2308,7 @@ public partial class SelfTest(Game game) : GameComponent
             yield return PlanRound();
             Check(Master.AiInCharge && Master.Problem == null, $"plan {i}: {Set.CallsUsed - before} calls, {clock.Elapsed.TotalSeconds:0} s. {Master.Problem} {Master.Decisions.LastOrDefault()?.text}");
             before = Set.CallsUsed;
-            File.WriteAllText(Path.Combine(folder, $"plan-{i}.txt"), string.Join("\n", PlanList.Select(item => $"{item.tick - NowTick} {item.title} {item.steps}")) + "\nSKY " + Commas(Master.Sky.Select(entry => entry.weather + entry.ticks)) + "\nNOTES " + Master.Notes);
+            File.WriteAllText(Path.Combine(folder, $"plan-{i}.txt"), string.Join("\n", PlanList.Select(item => $"{item.tick - NowTick} {item.title} {item.steps}")) + "\nSKY " + Commas(Master.Sky.Select(entry => entry.weather + entry.ticks)) + "\nNOTES " + Master.Notes + "\nREMARKS " + Commas(Master.Remarks.Waiting));
             for (int part = 0; part < 6; part++)
             {
                 yield return Ticks(4 * GenDate.TicksPerHour);
