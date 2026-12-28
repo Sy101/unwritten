@@ -28,7 +28,7 @@
   <Unwritten.Uses.ChatGptPlan>подписка ChatGPT</Unwritten.Uses.ChatGptPlan>
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>подписка Google AI</Unwritten.Uses.GooglePlan>
-  <!-- EN: Ollama or LM Studio, free -->
+  <!-- EN: free -->
   <Unwritten.Uses.Local>бесплатно</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>платный ключ API/облако</Unwritten.Uses.PaidKey>
@@ -65,8 +65,8 @@
   <Unwritten.AiService.Tip>С подпиской мод запускает на вашем компьютере программу самой компании, в которую вы вошли под своим именем. Локальная модель бесплатна, и ваши данные не покидают компьютер. С ключом API вы платите сервису за каждый запрос.</Unwritten.AiService.Tip>
   <!-- EN: Choose -->
   <Unwritten.Choose>Выбрать</Unwritten.Choose>
-  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. -->
-  <Unwritten.LocalIsSafest>Локальная модель бесплатна, и это самый безопасный выбор: аккаунты компаний не нужны. Если Ollama или LM Studio уже запущена и в ней есть модель, она будет выбрана автоматически.</Unwritten.LocalIsSafest>
+  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. Other running programs, such as KoboldCpp or llama.cpp, are listed here for you to choose. -->
+  <Unwritten.LocalIsSafest>Локальная модель бесплатна, и это самый безопасный выбор: аккаунты компаний не нужны. Если Ollama или LM Studio уже запущена и в ней есть модель, она будет выбрана автоматически. Другие запущенные программы, например KoboldCpp или llama.cpp, появятся здесь, и вы сможете их выбрать.</Unwritten.LocalIsSafest>
   <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
   <Unwritten.PlanOrKey>Можно использовать и свою подписку Claude, ChatGPT или Google AI. Ни одна из компаний не одобряла этот мод, поэтому сначала вы прочтёте, что это значит. С ключом API вы платите за каждый запрос.</Unwritten.PlanOrKey>
   <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
@@ -79,6 +79,10 @@
   <Unwritten.UseMyPlan>Использовать подписку</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>Адрес</Unwritten.Address>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>Найдено на этом компьютере: {0}</Unwritten.FoundHere>
+  <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
+  <Unwritten.FoundHere.Tip>Программы ИИ, которые сейчас работают на этом компьютере. При выборе подставляется её адрес.</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
   <Unwritten.Model>Модель</Unwritten.Model>
   <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
@@ -94,10 +98,12 @@
   <Unwritten.Get>Скачать {0}</Unwritten.Get>
   <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
   <Unwritten.InstallLocal>Установите одну из этих программ и скачайте в ней модель. В LM Studio нужно ещё запустить сервер на странице Developer.</Unwritten.InstallLocal>
-  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
-  <Unwritten.ContextLength>Задайте в Ollama или LM Studio длину контекста не меньше 32 000 токенов, иначе ИИ увидит только часть сводки.</Unwritten.ContextLength>
-  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
-  <Unwritten.NoModelsFound>По этому адресу моделей нет. Сначала запустите Ollama или LM Studio и скачайте там модель. Если нужен ключ API, укажите его в разделе «Расширенные».</Unwritten.NoModelsFound>
+  <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>Задайте в своей программе ИИ длину контекста не меньше 32 000 токенов, иначе ИИ увидит только часть сводки.</Unwritten.ContextLength>
+  <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
+  <Unwritten.KoboldLimits>Задайте в KoboldCpp «Context Size» не меньше 32768 и «Default Gen Amt» 8192, иначе ИИ увидит только часть сводки, а его ответы будут обрываться.</Unwritten.KoboldLimits>
+  <!-- EN: No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>По этому адресу моделей нет. Сначала запустите свою программу ИИ и загрузите в ней модель. Если нужен ключ API, укажите его в разделе «Расширенные».</Unwritten.NoModelsFound>
   <!-- EN: Request limit -->
   <Unwritten.RequestLimit>Лимит запросов</Unwritten.RequestLimit>
   <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
@@ -254,10 +260,10 @@
   <Unwritten.TalkDirectly>Писать рассказчику напрямую</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>Добавляет на вкладку «Сюжет» страницу, где вы можете говорить с ИИ от своего лица. Это немного мешает погружению: внутри истории рассказчику могут молиться сами поселенцы. Каждое сообщение — отдельный запрос с полной сводкой о поселении.</Unwritten.TalkDirectly.Tip>
-  <!-- EN: Your people talk about the story (RimTalk) -->
-  <Unwritten.Gossip>Поселенцы говорят о сюжете (RimTalk)</Unwritten.Gossip>
-  <!-- EN: Tells RimTalk what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in RimTalk and makes each of its requests a little longer. -->
-  <Unwritten.Gossip.Tip>Передаёт RimTalk то, что вы уже видели в сюжете, чтобы поселенцы могли об этом говорить. Текст отправляется сервису ИИ, выбранному в RimTalk, и немного удлиняет каждый запрос RimTalk.</Unwritten.Gossip.Tip>
+  <!-- EN: Your people talk about the story ({0}) -->
+  <Unwritten.Gossip>Поселенцы говорят о сюжете ({0})</Unwritten.Gossip>
+  <!-- EN: Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer. -->
+  <Unwritten.Gossip.Tip>Передаёт {0} то, что вы уже видели в сюжете, чтобы поселенцы могли об этом говорить. Текст отправляется сервису ИИ, выбранному в {0}, и немного удлиняет каждый запрос к нему.</Unwritten.Gossip.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -353,6 +359,8 @@
   <Unwritten.TestFailed>При проверке возникла проблема. Что делать, написано в настройках.</Unwritten.TestFailed>
   <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
   <Unwritten.WaysToConnect>Подойдёт подписка Claude, ChatGPT или Google AI,\nбесплатная модель на вашем компьютере или ключ API.</Unwritten.WaysToConnect>
+  <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
+  <Unwritten.FoundToChoose>Найдено на этом компьютере: {0}.\nВыбрать можно в настройках.</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
   <Unwritten.ChosenNotTested>Выбрано, но ещё не проверено: {0}.</Unwritten.ChosenNotTested>
   <!-- EN: {0} was found, but not tested yet. -->
@@ -459,8 +467,12 @@
   <Unwritten.CopyReport>Копировать отчёт</Unwritten.CopyReport>
   <!-- EN: Something went wrong, or the AI did something odd? This copies its last request and answer, to paste into a bug report. Nothing is sent.\n\nIt contains your colony and what the AI has planned for it, so there are spoilers in it. API keys and the user name of your computer are left out. Read it before you post it in public. -->
   <Unwritten.CopyReport.Tip>Что-то пошло не так или ИИ ведёт себя странно? Эта кнопка копирует его последний запрос и ответ, чтобы вы могли вставить их в сообщение об ошибке. Ничего не отправляется.\n\nВ отчёте есть ваше поселение и планы ИИ на него, то есть спойлеры. Ключей API и имени пользователя компьютера в нём нет. Прочтите отчёт, прежде чем публиковать его.</Unwritten.CopyReport.Tip>
-  <!-- EN: Problem report copied. It contains your colony and spoilers, but no API keys. Read it before you post it. -->
-  <Unwritten.ReportCopied>Отчёт о проблеме скопирован. В нём есть ваше поселение и спойлеры, но нет ключей API. Прочтите его, прежде чем публиковать.</Unwritten.ReportCopied>
+  <!-- EN: Problem report copied -->
+  <Unwritten.ReportCopied>Отчёт о проблеме скопирован</Unwritten.ReportCopied>
+  <!-- EN: Report it on GitHub -->
+  <Unwritten.ReportOnGitHub>Сообщить на GitHub</Unwritten.ReportOnGitHub>
+  <!-- EN: Paste it into a new issue on our page on GitHub. Everyone can read what you post there.\n\nAPI keys, your user name and the paths of your folders are left out. Your colony and spoilers are in it, so read it first.\n\nThese problems don't come from the mod:\n- A limit or your credit is used up (often error 402 or 429): wait, or top up at your AI service.\n- The service is overloaded (often 500, 503 or 529): try again later, or choose another model.\n- The key is wrong (often 401 or 403): copy it again from the service's page, and paste it in the mod's settings.\n- No connection: check your internet, or for a local model, whether its program is running. -->
+  <Unwritten.WhereToReport>Вставьте его в новое обращение (issue) на нашей странице GitHub. Всё, что вы там опубликуете, увидят все.\n\nКлючей API, имени пользователя и путей к вашим папкам в нём нет. Но есть ваше поселение и спойлеры, поэтому сначала прочтите его.\n\nЭти проблемы возникают не из-за мода:\n- Исчерпан лимит или закончились средства (часто ошибка 402 или 429): подождите или пополните счёт у своего сервиса ИИ.\n- Сервис перегружен (часто 500, 503 или 529): попробуйте позже или выберите другую модель.\n- Неверный ключ (часто 401 или 403): скопируйте его ещё раз на странице сервиса и вставьте в настройках мода.\n- Нет соединения: проверьте интернет, а для локальной модели — запущена ли её программа.</Unwritten.WhereToReport>
   <!-- EN: How often the AI was asked, and how often it may be. Change it in the settings. -->
   <Unwritten.Usage.Tip>Сколько запросов к ИИ уже было и сколько разрешено. Изменить лимит можно в настройках.</Unwritten.Usage.Tip>
   <!-- Its pages -->

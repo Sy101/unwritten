@@ -18,7 +18,7 @@
   <Unwritten.Uses.ClaudePlan>Claude plan</Unwritten.Uses.ClaudePlan>
   <Unwritten.Uses.ChatGptPlan>ChatGPT plan</Unwritten.Uses.ChatGptPlan>
   <Unwritten.Uses.GooglePlan>Google AI plan</Unwritten.Uses.GooglePlan>
-  <Unwritten.Uses.Local>Ollama or LM Studio, free</Unwritten.Uses.Local>
+  <Unwritten.Uses.Local>free</Unwritten.Uses.Local>
   <Unwritten.Uses.PaidKey>paid API key or cloud service</Unwritten.Uses.PaidKey>
   <Unwritten.Uses.Key>API key</Unwritten.Uses.Key>
   <Unwritten.Uses.KeySingapore>API key, Singapore region</Unwritten.Uses.KeySingapore>
@@ -38,13 +38,16 @@
   <Unwritten.AiService>AI service</Unwritten.AiService>
   <Unwritten.AiService.Tip>With a plan, the mod starts that company's own program on your computer, signed in as you. A local model is free, and nothing leaves your computer. With an API key, you pay the service for each request.</Unwritten.AiService.Tip>
   <Unwritten.Choose>Choose</Unwritten.Choose>
-  <Unwritten.LocalIsSafest>A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you.</Unwritten.LocalIsSafest>
+  <Unwritten.LocalIsSafest>A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. Other running programs, such as KoboldCpp or llama.cpp, are listed here for you to choose.</Unwritten.LocalIsSafest>
   <Unwritten.PlanOrKey>You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request.</Unwritten.PlanOrKey>
   <Unwritten.SendsOnClick>Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced.</Unwritten.SendsOnClick>
   <Unwritten.SendsByItself>Requests are sent by themselves, because "Ask me before each request" is off under Advanced.</Unwritten.SendsByItself>
   <Unwritten.SafestChoices>The safest choices are a local model or an API key.</Unwritten.SafestChoices>
   <Unwritten.UseMyPlan>Use my plan</Unwritten.UseMyPlan>
   <Unwritten.Address>Address</Unwritten.Address>
+  <!-- {0} = the names of AI programs, for example "KoboldCpp, Jan" -->
+  <Unwritten.FoundHere>Found on this computer: {0}</Unwritten.FoundHere>
+  <Unwritten.FoundHere.Tip>AI programs that are running on this computer now. Choosing one fills in its address.</Unwritten.FoundHere.Tip>
   <Unwritten.Model>Model</Unwritten.Model>
   <Unwritten.LocalModel.Tip>Bigger models tell better stories, small ones make more mistakes.</Unwritten.LocalModel.Tip>
   <Unwritten.ClaudeModels.Tip>Haiku is fastest and uses the least of your plan, then Sonnet, then Opus. Fable is the most capable and uses the most. "Newest" moves on by itself when a new version comes out.</Unwritten.ClaudeModels.Tip>
@@ -53,8 +56,9 @@
   <!-- A button that opens a download page. {0} = Ollama or LM Studio -->
   <Unwritten.Get>Get {0}</Unwritten.Get>
   <Unwritten.InstallLocal>Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page.</Unwritten.InstallLocal>
-  <Unwritten.ContextLength>In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report.</Unwritten.ContextLength>
-  <Unwritten.NoModelsFound>No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced.</Unwritten.NoModelsFound>
+  <Unwritten.ContextLength>Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report.</Unwritten.ContextLength>
+  <Unwritten.KoboldLimits>In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off.</Unwritten.KoboldLimits>
+  <Unwritten.NoModelsFound>No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced.</Unwritten.NoModelsFound>
   <Unwritten.RequestLimit>Request limit</Unwritten.RequestLimit>
   <Unwritten.RequestLimit.Tip>A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again.</Unwritten.RequestLimit.Tip>
   <!-- Shown after the number of requests. "Real" means not an hour in the game -->
@@ -140,8 +144,8 @@
   <Unwritten.EveryonePrays.Tip>Otherwise only the leader and the moral guides of your ideoligions can. Either way, one prayer a day is heard.</Unwritten.EveryonePrays.Tip>
   <Unwritten.TalkDirectly>Write to the storyteller directly</Unwritten.TalkDirectly>
   <Unwritten.TalkDirectly.Tip>Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony.</Unwritten.TalkDirectly.Tip>
-  <Unwritten.Gossip>Your people talk about the story (RimTalk)</Unwritten.Gossip>
-  <Unwritten.Gossip.Tip>Tells RimTalk what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in RimTalk and makes each of its requests a little longer.</Unwritten.Gossip.Tip>
+  <Unwritten.Gossip>Your people talk about the story ({0})</Unwritten.Gossip>
+  <Unwritten.Gossip.Tip>Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer.</Unwritten.Gossip.Tip>
 
   <!-- Settings: the Advanced page -->
   <Unwritten.WhichModel>Which model does what</Unwritten.WhichModel>
@@ -193,6 +197,7 @@
   <Unwritten.LookingForAi>Looking for an AI on this computer...</Unwritten.LookingForAi>
   <Unwritten.TestFailed>The test found a problem. The settings show what to do.</Unwritten.TestFailed>
   <Unwritten.WaysToConnect>With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key.</Unwritten.WaysToConnect>
+  <Unwritten.FoundToChoose>Found on this computer: {0}.\nYou can choose it in the settings.</Unwritten.FoundToChoose>
   <Unwritten.ChosenNotTested>{0} is chosen, but not tested yet.</Unwritten.ChosenNotTested>
   <Unwritten.ProgramNotTested>{0} was found, but not tested yet.</Unwritten.ProgramNotTested>
   <Unwritten.OwnRisk>Using a plan is at your own risk.</Unwritten.OwnRisk>
@@ -251,7 +256,9 @@
   <Unwritten.AlreadyPlanning>The AI is already planning.</Unwritten.AlreadyPlanning>
   <Unwritten.CopyReport>Copy problem report</Unwritten.CopyReport>
   <Unwritten.CopyReport.Tip>Something went wrong, or the AI did something odd? This copies its last request and answer, to paste into a bug report. Nothing is sent.\n\nIt contains your colony and what the AI has planned for it, so there are spoilers in it. API keys and the user name of your computer are left out. Read it before you post it in public.</Unwritten.CopyReport.Tip>
-  <Unwritten.ReportCopied>Problem report copied. It contains your colony and spoilers, but no API keys. Read it before you post it.</Unwritten.ReportCopied>
+  <Unwritten.ReportCopied>Problem report copied</Unwritten.ReportCopied>
+  <Unwritten.ReportOnGitHub>Report it on GitHub</Unwritten.ReportOnGitHub>
+  <Unwritten.WhereToReport>Paste it into a new issue on our page on GitHub. Everyone can read what you post there.\n\nAPI keys, your user name and the paths of your folders are left out. Your colony and spoilers are in it, so read it first.\n\nThese problems don't come from the mod:\n- A limit or your credit is used up (often error 402 or 429): wait, or top up at your AI service.\n- The service is overloaded (often 500, 503 or 529): try again later, or choose another model.\n- The key is wrong (often 401 or 403): copy it again from the service's page, and paste it in the mod's settings.\n- No connection: check your internet, or for a local model, whether its program is running.</Unwritten.WhereToReport>
   <Unwritten.Usage.Tip>How often the AI was asked, and how often it may be. Change it in the settings.</Unwritten.Usage.Tip>
   <!-- Its pages -->
   <Unwritten.StoryPage.Decisions>AI decisions</Unwritten.StoryPage.Decisions>

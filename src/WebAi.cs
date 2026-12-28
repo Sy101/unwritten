@@ -7,7 +7,7 @@ namespace Unwritten;
 
 public static class WebAi
 {
-    private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
+    private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 16 << 20 };
 
     public static async Task<AiReply> Ask(Service service, string address, string key, string model, string effort, string rules, string schema, IReadOnlyList<string> talk, TimeSpan timeout, CancellationToken cancel, Action<string> heard = null)
     {
@@ -27,7 +27,8 @@ public static class WebAi
         try
         {
             // Not every model knows every reasoning level or JSON mode, and some refuse what they don't know. So ask again with less.
-            var attempts = new List<(string effort, bool json)> { (effort, true), (null, true), (null, false) };
+            // LM Studio knows no JSON mode, but may know the level.
+            var attempts = new List<(string effort, bool json)> { (effort, true), (null, true), (effort, false), (null, false) };
             if (effort is "xhigh" or "max") attempts.Insert(1, ("high", true));
             Phrase refused = null;
             foreach (var attempt in attempts)
@@ -90,7 +91,10 @@ public static class WebAi
         catch (ArgumentException) { return null; } // A field that is there twice.
     }
 
-    public static async Task<List<string>> Models(string address, string key)
+    public static async Task<List<string>> Models(string address, string key) =>
+        [.. (await Listed(address, key)).Select(each => each.Str("id")).Where(id => id != "").Order().Take(100)];
+
+    public static async Task<List<JsonObject>> Listed(string address, string key)
     {
         try
         {
@@ -99,7 +103,8 @@ public static class WebAi
             if (key != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
             using var response = await Http.SendAsync(request, limit.Token);
             var root = Json.Parse<JsonObject>(await response.Content.ReadAsStringAsync(limit.Token)) ?? [];
-            return root.List("data").Select(each => each.Str("id")).Where(id => id != "").Order().Take(100).ToList();
+            // Jan also lists the models of online services, and with a local model nothing may leave the computer.
+            return root.List("data").Where(each => each.Str("owned_by") != "remote").ToList();
         }
         catch (Exception) { return []; }
     }

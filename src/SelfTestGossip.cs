@@ -6,11 +6,23 @@ namespace Unwritten;
 
 public partial class SelfTest
 {
+    // Stands in for EchoColony's class of the same name (commit 8339653), which keeps and returns the same list.
+    private static class TalesCache
+    {
+        private static readonly List<string> kept = ["Married"];
+
+        public static List<string> GetTalesFor(Pawn pawn, int maxCount = 4) => kept;
+
+        public static (List<string> shared, List<string> personal) GetTalesForPair(Pawn pawn, Pawn other, int maxShared = 3, int maxPersonal = 4) => (["Both"], ["Alone"]);
+    }
+
     private static IEnumerable StoryForRimTalk()
     {
         var api = AccessTools.TypeByName("RimTalk.API.RimTalkPromptAPI");
-        Check(Gossip.Linked == (api?.GetMethod("RegisterEnvironmentHook") != null), "RimTalk hears of the story if it is there and has not changed: " + Gossip.Linked);
-        Check(!Gossip.Link(null) && !Gossip.Link(typeof(SelfTest)), "without it, or with one that has changed, nothing happens");
+        bool rimTalk = api?.GetMethod("RegisterEnvironmentHook") != null;
+        string expected = string.Join(", ", new[] { rimTalk ? "RimTalk" : null, AccessTools.TypeByName("EchoColony.TalesCache") != null ? "EchoColony" : null }.Where(name => name != null));
+        Check(Gossip.Listeners == expected, "RimTalk and EchoColony hear of the story if they are there and have not changed: " + Gossip.Listeners);
+        Check(((Action<Type>[])[Gossip.LinkRimTalk, Gossip.LinkEchoColony]).All(link => !Gossip.Link("Testmod", null, link) && !Gossip.Link("Testmod", typeof(SelfTest), link)), "without them, or with one that has changed, nothing happens");
 
         List<LogLine> log = (List<LogLine>)Master.Log, chronicle = (List<LogLine>)Master.Chronicle;
         var (logBefore, chronicleBefore, plansBefore) = (log.ToList(), chronicle.ToList(), PlanList.ToList());
@@ -54,6 +66,15 @@ public partial class SelfTest
         Check(!all.Contains("SECRET") && !all.Contains('#'), "but nothing planned or decided, and no numbers of people");
         Check(!all.Contains("Slept like a stone") && log.Any(line => line.text.StartsWith("Cargo pods")) && !all.Contains("Cargo pods"), "nor what RimTalk finds in the game itself, such as moods and the game's own letters");
 
+        Check(Gossip.Link("EchoColony", typeof(TalesCache), Gossip.LinkEchoColony), "a mod built like EchoColony can be linked");
+        var (chat, again, pair) = (TalesCache.GetTalesFor(one), TalesCache.GetTalesFor(one), TalesCache.GetTalesForPair(one, other));
+        Check(chat.SequenceEqual(["Married", all]) && again.SequenceEqual(chat) && pair.shared.SequenceEqual(["Both", all]) && pair.personal.SequenceEqual(["Alone"]), "it gets the story once, after its own events: " + string.Join(" / ", again));
+        Set.gossip = false;
+        Check(TalesCache.GetTalesFor(one).Count == 1 && TalesCache.GetTalesForPair(one, other).shared.Count == 1, "but not when it is switched off");
+        Set.gossip = true;
+        new Harmony("Sy101.Unwritten.Gossip").Unpatch(AccessTools.Method(typeof(TalesCache), "GetTalesFor"), HarmonyPatchType.Postfix, "Sy101.Unwritten.Gossip");
+        new Harmony("Sy101.Unwritten.Gossip").Unpatch(AccessTools.Method(typeof(TalesCache), "GetTalesForPair"), HarmonyPatchType.Postfix, "Sy101.Unwritten.Gossip");
+
         string both = Told("Raid (5h ago)\nBad blood (3h ago)\nBad (4h ago)");
         Check(both.StartsWith("Raid (5h ago)\nBad (4h ago)\nThe talk of the colony:\n") && Regex.Count(both, "Bad blood[:( ]") == 1, "a letter that RimTalk lists too is told once, with its text: " + both);
         string twice = Told("Bad blood (1h ago)");
@@ -75,7 +96,7 @@ public partial class SelfTest
         Check(Told().Contains("Still to be managed in time: Steel for the bridge ("), "what the alert on the right asks for is in it: " + Told());
         PlanList.Clear();
 
-        if (Gossip.Linked)
+        if (rimTalk)
         {
             Later(6 * Hour);
             Find.LetterStack.ReceiveLetter("A quiet morning", "Nothing stirs.", LetterDefOf.NeutralEvent);

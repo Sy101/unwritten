@@ -28,8 +28,8 @@
   <Unwritten.Uses.ChatGptPlan>forfait ChatGPT</Unwritten.Uses.ChatGptPlan>
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>forfait Google AI</Unwritten.Uses.GooglePlan>
-  <!-- EN: Ollama or LM Studio, free -->
-  <Unwritten.Uses.Local>Ollama/LM Studio, gratuit</Unwritten.Uses.Local>
+  <!-- EN: free -->
+  <Unwritten.Uses.Local>gratuit</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>clé API/cloud, payant</Unwritten.Uses.PaidKey>
   <!-- EN: API key -->
@@ -65,8 +65,8 @@
   <Unwritten.AiService.Tip>Avec un forfait, le mod lance sur votre ordinateur le programme de l'entreprise concernée, connecté à votre compte. Un modèle local est gratuit et rien ne quitte votre ordinateur. Avec une clé API, vous payez chaque requête au service.</Unwritten.AiService.Tip>
   <!-- EN: Choose -->
   <Unwritten.Choose>Choisir</Unwritten.Choose>
-  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. -->
-  <Unwritten.LocalIsSafest>Un modèle local est gratuit et c'est le choix le plus sûr : aucun compte d'entreprise n'est en jeu. Si Ollama ou LM Studio tourne déjà avec un modèle, il est choisi pour vous.</Unwritten.LocalIsSafest>
+  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. Other running programs, such as KoboldCpp or llama.cpp, are listed here for you to choose. -->
+  <Unwritten.LocalIsSafest>Un modèle local est gratuit et c'est le choix le plus sûr : aucun compte d'entreprise n'est en jeu. Si Ollama ou LM Studio tourne déjà avec un modèle, il est choisi pour vous. Les autres programmes en marche, comme KoboldCpp ou llama.cpp, s'affichent ici et vous choisissez.</Unwritten.LocalIsSafest>
   <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
   <Unwritten.PlanOrKey>Vous pouvez aussi utiliser votre forfait Claude, ChatGPT ou Google AI. Aucune entreprise n'a approuvé ce mod : vous lirez donc d'abord ce que cela implique. Avec une clé API, vous payez chaque requête.</Unwritten.PlanOrKey>
   <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
@@ -79,6 +79,10 @@
   <Unwritten.UseMyPlan>Utiliser mon forfait</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>Adresse</Unwritten.Address>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>Trouvé sur cet ordinateur : {0}</Unwritten.FoundHere>
+  <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
+  <Unwritten.FoundHere.Tip>Les programmes d'IA qui tournent en ce moment sur cet ordinateur. Choisir un programme remplit son adresse.</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
   <Unwritten.Model>Modèle</Unwritten.Model>
   <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
@@ -94,10 +98,12 @@
   <Unwritten.Get>Obtenir {0}</Unwritten.Get>
   <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
   <Unwritten.InstallLocal>Installez l'un des deux et téléchargez-y un modèle. Dans LM Studio, démarrez aussi le serveur, sur la page Developer.</Unwritten.InstallLocal>
-  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
-  <Unwritten.ContextLength>Dans Ollama ou LM Studio, réglez la longueur du contexte sur 32 000 tokens ou plus, sinon une partie du rapport échappera à l'IA.</Unwritten.ContextLength>
-  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
-  <Unwritten.NoModelsFound>Aucun modèle trouvé à cette adresse. Démarrez d'abord Ollama ou LM Studio et téléchargez-y un modèle. S'il faut une clé API, saisissez-la dans Avancé.</Unwritten.NoModelsFound>
+  <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>Dans votre programme d'IA, réglez la longueur du contexte sur 32 000 tokens ou plus, sinon une partie du rapport échappera à l'IA.</Unwritten.ContextLength>
+  <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
+  <Unwritten.KoboldLimits>Dans KoboldCpp, réglez « Context Size » sur 32768 ou plus et « Default Gen Amt » sur 8192, sinon une partie du rapport échappera à l'IA et ses réponses seront coupées.</Unwritten.KoboldLimits>
+  <!-- EN: No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>Aucun modèle trouvé à cette adresse. Démarrez d'abord votre programme d'IA et chargez-y un modèle. S'il faut une clé API, saisissez-la dans Avancé.</Unwritten.NoModelsFound>
   <!-- EN: Request limit -->
   <Unwritten.RequestLimit>Limite de requêtes</Unwritten.RequestLimit>
   <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
@@ -254,10 +260,10 @@
   <Unwritten.TalkDirectly>Écrire directement au narrateur</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>Ajoute à l'onglet Récit une page où vous parlez à l'IA en votre nom. Cela casse un peu l'immersion : dans l'histoire, ce sont vos colons qui peuvent prier le narrateur. Chaque message est une requête à part, avec le rapport complet sur votre colonie.</Unwritten.TalkDirectly.Tip>
-  <!-- EN: Your people talk about the story (RimTalk) -->
-  <Unwritten.Gossip>Vos colons parlent de l'histoire (RimTalk)</Unwritten.Gossip>
-  <!-- EN: Tells RimTalk what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in RimTalk and makes each of its requests a little longer. -->
-  <Unwritten.Gossip.Tip>Transmet à RimTalk ce que vous avez déjà vu de l'histoire, pour que vos colons puissent en parler. Le texte est envoyé au service d'IA choisi dans RimTalk et allonge un peu chacune de ses requêtes.</Unwritten.Gossip.Tip>
+  <!-- EN: Your people talk about the story ({0}) -->
+  <Unwritten.Gossip>Vos colons parlent de l'histoire ({0})</Unwritten.Gossip>
+  <!-- EN: Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer. -->
+  <Unwritten.Gossip.Tip>Transmet à {0} ce que vous avez déjà vu de l'histoire, pour que vos colons puissent en parler. Le texte est envoyé au service d'IA choisi dans {0} et allonge un peu chacune de ses requêtes.</Unwritten.Gossip.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -353,6 +359,8 @@
   <Unwritten.TestFailed>Le test a révélé un problème. Les paramètres indiquent quoi faire.</Unwritten.TestFailed>
   <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
   <Unwritten.WaysToConnect>Avec un forfait Claude, ChatGPT ou Google AI,\nun modèle gratuit sur votre ordinateur ou une clé API.</Unwritten.WaysToConnect>
+  <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
+  <Unwritten.FoundToChoose>Trouvé sur cet ordinateur : {0}.\nÀ choisir dans les réglages.</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
   <Unwritten.ChosenNotTested>Votre choix, pas encore testé : {0}.</Unwritten.ChosenNotTested>
   <!-- EN: {0} was found, but not tested yet. -->
@@ -459,8 +467,12 @@
   <Unwritten.CopyReport>Copier un rapport de bug</Unwritten.CopyReport>
   <!-- EN: Something went wrong, or the AI did something odd? This copies its last request and answer, to paste into a bug report. Nothing is sent.\n\nIt contains your colony and what the AI has planned for it, so there are spoilers in it. API keys and the user name of your computer are left out. Read it before you post it in public. -->
   <Unwritten.CopyReport.Tip>Quelque chose s'est mal passé ou l'IA a eu un comportement étrange ? Ceci copie sa dernière requête et sa dernière réponse, pour que vous puissiez les coller dans un signalement. Rien n'est envoyé.\n\nLe rapport décrit votre colonie et ce que l'IA lui réserve : il contient donc des spoilers. Les clés API et le nom d'utilisateur de votre ordinateur en sont exclus. Relisez-le avant de le publier.</Unwritten.CopyReport.Tip>
-  <!-- EN: Problem report copied. It contains your colony and spoilers, but no API keys. Read it before you post it. -->
-  <Unwritten.ReportCopied>Rapport de bug copié. Il contient votre colonie et des spoilers, mais aucune clé API. Relisez-le avant de le publier.</Unwritten.ReportCopied>
+  <!-- EN: Problem report copied -->
+  <Unwritten.ReportCopied>Rapport de bug copié</Unwritten.ReportCopied>
+  <!-- EN: Report it on GitHub -->
+  <Unwritten.ReportOnGitHub>Signaler sur GitHub</Unwritten.ReportOnGitHub>
+  <!-- EN: Paste it into a new issue on our page on GitHub. Everyone can read what you post there.\n\nAPI keys, your user name and the paths of your folders are left out. Your colony and spoilers are in it, so read it first.\n\nThese problems don't come from the mod:\n- A limit or your credit is used up (often error 402 or 429): wait, or top up at your AI service.\n- The service is overloaded (often 500, 503 or 529): try again later, or choose another model.\n- The key is wrong (often 401 or 403): copy it again from the service's page, and paste it in the mod's settings.\n- No connection: check your internet, or for a local model, whether its program is running. -->
+  <Unwritten.WhereToReport>Collez-le dans un nouveau ticket (« issue ») sur notre page GitHub. Tout le monde peut lire ce que vous y publiez.\n\nLes clés API, votre nom d'utilisateur et les chemins de vos dossiers en sont exclus. Votre colonie et des spoilers y figurent : relisez-le d'abord.\n\nCes problèmes ne viennent pas du mod :\n- Une limite ou votre crédit est épuisé (souvent erreur 402 ou 429) : attendez, ou rechargez votre compte auprès de votre service d'IA.\n- Le service est surchargé (souvent 500, 503 ou 529) : réessayez plus tard, ou choisissez un autre modèle.\n- La clé est incorrecte (souvent 401 ou 403) : copiez-la à nouveau depuis la page du service et collez-la dans les paramètres du mod.\n- Pas de connexion : vérifiez votre accès à Internet ou, pour un modèle local, que son programme est lancé.</Unwritten.WhereToReport>
   <!-- EN: How often the AI was asked, and how often it may be. Change it in the settings. -->
   <Unwritten.Usage.Tip>Requêtes envoyées à l'IA et maximum autorisé. Vous pouvez changer cela dans les paramètres.</Unwritten.Usage.Tip>
   <!-- Its pages -->

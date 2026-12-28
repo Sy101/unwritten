@@ -14,7 +14,9 @@ A RimWorld 1.7 mod that makes an AI the storyteller. It reads what is going on i
 
 You need RimWorld 1.7 and [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077). Without Harmony the mod stays switched off. DLCs are optional.
 
-There is no ready-made download yet, so you build it once:
+Take `Unwritten-<version>.zip` from [Releases](https://github.com/Sy101/unwritten/releases), not the source code, and unpack it into RimWorld's `Mods` folder (by default `C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods`). Then turn on Harmony and Unwritten in the game's mod list.
+
+If there is no release yet, or you want the newest state, build it yourself:
 
 1. Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and subscribe to Harmony on Steam.
 2. Download this repository and run this in its folder:
@@ -29,7 +31,7 @@ There is no ready-made download yet, so you build it once:
 
 A small window comes up in the first colony you play with the mod.
 
-1. Click **Connect your AI**. If Ollama or LM Studio is already running with a model, it is found and chosen for you. Otherwise pick an **AI service** from the list below. If you pick a plan, you first read what the risk is. Then use the button next to it: **Open install page**, **Get a key** or **Get Ollama**.
+1. Click **Connect your AI**. If Ollama or LM Studio is already running with a model, it is found and chosen for you. [Other programs](#other-local-programs) that run a model on your computer are listed under **Found on this computer**, and you choose one. Otherwise pick an **AI service** from the list below. If you pick a plan, you first read what the risk is. Then use the button next to it: **Open install page**, **Get a key** or **Get Ollama**.
 2. Click **Test the connection**. For a plan or Claude Code it only checks that you are signed in, which costs nothing. If you are not, it gives you the command to sign in and says where to paste it. For the others it sends one very short request.
 3. Close the settings, and pick an AI storyteller if you haven't yet.
 
@@ -40,11 +42,11 @@ You find the same page later under **Options > Mod options > Unwritten**. What y
 | Claude plan | [Claude Code](https://code.claude.com/docs), signed in |
 | ChatGPT plan | [Codex](https://github.com/openai/codex), signed in |
 | Google AI plan | [Antigravity](https://antigravity.google), signed in. **The riskiest choice:** users of similar setups report that Google suspended them from Antigravity |
-| Local model, free | [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) with a model downloaded, and its context length set to 32,000 tokens or more. In LM Studio, also start the server. If you have several models, pick one under **Model**. [Which model to take](#set-up-a-local-model) |
+| Local model, free | [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) with a model downloaded, and its context length set to 32,000 tokens or more. In LM Studio, also start the server. [Other programs](#other-local-programs) work too. If you have several models, pick one under **Model**. [Which model to take](#set-up-a-local-model) |
 | Claude Code with an API key or cloud service, paid per request | [Claude Code](https://code.claude.com/docs), set up with your key. The mod never sees it |
 | API key, paid per request | A key from OpenAI, Qwen, Mistral, DeepSeek or OpenRouter. Click **Get a key**, copy it there, then click **Paste** |
 
-The Claude plan is the best tested. All ChatGPT and Gemini models in the list have run a colony for a few days in our tests. LM Studio and the API keys have not yet made a real plan.
+The Claude plan is the best tested. All ChatGPT and Gemini models in the list have run a colony for a few days in our tests. API keys from OpenAI are tested too. LM Studio, and keys for Qwen, Mistral, DeepSeek, OpenRouter and Claude Code, have not yet made a real plan.
 
 Using a plan starts that company's own program on your computer. The mod never reads your login, and tells Claude Code and Codex that it is the one asking. The Claude and ChatGPT plan services use only the plan: an API key or cloud service set up on your computer is ignored, because it would cost extra.
 
@@ -87,6 +89,16 @@ It is free and private, but needs a good graphics card. We compared more than te
 The game, your mods and the model have to fit on the graphics card together. If they don't, a plan takes minutes instead of half a minute. Task Manager shows it under **Performance**, **GPU**: the dedicated memory is full. Then close other games and programs that use the graphics card, or take the smaller file.
 
 Don't use `ollama pull` for this model. It then can't use the reasoning level, and takes 2 GB more of your graphics card.
+
+#### Other local programs
+
+The mod also finds these while they run with a model loaded, at the port they use by default: LM Studio Bionic, KoboldCpp, llama.cpp, Jan, TextGen, LocalAI and vLLM. Pick one under **Found on this computer**. If yours uses another port, or wants an API key as TabbyAPI does, type its address under **Address**, for example `http://localhost:5000/v1`. The key goes under **Advanced**.
+
+- **Any program:** set the context length to 32,000 tokens or more.
+- **KoboldCpp:** also raise **Default Gen Amt** to 8192, or longer answers are cut off.
+- **Jan:** start its local API server first. The mod doesn't list models that Jan only passes on to an online service.
+
+We have only tried Ollama with real models. The others are built from their documentation.
 
 ### Play
 
@@ -157,7 +169,7 @@ The settings have three pages: **AI**, **Story** and **Advanced**.
 | The AI also decides | all on | Untick mental breaks, weather and so on to leave them to the game's dice |
 | Everyone can pray to the storyteller | off | Not only the leader and the moral guides. Only with Ideology |
 | Write to the storyteller directly | off | A **Talk** page in the Story tab, where you write to the AI as yourself. Every message is at least one request |
-| Your people talk about the story (RimTalk) | on | Only there if you use [RimTalk](https://github.com/jlibrary/RimTalk). Your colonists' conversations can be about what you have already seen of the story: the letters, your answers, prayers, fights and feuds of the last three days, one or two sentences about before, and what an alert asks you to manage. Nothing planned or secret. It makes each of RimTalk's requests longer, by up to about 350 tokens in English |
+| Your people talk about the story (RimTalk) | on | Only there if you use [RimTalk](https://github.com/jlibrary/RimTalk) or [EchoColony](https://github.com/CarlosNahuelcoy/EchoColony), and names the one you use. Your colonists' conversations can be about what you have already seen of the story: the letters, your answers, prayers, fights and feuds of the last three days, one or two sentences about before, and what an alert asks you to manage. Nothing planned or secret. It makes each of that mod's requests longer, by up to about 350 tokens in English |
 | Which model does what (advanced) | all as planning | A model and a reasoning level for each job: planning (also used for chapters) and correcting a plan. You can type any other model name |
 | Custom events (advanced) | off | Only there with the add-on ([below](#custom-events-experimental-add-on)) |
 | Look for unusual events (advanced) | on | The AI skips obvious ideas such as traders and visitors, and looks for events that fit your own people and neighbours. In a test, Claude Sonnet made clearly better plans this way but used about twice as many requests. Switched off, it will likely use fewer, and the story repeats itself more |
@@ -189,7 +201,7 @@ As a last resort, when neither the game's events nor the AI's own mix of buildin
 
 Each one takes several requests and memory for the second copy. The game is saved as "Before a custom event" just before one starts, except in commitment mode. If you load that save, the event won't come again. Only Claude has written real ones so far, and big modded colonies are not tested.
 
-To install it, run this too, copy `custom-events/mod` into RimWorld's `Mods` folder as `UnwrittenCustomEvents`, and turn it on below Unwritten in the mod list:
+To install it, unpack `UnwrittenCustomEvents-<version>.zip` from the same [release](https://github.com/Sy101/unwritten/releases) as Unwritten into RimWorld's `Mods` folder, and turn it on below Unwritten in the mod list. If you build it yourself, run this too, and copy `custom-events/mod` there as `UnwrittenCustomEvents`:
 
 ```
 dotnet build custom-events/compiler -c Release
@@ -204,9 +216,9 @@ You can add or remove it in a running colony. Without it, custom events that wer
 
 ### Privacy
 
-The AI service gets a report on your colony: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, your colonies and caravans, and recent events. With a local model, nothing leaves your computer.
+The AI service gets a report on your colony: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, your colonies and caravans, and recent events. With a local model, nothing leaves your computer, unless your AI program itself passes requests on to an online service.
 
-If you use RimTalk, what you have already seen of the story also goes to the AI service you chose **in RimTalk**, with each of its requests. That can be another company than the one you chose here. Switch it off under **Story** in the settings.
+If you use RimTalk or EchoColony, what you have already seen of the story also goes to the AI service you chose **in that mod**, with its requests. That can be another company than the one you chose here. Switch it off under **Story** in the settings.
 
 API keys are kept as plain text in the mod's settings file, so don't share that file.
 
@@ -219,8 +231,26 @@ API keys are kept as plain text in the mod's settings file, so don't share that 
 | "... is not signed in with a paid API key or cloud service" | To use your plan, choose **Claude Code (Claude plan)**. To pay with a key, click **Test the connection**, then **Copy command**, and follow the line below it. That can switch all of your Claude Code to paid use |
 | "The request limit per ... is reached" | Wait, or raise the request limit |
 | "... did not answer within ..." | Choose a smaller model or a lower reasoning level. For a local model, see also [whether it fits on the graphics card](#set-up-a-local-model) |
-| "... read only part of the report" | Raise the context length in Ollama or LM Studio |
-| Anything else | Click **Copy problem report** in the **Story** tab and paste it into [a new issue](https://github.com/Sy101/unwritten/issues). It has the last request to the AI and its answer. API keys and your user name are left out, but your colony and spoilers are in it, so read it before you post it. If the game itself shows errors, add your `Player.log` too (that one can contain your user name), from `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs` |
+| "... read only part of the report" | Raise the context length in Ollama, LM Studio or whatever runs your model |
+| "... said (402)" or "(429)", or that a limit is reached | A limit or your credit is used up. Wait, or top up at your AI service |
+| "... said (500)", "(503)" or "(529)" | The service is overloaded. Try again later, or choose another model |
+| "... said (401)" or "(403)" | The API key is wrong. Copy it again from the service's page, and paste it in the settings |
+| "Could not reach ..." | Check your internet connection. For a local model, check that Ollama, LM Studio or whatever runs your model is running |
+| It got worse with an update | [Go back to an older version](#go-back-to-an-older-version) |
+| Anything else | Click **Copy problem report** in the **Story** tab, then **Report it on GitHub**, and paste it into a new [issue](https://github.com/Sy101/unwritten/issues). Everyone can read what you post there. It has the last request to the AI and its answer. API keys, your user name and the paths of your folders are left out, but your colony and spoilers are in it, so read it first. If the game itself shows errors, add your `Player.log` too (that one can contain your user name), from `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs` |
+
+### Go back to an older version
+
+Steam updates mods by itself and keeps no older version. So every version is also on the [Releases](https://github.com/Sy101/unwritten/releases) page.
+
+1. Close the game, and copy your saves to a safe place. They are in `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Saves`.
+2. Download `Unwritten-<version>.zip` from the older release. If you use the custom events add-on, take its file from the same release too.
+3. If the folders `Unwritten` or `UnwrittenCustomEvents` are in RimWorld's `Mods` folder already, delete them. Then unpack the download there.
+4. Start the game, and choose your AI again in the mod's settings, with your key if you use one. The game keeps separate settings for the copy from the Workshop.
+
+**You can stay subscribed on the Workshop.** The mod list then shows Unwritten twice. The game uses the copy in the `Mods` folder, which Steam never changes. To get updates again, delete that folder: the game goes back to the copy from the Workshop, with the settings you had there.
+
+**An older version can usually open a newer save,** but not every pair of versions is tested, so keep the copy from step 1. What the older version doesn't know is dropped, such as a planned event of a new kind, and the game can show red errors about it once.
 
 ### Uninstalling
 
@@ -279,7 +309,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 | `Portrait.cs` | Your own picture for that storyteller |
 | `Conversation.cs` | One planning talk: report, lookups, plan, corrections |
 | `Chapter.cs` | One chapter about the colony, when the player asks for it |
-| `Gossip.cs` | Tells RimTalk what the player has seen of the story, for its conversations |
+| `Gossip.cs` | Tells RimTalk and EchoColony what the player has seen of the story, for their conversations |
 | `Briefing.cs` | Writes the report and answers lookups |
 | `Defences.cs`, `Fights.cs` | How strong the colony is, and a record of each fight |
 | `Character.cs` | One line about everybody for the report, and the whole file of one person for a lookup |
@@ -383,13 +413,15 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | Lasting changes to a person, opinions and moods | `LastingChanges`, `Feelings` |
 | `if` and waiting for an answer, ending a condition, theft | `IfAndWait`, `EndingConditions`, `Theft` |
 | Links in letters | `LetterLinks` |
-| What RimTalk hears of the story | `StoryForRimTalk`, also with `-WorkshopMods 2009463077,3551203752` |
+| What RimTalk and EchoColony hear of the story | `StoryForRimTalk`, also with `-WorkshopMods 2009463077,3551203752` |
 | What the AI is told about people, fights | `WhatTheAiKnows`, `FightRecords` |
 | Plans, notes and history, more than one colony | `PlansAndMemory`, `TwoColonies` |
 | Prayers and rituals | `PrayersTest` |
 | Pacing and the backup storyteller | `RhythmAndBackup` |
 | AI services with a key or an address | `WebService` |
+| The problem report, and where to post it | `ReportWindow`, `WebService` |
 | The limit box, model names and saving in the settings | `SettingsTest` |
+| Finding and choosing AI programs on this computer | `LocalPrograms` |
 | Events of other mods, errors while a report is made | `OddEvents`, `BrokenReports` |
 | Texts and windows | `EveryLanguage` |
 | Asking and correcting the AI, choosing a service and signing in, the welcome window, request limits, held rolls, the stand-in when the AI fails, chapters, saving plans and memory | none: only the full `./test.ps1` tests these |
