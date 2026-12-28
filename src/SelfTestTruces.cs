@@ -14,7 +14,8 @@ public partial class SelfTest
         SetTie(north, FactionRelationKind.Hostile);
         SetTie(south, FactionRelationKind.Neutral);
         float scale = Find.Storyteller.difficulty.threatScale;
-        for (Find.Storyteller.difficulty.threatScale = 0.01f; StorytellerUtility.DefaultThreatPointsNow(Map) < 300; Find.Storyteller.difficulty.threatScale *= 1.03f) { }
+        void StrongRaids() { for (Find.Storyteller.difficulty.threatScale = 0.01f; StorytellerUtility.DefaultThreatPointsNow(Map) < 300; Find.Storyteller.difficulty.threatScale *= 1.03f) { } }
+        StrongRaids();
         NoThreats();
         var plans = PlanList;
         plans.Clear();
@@ -122,6 +123,7 @@ public partial class SelfTest
         int end = Truce.Running.end;
         GameDataSaveLoader.SaveGame("unwritten-truce");
         yield return Load("unwritten-truce");
+        StrongRaids(); // Loading resets the difficulty.
         (north, south, knives) = (Called("Northern Pact"), Called("Southern League"), Called("Red Knives"));
         SetTie(north, FactionRelationKind.Hostile); // Loading makes it fit the goodwill, which SetTie leaves alone.
         Check(Truce.Running is { } loaded && loaded.faction == north && loaded.end == end && !CanRaid(north), "a truce survives saving and loading");
