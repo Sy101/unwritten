@@ -8,8 +8,8 @@ namespace Unwritten;
 
 public partial class SelfTest
 {
-    private static readonly List<string> opened = [];
-    private static bool DontOpen(string url) { opened.Add(url); return false; }
+    private static readonly List<string> visited = [];
+    private static bool DontOpen(string url) { visited.Add(url); return false; }
 
     private static void NewPlayer()
     {
@@ -38,16 +38,16 @@ public partial class SelfTest
         CloseWindow<FloatMenu>();
         yield return Frames(5);
         yield return Click("button Set it up");
-        Check(Set is { service: "local", Untouched: false } && opened.Count == 0, "a model on the own computer is one click");
+        Check(Set is { service: "local", Untouched: false } && visited.Count == 0, "a model on the own computer is one click");
         yield return Shot("setup-own-computer", 5);
 
         NewPlayer();
         (Set.service, Set.model) = ("openrouter", "~openai/gpt-sol-latest"); // As in settings from before the player had to choose.
         yield return Frames(5);
         yield return Click(SignInButton);
-        int Port() => int.Parse(Regex.Match(opened[^1], @"localhost%3A(\d+)%2Fcallback").Groups[1].Value);
+        int Port() => int.Parse(Regex.Match(visited[^1], @"localhost%3A(\d+)%2Fcallback").Groups[1].Value);
         bool Listening(int port) => IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(each => each.Port == port);
-        Check(opened.Count == 1 && opened[0].StartsWith("https://openrouter.ai/auth?") && opened[0].Contains("&limit=5") && Set is { service: "openrouter", model: Service.FreeModels, AskFirst: false }, "one click opens the browser and chooses the free models");
+        Check(visited.Count == 1 && visited[0].StartsWith("https://openrouter.ai/auth?") && visited[0].Contains("&limit=5") && Set is { service: "openrouter", model: Service.FreeModels, AskFirst: false }, "one click opens the browser and chooses the free models");
         int port = Port();
         Check(Listening(port) && !Shows(SignInButton), "the mod waits for the answer");
         yield return ShotFits("setup-waiting", "while it waits the settings fit");
@@ -63,7 +63,7 @@ public partial class SelfTest
         port = Port();
         bool listened = Listening(port);
         yield return LeaveSettings();
-        Check(opened.Count == 2 && listened && !Listening(port), "nor once the settings are closed");
+        Check(visited.Count == 2 && listened && !Listening(port), "nor once the settings are closed");
 
         yield return OpenSettings();
         OurMod.signIn = Task.FromResult<(string, Phrase)>((null, new("Unwritten.WebServiceSaid", "OpenRouter", "403", "Authorization code expired")));

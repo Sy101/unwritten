@@ -398,7 +398,7 @@ public class UnwrittenMod : Mod
         if (Card(row.LeftPartPixels(width), Say("Unwritten.FreeChoice.Title"), free, Say("Unwritten.SignInBrowser")))
         {
             PickService(settings, Service.Get("openrouter"));
-            settings.model = Service.FreeModels;
+            (settings.model, settings.correctionModel) = (Service.FreeModels, "");
             if (settings.Key == "") StartSignIn();
         }
         if (Card(row.RightPartPixels(width), Say("Unwritten.OwnComputerChoice.Title"), own, Say("Unwritten.SetUp"))) PickService(settings, Service.Get("local"));
