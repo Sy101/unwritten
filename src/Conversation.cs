@@ -26,7 +26,7 @@ public sealed class Plan
 public sealed class Conversation
 {
     private const int MaxLookupRounds = 2;
-    private const int MaxWaiting = 6;
+    internal const int MaxWaiting = 6;
     private const int MaxTicksForClick = GenDate.TicksPerDay / 2;
 
     private readonly GameMaster master;

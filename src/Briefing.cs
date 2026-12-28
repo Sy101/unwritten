@@ -67,13 +67,14 @@ public static class Briefing
         float food = DaysOfFood(map);
         int medicine = Colony.Medicine(map);
         string planned = string.Join("; ", Planned(master).Take(6));
+        int room = Math.Max(0, Conversation.MaxWaiting - Planned(master).Count());
         return $"""
 
 
             === THE FACTS AGAIN, BEFORE YOU ANSWER ===
             - The player's people: {Names(false)}. Prisoners: {Names(true)}. Everybody else is an outsider or gone.
             - In store: {medicine} medicine ({(medicine >= Steps.PlentyOfMedicine * people.Count ? "more than enough" : medicine >= 2 * people.Count ? "enough for now" : "too little")}), {Silver(map)} silver, food for {food:0.#} days ({(food >= 4 ? "enough" : "too little")}). Don't send what they have enough of, and don't write that it is missing.
-            - Already planned, so don't plan it again: {(planned == "" ? "nothing" : planned)}
+            - Already planned, so don't plan it again: {(planned == "" ? "nothing" : planned)}{(room < 4 ? $". There is room for {room} more, unless you cancel some" : "")}
             - First decide the steps. Then write the texts from these steps alone. If no step sends an item, a visitor or a raid, no text may say that it comes. Nobody can promise that no one will die or that no danger comes; only a truce step keeps a faction from raiding.
             - A choice must do what its label says. items gives to the colony, take_items takes from it. A choice that takes something must also give something back.
             - Use only people, places, factions and events from the report. Texts never speak of rules, steps, ids or numbers of hours.

@@ -3,6 +3,7 @@ global using System.Collections;
 using System.Diagnostics;
 using System.Net;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using HarmonyLib;
 using RimWorld.Planet;
 using Verse.AI.Group;
@@ -819,6 +820,7 @@ public partial class SelfTest(Game game) : GameComponent
         Check(With(_ => { }) is { service: "local", model: "qwen3:8b", address: Service.LmStudioAddress, Untouched: false, AskFirst: false }, "a new player starts with the local model that is on their computer");
         Check(Service.All.All(each => new Settings { service = each.Id }.AskFirst == each.OnPlan && new Settings { service = each.Id, askFirst = !each.OnPlan }.AskFirst != each.OnPlan && each.OnPlan == (each.Risk != null)), "a plan asks before each request and says what the risk is, unless the player decides otherwise");
         (Set.serviceChosen, Set.askFirst) = (false, null);
+        SetField("looked", OurMod, null);
         SetField("lookAgain", OurMod, float.MaxValue); // Or a local model on this computer is chosen meanwhile.
         ShowSettings();
         yield return Shot("settings-new");
@@ -1429,6 +1431,10 @@ public partial class SelfTest(Game game) : GameComponent
         string later = Catalog.Events.First(def => def.TargetAllowed(Map) && !scan.Has(def) && !Catalog.IsBigThreat(def)).defName;
         string Later(string before) => Problems(before + EventStep(later));
         Check(Later("").Contains("can happen now") && Later(DelayStep(30) + ",") == "" && Deal(EventStep(later), "") == "", $"{later} is not possible now, but may be planned for later or in a choice: {Later("")} / {Later(DelayStep(30) + ",")}");
+        var mixedUp = Json.Array("""[{"do":"quest","name":"WandererJoin"}]""");
+        Check(Mistakes(mixedUp, new Check(null, Map) { InChoice = true }).Count == 0 && mixedUp[0].AsObject().Str("do") == "event", "an event given as a quest is still that event: " + mixedUp.ToJsonString());
+        var inspirations = Regex.Matches(Protocol.Rules, @"\b(?:Inspired|Frenzy)_\w+").Select(name => name.Value).ToList();
+        Check(DefDatabase<InspirationDef>.AllDefs.Where(Catalog.FromTheGame).Select(def => def.defName).ToHashSet().SetEquals(inspirations), "the rules name every inspiration of the game: " + Commas(inspirations));
         Check(Later(NoOtherwise + ",").Contains("can happen now"), "if it may come at once, it has to be possible now");
         string service = Set.service;
         Set.service = "local";
@@ -1444,7 +1450,7 @@ public partial class SelfTest(Game game) : GameComponent
         pile.Destroy();
         const string Pirates = """{"do":"event","name":"RaidEnemy","faction":"Pirates"}""", Tribe = """{"do":"event","name":"RaidEnemy","faction":"Tribe"}""";
         int Again(string steps, string before = Raid) => Steps.Repeats(Json.Array(steps), 0, [(JsonNode.Parse(before).AsObject(), Steps.Hours(10))]).Count;
-        Check((Again($"[{Raid},{gift}]"), Again($"[{Wait},{Raid}]"), Again($"[{gift}]"), Again($"[{Pirates}]"), Again($"[{Pirates}]", Tribe)) == (1, 0, 0, 1, 0), "an event that is already planned for that day is noticed, but not one of another faction");
+        Check((Again($"[{Raid},{gift}]"), Again($"[{Wait},{Raid}]"), Again($"[{gift}]"), Again($"[{Pirates}]"), Again($"[{Pirates}]", Tribe), Again($"[{Raid.Replace("event", "quest")}]")) == (1, 0, 0, 1, 0, 1), "an event that is already planned for that day is noticed, but not one of another faction");
         bool Tells(string steps) => Steps.OnlyTells(Json.List(new JsonObject { ["steps"] = Json.Array(steps) }, "steps"));
         Check(Tells($"[{LetterStep("A", "B")},{Wait}]") && !Tells($"[{gift}]") && !Tells($"[{AskStep("A", "B", Choice("C"))}]"), "a letter that only announces a repeated event goes with it, a gift or a question stays");
         var due = new Planned { id = -7, title = "Raid", tick = NowTick + Steps.Hours(10), steps = $"[{Raid}]" };
