@@ -224,6 +224,19 @@ The AI service gets a report on your colony: people with their past, health, moo
 | It got worse with an update | [Go back to an older version](#go-back-to-an-older-version) |
 | Anything else | Click **Copy problem report** in the **Story** tab, then **Report it on GitHub**, and paste it into a new [issue](https://github.com/Sy101/unwritten/issues). Everyone can read what you post there. It has the last request to the AI and its answer. API keys, your user name and the paths of your folders are left out, but your colony and spoilers are in it, so read it first. If the game itself shows errors, add your `Player.log` too (that one can contain your user name), from `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs` |
 
+### Go back to an older version
+
+Steam updates mods by itself and keeps no older version. So every version is also on the [Releases](https://github.com/Sy101/unwritten/releases) page.
+
+1. Close the game, and copy your saves to a safe place. They are in `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Saves`.
+2. Download `Unwritten-<version>.zip` from the older release. If you use the custom events add-on, take its file from the same release too.
+3. If the folders `Unwritten` or `UnwrittenCustomEvents` are in RimWorld's `Mods` folder already, delete them. Then unpack the download there.
+4. Start the game, and choose your AI again in the mod's settings, with your key if you use one. The game keeps separate settings for the copy from the Workshop.
+
+**You can stay subscribed on the Workshop.** The mod list then shows Unwritten twice. The game uses the copy in the `Mods` folder, which Steam never changes. To get updates again, delete that folder: the game goes back to the copy from the Workshop, with the settings you had there.
+
+**An older version can usually open a newer save,** but not every pair of versions is tested, so keep the copy from step 1. What the older version doesn't know is dropped, such as a planned event of a new kind, and the game can show red errors about it once.
+
 ### Uninstalling
 
 You can unsubscribe or switch the mod off at any time. Your colony goes on with its **backup storyteller**, and what the AI had planned is gone. The game warns about the missing mod when you load, and logs some red errors about our letters and moods. They are gone once you have saved again. If you put the mod back later, load an older save, or pick an AI storyteller again on the storyteller screen.
