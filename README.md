@@ -95,7 +95,7 @@ Don't use `ollama pull` for this model. It then can't use the reasoning level, a
 3. Play as usual. The AI makes a plan about once per in-game day, and sooner after big moments such as a death or the end of a fight.
 4. Some letters let you choose. The price is on the choice: goods, or a prisoner you hand over. Some choices need a colonist with a certain skill. The last one is always free. If the story waits for something you should manage in time, an alert on the right shows it with the time left.
 5. Your people can turn to the storyteller ([below](#prayers-and-rituals)).
-6. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request. **Plan now** asks for a new plan.
+6. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request, or two if you let it [check the facts](#settings-worth-knowing). **Save as book** puts all chapters into one text file and shows you where it is. **Plan now** asks for a new plan.
 
 If the AI can't be reached or you hit your request limit, your backup storyteller stands in once the last plan has run out, and an alert tells you. The AI takes over again by itself, and tries at once when you close the mod's settings.
 
@@ -157,11 +157,12 @@ The settings have three pages: **AI**, **Story** and **Advanced**.
 | The AI also decides | all on | Untick mental breaks, weather and so on to leave them to the game's dice |
 | Everyone can pray to the storyteller | off | Not only the leader and the moral guides. Only with Ideology |
 | Write to the storyteller directly | off | A **Talk** page in the Story tab, where you write to the AI as yourself. Every message is at least one request |
-| Which model does what (advanced) | all as planning | A model and a reasoning level for each job: planning (also used for chapters) and correcting a plan. You can type any other model name |
+| Check the facts in each chapter | off | A second request compares each new chapter with what really happened and corrects mistakes, such as a wrong name. If that does not work, the chapter stays as it was. In our test it found every mistake we had put in, also with a small local model |
+| Which model does what (advanced) | all as planning | A model and a reasoning level for each job: planning (also used for chapters and their fact check) and correcting a plan. You can type any other model name |
 | Custom events (advanced) | off | Only there with the add-on ([below](#custom-events-experimental-add-on)) |
 | Look for unusual events (advanced) | on | The AI skips obvious ideas such as traders and visitors, and looks for events that fit your own people and neighbours. In a test, Claude Sonnet made clearly better plans this way but used about twice as many requests. Switched off, it will likely use fewer, and the story repeats itself more |
 | How much the AI is told (advanced) | | More detail gives a better picture and costs more |
-| Ask me before each request (advanced) | on with a plan, otherwise off | You send every request yourself, from a letter, the alert on the right or the Story tab. A chapter needs no second click. If you don't, your backup storyteller takes over once the last plan has run out |
+| Ask me before each request (advanced) | on with a plan, otherwise off | You send every request yourself, from a letter, the alert on the right or the Story tab. A chapter needs no second click, but its fact check does. If you don't, your backup storyteller takes over once the last plan has run out |
 
 ### Languages
 
@@ -173,7 +174,7 @@ The translations were made by AI, and no native speaker has checked them yet. If
 
 If you pay with a key, the settings and the **Story** tab show the tokens used so far and what they cost, for example "310,000 tokens so far, about $1.23 (estimate)". Point at it for the details and the day the count began.
 
-- It covers every request to that service that got an answer, in all your colonies: plans, lookups, corrections, custom events, chapters and connection tests. Loading an older save doesn't lower it. Each service has its own amount.
+- It covers every request to that service that got an answer, in all your colonies: plans, lookups, corrections, custom events, chapters, their fact checks and connection tests. Loading an older save doesn't lower it. Each service has its own amount.
 - It is worked out from the tokens in each answer. Claude Code and OpenRouter report the amount themselves. For OpenAI, Qwen, Mistral and DeepSeek the mod uses the prices on their websites on 25 December 2026.
 - For a model without a known price you see the tokens, but no amount.
 - Requests that ended without an answer are missing, and discounts, free quotas, fees and taxes are not counted. Only your bill is exact.
@@ -273,7 +274,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 | `Personality.cs`, and `Storyteller.xml` in `mod/Defs/` | The storytellers' personalities, and the window for your own |
 | `Portrait.cs` | Your own picture for that storyteller |
 | `Conversation.cs` | One planning talk: report, lookups, plan, corrections |
-| `Chapter.cs` | One chapter about the colony, when the player asks for it |
+| `Chapter.cs` | One chapter about the colony, when the player asks for it, its fact check, and the book of all chapters |
 | `Briefing.cs` | Writes the report and answers lookups |
 | `Defences.cs`, `Fights.cs` | How strong the colony is, and a record of each fight |
 | `Character.cs` | One line about everybody for the report, and the whole file of one person for a lookup |

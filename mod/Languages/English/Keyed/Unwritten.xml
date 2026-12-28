@@ -140,6 +140,8 @@
   <Unwritten.EveryonePrays.Tip>Otherwise only the leader and the moral guides of your ideoligions can. Either way, one prayer a day is heard.</Unwritten.EveryonePrays.Tip>
   <Unwritten.TalkDirectly>Write to the storyteller directly</Unwritten.TalkDirectly>
   <Unwritten.TalkDirectly.Tip>Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony.</Unwritten.TalkDirectly.Tip>
+  <Unwritten.CheckChapters>Check the facts in each chapter</Unwritten.CheckChapters>
+  <Unwritten.CheckChapters.Tip>After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was.</Unwritten.CheckChapters.Tip>
 
   <!-- Settings: the Advanced page -->
   <Unwritten.WhichModel>Which model does what</Unwritten.WhichModel>
@@ -164,7 +166,7 @@
   <Unwritten.ProgramLocation>{0} location</Unwritten.ProgramLocation>
   <Unwritten.ProgramLocation.Tip>Leave this empty to let the mod find it.</Unwritten.ProgramLocation.Tip>
   <Unwritten.AskFirst>Ask me before each request</Unwritten.AskFirst>
-  <Unwritten.AskFirst.Tip>On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out.</Unwritten.AskFirst.Tip>
+  <Unwritten.AskFirst.Tip>On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out.</Unwritten.AskFirst.Tip>
   <Unwritten.UnusualEvents>Look for unusual events</Unwritten.UnusualEvents>
   <Unwritten.UnusualEvents.Tip>The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often.</Unwritten.UnusualEvents.Tip>
   <Unwritten.MostTold>The most the AI is told about your colony</Unwritten.MostTold>
@@ -278,20 +280,33 @@
   <Unwritten.Notes>AI's notes</Unwritten.Notes>
   <Unwritten.WriteChapter>Write a chapter</Unwritten.WriteChapter>
   <Unwritten.Writing>Writing...</Unwritten.Writing>
+  <Unwritten.Checking>Checking...</Unwritten.Checking>
   <!-- {0} = the storyteller, {1} = the AI service -->
   <Unwritten.WriteChapter.Tip>Let {0} write a short chapter about what happened since the last one. This sends one request to {1}.</Unwritten.WriteChapter.Tip>
+  <Unwritten.CheckCosts>Checking the facts afterwards takes one more request.</Unwritten.CheckCosts>
   <Unwritten.ChapterInWork>The chapter is being written.</Unwritten.ChapterInWork>
+  <Unwritten.ChapterInCheck>The facts in the last chapter are being checked.</Unwritten.ChapterInCheck>
   <Unwritten.NothingNew>There is nothing new to tell yet.</Unwritten.NothingNew>
   <Unwritten.NoChapterWritten>No chapter was written. {0}</Unwritten.NoChapterWritten>
   <Unwritten.NoChapterInAnswer>The AI's answer had no chapter in it.</Unwritten.NoChapterInAnswer>
   <!-- {0} = the title of the chapter -->
   <Unwritten.ChapterReady>A new chapter is ready: "{0}". Read it in the Story tab, under Colony history.</Unwritten.ChapterReady>
+  <!-- {0} = the title of the chapter, {1} = a number -->
+  <Unwritten.ChapterChecked>The facts in "{0}" were checked. Corrected sentences: {1}</Unwritten.ChapterChecked>
+  <!-- {0} = the title of the chapter, {1} = the reason -->
+  <Unwritten.ChapterNotChecked>The facts in "{0}" could not be checked, so the chapter stays as it was. {1}</Unwritten.ChapterNotChecked>
   <!-- {0} = a number, {1} = the title -->
   <Unwritten.Chapter>Chapter {0}: {1}</Unwritten.Chapter>
   <Unwritten.OpenChapter>Click to read or copy this chapter.</Unwritten.OpenChapter>
   <Unwritten.ChapterCopied>The chapter is on your clipboard.</Unwritten.ChapterCopied>
   <Unwritten.CopyHistory>Copy history</Unwritten.CopyHistory>
   <Unwritten.CopyHistory.Tip>Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it.</Unwritten.CopyHistory.Tip>
+  <Unwritten.SaveBook>Save as book</Unwritten.SaveBook>
+  <Unwritten.SaveBook.Tip>Save all chapters together as a text file, to keep, print or share.</Unwritten.SaveBook.Tip>
+  <!-- {0} = where the file is -->
+  <Unwritten.BookSaved>All chapters are in this file:\n\n{0}</Unwritten.BookSaved>
+  <!-- {0} = the reason -->
+  <Unwritten.BookNotSaved>The chapters could not be saved. {0}</Unwritten.BookNotSaved>
   <!-- {0} = the name of the colony -->
   <Unwritten.HistoryOf>{0}: colony history</Unwritten.HistoryOf>
   <Unwritten.HistoryCopied>The colony history is on your clipboard.</Unwritten.HistoryCopied>

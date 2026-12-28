@@ -206,7 +206,7 @@ public class GameMaster : GameComponent
     public Rhythm Rhythm => rhythm?.Of == Backup ? rhythm : rhythm = new Rhythm(Backup);
 
     public bool Thinking => talk != null || scan != null;
-    public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || AddOn.AwaitsClick);
+    public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || writer?.AwaitsClick == true || AddOn.AwaitsClick);
     public Phrase Problem => problem;
     public int NextPlanTick => nextPlanTick;
     public IReadOnlyList<Planned> Plans => plans;
@@ -216,6 +216,7 @@ public class GameMaster : GameComponent
     public IReadOnlyList<LogLine> History => history;
     public IReadOnlyList<LogLine> Chapters => chapters;
     public bool WritesChapter => writer != null;
+    public bool ChecksChapter => writer?.Result != null;
     public IReadOnlyList<LogLine> Decisions => decisions;
     public int NextId() => nextId++;
     public int CondensedUntil => condensedUntil;
@@ -332,7 +333,8 @@ public class GameMaster : GameComponent
     {
         if (!AwaitsClick || JustClicked) return;
         clickedAt = UnityEngine.Time.realtimeSinceStartup;
-        if (talk?.AwaitsClick == true) talk.Click();
+        if (writer?.AwaitsClick == true) writer.Click();
+        else if (talk?.AwaitsClick == true) talk.Click();
         else if (readyToPlan) (Clicked, readyToPlan) = (true, false);
         else AddOn.Click();
         TakeLetter();
@@ -370,9 +372,15 @@ public class GameMaster : GameComponent
     {
         var done = writer;
         writer = null;
-        if (done.Result == null) { Messages.Message(Say("Unwritten.NoChapterWritten", done.Problem), MessageTypeDefOf.NegativeEvent, historical: false); return; }
-        chapters.Add(done.Result);
-        Messages.Message(Say("Unwritten.ChapterReady", ChapterWriter.TitleOf(done.Result)), MessageTypeDefOf.PositiveEvent, historical: false);
+        if (done.Result == null) Messages.Message(Say("Unwritten.NoChapterWritten", done.Problem), MessageTypeDefOf.NegativeEvent, historical: false);
+        else if (done.Problem != null) Messages.Message(Say("Unwritten.ChapterNotChecked", ChapterWriter.TitleOf(done.Result), done.Problem), MessageTypeDefOf.NegativeEvent, historical: false);
+        else if (done.Corrected is { } count) Messages.Message(Say("Unwritten.ChapterChecked", ChapterWriter.TitleOf(done.Result), $"{count}"), MessageTypeDefOf.PositiveEvent, historical: false);
+    }
+
+    public void Add(LogLine chapter)
+    {
+        chapters.Add(chapter);
+        Messages.Message(Say("Unwritten.ChapterReady", ChapterWriter.TitleOf(chapter)), MessageTypeDefOf.PositiveEvent, historical: false);
     }
 
     private void Accept(Plan plan)
