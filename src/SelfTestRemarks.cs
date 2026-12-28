@@ -51,12 +51,12 @@ public partial class SelfTest
         one.health.hediffSet.hediffs.Where(hediff => hediff.Bleeding).ToList().ForEach(one.health.RemoveHediff);
         yield return Ticks(251);
         Check(live.All(message => !message.text.Contains(Mess)), "nor when it is no longer true: " + Told());
-        int letters = LetterList.Count, archived = Find.Archive.ArchivablesListForReading.Count;
+        int letters = LetterList.Count;
         Cut();
         yield return Ticks(251);
         string line = $"{Find.Storyteller.def.LabelCap}: {Mess}";
         Check(live.Any(message => message.text == line) && LastDecision == line && Left() == "", $"once somebody bleeds, it is said, and can be read again in the Story tab: {Told()} / {LastDecision}");
-        Check(LetterList.Count == letters && Find.Archive.ArchivablesListForReading.OfType<Message>().All(message => message.text != line), $"it is no letter, and other mods don't take it for news: {letters}, {archived}");
+        Check(LetterList.Count == letters && Find.Archive.ArchivablesListForReading.OfType<Message>().All(message => message.text != line), $"it is no letter, and other mods don't take it for news: {letters}, {LetterList.Count}");
         CloseWindow<Dialog_NamePlayerFactionAndSettlement>();
         for (int i = 0; i < 30; i++) yield return 0;
         ScreenshotTaker.TakeNonSteamShot("remark");

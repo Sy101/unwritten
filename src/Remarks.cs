@@ -64,7 +64,7 @@ public class Remarks : IExposable
             "hurt" => people.Any(pawn => pawn.health.hediffSet.BleedRateTotal > 0.01f),
             "sick" => people.Any(pawn => pawn.health.hediffSet.AnyHediffMakesSickThought),
             "food_low" => people.Count > 0 && Briefing.DaysOfFood(map) < 2 && Briefing.DaysOfFood(map) + Briefing.LooseFood(map) / Briefing.Eaten(map) < 2,
-            "mood_low" => people.Any(pawn => Colony.MoodAllows(pawn) != MentalBreakIntensity.None),
+            "mood_low" => people.Any(pawn => !pawn.InMentalState && Colony.MoodAllows(pawn) != MentalBreakIntensity.None),
             "idle" => people.Any(pawn => pawn.mindState.IsIdle),
             _ => people.Count > 0 && Now - Math.Max(since, master.Log.LastOrDefault(line => line.told)?.tick ?? 0) >= 8 * GenDate.TicksPerHour
                 && map.gameConditionManager.ActiveConditions.Count + Find.World.gameConditionManager.ActiveConditions.Count == 0 && !people.Any(pawn => pawn.InMentalState)

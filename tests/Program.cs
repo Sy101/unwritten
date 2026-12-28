@@ -164,6 +164,8 @@ static async Task<int> Checks()
     string[] skyless = [Protocol.RulesFor("I like the weather.", weather: false), EventProtocol.WithCustom(Protocol.WithAnswer(Protocol.SchemaFor(false)))];
     Check(skyless[0].Split('\n').Where(line => line.Contains("weather", StringComparison.OrdinalIgnoreCase)).Select(line => line.Trim()).SequenceEqual(["I like the weather."]) && !skyless[1].Contains("weather") && JsonNode.Parse(skyless[1])["properties"]["rolls"] != null, "weather that is left to the game is in no rule and not in the schema");
 
+    string[] slips = ["{\"when\":\"hurt\",\"when\":\"sick\"}}", "[{\"when\":\"hurt\",\"text\":\"So \"brave\".\"}]}", "[{\"when\":\"hu"];
+    Check(slips.All(slip => Json.Inside("Here: {\"events\":[{\"title\":\"A\"}],\"reason\":\"x\",\n \"remarks\": " + slip) is { Count: 2 } kept && kept.Str("reason") == "x") && Json.Inside("{\"remarks\":[{],\"reason\":\"x\"}") == null, "a slip in the remarks doesn't cost the plan");
     string silent = Protocol.RulesFor("", remarks: false) + Protocol.SchemaFor(weather: true, remarks: false);
     Check(!silent.Contains("remark", StringComparison.OrdinalIgnoreCase) && silent.Contains("In why and reason you speak") && JsonNode.Parse(Protocol.SchemaFor(weather: false, remarks: false))["properties"]["reason"] != null && Protocol.SchemaFor(weather: true) == Protocol.Schema, "nor are remarks that are switched off");
 

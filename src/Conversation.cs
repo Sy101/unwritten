@@ -165,7 +165,7 @@ public sealed class Conversation
             ChronicleAdd = answer.Said("chronicle_add", 400),
             ChronicleRewrite = answer.Said("chronicle_rewrite", 2000, lines: true),
             CondensedUntil = condensedUntil,
-            Remarks = Unwritten.Remarks.Read(answer),
+            Remarks = Briefing.Safely("the remarks", () => Unwritten.Remarks.Read(answer)) ?? [],
             Cancel = (answer["cancel"] as JsonArray ?? []).Select(node => Json.Num(node) is { } id && id == (int)id ? (int)id : -1)
                 .Where(id => !master.Plans.Any(item => item.id == id && item.promised)).ToHashSet(),
         };

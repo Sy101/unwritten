@@ -588,6 +588,7 @@ public class GameMaster : GameComponent
         foreach (var roll in held) Record("Back to the game's dice, because another storyteller took over: " + roll.what);
         held.Clear();
         breakHeldSince.Clear();
+        Remarks.Drop();
     }
 
     private void TendSky() => Sky.RemoveAll(entry => Settings.Current.leftToGame.Contains("weather") || !Find.Maps.Any(map => map.uniqueID == entry.mapId));

@@ -139,7 +139,11 @@ public static class Json
         if (thoughts >= 0) text = text[thoughts..];
         int from = text.IndexOf('{'), to = text.LastIndexOf('}');
         // A repeated field would otherwise only break when it is read.
-        return from < 0 || to < from ? null : Parse<JsonObject>(text[from..(to + 1)], new() { AllowDuplicateProperties = false });
+        var strict = new JsonDocumentOptions { AllowDuplicateProperties = false };
+        if (from < 0) return null;
+        if (to > from && Parse<JsonObject>(text[from..(to + 1)], strict) is { } whole) return whole;
+        // The remarks come last and are the least of it, so a slip in them must not cost the plan.
+        return Regex.Match(text[from..], @",\s*""remarks""\s*:", RegexOptions.RightToLeft) is { Success: true, Index: var end } && Parse<JsonObject>(text.Substring(from, end) + "}", strict) is { } rest && rest.ContainsKey("reason") ? rest : null;
     }
 
     // In a save, the game turns every \n inside a text into a real line break, which JSON does not allow. After the next save it is \r\n.

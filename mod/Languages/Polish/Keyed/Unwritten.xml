@@ -257,7 +257,7 @@
   <!-- EN: Short remarks from the storyteller -->
   <Unwritten.Remarks>Krótkie uwagi narratora</Unwritten.Remarks>
   <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
-  <Unwritten.Remarks.Tip>Od czasu do czasu narrator komentuje kolonię jednym wierszem w lewym górnym rogu, najwyżej co 8 godzin gry. Te uwagi możesz przeczytać ponownie w zakładce Fabuła. AI pisze je razem z każdym planem, więc nie kosztują dodatkowego zapytania, a tylko trochę więcej tokenów.</Unwritten.Remarks.Tip>
+  <Unwritten.Remarks.Tip>Od czasu do czasu narrator komentuje kolonię jedną linijką w lewym górnym rogu, najwyżej co 8 godzin gry. Te uwagi możesz przeczytać ponownie w zakładce Fabuła. AI pisze je razem z każdym planem, więc nie kosztują dodatkowego zapytania, a tylko trochę więcej tokenów.</Unwritten.Remarks.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
