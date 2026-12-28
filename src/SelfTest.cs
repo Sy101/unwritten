@@ -47,6 +47,7 @@ public partial class SelfTest(Game game) : GameComponent
             : Long ? LongRun()
             : Bench ? Benchmark()
             : Live ? LiveScript()
+            : Saved == "unwritten-plain" ? BackAgain()
             : Saved != null ? WithoutAddOn()
             : Mods ? ModScript()
             : OnlyPrayers != "" ? PrayersAlone()
@@ -768,6 +769,7 @@ public partial class SelfTest(Game game) : GameComponent
         yield return Shot("story-chapters");
         ChapterWriter.Read(Master.Chapters[^1]);
         yield return ShotThenClose<Dialog_MessageBox>("story-chapter-open");
+        yield return CheckedChapters();
         MainTabWindow_Story.page = MainTabWindow_Story.Page.Decisions;
         CloseStory();
 

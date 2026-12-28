@@ -215,11 +215,12 @@ public class GameMaster : GameComponent
     public Rhythm Rhythm => rhythm?.Of == Backup ? rhythm : rhythm = new Rhythm(Backup);
 
     public bool Thinking => talk != null || scan != null;
-    public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || AddOn.AwaitsClick);
+    public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || writer?.AwaitsClick == true || AddOn.AwaitsClick);
     public Phrase Problem => problem;
     public Phrase WhyBackupAi => talk?.WhyBackupAi;
-    private Service Asks => talk?.AwaitsClick == true ? talk.Service : Settings.Current.Service;
-    public Phrase Question => talk is { AwaitsClick: true, WhyBackupAi: { } why } ? new("Unwritten.NextLine", why, new Phrase("Unwritten.WantsToAsk", talk.Asks)) : new("Unwritten.WantsToAsk", Asks.Label);
+    private Conversation NextClick => talk?.AwaitsClick == true && writer?.AwaitsClick != true ? talk : null;
+    private Service Asks => NextClick?.Service ?? Settings.Current.Service;
+    public Phrase Question => NextClick is { WhyBackupAi: { } why } next ? new("Unwritten.NextLine", why, new Phrase("Unwritten.WantsToAsk", next.Asks)) : new("Unwritten.WantsToAsk", Asks.Label);
     public int NextPlanTick => nextPlanTick;
     public IReadOnlyList<Planned> Plans => plans;
     public IReadOnlyList<HeldRoll> Held => held;
@@ -228,6 +229,8 @@ public class GameMaster : GameComponent
     public IReadOnlyList<LogLine> History => history;
     public IReadOnlyList<LogLine> Chapters => chapters;
     public bool WritesChapter => writer != null;
+    public bool ChecksChapter => writer?.Result != null;
+    public bool ChapterAwaitsClick => AwaitsClick && writer?.AwaitsClick == true;
     public IReadOnlyList<LogLine> Decisions => decisions;
     public int NextId() => nextId++;
     public int CondensedUntil => condensedUntil;
@@ -346,7 +349,8 @@ public class GameMaster : GameComponent
     {
         if (!AwaitsClick || JustClicked) return;
         clickedAt = UnityEngine.Time.realtimeSinceStartup;
-        if (talk?.AwaitsClick == true) talk.Click();
+        if (writer?.AwaitsClick == true) writer.Click();
+        else if (talk?.AwaitsClick == true) talk.Click();
         else if (readyToPlan) (Clicked, readyToPlan) = (true, false);
         else AddOn.Click();
         TakeLetter();
@@ -384,9 +388,20 @@ public class GameMaster : GameComponent
     {
         var done = writer;
         writer = null;
-        if (done.Result == null) { Messages.Message(Say("Unwritten.NoChapterWritten", done.Problem), MessageTypeDefOf.NegativeEvent, historical: false); return; }
-        chapters.Add(done.Result);
-        Messages.Message(Say("Unwritten.ChapterReady", ChapterWriter.TitleOf(done.Result)), MessageTypeDefOf.PositiveEvent, historical: false);
+        if (done.Result == null) Messages.Message(Say("Unwritten.NoChapterWritten", done.Problem), MessageTypeDefOf.NegativeEvent, historical: false);
+        else TellReady(done.Result, done.Problem != null ? new("Unwritten.ChapterNotChecked", done.Problem) : done.Corrected is { } count ? new("Unwritten.ChapterChecked", $"{count}") : null);
+    }
+
+    public void Add(LogLine chapter)
+    {
+        chapters.Add(chapter);
+        if (Settings.Current is { checkChapters: true, AskFirst: true }) TellReady(chapter);
+    }
+
+    private static void TellReady(LogLine chapter, Phrase check = null)
+    {
+        Phrase ready = new("Unwritten.ChapterReady", ChapterWriter.TitleOf(chapter));
+        Messages.Message((check == null ? ready : new("Unwritten.NextSentence", ready, check)).Shown, MessageTypeDefOf.PositiveEvent, historical: false);
     }
 
     private void Accept(Plan plan)

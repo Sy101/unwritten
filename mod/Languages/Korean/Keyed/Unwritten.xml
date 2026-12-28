@@ -262,6 +262,10 @@
   <Unwritten.TalkDirectly>이야기꾼에게 직접 글쓰기</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>이야기 탭에 플레이어로서 AI와 대화할 수 있는 페이지를 추가합니다. 몰입이 조금 깨질 수 있습니다. 이야기 속에서는 정착민이 대신 이야기꾼에게 기도할 수 있습니다. 메시지마다 정착지 보고서 전체가 담긴 요청을 하나씩 사용합니다.</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Check the facts in each chapter -->
+  <Unwritten.CheckChapters>챕터마다 사실 확인하기</Unwritten.CheckChapters>
+  <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
+  <Unwritten.CheckChapters.Tip>챕터를 쓴 뒤 두 번째 요청으로 실제 있었던 일과 비교하여 잘못된 이름 같은 실수를 고칩니다. 그러면 챕터 하나에 요청이 하나가 아니라 둘이 듭니다. "요청마다 먼저 묻기"가 켜져 있으면 확인할 때도 따로 클릭해야 합니다. 확인하지 못하면 챕터는 그대로 남습니다.</Unwritten.CheckChapters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -316,8 +320,8 @@
   <Unwritten.ProgramLocation.Tip>비워두면 모드가 알아서 찾습니다.</Unwritten.ProgramLocation.Tip>
   <!-- EN: Ask me before each request -->
   <Unwritten.AskFirst>요청마다 먼저 묻기</Unwritten.AskFirst>
-  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
-  <Unwritten.AskFirst.Tip>요금제를 사용하면 처음부터 켜져 있습니다. AI에게 자동으로 전송되는 것은 없습니다. 모드는 도착한 편지나 이야기 탭에서 "보내기"를 클릭하거나 화면 오른쪽의 알림을 클릭할 때까지 기다립니다. 계획 하나에는 보통 한두 번 클릭해야 하며, 챕터를 쓸 때는 다시 클릭할 필요가 없습니다. 클릭하지 않으면 마지막 계획이 끝난 뒤 예비 이야기꾼이 대신합니다.</Unwritten.AskFirst.Tip>
+  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
+  <Unwritten.AskFirst.Tip>요금제를 사용하면 처음부터 켜져 있습니다. AI에게 자동으로 전송되는 것은 없습니다. 모드는 도착한 편지나 이야기 탭에서 "보내기"를 클릭하거나 화면 오른쪽의 알림을 클릭할 때까지 기다립니다. 계획 하나에는 보통 한두 번 클릭해야 하며, 챕터를 쓸 때는 다시 클릭할 필요가 없지만, 사실 확인에는 필요합니다. 클릭하지 않으면 마지막 계획이 끝난 뒤 예비 이야기꾼이 대신합니다.</Unwritten.AskFirst.Tip>
   <!-- EN: Look for unusual events -->
   <Unwritten.UnusualEvents>색다른 사건 찾기</Unwritten.UnusualEvents>
   <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
@@ -542,11 +546,19 @@
   <Unwritten.WriteChapter>챕터 쓰기</Unwritten.WriteChapter>
   <!-- EN: Writing... -->
   <Unwritten.Writing>쓰는 중...</Unwritten.Writing>
+  <!-- EN: Checking... -->
+  <Unwritten.Checking>확인 중...</Unwritten.Checking>
   <!-- {0} = the storyteller, {1} = the AI service -->
   <!-- EN: Let {0} write a short chapter about what happened since the last one. This sends one request to {1}. -->
   <Unwritten.WriteChapter.Tip>{0}에게 지난 챕터 이후의 일을 짧은 챕터로 써달라고 합니다. {1}에 요청을 하나 보냅니다.</Unwritten.WriteChapter.Tip>
+  <!-- EN: Checking the facts afterwards takes one more request. -->
+  <Unwritten.CheckCosts>쓴 뒤 사실을 확인하는 데 요청이 하나 더 듭니다.</Unwritten.CheckCosts>
   <!-- EN: The chapter is being written. -->
   <Unwritten.ChapterInWork>챕터를 쓰고 있습니다.</Unwritten.ChapterInWork>
+  <!-- EN: The facts in the last chapter are being checked. -->
+  <Unwritten.ChapterInCheck>지난 챕터의 사실을 확인하고 있습니다.</Unwritten.ChapterInCheck>
+  <!-- EN: The fact check of the last chapter waits until you click "Send". -->
+  <Unwritten.ChapterAwaitsCheck>마지막 챕터의 사실 확인은 "보내기"를 클릭할 때까지 기다립니다.</Unwritten.ChapterAwaitsCheck>
   <!-- EN: There is nothing new to tell yet. -->
   <Unwritten.NothingNew>아직 새로 들려줄 이야기가 없습니다.</Unwritten.NothingNew>
   <!-- EN: No chapter was written. {0} -->
@@ -556,6 +568,12 @@
   <!-- {0} = the title of the chapter -->
   <!-- EN: A new chapter is ready: "{0}". Read it in the Story tab, under Colony history. -->
   <Unwritten.ChapterReady>새 챕터가 완성되었습니다: "{0}". 이야기 탭의 정착지 기록에서 읽어보세요.</Unwritten.ChapterReady>
+  <!-- After the sentence that the chapter is ready. {0} = a number -->
+  <!-- EN: Its facts were checked. Corrected sentences: {0} -->
+  <Unwritten.ChapterChecked>사실을 확인했습니다. 고친 문장 수: {0}</Unwritten.ChapterChecked>
+  <!-- After the sentence that the chapter is ready. {0} = the reason -->
+  <!-- EN: Its facts could not be checked, so it stays as it was. {0} -->
+  <Unwritten.ChapterNotChecked>사실을 확인하지 못해 그대로 두었습니다. {0}</Unwritten.ChapterNotChecked>
   <!-- {0} = a number, {1} = the title -->
   <!-- EN: Chapter {0}: {1} -->
   <Unwritten.Chapter>챕터 {0}: {1}</Unwritten.Chapter>
@@ -567,6 +585,16 @@
   <Unwritten.CopyHistory>기록 복사</Unwritten.CopyHistory>
   <!-- EN: Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it. -->
   <Unwritten.CopyHistory.Tip>첫날부터의 기록을 텍스트로 복사하여 보관하거나 공유할 수 있습니다. 챕터 하나만 복사하려면 그 챕터를 여세요.</Unwritten.CopyHistory.Tip>
+  <!-- EN: Save as book -->
+  <Unwritten.SaveBook>책으로 저장</Unwritten.SaveBook>
+  <!-- EN: Save all chapters together as a text file, to keep, print or share. -->
+  <Unwritten.SaveBook.Tip>모든 챕터를 하나의 텍스트 파일로 저장하여 보관하거나 인쇄하거나 공유할 수 있습니다.</Unwritten.SaveBook.Tip>
+  <!-- {0} = where the file is -->
+  <!-- EN: All chapters are in this file:\n\n{0} -->
+  <Unwritten.BookSaved>모든 챕터가 이 파일에 있습니다:\n\n{0}</Unwritten.BookSaved>
+  <!-- {0} = the reason -->
+  <!-- EN: The chapters could not be saved. {0} -->
+  <Unwritten.BookNotSaved>챕터를 저장하지 못했습니다. {0}</Unwritten.BookNotSaved>
   <!-- {0} = the name of the colony -->
   <!-- EN: {0}: colony history -->
   <Unwritten.HistoryOf>{0}: 정착지 기록</Unwritten.HistoryOf>

@@ -262,6 +262,10 @@
   <Unwritten.TalkDirectly>Escribir directamente al narrador</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>Añade a la pestaña Relato una página donde puedes hablar con la IA en tu propio nombre. Eso rompe un poco la inmersión: dentro de la historia, es tu gente quien puede rezar al narrador. Cada mensaje es una petición aparte, con el informe completo de tu colonia.</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Check the facts in each chapter -->
+  <Unwritten.CheckChapters>Comprobar los hechos de cada capítulo</Unwritten.CheckChapters>
+  <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
+  <Unwritten.CheckChapters.Tip>Cuando el capítulo está escrito, una segunda petición lo compara con lo que ocurrió de verdad y corrige los errores, como un nombre equivocado. Cada capítulo cuesta entonces dos peticiones en lugar de una. Con "Preguntar antes de cada petición", la comprobación espera su propio clic. Si no funciona, el capítulo se queda como estaba.</Unwritten.CheckChapters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -316,8 +320,8 @@
   <Unwritten.ProgramLocation.Tip>Déjalo vacío para que el mod lo busque.</Unwritten.ProgramLocation.Tip>
   <!-- EN: Ask me before each request -->
   <Unwritten.AskFirst>Preguntar antes de cada petición</Unwritten.AskFirst>
-  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
-  <Unwritten.AskFirst.Tip>Activado de entrada si usas un plan. No se envía nada a la IA por su cuenta: el mod espera a que hagas clic en "Enviar" (en la notificación que aparece o en la pestaña Relato) o en la alerta de la derecha de la pantalla. Un guion suele requerir uno o dos clics. Un capítulo no necesita un segundo clic. Si no haces clic, el narrador suplente toma el relevo cuando se agota el último guion.</Unwritten.AskFirst.Tip>
+  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
+  <Unwritten.AskFirst.Tip>Activado de entrada si usas un plan. No se envía nada a la IA por su cuenta: el mod espera a que hagas clic en "Enviar" (en la notificación que aparece o en la pestaña Relato) o en la alerta de la derecha de la pantalla. Un guion suele requerir uno o dos clics. Un capítulo no necesita un segundo clic, pero la comprobación de sus hechos sí. Si no haces clic, el narrador suplente toma el relevo cuando se agota el último guion.</Unwritten.AskFirst.Tip>
   <!-- EN: Look for unusual events -->
   <Unwritten.UnusualEvents>Buscar eventos poco comunes</Unwritten.UnusualEvents>
   <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
@@ -542,11 +546,19 @@
   <Unwritten.WriteChapter>Escribir capítulo</Unwritten.WriteChapter>
   <!-- EN: Writing... -->
   <Unwritten.Writing>Escribiendo...</Unwritten.Writing>
+  <!-- EN: Checking... -->
+  <Unwritten.Checking>Comprobando...</Unwritten.Checking>
   <!-- {0} = the storyteller, {1} = the AI service -->
   <!-- EN: Let {0} write a short chapter about what happened since the last one. This sends one request to {1}. -->
   <Unwritten.WriteChapter.Tip>Pide a {0} un capítulo breve sobre lo ocurrido desde el anterior. Esto envía una petición a {1}.</Unwritten.WriteChapter.Tip>
+  <!-- EN: Checking the facts afterwards takes one more request. -->
+  <Unwritten.CheckCosts>Comprobar después los hechos requiere una petición más.</Unwritten.CheckCosts>
   <!-- EN: The chapter is being written. -->
   <Unwritten.ChapterInWork>El capítulo se está escribiendo.</Unwritten.ChapterInWork>
+  <!-- EN: The facts in the last chapter are being checked. -->
+  <Unwritten.ChapterInCheck>Se están comprobando los hechos del último capítulo.</Unwritten.ChapterInCheck>
+  <!-- EN: The fact check of the last chapter waits until you click "Send". -->
+  <Unwritten.ChapterAwaitsCheck>La comprobación del último capítulo espera a que hagas clic en "Enviar".</Unwritten.ChapterAwaitsCheck>
   <!-- EN: There is nothing new to tell yet. -->
   <Unwritten.NothingNew>Todavía no hay nada nuevo que contar.</Unwritten.NothingNew>
   <!-- EN: No chapter was written. {0} -->
@@ -556,6 +568,12 @@
   <!-- {0} = the title of the chapter -->
   <!-- EN: A new chapter is ready: "{0}". Read it in the Story tab, under Colony history. -->
   <Unwritten.ChapterReady>Hay un nuevo capítulo: "{0}". Léelo en la pestaña Relato, en Crónica.</Unwritten.ChapterReady>
+  <!-- After the sentence that the chapter is ready. {0} = a number -->
+  <!-- EN: Its facts were checked. Corrected sentences: {0} -->
+  <Unwritten.ChapterChecked>Se han comprobado sus hechos. Frases corregidas: {0}</Unwritten.ChapterChecked>
+  <!-- After the sentence that the chapter is ready. {0} = the reason -->
+  <!-- EN: Its facts could not be checked, so it stays as it was. {0} -->
+  <Unwritten.ChapterNotChecked>No se han podido comprobar sus hechos, así que se queda como estaba. {0}</Unwritten.ChapterNotChecked>
   <!-- {0} = a number, {1} = the title -->
   <!-- EN: Chapter {0}: {1} -->
   <Unwritten.Chapter>Capítulo {0}: {1}</Unwritten.Chapter>
@@ -567,6 +585,16 @@
   <Unwritten.CopyHistory>Copiar crónica</Unwritten.CopyHistory>
   <!-- EN: Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it. -->
   <Unwritten.CopyHistory.Tip>Copia la crónica como texto, desde el primer día, para guardarla o compartirla. Para copiar un capítulo, ábrelo.</Unwritten.CopyHistory.Tip>
+  <!-- EN: Save as book -->
+  <Unwritten.SaveBook>Guardar como libro</Unwritten.SaveBook>
+  <!-- EN: Save all chapters together as a text file, to keep, print or share. -->
+  <Unwritten.SaveBook.Tip>Guarda todos los capítulos juntos en un archivo de texto, para conservarlos, imprimirlos o compartirlos.</Unwritten.SaveBook.Tip>
+  <!-- {0} = where the file is -->
+  <!-- EN: All chapters are in this file:\n\n{0} -->
+  <Unwritten.BookSaved>Todos los capítulos están en este archivo:\n\n{0}</Unwritten.BookSaved>
+  <!-- {0} = the reason -->
+  <!-- EN: The chapters could not be saved. {0} -->
+  <Unwritten.BookNotSaved>No se han podido guardar los capítulos. {0}</Unwritten.BookNotSaved>
   <!-- {0} = the name of the colony -->
   <!-- EN: {0}: colony history -->
   <Unwritten.HistoryOf>{0}: crónica de la colonia</Unwritten.HistoryOf>

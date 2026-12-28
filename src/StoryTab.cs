@@ -20,6 +20,7 @@ public class MainTabWindow_Story : MainTabWindow
     private Vector2 scroll;
     private float height;
     private List<Entry> history = [];
+    private (int, int, bool) historyOf;
     private readonly Dictionary<string, string> shortened = [];
     internal string message = "";
 
@@ -38,7 +39,7 @@ public class MainTabWindow_Story : MainTabWindow
         foreach (var each in Enum.GetValues<Page>().Where(each => each != Page.Talk || Settings.Current.talk))
             tabs.Add(new TabRecord(Say("Unwritten.StoryPage." + each), () => { page = each; scroll = Vector2.zero; }, () => page == each));
         spoilers = false;
-        history = [];
+        (history, historyOf) = ([], default);
         shortened.Clear();
     }
 
@@ -100,12 +101,16 @@ public class MainTabWindow_Story : MainTabWindow
         }
         else if (page == Page.Chronicle)
         {
-            string noChapter = master.WritesChapter ? Say("Unwritten.ChapterInWork") : ChapterWriter.WhyNot(master);
-            string copyLabel = Say("Unwritten.CopyHistory"), writeLabel = Say(master.WritesChapter ? "Unwritten.Writing" : "Unwritten.WriteChapter");
-            float copyWidth = Wide(copyLabel, 125, 20), writeWidth = Wide(writeLabel, 135, 20);
+            string noChapter = master.ChecksChapter ? Say(master.ChapterAwaitsClick ? "Unwritten.ChapterAwaitsCheck" : "Unwritten.ChapterInCheck") : master.WritesChapter ? Say("Unwritten.ChapterInWork") : ChapterWriter.WhyNot(master);
+            string copyLabel = Say("Unwritten.CopyHistory"), saveLabel = Say("Unwritten.SaveBook"), writeLabel = Say(master.ChapterAwaitsClick ? "Unwritten.WriteChapter" : master.ChecksChapter ? "Unwritten.Checking" : master.WritesChapter ? "Unwritten.Writing" : "Unwritten.WriteChapter");
+            float copyWidth = Wide(copyLabel, 125, 20), writeWidth = Wide(writeLabel, 135, 20), saveWidth = Wide(saveLabel, 125, 20);
             var write = new Rect(body.xMax - copyWidth - 10 - writeWidth, body.y, writeWidth, 28);
-            TooltipHandler.TipRegion(write, noChapter ?? Say("Unwritten.WriteChapter.Tip", (string)Find.Storyteller.def.LabelCap, settings.Service.Label));
+            TooltipHandler.TipRegion(write, noChapter ?? Say("Unwritten.WriteChapter.Tip", (string)Find.Storyteller.def.LabelCap, settings.Service.Label) + (settings.checkChapters ? "\n\n" + Say("Unwritten.CheckCosts") : ""));
             if (Button(write, writeLabel, noChapter == null)) master.WriteChapter();
+
+            var save = new Rect(write.x - 10 - saveWidth, body.y, saveWidth, 28);
+            TooltipHandler.TipRegion(save, Say("Unwritten.SaveBook.Tip"));
+            if (Button(save, saveLabel, master.Chapters.Count > 0)) StoryBook.SaveAndShow(master);
 
             var copy = new Rect(body.xMax - copyWidth, body.y, copyWidth, 28);
             TooltipHandler.TipRegion(copy, Say("Unwritten.CopyHistory.Tip"));
@@ -118,7 +123,8 @@ public class MainTabWindow_Story : MainTabWindow
             body.yMin += 40;
         }
         // A long history takes too much time to put together every frame, because of the names in it.
-        if (page == Page.Chronicle && history.Count != master.History.Count + master.Chapters.Count) history = Lines(master).ToList();
+        var now = (master.History.Count, master.Chapters.Count, master.WritesChapter); // A check can change a title.
+        if (page == Page.Chronicle && historyOf != now) (history, historyOf) = (Lines(master).ToList(), now);
         DrawLines(body, page == Page.Chronicle ? history : Lines(master).ToList(), page switch
         {
             Page.Talk => Say("Unwritten.NoTalk", Prayers.Name),

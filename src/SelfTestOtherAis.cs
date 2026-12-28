@@ -140,7 +140,17 @@ public partial class SelfTest
             yield return WhileThinking(untilAsked: true);
             yield return Frames(20);
             Check(got.Count == before && Master.AwaitsClick && Master.SendLetter?.Text.Resolve() is { } text && HasAll(text, "Newest Sonnet: ", "The mod wants to ask Local model"), $"the next AI needs a click of its own, which says who is asked and why: {Master.SendLetter?.Text.Resolve()}");
-            if (then == "click") { yield return StoryShot("story-send-other-ai"); Master.Click(); }
+            if (then == "click")
+            {
+                yield return StoryShot("story-send-other-ai");
+                var chapter = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(ChapterWriter));
+                SetField("<AwaitsClick>k__BackingField", chapter, true);
+                SetField("writer", Master, chapter);
+                string question = Master.Question.English;
+                SetField("writer", Master, null);
+                Check(question.Contains(Set.Service.Label.English) && !question.Contains("Local model"), "while a chapter waits too, the click is for that, and says so: " + question);
+                Master.Click();
+            }
             if (then == "removed") Try();
             if (then == "other model") Try(("local", "qwen3:4b"));
             if (then == "too late") SetField("giveUpTick", Talk(Master), NowTick - 1);
