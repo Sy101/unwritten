@@ -245,7 +245,7 @@ Steam updates mods by itself and keeps no older version. So every version is als
 
 **You can stay subscribed on the Workshop.** The mod list then shows Unwritten twice. The game uses the copy in the `Mods` folder, which Steam never changes. To get updates again, delete that folder: the game goes back to the copy from the Workshop, with the settings you had there.
 
-**An older version can usually open a newer save,** but not every pair of versions is tested, so keep the copy from step 1. What the older version doesn't know is dropped, such as a planned event of a new kind, and the game can show red errors about it once. Versions up to 0.9.0 can't read the plans and the story's memory in a save from a newer one: the AI starts afresh there, unless you load a save from before the update.
+**An older version can usually open a newer save,** but not every pair of versions is tested, so keep the copy from step 1. What the older version doesn't know is dropped, such as a planned event of a new kind, and the game can show red errors about it once. Versions up to 0.9.0 lose more of a newer save: the plans and the story's memory, the answers to open questions, and the moods and opinions from the story. So load a save from before the update there.
 
 ### Uninstalling
 
