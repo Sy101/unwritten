@@ -28,8 +28,8 @@
   <Unwritten.Uses.ChatGptPlan>ChatGPT订阅</Unwritten.Uses.ChatGptPlan>
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>Google AI订阅</Unwritten.Uses.GooglePlan>
-  <!-- EN: Ollama or LM Studio, free -->
-  <Unwritten.Uses.Local>Ollama或LM Studio，免费</Unwritten.Uses.Local>
+  <!-- EN: free -->
+  <Unwritten.Uses.Local>免费</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>付费API密钥或云服务</Unwritten.Uses.PaidKey>
   <!-- EN: API key -->
@@ -65,8 +65,8 @@
   <Unwritten.AiService.Tip>使用订阅时，本Mod会在你的电脑上启动该公司自己的程序，并使用你的登录状态。本地模型免费，且任何数据都不会离开你的电脑。使用API密钥时，你需要为每次请求向服务商付费。</Unwritten.AiService.Tip>
   <!-- EN: Choose -->
   <Unwritten.Choose>选择</Unwritten.Choose>
-  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. -->
-  <Unwritten.LocalIsSafest>本地模型免费，也是最安全的选择：不涉及任何公司的账号。如果Ollama或LM Studio已经在运行并载入了模型，就会自动选用。</Unwritten.LocalIsSafest>
+  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. Other running programs, such as KoboldCpp or llama.cpp, are listed here for you to choose. -->
+  <Unwritten.LocalIsSafest>本地模型免费，也是最安全的选择：不涉及任何公司的账号。如果Ollama或LM Studio已经在运行并载入了模型，就会自动选用。其他正在运行的程序（如KoboldCpp或llama.cpp）会列在这里供你选择。</Unwritten.LocalIsSafest>
   <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
   <Unwritten.PlanOrKey>你也可以使用自己的Claude、ChatGPT或Google AI订阅。这些公司都没有批准本Mod，所以请先阅读相关风险说明。使用API密钥则按请求付费。</Unwritten.PlanOrKey>
   <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
@@ -79,6 +79,10 @@
   <Unwritten.UseMyPlan>使用我的订阅</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>地址</Unwritten.Address>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>在这台电脑上找到：{0}</Unwritten.FoundHere>
+  <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
+  <Unwritten.FoundHere.Tip>这台电脑上正在运行的AI程序。选择后会自动填入地址。</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
   <Unwritten.Model>模型</Unwritten.Model>
   <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
@@ -94,10 +98,12 @@
   <Unwritten.Get>获取{0}</Unwritten.Get>
   <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
   <Unwritten.InstallLocal>安装其中一个，并在里面下载一个模型。使用LM Studio时，还需在它的Developer页面启动服务器。</Unwritten.InstallLocal>
-  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
-  <Unwritten.ContextLength>请在Ollama或LM Studio中将上下文长度设为32000个token或更多，否则AI会漏读部分报告。</Unwritten.ContextLength>
-  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
-  <Unwritten.NoModelsFound>在此地址没有找到模型。请先启动Ollama或LM Studio，并在里面下载一个模型。如果需要API密钥，请在「高级」中输入。</Unwritten.NoModelsFound>
+  <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>请在你的AI程序中将上下文长度设为32000个token或更多，否则AI会漏读部分报告。</Unwritten.ContextLength>
+  <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
+  <Unwritten.KoboldLimits>请在KoboldCpp中将“Context Size”设为32768或更多，将“Default Gen Amt”设为8192，否则AI会漏读部分报告，回答也会被截断。</Unwritten.KoboldLimits>
+  <!-- EN: No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>在此地址没有找到模型。请先启动你的AI程序，并在里面载入一个模型。如果需要API密钥，请在「高级」中输入。</Unwritten.NoModelsFound>
   <!-- EN: Request limit -->
   <Unwritten.RequestLimit>请求上限</Unwritten.RequestLimit>
   <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
@@ -258,6 +264,10 @@
   <Unwritten.Remarks>叙事者的简短点评</Unwritten.Remarks>
   <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
   <Unwritten.Remarks.Tip>叙事者偶尔会在屏幕左上角用一行字点评殖民地，最多每8个游戏小时一次。你可以在「故事」标签页中重读这些话。AI会在制定每次计划时一并写好，因此不会增加请求次数，只会多用少量token。</Unwritten.Remarks.Tip>
+  <!-- EN: Check the facts in each chapter -->
+  <Unwritten.CheckChapters>核对每个章节的事实</Unwritten.CheckChapters>
+  <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
+  <Unwritten.CheckChapters.Tip>章节写好后，第二次请求会将其与实际发生的事进行比对，并改正错误，例如写错的名字。这样每个章节需要两次请求，而不是一次。如果开启了「每次请求前先询问我」，核对也需要单独点击一次。如果核对失败，章节保持原样。</Unwritten.CheckChapters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -301,8 +311,8 @@
   <Unwritten.ProgramLocation.Tip>留空则由本Mod自动查找。</Unwritten.ProgramLocation.Tip>
   <!-- EN: Ask me before each request -->
   <Unwritten.AskFirst>每次请求前先询问我</Unwritten.AskFirst>
-  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
-  <Unwritten.AskFirst.Tip>使用订阅时默认开启。不会自动向AI发送任何内容：本Mod会等你在弹出的信件或「故事」标签页中点击「发送」，或点击屏幕右侧的警报。一次计划通常需要点击一到两次。撰写章节无需再次点击。如果你不点击，上一个计划用完后，就由备用叙事者接手。</Unwritten.AskFirst.Tip>
+  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
+  <Unwritten.AskFirst.Tip>使用订阅时默认开启。不会自动向AI发送任何内容：本Mod会等你在弹出的信件或「故事」标签页中点击「发送」，或点击屏幕右侧的警报。一次计划通常需要点击一到两次。撰写章节无需再次点击，但核对事实需要。如果你不点击，上一个计划用完后，就由备用叙事者接手。</Unwritten.AskFirst.Tip>
   <!-- EN: Look for unusual events -->
   <Unwritten.UnusualEvents>寻找不寻常的事件</Unwritten.UnusualEvents>
   <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
@@ -353,6 +363,8 @@
   <Unwritten.TestFailed>测试发现了问题。设置中会说明该怎么做。</Unwritten.TestFailed>
   <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
   <Unwritten.WaysToConnect>可使用Claude、ChatGPT或Google AI订阅，\n自己电脑上的免费模型，或API密钥。</Unwritten.WaysToConnect>
+  <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
+  <Unwritten.FoundToChoose>在这台电脑上找到：{0}。\n你可以在设置中选用。</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
   <Unwritten.ChosenNotTested>已选择{0}，但尚未测试。</Unwritten.ChosenNotTested>
   <!-- EN: {0} was found, but not tested yet. -->
@@ -409,6 +421,14 @@
   <Unwritten.Characters>字符数：{0}/{1}。从下次计划起生效。</Unwritten.Characters>
   <!-- EN: Start from... -->
   <Unwritten.StartFrom>以此为基础...</Unwritten.StartFrom>
+
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <!-- EN: What the storyteller should know -->
+  <Unwritten.ToKnow>叙事者应该知道的事</Unwritten.ToKnow>
+  <!-- EN: Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits. -->
+  <Unwritten.ToKnow.Help>告诉AI这个殖民地始终如此的事，用什么语言都可以：你的人是谁、他们的世界是什么样，或者故事里不该出现什么。\n\nAI会被要求遵守这些内容，但可能会有疏漏。备用叙事者不会读它，任务、其他Mod和游戏本身也不会。它不能改变本Mod的规则和限制。</Unwritten.ToKnow.Help>
+  <!-- EN: For example: We are exiled nobles. No insect attacks. -->
+  <Unwritten.ToKnow.Example>例如：我们是流亡贵族。不要虫族袭击。</Unwritten.ToKnow.Example>
 
   <!-- The Story tab: its title, which says what the AI is doing -->
   <!-- EN: The AI is off -->
@@ -517,11 +537,19 @@
   <Unwritten.WriteChapter>撰写章节</Unwritten.WriteChapter>
   <!-- EN: Writing... -->
   <Unwritten.Writing>正在撰写...</Unwritten.Writing>
+  <!-- EN: Checking... -->
+  <Unwritten.Checking>正在核对...</Unwritten.Checking>
   <!-- {0} = the storyteller, {1} = the AI service -->
   <!-- EN: Let {0} write a short chapter about what happened since the last one. This sends one request to {1}. -->
   <Unwritten.WriteChapter.Tip>让{0}写一个短章节，讲述上一章之后发生的事。这会向{1}发送一次请求。</Unwritten.WriteChapter.Tip>
+  <!-- EN: Checking the facts afterwards takes one more request. -->
+  <Unwritten.CheckCosts>之后核对事实还需要再发送一次请求。</Unwritten.CheckCosts>
   <!-- EN: The chapter is being written. -->
   <Unwritten.ChapterInWork>章节正在撰写中。</Unwritten.ChapterInWork>
+  <!-- EN: The facts in the last chapter are being checked. -->
+  <Unwritten.ChapterInCheck>正在核对最新一章的事实。</Unwritten.ChapterInCheck>
+  <!-- EN: The fact check of the last chapter waits until you click "Send". -->
+  <Unwritten.ChapterAwaitsCheck>最新一章的事实核对正在等待你点击「发送」。</Unwritten.ChapterAwaitsCheck>
   <!-- EN: There is nothing new to tell yet. -->
   <Unwritten.NothingNew>暂时没有新鲜事可讲。</Unwritten.NothingNew>
   <!-- EN: No chapter was written. {0} -->
@@ -531,6 +559,12 @@
   <!-- {0} = the title of the chapter -->
   <!-- EN: A new chapter is ready: "{0}". Read it in the Story tab, under Colony history. -->
   <Unwritten.ChapterReady>新章节已写好：“{0}”。可在「故事」标签页的「殖民地历史」中阅读。</Unwritten.ChapterReady>
+  <!-- After the sentence that the chapter is ready. {0} = a number -->
+  <!-- EN: Its facts were checked. Corrected sentences: {0} -->
+  <Unwritten.ChapterChecked>事实已核对。改正的句子数：{0}</Unwritten.ChapterChecked>
+  <!-- After the sentence that the chapter is ready. {0} = the reason -->
+  <!-- EN: Its facts could not be checked, so it stays as it was. {0} -->
+  <Unwritten.ChapterNotChecked>无法核对事实，因此该章节保持原样。{0}</Unwritten.ChapterNotChecked>
   <!-- {0} = a number, {1} = the title -->
   <!-- EN: Chapter {0}: {1} -->
   <Unwritten.Chapter>第{0}章：{1}</Unwritten.Chapter>
@@ -542,6 +576,16 @@
   <Unwritten.CopyHistory>复制历史</Unwritten.CopyHistory>
   <!-- EN: Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it. -->
   <Unwritten.CopyHistory.Tip>将第一天以来的历史复制为文本，以便保存或分享。要复制某一章，请先打开它。</Unwritten.CopyHistory.Tip>
+  <!-- EN: Save as book -->
+  <Unwritten.SaveBook>保存为书</Unwritten.SaveBook>
+  <!-- EN: Save all chapters together as a text file, to keep, print or share. -->
+  <Unwritten.SaveBook.Tip>将所有章节一起保存为文本文件，以便保存、打印或分享。</Unwritten.SaveBook.Tip>
+  <!-- {0} = where the file is -->
+  <!-- EN: All chapters are in this file:\n\n{0} -->
+  <Unwritten.BookSaved>所有章节都在这个文件中：\n\n{0}</Unwritten.BookSaved>
+  <!-- {0} = the reason -->
+  <!-- EN: The chapters could not be saved. {0} -->
+  <Unwritten.BookNotSaved>章节未能保存。{0}</Unwritten.BookNotSaved>
   <!-- {0} = the name of the colony -->
   <!-- EN: {0}: colony history -->
   <Unwritten.HistoryOf>{0}：殖民地历史</Unwritten.HistoryOf>

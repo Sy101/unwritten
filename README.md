@@ -31,7 +31,7 @@ If there is no release yet, or you want the newest state, build it yourself:
 
 A small window comes up in the first colony you play with the mod.
 
-1. Click **Connect your AI**. If Ollama or LM Studio is already running with a model, it is found and chosen for you. Otherwise pick an **AI service** from the list below. If you pick a plan, you first read what the risk is. Then use the button next to it: **Open install page**, **Get a key** or **Get Ollama**.
+1. Click **Connect your AI**. If Ollama or LM Studio is already running with a model, it is found and chosen for you. [Other programs](#other-local-programs) that run a model on your computer are listed under **Found on this computer**, and you choose one. Otherwise pick an **AI service** from the list below. If you pick a plan, you first read what the risk is. Then use the button next to it: **Open install page**, **Get a key** or **Get Ollama**.
 2. Click **Test the connection**. For a plan or Claude Code it only checks that you are signed in, which costs nothing. If you are not, it gives you the command to sign in and says where to paste it. For the others it sends one very short request.
 3. Close the settings, and pick an AI storyteller if you haven't yet.
 
@@ -42,7 +42,7 @@ You find the same page later under **Options > Mod options > Unwritten**. What y
 | Claude plan | [Claude Code](https://code.claude.com/docs), signed in |
 | ChatGPT plan | [Codex](https://github.com/openai/codex), signed in |
 | Google AI plan | [Antigravity](https://antigravity.google), signed in. **The riskiest choice:** users of similar setups report that Google suspended them from Antigravity |
-| Local model, free | [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) with a model downloaded, and its context length set to 32,000 tokens or more. In LM Studio, also start the server. If you have several models, pick one under **Model**. [Which model to take](#set-up-a-local-model) |
+| Local model, free | [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) with a model downloaded, and its context length set to 32,000 tokens or more. In LM Studio, also start the server. [Other programs](#other-local-programs) work too. If you have several models, pick one under **Model**. [Which model to take](#set-up-a-local-model) |
 | Claude Code with an API key or cloud service, paid per request | [Claude Code](https://code.claude.com/docs), set up with your key. The mod never sees it |
 | API key, paid per request | A key from OpenAI, Qwen, Mistral, DeepSeek or OpenRouter. Click **Get a key**, copy it there, then click **Paste** |
 
@@ -90,6 +90,16 @@ The game, your mods and the model have to fit on the graphics card together. If 
 
 Don't use `ollama pull` for this model. It then can't use the reasoning level, and takes 2 GB more of your graphics card.
 
+#### Other local programs
+
+The mod also finds these while they run with a model loaded, at the port they use by default: LM Studio Bionic, KoboldCpp, llama.cpp, Jan, TextGen, LocalAI and vLLM. Pick one under **Found on this computer**. If yours uses another port, or wants an API key as TabbyAPI does, type its address under **Address**, for example `http://localhost:5000/v1`. The key goes under **Advanced**.
+
+- **Any program:** set the context length to 32,000 tokens or more.
+- **KoboldCpp:** also raise **Default Gen Amt** to 8192, or longer answers are cut off.
+- **Jan:** start its local API server first. The mod doesn't list models that Jan only passes on to an online service.
+
+We have only tried Ollama with real models. The others are built from their documentation.
+
 ### Play
 
 1. Pick [one of the six AI storytellers](#storytellers), for a new colony or on the storyteller screen of a running game.
@@ -98,7 +108,7 @@ Don't use `ollama pull` for this model. It then can't use the reasoning level, a
 4. Some letters let you choose. The price is on the choice: goods, or a prisoner you hand over. Some choices need a colonist with a certain skill. The last one is always free. If the story waits for something you should manage in time, an alert on the right shows it with the time left.
 5. Now and then the storyteller comments on the colony, in one line at the top left: on a quiet day, for example, or when somebody is hurt or food runs low. That changes nothing in the game.
 6. Your people can turn to the storyteller ([below](#prayers-and-rituals)).
-7. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request. **Plan now** asks for a new plan.
+7. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request, or two if you let it [check the facts](#settings-worth-knowing). **Save as book** puts all chapters into one text file and shows you where it is. **Plan now** asks for a new plan.
 
 If the AI can't be reached or you hit your request limit, your backup storyteller stands in once the last plan has run out, and an alert tells you. The AI takes over again by itself, and tries at once when you close the mod's settings.
 
@@ -116,6 +126,14 @@ It is always the AI you chose in the settings, but with a different personality:
 | Drusilla Dread | You to suffer | One misery on top of the other, aimed at what your colonists love, and big threats as often as allowed |
 
 You can switch at any time. The new one plans within a few hours of the game, and decides then what stays of the old story. A personality changes how the AI plays, but not the limits below, so on the game's own difficulties even Drusilla can't send a raid every day.
+
+### What the storyteller should know
+
+Click **What the storyteller should know** in the **Story** tab to write down what always holds for this colony, in up to 1,000 characters: who your people are, or what should stay out of the story. For example: "We are exiled nobles. No insect attacks. Leave Ann's baby out of it."
+
+It works with all six AI storytellers, is saved with the colony, and counts from the next plan on. Chapters, answers to prayers and custom events follow it too. You can change it at any time.
+
+It is a request to the AI, not a switch, so now and then something can slip through. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It doesn't move the limits below.
 
 ### Prayers and rituals
 
@@ -161,11 +179,12 @@ The settings have three pages: **AI**, **Story** and **Advanced**.
 | Everyone can pray to the storyteller | off | Not only the leader and the moral guides. Only with Ideology |
 | Write to the storyteller directly | off | A **Talk** page in the Story tab, where you write to the AI as yourself. Every message is at least one request |
 | Short remarks from the storyteller | on | At most one every 8 in-game hours, never during a fight. They are written together with each plan, so they cost no extra request, only about 2% more tokens |
-| Which model does what (advanced) | all as planning | A model and a reasoning level for each job: planning (also used for chapters) and correcting a plan. You can type any other model name |
+| Check the facts in each chapter | off | A second request compares each new chapter with what really happened and corrects mistakes, such as a wrong name. If that does not work, the chapter stays as it was. In our test it found every mistake we had put in, also with a small local model |
+| Which model does what (advanced) | all as planning | A model and a reasoning level for each job: planning (also used for chapters and their fact check) and correcting a plan. You can type any other model name |
 | Custom events (advanced) | off | Only there with the add-on ([below](#custom-events-experimental-add-on)) |
 | Look for unusual events (advanced) | on | The AI skips obvious ideas such as traders and visitors, and looks for events that fit your own people and neighbours. In a test, Claude Sonnet made clearly better plans this way but used about twice as many requests. Switched off, it will likely use fewer, and the story repeats itself more |
 | How much the AI is told (advanced) | | More detail gives a better picture and costs more |
-| Ask me before each request (advanced) | on with a plan, otherwise off | You send every request yourself, from a letter, the alert on the right or the Story tab. A chapter needs no second click. If you don't, your backup storyteller takes over once the last plan has run out |
+| Ask me before each request (advanced) | on with a plan, otherwise off | You send every request yourself, from a letter, the alert on the right or the Story tab. A chapter needs no second click, but its fact check does. If you don't, your backup storyteller takes over once the last plan has run out |
 
 ### Languages
 
@@ -177,7 +196,7 @@ The translations were made by AI, and no native speaker has checked them yet. If
 
 If you pay with a key, the settings and the **Story** tab show the tokens used so far and what they cost, for example "310,000 tokens so far, about $1.23 (estimate)". Point at it for the details and the day the count began.
 
-- It covers every request to that service that got an answer, in all your colonies: plans, lookups, corrections, custom events, chapters and connection tests. Loading an older save doesn't lower it. Each service has its own amount.
+- It covers every request to that service that got an answer, in all your colonies: plans, lookups, corrections, custom events, chapters, their fact checks and connection tests. Loading an older save doesn't lower it. Each service has its own amount.
 - It is worked out from the tokens in each answer. Claude Code and OpenRouter report the amount themselves. For OpenAI, Qwen, Mistral and DeepSeek the mod uses the prices on their websites on 25 December 2026.
 - For a model without a known price you see the tokens, but no amount.
 - Requests that ended without an answer are missing, and discounts, free quotas, fees and taxes are not counted. Only your bill is exact.
@@ -207,7 +226,7 @@ You can add or remove it in a running colony. Without it, custom events that wer
 
 ### Privacy
 
-The AI service gets a report on your colony: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, your colonies and caravans, and recent events. With a local model, nothing leaves your computer. API keys are kept as plain text in the mod's settings file, so don't share that file.
+The AI service gets what you write for the storyteller and a report on your colony: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, your colonies and caravans, and recent events. With a local model, nothing leaves your computer, unless your AI program itself passes requests on to an online service. API keys are kept as plain text in the mod's settings file, so don't share that file.
 
 ### Problems
 
@@ -218,11 +237,11 @@ The AI service gets a report on your colony: people with their past, health, moo
 | "... is not signed in with a paid API key or cloud service" | To use your plan, choose **Claude Code (Claude plan)**. To pay with a key, click **Test the connection**, then **Copy command**, and follow the line below it. That can switch all of your Claude Code to paid use |
 | "The request limit per ... is reached" | Wait, or raise the request limit |
 | "... did not answer within ..." | Choose a smaller model or a lower reasoning level. For a local model, see also [whether it fits on the graphics card](#set-up-a-local-model) |
-| "... read only part of the report" | Raise the context length in Ollama or LM Studio |
+| "... read only part of the report" | Raise the context length in Ollama, LM Studio or whatever runs your model |
 | "... said (402)" or "(429)", or that a limit is reached | A limit or your credit is used up. Wait, or top up at your AI service |
 | "... said (500)", "(503)" or "(529)" | The service is overloaded. Try again later, or choose another model |
 | "... said (401)" or "(403)" | The API key is wrong. Copy it again from the service's page, and paste it in the settings |
-| "Could not reach ..." | Check your internet connection. For a local model, check that Ollama or LM Studio is running |
+| "Could not reach ..." | Check your internet connection. For a local model, check that Ollama, LM Studio or whatever runs your model is running |
 | It got worse with an update | [Go back to an older version](#go-back-to-an-older-version) |
 | Anything else | Click **Copy problem report** in the **Story** tab, then **Report it on GitHub**, and paste it into a new [issue](https://github.com/Sy101/unwritten/issues). Everyone can read what you post there. It has the last request to the AI and its answer. API keys, your user name and the paths of your folders are left out, but your colony and spoilers are in it, so read it first. If the game itself shows errors, add your `Player.log` too (that one can contain your user name), from `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs` |
 
@@ -292,10 +311,10 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 |---|---|
 | `GameMaster.cs` | When to plan, what is due, held rolls, memory, past threats, the backup storyteller. Most of what is saved |
 | `Rhythm.cs` | Reads from a storyteller how often and how strong its threats come: the reference for the AI |
-| `Personality.cs`, and `Storyteller.xml` in `mod/Defs/` | The storytellers' personalities, and the window for your own |
+| `Personality.cs`, and `Storyteller.xml` in `mod/Defs/` | The storytellers' personalities, the window for your own, and the one for what the storyteller should know |
 | `Portrait.cs` | Your own picture for that storyteller |
 | `Conversation.cs` | One planning talk: report, lookups, plan, corrections |
-| `Chapter.cs` | One chapter about the colony, when the player asks for it |
+| `Chapter.cs` | One chapter about the colony, when the player asks for it, its fact check, and the book of all chapters |
 | `Briefing.cs` | Writes the report and answers lookups |
 | `Defences.cs`, `Fights.cs` | How strong the colony is, and a record of each fight |
 | `Character.cs` | One line about everybody for the report, and the whole file of one person for a lookup |
@@ -404,13 +423,16 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | What the AI is told about people, fights | `WhatTheAiKnows`, `FightRecords` |
 | Plans, notes and history, more than one colony | `PlansAndMemory`, `TwoColonies` |
 | Prayers and rituals | `PrayersTest` |
+| The fact check of a chapter, saving the book | `CheckedChapters` |
+| What the storyteller should know | `WhatToKnow` |
 | Pacing and the backup storyteller | `RhythmAndBackup` |
 | AI services with a key or an address | `WebService` |
 | The problem report, and where to post it | `ReportWindow`, `WebService` |
 | The limit box, model names and saving in the settings | `SettingsTest` |
+| Finding and choosing AI programs on this computer | `LocalPrograms` |
 | Events of other mods, errors while a report is made | `OddEvents`, `BrokenReports` |
 | Texts and windows | `EveryLanguage` |
-| Asking and correcting the AI, choosing a service and signing in, the welcome window, request limits, held rolls, the stand-in when the AI fails, chapters, saving plans and memory | none: only the full `./test.ps1` tests these |
+| Asking and correcting the AI, choosing a service and signing in, the welcome window, request limits, held rolls, the stand-in when the AI fails, writing a chapter, saving plans and memory | none: only the full `./test.ps1` tests these |
 
 If Windows blocks the script, use `powershell -ExecutionPolicy Bypass -File test.ps1`. It needs Harmony and [Leo - Events](https://steamcommunity.com/sharedfiles/filedetails/?id=3730168769) from the Steam Workshop. It takes `-RimWorldDir` and links `Mods\Unwritten` and `Mods\UnwrittenCustomEvents` to your checkout for your own game. Folders you copied there yourself are left alone.
 
@@ -437,7 +459,7 @@ If Windows blocks the script, use `powershell -ExecutionPolicy Bypass -File test
 - One broken event or hook must never stop the others or the game.
 - What the player reads is a `Phrase` with a text in `mod/Languages/English`. What the AI reads, what is saved and what is compared stays English.
 - Hard-code no events, so other mods' events keep working.
-- Rules and schema together must stay under 31,000 characters, with each quotation mark counted twice, or they don't fit on a Windows command line.
+- Rules and schema together must stay under 28,000 characters. A Windows command line takes 32,767, and the marks around quotes and the other arguments need room too.
 
 Pull requests are welcome. Write comments only as [AGENTS.md](AGENTS.md#comments) says. Test what your change can affect, as [AGENTS.md](AGENTS.md#tests) says. The full suite is rarely needed.
 

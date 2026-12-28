@@ -133,6 +133,7 @@ public class GameMaster : GameComponent
     private string backup = Settings.Current.backup;
     private string personality = Settings.Current.personality;
     private string portrait = Settings.Current.portrait;
+    private string toKnow = "";
     private List<PastThreat> threats = [];
     private int threatsInAll = -1;
 
@@ -202,12 +203,20 @@ public class GameMaster : GameComponent
         }
     }
 
+    public const int MaxToKnow = 1000;
+
+    public string ToKnow
+    {
+        get => toKnow;
+        set => toKnow = Text.Clean(value, MaxToKnow, lines: true);
+    }
+
     public string Personality => Catalog.PersonalityOf(game.storyteller.def) is { Length: > 0 } own ? own : personality != "" ? personality : Protocol.Balanced;
 
     public Rhythm Rhythm => rhythm?.Of == Backup ? rhythm : rhythm = new Rhythm(Backup);
 
     public bool Thinking => talk != null || scan != null;
-    public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || AddOn.AwaitsClick);
+    public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || writer?.AwaitsClick == true || AddOn.AwaitsClick);
     public Phrase Problem => problem;
     public int NextPlanTick => nextPlanTick;
     public IReadOnlyList<Planned> Plans => plans;
@@ -217,6 +226,8 @@ public class GameMaster : GameComponent
     public IReadOnlyList<LogLine> History => history;
     public IReadOnlyList<LogLine> Chapters => chapters;
     public bool WritesChapter => writer != null;
+    public bool ChecksChapter => writer?.Result != null;
+    public bool ChapterAwaitsClick => AwaitsClick && writer?.AwaitsClick == true;
     public IReadOnlyList<LogLine> Decisions => decisions;
     public int NextId() => nextId++;
     public int CondensedUntil => condensedUntil;
@@ -338,7 +349,8 @@ public class GameMaster : GameComponent
     {
         if (!AwaitsClick || JustClicked) return;
         clickedAt = UnityEngine.Time.realtimeSinceStartup;
-        if (talk?.AwaitsClick == true) talk.Click();
+        if (writer?.AwaitsClick == true) writer.Click();
+        else if (talk?.AwaitsClick == true) talk.Click();
         else if (readyToPlan) (Clicked, readyToPlan) = (true, false);
         else AddOn.Click();
         TakeLetter();
@@ -376,9 +388,20 @@ public class GameMaster : GameComponent
     {
         var done = writer;
         writer = null;
-        if (done.Result == null) { Messages.Message(Say("Unwritten.NoChapterWritten", done.Problem), MessageTypeDefOf.NegativeEvent, historical: false); return; }
-        chapters.Add(done.Result);
-        Messages.Message(Say("Unwritten.ChapterReady", ChapterWriter.TitleOf(done.Result)), MessageTypeDefOf.PositiveEvent, historical: false);
+        if (done.Result == null) Messages.Message(Say("Unwritten.NoChapterWritten", done.Problem), MessageTypeDefOf.NegativeEvent, historical: false);
+        else TellReady(done.Result, done.Problem != null ? new("Unwritten.ChapterNotChecked", done.Problem) : done.Corrected is { } count ? new("Unwritten.ChapterChecked", $"{count}") : null);
+    }
+
+    public void Add(LogLine chapter)
+    {
+        chapters.Add(chapter);
+        if (Settings.Current is { checkChapters: true, AskFirst: true }) TellReady(chapter);
+    }
+
+    private static void TellReady(LogLine chapter, Phrase check = null)
+    {
+        Phrase ready = new("Unwritten.ChapterReady", ChapterWriter.TitleOf(chapter));
+        Messages.Message((check == null ? ready : new("Unwritten.NextSentence", ready, check)).Shown, MessageTypeDefOf.PositiveEvent, historical: false);
     }
 
     private void Accept(Plan plan)
@@ -733,6 +756,7 @@ public class GameMaster : GameComponent
         Scribe_Values.Look(ref backup, "backup", Settings.Current.backup, forceSave: true); // forceSave, because the default is a setting that can change later.
         Scribe_Values.Look(ref personality, "personality", "");
         Scribe_Values.Look(ref portrait, "portrait", "");
+        Scribe_Values.Look(ref toKnow, "toKnow", "");
         Look(ref threats, "threats");
         Scribe_Values.Look(ref threatsInAll, "threatsInAll", -1);
         if (Scribe.mode != LoadSaveMode.PostLoadInit) return;

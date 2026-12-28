@@ -18,7 +18,7 @@
   <Unwritten.Uses.ClaudePlan>Claude plan</Unwritten.Uses.ClaudePlan>
   <Unwritten.Uses.ChatGptPlan>ChatGPT plan</Unwritten.Uses.ChatGptPlan>
   <Unwritten.Uses.GooglePlan>Google AI plan</Unwritten.Uses.GooglePlan>
-  <Unwritten.Uses.Local>Ollama or LM Studio, free</Unwritten.Uses.Local>
+  <Unwritten.Uses.Local>free</Unwritten.Uses.Local>
   <Unwritten.Uses.PaidKey>paid API key or cloud service</Unwritten.Uses.PaidKey>
   <Unwritten.Uses.Key>API key</Unwritten.Uses.Key>
   <Unwritten.Uses.KeySingapore>API key, Singapore region</Unwritten.Uses.KeySingapore>
@@ -38,13 +38,16 @@
   <Unwritten.AiService>AI service</Unwritten.AiService>
   <Unwritten.AiService.Tip>With a plan, the mod starts that company's own program on your computer, signed in as you. A local model is free, and nothing leaves your computer. With an API key, you pay the service for each request.</Unwritten.AiService.Tip>
   <Unwritten.Choose>Choose</Unwritten.Choose>
-  <Unwritten.LocalIsSafest>A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you.</Unwritten.LocalIsSafest>
+  <Unwritten.LocalIsSafest>A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. Other running programs, such as KoboldCpp or llama.cpp, are listed here for you to choose.</Unwritten.LocalIsSafest>
   <Unwritten.PlanOrKey>You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request.</Unwritten.PlanOrKey>
   <Unwritten.SendsOnClick>Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced.</Unwritten.SendsOnClick>
   <Unwritten.SendsByItself>Requests are sent by themselves, because "Ask me before each request" is off under Advanced.</Unwritten.SendsByItself>
   <Unwritten.SafestChoices>The safest choices are a local model or an API key.</Unwritten.SafestChoices>
   <Unwritten.UseMyPlan>Use my plan</Unwritten.UseMyPlan>
   <Unwritten.Address>Address</Unwritten.Address>
+  <!-- {0} = the names of AI programs, for example "KoboldCpp, Jan" -->
+  <Unwritten.FoundHere>Found on this computer: {0}</Unwritten.FoundHere>
+  <Unwritten.FoundHere.Tip>AI programs that are running on this computer now. Choosing one fills in its address.</Unwritten.FoundHere.Tip>
   <Unwritten.Model>Model</Unwritten.Model>
   <Unwritten.LocalModel.Tip>Bigger models tell better stories, small ones make more mistakes.</Unwritten.LocalModel.Tip>
   <Unwritten.ClaudeModels.Tip>Haiku is fastest and uses the least of your plan, then Sonnet, then Opus. Fable is the most capable and uses the most. "Newest" moves on by itself when a new version comes out.</Unwritten.ClaudeModels.Tip>
@@ -53,8 +56,9 @@
   <!-- A button that opens a download page. {0} = Ollama or LM Studio -->
   <Unwritten.Get>Get {0}</Unwritten.Get>
   <Unwritten.InstallLocal>Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page.</Unwritten.InstallLocal>
-  <Unwritten.ContextLength>In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report.</Unwritten.ContextLength>
-  <Unwritten.NoModelsFound>No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced.</Unwritten.NoModelsFound>
+  <Unwritten.ContextLength>Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report.</Unwritten.ContextLength>
+  <Unwritten.KoboldLimits>In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off.</Unwritten.KoboldLimits>
+  <Unwritten.NoModelsFound>No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced.</Unwritten.NoModelsFound>
   <Unwritten.RequestLimit>Request limit</Unwritten.RequestLimit>
   <Unwritten.RequestLimit.Tip>A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again.</Unwritten.RequestLimit.Tip>
   <!-- Shown after the number of requests. "Real" means not an hour in the game -->
@@ -142,6 +146,8 @@
   <Unwritten.TalkDirectly.Tip>Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony.</Unwritten.TalkDirectly.Tip>
   <Unwritten.Remarks>Short remarks from the storyteller</Unwritten.Remarks>
   <Unwritten.Remarks.Tip>Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens.</Unwritten.Remarks.Tip>
+  <Unwritten.CheckChapters>Check the facts in each chapter</Unwritten.CheckChapters>
+  <Unwritten.CheckChapters.Tip>After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was.</Unwritten.CheckChapters.Tip>
 
   <!-- Settings: the Advanced page -->
   <Unwritten.WhichModel>Which model does what</Unwritten.WhichModel>
@@ -166,7 +172,7 @@
   <Unwritten.ProgramLocation>{0} location</Unwritten.ProgramLocation>
   <Unwritten.ProgramLocation.Tip>Leave this empty to let the mod find it.</Unwritten.ProgramLocation.Tip>
   <Unwritten.AskFirst>Ask me before each request</Unwritten.AskFirst>
-  <Unwritten.AskFirst.Tip>On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out.</Unwritten.AskFirst.Tip>
+  <Unwritten.AskFirst.Tip>On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out.</Unwritten.AskFirst.Tip>
   <Unwritten.UnusualEvents>Look for unusual events</Unwritten.UnusualEvents>
   <Unwritten.UnusualEvents.Tip>The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often.</Unwritten.UnusualEvents.Tip>
   <Unwritten.MostTold>The most the AI is told about your colony</Unwritten.MostTold>
@@ -193,6 +199,7 @@
   <Unwritten.LookingForAi>Looking for an AI on this computer...</Unwritten.LookingForAi>
   <Unwritten.TestFailed>The test found a problem. The settings show what to do.</Unwritten.TestFailed>
   <Unwritten.WaysToConnect>With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key.</Unwritten.WaysToConnect>
+  <Unwritten.FoundToChoose>Found on this computer: {0}.\nYou can choose it in the settings.</Unwritten.FoundToChoose>
   <Unwritten.ChosenNotTested>{0} is chosen, but not tested yet.</Unwritten.ChosenNotTested>
   <Unwritten.ProgramNotTested>{0} was found, but not tested yet.</Unwritten.ProgramNotTested>
   <Unwritten.OwnRisk>Using a plan is at your own risk.</Unwritten.OwnRisk>
@@ -223,6 +230,11 @@
   <Unwritten.OwnPersonality.Help>Tell the AI who it is, in any language: what it wants, what it likes to send, how often big threats come compared to normal, what it does when the colony is struggling or thriving, and how it sounds. The limits of your difficulty and your backup storyteller still count.</Unwritten.OwnPersonality.Help>
   <Unwritten.Characters>{0} of {1} characters. It counts from the next plan on.</Unwritten.Characters>
   <Unwritten.StartFrom>Start from...</Unwritten.StartFrom>
+
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <Unwritten.ToKnow>What the storyteller should know</Unwritten.ToKnow>
+  <Unwritten.ToKnow.Help>Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits.</Unwritten.ToKnow.Help>
+  <Unwritten.ToKnow.Example>For example: We are exiled nobles. No insect attacks.</Unwritten.ToKnow.Example>
 
   <!-- The Story tab: its title, which says what the AI is doing -->
   <Unwritten.State.Off>The AI is off</Unwritten.State.Off>
@@ -282,20 +294,34 @@
   <Unwritten.Notes>AI's notes</Unwritten.Notes>
   <Unwritten.WriteChapter>Write a chapter</Unwritten.WriteChapter>
   <Unwritten.Writing>Writing...</Unwritten.Writing>
+  <Unwritten.Checking>Checking...</Unwritten.Checking>
   <!-- {0} = the storyteller, {1} = the AI service -->
   <Unwritten.WriteChapter.Tip>Let {0} write a short chapter about what happened since the last one. This sends one request to {1}.</Unwritten.WriteChapter.Tip>
+  <Unwritten.CheckCosts>Checking the facts afterwards takes one more request.</Unwritten.CheckCosts>
   <Unwritten.ChapterInWork>The chapter is being written.</Unwritten.ChapterInWork>
+  <Unwritten.ChapterInCheck>The facts in the last chapter are being checked.</Unwritten.ChapterInCheck>
+  <Unwritten.ChapterAwaitsCheck>The fact check of the last chapter waits until you click "Send".</Unwritten.ChapterAwaitsCheck>
   <Unwritten.NothingNew>There is nothing new to tell yet.</Unwritten.NothingNew>
   <Unwritten.NoChapterWritten>No chapter was written. {0}</Unwritten.NoChapterWritten>
   <Unwritten.NoChapterInAnswer>The AI's answer had no chapter in it.</Unwritten.NoChapterInAnswer>
   <!-- {0} = the title of the chapter -->
   <Unwritten.ChapterReady>A new chapter is ready: "{0}". Read it in the Story tab, under Colony history.</Unwritten.ChapterReady>
+  <!-- After the sentence that the chapter is ready. {0} = a number -->
+  <Unwritten.ChapterChecked>Its facts were checked. Corrected sentences: {0}</Unwritten.ChapterChecked>
+  <!-- After the sentence that the chapter is ready. {0} = the reason -->
+  <Unwritten.ChapterNotChecked>Its facts could not be checked, so it stays as it was. {0}</Unwritten.ChapterNotChecked>
   <!-- {0} = a number, {1} = the title -->
   <Unwritten.Chapter>Chapter {0}: {1}</Unwritten.Chapter>
   <Unwritten.OpenChapter>Click to read or copy this chapter.</Unwritten.OpenChapter>
   <Unwritten.ChapterCopied>The chapter is on your clipboard.</Unwritten.ChapterCopied>
   <Unwritten.CopyHistory>Copy history</Unwritten.CopyHistory>
   <Unwritten.CopyHistory.Tip>Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it.</Unwritten.CopyHistory.Tip>
+  <Unwritten.SaveBook>Save as book</Unwritten.SaveBook>
+  <Unwritten.SaveBook.Tip>Save all chapters together as a text file, to keep, print or share.</Unwritten.SaveBook.Tip>
+  <!-- {0} = where the file is -->
+  <Unwritten.BookSaved>All chapters are in this file:\n\n{0}</Unwritten.BookSaved>
+  <!-- {0} = the reason -->
+  <Unwritten.BookNotSaved>The chapters could not be saved. {0}</Unwritten.BookNotSaved>
   <!-- {0} = the name of the colony -->
   <Unwritten.HistoryOf>{0}: colony history</Unwritten.HistoryOf>
   <Unwritten.HistoryCopied>The colony history is on your clipboard.</Unwritten.HistoryCopied>

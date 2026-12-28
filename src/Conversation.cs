@@ -64,8 +64,9 @@ public sealed class Conversation
         (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality, weather, Settings.Current.unusualEvents, Settings.Current.remarks), Protocol.SchemaFor(weather, Settings.Current.remarks));
         correcting = planning with { How = Settings.Current.Correcting };
         master.AddOn.Offer(ref rules, ref schema);
+        rules += Protocol.ToKnowRulesFor(master.ToKnow);
         if (heard.Count > 0) (rules, schema) = (rules + Protocol.AnswerRulesFor(heard.Any(plea => !plea.Direct), heard.Any(plea => plea.Direct)), Protocol.WithAnswer(schema));
-        talk.Add(Briefing.Write(master, scan, map, out condensedUntil) + master.Prayers.Report(heard) + (service.Local ? Briefing.Reminder(master, map) : ""));
+        talk.Add(Briefing.Write(master, scan, map, out condensedUntil) + Briefing.ToKnow(master) + master.Prayers.Report(heard) + (service.Local ? Briefing.Reminder(master, map) : ""));
         Send();
     }
 

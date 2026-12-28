@@ -15,6 +15,7 @@ public class Settings : ModSettings
 
     public const int MaxCallLimit = 1000;
     public static readonly Regex ModelName = new(@"^[A-Za-z0-9~][\w.:/@\[\]-]{0,99}$"); // Never a dash first, or a program would read it as an option.
+    private static readonly Regex LocalModelName = new(@"^[^\p{C}]{1,300}\z"); // Only ever sent, and with llama.cpp or vLLM it can be the path of a file.
 
     public bool welcomed;
     public bool aiOn = true;
@@ -37,6 +38,7 @@ public class Settings : ModSettings
     public bool everyonePrays;
     public bool talk;
     public bool remarks = true;
+    public bool checkChapters;
     public string correctionModel = "", correctionEffort = "";
     public int peopleListed = 24, factionsListed = 20, activeQuestsListed = 12, recentDays = 7, eventsListed = 150, questsListed = 60, settlementsListed = 10;
     public List<string> leftToGame = [];
@@ -45,7 +47,7 @@ public class Settings : ModSettings
     private readonly ConcurrentQueue<(string service, Used used)> arrived = [];
 
     public Service Service => Service.Get(service);
-    public string Model => ModelName.IsMatch(model) ? model : Service.DefaultModel;
+    public string Model => Own(model) ?? Service.DefaultModel;
 
     public (string model, string effort, TimeSpan timeout) Planning => (Model, effort, Timeout);
     public (string model, string effort, TimeSpan timeout) Correcting =>
@@ -53,7 +55,7 @@ public class Settings : ModSettings
 
     internal Access With((string model, string effort, TimeSpan timeout) how) => new(Service, ProgramPath, Address, Key, how);
 
-    internal static string Own(string typed) => ModelName.IsMatch(typed) ? typed : null;
+    internal string Own(string typed) => (Service.Local ? LocalModelName : ModelName).IsMatch(typed) ? typed : null;
     internal static int Seconds(string effort) => Efforts.First(each => each.id == effort).seconds;
 
     public string Address => !Service.Local ? Service.Url : Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.AbsolutePath == "/" ? address.TrimEnd('/') + "/v1" : address;
@@ -74,9 +76,14 @@ public class Settings : ModSettings
 
     public void Take(Found found)
     {
-        if (!Untouched && !NeedsLocal) return;
-        if (!Service.Local) correctionModel = "";
-        (service, model, address) = ("local", ModelName.IsMatch(found.Model) ? found.Model : "", found.Address);
+        if (Untouched || NeedsLocal) Use(found);
+    }
+
+    public void Use(Found found)
+    {
+        if (!Service.Local || address != found.Address) correctionModel = "";
+        (service, model, address) = ("local", found.Model, found.Address);
+        model = Model;
     }
 
     public Phrase Missing => MissingWith(ProgramPath);
@@ -188,6 +195,7 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref everyonePrays, "everyonePrays");
         Scribe_Values.Look(ref talk, "talk");
         Scribe_Values.Look(ref remarks, "remarks", true);
+        Scribe_Values.Look(ref checkChapters, "checkChapters");
         Scribe_Values.Look(ref correctionModel, "correctionModel", "");
         Scribe_Values.Look(ref correctionEffort, "correctionEffort", "");
         Number(ref peopleListed, "peopleListed", 24, 5, 100);
@@ -208,6 +216,7 @@ public class Settings : ModSettings
         keys ??= [];
         spent ??= [];
         address ??= "";
+        (model, correctionModel) = (model.Replace("\n", "\\n"), correctionModel.Replace("\n", "\\n")); // As with program below.
         if (service != Service.Id) (service, model, correctionModel, serviceChosen) = (Service.Id, Service.DefaultModel, "", false); // One we no longer have. The player chooses again.
         keys.RemoveAll(each => Service.Get(each.Key).Id != each.Key);
         program = program.Replace("\n", "\\n"); // The game turns the \n in a path like C:\npm into a line break.
@@ -247,7 +256,10 @@ public class UnwrittenMod : Mod
     internal static Action<Listing_Standard> AddOnPage = _ => { };
     internal static Action SaveAddOn = () => { };
     internal static Func<string[]> OtherModels = () => [];
-    private Task<Found> looked;
+    internal static (string address, string program)[] LookAt = Service.Places;
+    private Task<List<Found>> looked;
+    internal List<Found> here;
+    internal string HereNames => string.Join(", ", here.Select(each => each.Program));
     private float lookAgain;
     private bool lookedOnce;
 
@@ -271,7 +283,7 @@ public class UnwrittenMod : Mod
         focused = null;
         Settings.Current.Write();
         SaveAddOn();
-        (plan, installed) = (null, null);
+        (plan, installed, here, looked) = (null, null, null, null);
         if (!Find.WindowStack.IsOpen<Dialog_Welcome>()) test = null;
         typing = null;
         GameMaster.Current?.TryAgain();
@@ -282,7 +294,7 @@ public class UnwrittenMod : Mod
         if (lookingAt != (Settings.Current.Address, Settings.Current.Key)) installed = null;
         if (installed is { IsCompleted: true })
         {
-            var names = installed.Result.Where(name => Settings.ModelName.IsMatch(name)).ToList();
+            var names = installed.Result.Where(name => Settings.Current.Own(name) != null).ToList();
             installed = null;
             if (names.Count == 0) Refuse("Unwritten.NoModelsFound");
             showInstalled(names);
@@ -317,14 +329,19 @@ public class UnwrittenMod : Mod
 
     internal void LookAround(Settings settings)
     {
-        if (!settings.Untouched && !settings.NeedsLocal) return;
+        if (!settings.Untouched && !settings.NeedsLocal && (!settings.Service.Local || here != null)) return;
         if (looked == null)
         {
             if (Time.realtimeSinceStartup < lookAgain) return;
-            looked = Task.Run(() => Service.OnThisComputer(Service.LocalAddress, Service.LmStudioAddress));
+            looked = Task.Run(() => Service.OnThisComputer(LookAt));
         }
         if (!looked.IsCompleted) return;
-        if (looked is { IsCompletedSuccessfully: true, Result: { } found }) settings.Take(found);
+        if (looked.IsCompletedSuccessfully)
+        {
+            here = looked.Result;
+            // Only these two: behind the other ports can be anything, also a program that passes the report on to an online service.
+            if (here.Find(each => each.Address is Service.LocalAddress or Service.LmStudioAddress) is { } usual) settings.Take(usual);
+        }
         (looked, lookAgain, lookedOnce) = (null, Time.realtimeSinceStartup + 5, true);
     }
 
@@ -346,6 +363,7 @@ public class UnwrittenMod : Mod
         {
             Hint(list, Say("Unwritten.LocalIsSafest"));
             Hint(list, Say("Unwritten.PlanOrKey"));
+            FoundHere(list, settings);
             return;
         }
         var service = settings.Service;
@@ -353,15 +371,16 @@ public class UnwrittenMod : Mod
 
         if (service.Local)
         {
-            settings.address = Field(list, Say("Unwritten.Address"), settings.address, $"Ollama: {Service.LocalAddress}\nLM Studio: {Service.LmStudioAddress}").Trim();
-            if (list.ButtonTextLabeledPct(Say("Unwritten.Model"), installed != null ? Say("Unwritten.Looking") : settings.Model == "" ? Say("Unwritten.Choose") : settings.Model, 0.6f, TextAnchor.MiddleLeft, null, Say("Unwritten.LocalModel.Tip"))) ModelMenu(settings, "Model", name => settings.model = name);
-            if (settings.Model == "")
+            settings.address = Field(list, Say("Unwritten.Address"), settings.address, string.Join("\n", Service.Places.Select(each => $"{each.program}: {each.address}"))).Trim();
+            FoundHere(list, settings);
+            if (list.ButtonTextLabeledPct(Say("Unwritten.Model"), installed != null ? Say("Unwritten.Looking") : settings.Model == "" ? Say("Unwritten.Choose") : ModelLabel(settings.Model), 0.6f, TextAnchor.MiddleLeft, null, Say("Unwritten.LocalModel.Tip"))) ModelMenu(settings, "Model", name => settings.model = name);
+            if (settings.Model == "" && here is not { Count: > 0 })
             {
                 Todo(list, Say("Unwritten.NoLocalModel"), null, (Say("Unwritten.Get", "Ollama"), () => Application.OpenURL(service.Page)), (Say("Unwritten.Get", "LM Studio"), () => Application.OpenURL(Service.LmStudioPage)));
                 Hint(list, Say("Unwritten.InstallLocal"));
             }
             else if (settings.Missing is { } missing) Warn(list, missing.Shown);
-            Hint(list, Say("Unwritten.ContextLength"));
+            Hint(list, Say((Chosen(settings)?.Program ?? (settings.Address == Service.KoboldAddress ? "KoboldCpp" : "")) == "KoboldCpp" ? "Unwritten.KoboldLimits" : "Unwritten.ContextLength"));
         }
         else if (service.Program == null) ApiKey(list, settings);
         Connection(list, settings);
@@ -383,6 +402,15 @@ public class UnwrittenMod : Mod
         if (Widgets.ButtonText(period, PeriodLabel(settings.callPeriod)))
             Menu(Enum.GetValues<Period>().Select(each => new FloatMenuOption(PeriodLabel(each), () => settings.callPeriod = each)));
         Hint(list, settings.Usage.Shown, settings.UsageDetails);
+    }
+
+    private Found Chosen(Settings settings) => settings.Service.Local ? here?.Find(each => each.Address == settings.Address) : null;
+
+    private void FoundHere(Listing_Standard list, Settings settings)
+    {
+        if (here is not { Count: > 0 }) return;
+        var now = Chosen(settings);
+        Choose(list, Say("Unwritten.FoundHere", HereNames), now?.Program ?? Say("Unwritten.Choose"), here, each => $"{each.Program} ({each.Address})", each => { if (each != now) settings.Use(each); }, Say("Unwritten.FoundHere.Tip"));
     }
 
     private static void TakeLimit(Settings settings, string typed)
@@ -507,6 +535,7 @@ public class UnwrittenMod : Mod
         if (ModsConfig.IdeologyActive) list.CheckboxLabeled(Say("Unwritten.EveryonePrays"), ref settings.everyonePrays, Say("Unwritten.EveryonePrays.Tip"));
         list.CheckboxLabeled(Say("Unwritten.TalkDirectly"), ref settings.talk, Say("Unwritten.TalkDirectly.Tip"));
         list.CheckboxLabeled(Say("Unwritten.Remarks"), ref settings.remarks, Say("Unwritten.Remarks.Tip"));
+        list.CheckboxLabeled(Say("Unwritten.CheckChapters"), ref settings.checkChapters, Say("Unwritten.CheckChapters.Tip"));
     }
 
     private void AdvancedPage(Listing_Standard list, Settings settings)
@@ -553,7 +582,7 @@ public class UnwrittenMod : Mod
         {
             setModel(Widgets.TextField(row.LeftPart(0.8f), model).Trim());
             if (!Widgets.ButtonText(row.RightPart(0.18f), Say("OK"))) return;
-            if (model == "" || Settings.ModelName.IsMatch(model)) typing = null;
+            if (model == "" || settings.Own(model) != null) typing = null;
             else Refuse("Unwritten.NoModelName");
             return;
         }
@@ -647,7 +676,7 @@ public class UnwrittenMod : Mod
 
     private static string PeriodLabel(Period period) => Say("Unwritten.Per." + period);
 
-    private static string ModelLabel(string id) => Settings.Current.Service.Models.FirstOrDefault(each => each.id == id).label?.Shown ?? id;
+    private static string ModelLabel(string id) => Settings.Current.Service.Models.FirstOrDefault(each => each.id == id).label?.Shown ?? (Path.IsPathRooted(id) || id.EndsWith(".gguf") ? Path.GetFileName(id) : id);
 
     private static string EffortLabel(string id) => Say("Unwritten.Effort." + id);
 
