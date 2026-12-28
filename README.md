@@ -122,8 +122,9 @@ We have only tried Ollama with real models. The others are built from their docu
 2. On the same screen, pick the **difficulty** and a **backup storyteller** ([below](#difficulty-and-backup-storyteller)). You can change both at any time.
 3. Play as usual. The AI makes a plan about once per in-game day, and sooner after big moments such as a death or the end of a fight.
 4. Some letters let you choose. The price is on the choice: goods, or a prisoner you hand over. Some choices need a colonist with a certain skill. The last one is always free. If the story waits for something you should manage in time, an alert on the right shows it with the time left.
-5. Your people can turn to the storyteller ([below](#prayers-and-rituals)).
-6. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request, or two if you let it [check the facts](#settings-worth-knowing). **Save as book** puts all chapters into one text file and shows you where it is. **Plan now** asks for a new plan.
+5. Now and then the storyteller comments on the colony, in one line at the top left: on a quiet day, for example, or when somebody is hurt or food runs low. That changes nothing in the game.
+6. Your people can turn to the storyteller ([below](#prayers-and-rituals)).
+7. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request, or two if you let it [check the facts](#settings-worth-knowing). **Save as book** puts all chapters into one text file and shows you where it is. **Plan now** asks for a new plan.
 
 If the AI can't be reached or you hit your request limit, your backup storyteller stands in once the last plan has run out, and an alert tells you. The AI takes over again by itself, and tries at once when you close the mod's settings.
 
@@ -193,6 +194,7 @@ The settings have three pages: **AI**, **Story** and **Advanced**.
 | The AI also decides | all on | Untick mental breaks, weather and so on to leave them to the game's dice |
 | Everyone can pray to the storyteller | off | Not only the leader and the moral guides. Only with Ideology |
 | Write to the storyteller directly | off | A **Talk** page in the Story tab, where you write to the AI as yourself. Every message is at least one request |
+| Short remarks from the storyteller | on | At most one every 8 in-game hours, never during a fight. They are written together with each plan, so they cost no extra request, only about 2% more tokens |
 | Your people talk about the story (RimTalk) | on | Only there if you use [RimTalk](https://github.com/jlibrary/RimTalk) or [EchoColony](https://github.com/CarlosNahuelcoy/EchoColony), and names the one you use. Your colonists' conversations can be about what you have already seen of the story: the letters, your answers, prayers, fights and feuds of the last three days, one or two sentences about before, and what an alert asks you to manage. Nothing planned or secret. It makes each of that mod's requests longer, by up to about 350 tokens in English |
 | Check the facts in each chapter | off | A second request compares each new chapter with what really happened and corrects mistakes, such as a wrong name. If that does not work, the chapter stays as it was. In our test it found every mistake we had put in, also with a small local model |
 | Which model does what (advanced) | all as planning | A model and a reasoning level for each job: planning (also used for chapters and their fact check) and correcting a plan. You can type any other model name |
@@ -346,6 +348,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 | `OtherMods.cs` | Lets the code of other mods work with our storyteller: the rules of a backup storyteller, and the strength of events that measure the colony themselves |
 | `AlliedHelp.cs` | Allies who help in a fight |
 | `Prayers.cs` | Prayers, rituals and writing to the storyteller, and its answers |
+| `Remarks.cs` | The storyteller's short remarks between plans: which can be true, and when to say one |
 | `Rolls.cs` | Hooks into the game's dice |
 | `Recorder.cs` | Writes down what happens, and puts the AI's words on letters |
 | `Service.cs`, `Programs.cs`, `WebAi.cs` | The AI services and how to ask them |
@@ -441,6 +444,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | People who join, prisoners and guests who arrive | `WhoStays` |
 | Lasting changes to a person, opinions and moods | `LastingChanges`, `Feelings` |
 | `if` and waiting for an answer, ending a condition, theft | `IfAndWait`, `EndingConditions`, `Theft` |
+| Short remarks between plans | `ShortRemarks` |
 | Links in letters | `LetterLinks` |
 | What RimTalk and EchoColony hear of the story | `StoryForRimTalk`, also with `-WorkshopMods 2009463077,3551203752` |
 | What the AI is told about people, fights | `WhatTheAiKnows`, `FightRecords` |

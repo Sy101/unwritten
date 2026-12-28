@@ -293,6 +293,10 @@
   <Unwritten.TalkDirectly>直接给叙事者写信</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>在「故事」标签页中增加一页，让你以自己的身份与AI对话。这会稍微破坏沉浸感：在故事里，你的殖民者可以向叙事者祈祷。每条消息都是一次单独的请求，并附上殖民地的完整报告。</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Short remarks from the storyteller -->
+  <Unwritten.Remarks>叙事者的简短点评</Unwritten.Remarks>
+  <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
+  <Unwritten.Remarks.Tip>叙事者偶尔会在屏幕左上角用一行字点评殖民地，最多每8个游戏小时一次。你可以在「故事」标签页中重读这些话。AI会在制定每次计划时一并写好，因此不会增加请求次数，只会多用少量token。</Unwritten.Remarks.Tip>
   <!-- EN: Your people talk about the story ({0}) -->
   <Unwritten.Gossip>殖民者会谈论故事（{0}）</Unwritten.Gossip>
   <!-- EN: Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer. -->

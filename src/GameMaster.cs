@@ -128,6 +128,7 @@ public class GameMaster : GameComponent
     public readonly AddOn AddOn = AddOn.Make();
     public Fights Fights = new();
     public Prayers Prayers = new();
+    public Remarks Remarks = new();
     public int lastSettlementTick = -1;
     public Dictionary<int, int> changed = [];
     public int hideout = -1;
@@ -247,6 +248,7 @@ public class GameMaster : GameComponent
         if (now % 250 == 11) { TendHeldRolls(); TendSky(); }
         if (now % 250 == 13) WatchFight();
         if (now % 250 == 17) StartPlanning();
+        if (now % 250 == 21) Remarks.Tend(this);
         if (now % Storyteller.CheckInterval == 23 && !AiInCharge) StandIn.Run(this);
     }
 
@@ -297,7 +299,11 @@ public class GameMaster : GameComponent
     {
         if (teller != game.storyteller.def)
         {
-            if (teller != null) PlanSoon();
+            if (teller != null)
+            {
+                Remarks.Drop();
+                PlanSoon();
+            }
             teller = game.storyteller.def;
         }
         if (Thinking || !Settings.Current.aiOn || Now < nextPlanTick) return;
@@ -438,6 +444,7 @@ public class GameMaster : GameComponent
         condensedUntil = Math.Max(condensedUntil, plan.CondensedUntil);
         ShortenChronicle(lasting: false, 2 * FullChronicle);
         ShortenChronicle(lasting: true, MaxLastingChronicle);
+        Remarks.Take(this, planAgainSoon ? [] : plan.Remarks); // Too much has happened since they were written.
         if (Prefs.DevMode) Verse.Log.Message($"[Unwritten] New plan with {plan.Events.Count} events.");
     }
 
@@ -606,6 +613,7 @@ public class GameMaster : GameComponent
         foreach (var roll in held) Record("Back to the game's dice, because another storyteller took over: " + roll.what);
         held.Clear();
         breakHeldSince.Clear();
+        Remarks.Drop();
     }
 
     private void TendSky() => Sky.RemoveAll(entry => Settings.Current.leftToGame.Contains("weather") || !Find.Maps.Any(map => map.uniqueID == entry.mapId));
@@ -743,6 +751,7 @@ public class GameMaster : GameComponent
         AddOn.ExposeData();
         Scribe_Deep.Look(ref Fights, "fights");
         Scribe_Deep.Look(ref Prayers, "prayers");
+        Scribe_Deep.Look(ref Remarks, "remarks");
         Scribe_Values.Look(ref lastSettlementTick, "lastSettlementTick", -1);
         Scribe_Collections.Look(ref changed, "changed", LookMode.Value, LookMode.Value);
         Scribe_Values.Look(ref hideout, "hideout", -1);
@@ -759,6 +768,7 @@ public class GameMaster : GameComponent
         if (problem?.English == "") problem = null;
         Fights ??= new Fights();
         Prayers ??= new Prayers();
+        Remarks ??= new Remarks();
     }
 
     public override void LoadedGame()
