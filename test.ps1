@@ -5,6 +5,7 @@
 #   ./test.ps1 -Live    plays a few days with the real Claude Code (uses your plan)
 #   ./test.ps1 -Custom  only the add-on: writing a custom event, rehearsal in a second hidden copy of the game, and the event itself.
 #                       Then loads that colony without the add-on, and once more with it (a few minutes)
+#                       At last loads one without Unwritten itself, plays a day, and loads it with Unwritten again
 #   ./test.ps1 -Languages  opens every window in every language the mod has, with screenshots, and lists what is cut off. Also a part of the first one, without the screenshots
 #   ./test.ps1 -Bench   measures how long each part of the mod keeps the game waiting, with a fake Claude
 #   ./test.ps1 -Mods -WorkshopMods 2009463077,<id>,...   tries every event, item and storyteller of these mods. Harmony first, then in load order. Details in mods.txt and report.txt
@@ -126,6 +127,7 @@ function New-GameFolder {
     # Copies, so that the next build can start while this test still runs.
     Copy-Item "$PSScriptRoot\mod" "$gameFolder\Mods\Unwritten" -Recurse
     if ($addOn) { Copy-Item "$PSScriptRoot\custom-events\mod" "$gameFolder\Mods\UnwrittenCustomEvents" -Recurse }
+    if ($Custom) { Copy-Item "$PSScriptRoot\tests\removed" "$gameFolder\Mods\UnwrittenRemoved" -Recurse }
     Copy-Item "$PSScriptRoot\tests\bin\Debug\net10.0" "$gameFolder\FakeClaude" -Recurse
 }
 
@@ -151,6 +153,7 @@ try {
     Build custom-events\compiler Release
     Build tests Debug
     try {
+        if ($Custom) { Build tests\removed Debug }
         if ($addOn) { Build custom-events\src Debug }
         else { Build src Debug $Bench }
         New-GameFolder
@@ -199,6 +202,8 @@ try {
     if ($Custom -and -not $Live -and $results[0] -like 'PASS*') {
         $results += Play $modList '-unwrittentest' 'unwritten-with'
         $results += Play $withAddOn '-unwrittentest -unwrittencustom' 'unwritten-without'
+        $results += Play (@($modList | Where-Object { $_ -ne 'sy101.unwritten' }) + 'sy101.unwritten.removed') '-unwrittenremoved' 'unwritten-full'
+        $results += Play $modList '-unwrittentest' 'unwritten-plain'
     }
 }
 finally { foreach ($slot in $mine) { $slot.ReleaseMutex() } }

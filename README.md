@@ -219,7 +219,7 @@ The AI service gets a report on your colony: people with their past, health, moo
 
 ### Uninstalling
 
-You can unsubscribe or switch the mod off at any time. Your colony goes on with its **backup storyteller**, and what the AI had planned is gone. The game warns about the missing mod when you load, and logs some red errors about our letters and moods. They are gone once you have saved again. If you put the mod back later, load an older save, or pick an AI storyteller again on the storyteller screen.
+You can unsubscribe or switch the mod off at any time. Your colony goes on with its **backup storyteller**, and letters stay as ordinary letters. What the AI had planned is gone, questions can't be answered any more, and the moods and opinions from its story end. The game warns about the missing mod when you load. If your last save is from version 0.9.0 or older, it also logs some red errors about our letters and moods, which are gone once you have saved again. If you put the mod back later, load an older save, or pick an AI storyteller again on the storyteller screen.
 
 If your backup storyteller comes from a mod too, keep that one.
 
@@ -291,6 +291,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 | `Settings.cs`, `StoryTab.cs`, `StorytellerScreen.cs`, `Welcome.cs` | What the player sees |
 | `ProblemReport.cs` | What the player can copy for a bug report |
 | `Colony.cs`, `Text.cs` | Finding people and places by name, cleaning text, reading JSON safely |
+| `WithoutMod.cs` | Saves everything of ours so that the game can load the colony without the mod |
 | `AddOn.cs` | Where a separate mod can join in. Does nothing by itself |
 | `SelfTest*.cs`, `RhythmTest.cs`, `Benchmark.cs` | The tests in the game (debug builds only) |
 | `LongRun.cs`, `Autopilot.cs` | The long run: its records, and the colony with its automatic player (debug builds only) |
@@ -356,7 +357,7 @@ Leave out both options if you use Steam's default folder. `HarmonyDir` is only n
 |---|---|
 | `dotnet run --project tests` | Seconds, without the game: talking to AI services, reading answers, and what custom events may do. Build both mods first |
 | `./test.ps1` | About a minute, in the real game with a fake AI and its own save folder. Unwritten alone, without the add-on |
-| `./test.ps1 -Custom` | About five minutes: a custom event from idea to event, with real rehearsals. Then the same colony without the add-on, and with it again |
+| `./test.ps1 -Custom` | About five minutes: a custom event from idea to event, with real rehearsals. Then the same colony without the add-on, and with it again. At last a colony without Unwritten itself, and with it again |
 | `./test.ps1 -Languages` | About a minute: every window in every language, with screenshots, and which texts don't fit. The first one does it too, without the screenshots |
 | `./test.ps1 -Live` | A few days with the real Claude Code. Uses your plan. Add `-Service codex -Model gpt-6.2-sol` for another plan (`codex` or `antigravity`), also with `-Long` |
 | `./test.ps1 -Long` | A developed colony plays 30 days by itself with the real Claude Code. Uses your plan. Add `-Fake` for a free run with a fake AI |
