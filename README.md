@@ -385,7 +385,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | The limit box, model names and saving in the settings | `SettingsTest` |
 | Events of other mods, errors while a report is made | `OddEvents`, `BrokenReports` |
 | Texts and windows | `EveryLanguage` |
-| Asking and correcting the AI, choosing a service and signing in, the welcome window, request limits, held rolls, the stand-in when the AI fails, chapters | none: only the full `./test.ps1` tests these |
+| Asking and correcting the AI, choosing a service and signing in, the welcome window, request limits, held rolls, the stand-in when the AI fails, chapters, saving plans and memory | none: only the full `./test.ps1` tests these |
 
 If Windows blocks the script, use `powershell -ExecutionPolicy Bypass -File test.ps1`. It needs Harmony and [Leo - Events](https://steamcommunity.com/sharedfiles/filedetails/?id=3730168769) from the Steam Workshop. It takes `-RimWorldDir` and links `Mods\Unwritten` and `Mods\UnwrittenCustomEvents` to your checkout for your own game. Folders you copied there yourself are left alone.
 
