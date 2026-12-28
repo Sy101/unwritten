@@ -587,7 +587,7 @@ public partial class SelfTest(Game game) : GameComponent
         Check(notes.Length == GameMaster.MaxNotes && LastReport.Contains(notes), "long notes are in the next report");
         Check(LastReport.Contains("The player's language is English."), "the report says which language to write in");
         Check(System.Text.RegularExpressions.Regex.IsMatch(LastReport, @"WEATHER \(now: \w+, for \d+ more hours\)"), "the report says how long the weather lasts, because the AI may have promised it to the player");
-        Check(File.ReadAllText(Path.Combine(Fake, $"parts-{Asked:00}.txt")) == "3", "each answer to a question is a part of its own, so that the report is read from the cache");
+        Check(File.ReadAllText(Path.Combine(Fake, $"parts-{Asked:000}.txt")) == "3", "each answer to a question is a part of its own, so that the report is read from the cache");
         Check(Asked == asks + 3 && ProblemSays("kept asking") && Master.Notes == notes, "a third question is a failed try and keeps the notes: " + Master.Problem);
         SayRaw("{}");
         yield return PlanRound();
