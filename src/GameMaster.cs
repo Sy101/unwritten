@@ -74,7 +74,7 @@ public class LogLine : IExposable
     public bool lasting;
     public bool problem;
     public bool told; // The player saw it happen, so a chapter may tell it. The rest is only for the AI.
-    public bool common; // Other mods find it in the game themselves: its own letters, and moods.
+    public bool common; // RimTalk finds it in the game itself: the game's own letters, and moods.
 
     // Kept, because a long list of these is drawn many times a second.
     public string Shown => shown ??= phrase?.Shown ?? Text.ForPlayer(text);
@@ -134,6 +134,7 @@ public class GameMaster : GameComponent
     private string backup = Settings.Current.backup;
     private string personality = Settings.Current.personality;
     private string portrait = Settings.Current.portrait;
+    private string toKnow = "";
     private List<PastThreat> threats = [];
     private int threatsInAll = -1;
 
@@ -201,6 +202,14 @@ public class GameMaster : GameComponent
             portrait = Settings.Current.portrait = value;
             Settings.Current.Write();
         }
+    }
+
+    public const int MaxToKnow = 1000;
+
+    public string ToKnow
+    {
+        get => toKnow;
+        set => toKnow = Text.Clean(value, MaxToKnow, lines: true);
     }
 
     public string Personality => Catalog.PersonalityOf(game.storyteller.def) is { Length: > 0 } own ? own : personality != "" ? personality : Protocol.Balanced;
@@ -726,6 +735,7 @@ public class GameMaster : GameComponent
         Scribe_Values.Look(ref backup, "backup", Settings.Current.backup, forceSave: true); // forceSave, because the default is a setting that can change later.
         Scribe_Values.Look(ref personality, "personality", "");
         Scribe_Values.Look(ref portrait, "portrait", "");
+        Scribe_Values.Look(ref toKnow, "toKnow", "");
         Look(ref threats, "threats");
         Scribe_Values.Look(ref threatsInAll, "threatsInAll", -1);
         if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
