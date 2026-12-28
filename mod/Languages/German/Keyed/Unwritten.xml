@@ -254,6 +254,10 @@
   <Unwritten.TalkDirectly>Dem Erzähler direkt schreiben</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>Fügt dem Story-Tab eine Seite hinzu, auf der du als du selbst mit der KI reden kannst. Das stört die Immersion ein wenig: In der Geschichte können stattdessen deine Leute zum Erzähler beten. Jede Nachricht ist eine eigene Anfrage, mit dem ganzen Bericht über deine Kolonie.</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Your people talk about the story (RimTalk) -->
+  <Unwritten.Gossip>Deine Leute reden über die Geschichte (RimTalk)</Unwritten.Gossip>
+  <!-- EN: Tells RimTalk what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in RimTalk and makes each of its requests a little longer. -->
+  <Unwritten.Gossip.Tip>Gibt RimTalk weiter, was du von der Geschichte schon gesehen hast, damit deine Leute darüber reden können. Der Text geht an den KI-Dienst, den du in RimTalk gewählt hast, und macht jede Anfrage von RimTalk etwas länger.</Unwritten.Gossip.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->

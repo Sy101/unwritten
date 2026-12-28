@@ -254,6 +254,10 @@
   <Unwritten.TalkDirectly>直接给叙事者写信</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>在「故事」标签页中增加一页，让你以自己的身份与AI对话。这会稍微破坏沉浸感：在故事里，你的殖民者可以向叙事者祈祷。每条消息都是一次单独的请求，并附上殖民地的完整报告。</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Your people talk about the story (RimTalk) -->
+  <Unwritten.Gossip>殖民者会谈论故事（RimTalk）</Unwritten.Gossip>
+  <!-- EN: Tells RimTalk what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in RimTalk and makes each of its requests a little longer. -->
+  <Unwritten.Gossip.Tip>把你已经看到的故事内容告诉RimTalk，让殖民者可以谈论。这些文字会发送给你在RimTalk中选择的AI服务，并使它的每次请求稍长一些。</Unwritten.Gossip.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->

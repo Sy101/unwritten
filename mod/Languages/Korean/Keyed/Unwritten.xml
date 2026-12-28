@@ -254,6 +254,10 @@
   <Unwritten.TalkDirectly>이야기꾼에게 직접 글쓰기</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>이야기 탭에 플레이어로서 AI와 대화할 수 있는 페이지를 추가합니다. 몰입이 조금 깨질 수 있습니다. 이야기 속에서는 정착민이 대신 이야기꾼에게 기도할 수 있습니다. 메시지마다 정착지 보고서 전체가 담긴 요청을 하나씩 사용합니다.</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Your people talk about the story (RimTalk) -->
+  <Unwritten.Gossip>정착민이 이야기에 대해 대화 (RimTalk)</Unwritten.Gossip>
+  <!-- EN: Tells RimTalk what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in RimTalk and makes each of its requests a little longer. -->
+  <Unwritten.Gossip.Tip>이미 본 이야기 내용을 RimTalk에 전달해 정착민들이 그에 대해 대화할 수 있게 합니다. 이 내용은 RimTalk에서 선택한 AI 서비스로 전송되며, 요청이 매번 조금 길어집니다.</Unwritten.Gossip.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
