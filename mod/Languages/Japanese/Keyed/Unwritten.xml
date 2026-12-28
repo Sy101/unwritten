@@ -260,6 +260,10 @@
   <Unwritten.TalkDirectly>ストーリーテラーと直接話す</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>「ストーリー」タブに、あなた自身としてAIと話せるページを追加します。没入感は少し損なわれます。物語の中では、代わりに入植者たちがストーリーテラーに祈ることができます。メッセージは1通ごとに1回のリクエストになり、コロニーの全レポートも一緒に送られます。</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Check the facts in each chapter -->
+  <Unwritten.CheckChapters>各章の事実を確認する</Unwritten.CheckChapters>
+  <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
+  <Unwritten.CheckChapters.Tip>章を書いた後、2回目のリクエストで実際の出来事と照らし合わせ、名前の間違いなどを直します。その場合、1つの章にかかるリクエストは1回ではなく2回になります。「送信前に毎回確認する」がオンの場合、この確認にも別のクリックが必要です。確認できなかった場合、章は元のまま残ります。</Unwritten.CheckChapters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -303,8 +307,8 @@
   <Unwritten.ProgramLocation.Tip>空欄にすると、Modが自動で探します。</Unwritten.ProgramLocation.Tip>
   <!-- EN: Ask me before each request -->
   <Unwritten.AskFirst>送信前に毎回確認する</Unwritten.AskFirst>
-  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
-  <Unwritten.AskFirst.Tip>プランを使う場合は最初からオンです。AIに何かが勝手に送信されることはありません。届いたレターか「ストーリー」タブの「送信」、または画面右側のアラートをクリックするまで待ちます。1回の計画には、通常1〜2回のクリックが必要です。章を書くときに再度クリックする必要はありません。クリックしない場合は、前回の計画が終わった時点で代理ストーリーテラーが引き継ぎます。</Unwritten.AskFirst.Tip>
+  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
+  <Unwritten.AskFirst.Tip>プランを使う場合は最初からオンです。AIに何かが勝手に送信されることはありません。届いたレターか「ストーリー」タブの「送信」、または画面右側のアラートをクリックするまで待ちます。1回の計画には、通常1〜2回のクリックが必要です。章を書くときに再度クリックする必要はありませんが、事実の確認には必要です。クリックしない場合は、前回の計画が終わった時点で代理ストーリーテラーが引き継ぎます。</Unwritten.AskFirst.Tip>
   <!-- EN: Look for unusual events -->
   <Unwritten.UnusualEvents>珍しいイベントを探す</Unwritten.UnusualEvents>
   <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
@@ -529,11 +533,19 @@
   <Unwritten.WriteChapter>章を書く</Unwritten.WriteChapter>
   <!-- EN: Writing... -->
   <Unwritten.Writing>執筆中...</Unwritten.Writing>
+  <!-- EN: Checking... -->
+  <Unwritten.Checking>確認中...</Unwritten.Checking>
   <!-- {0} = the storyteller, {1} = the AI service -->
   <!-- EN: Let {0} write a short chapter about what happened since the last one. This sends one request to {1}. -->
   <Unwritten.WriteChapter.Tip>前の章から今までの出来事を、{0}に短い章としてまとめてもらいます。{1}にリクエストを1回送信します。</Unwritten.WriteChapter.Tip>
+  <!-- EN: Checking the facts afterwards takes one more request. -->
+  <Unwritten.CheckCosts>その後の事実確認で、リクエストをもう1回送信します。</Unwritten.CheckCosts>
   <!-- EN: The chapter is being written. -->
   <Unwritten.ChapterInWork>章を執筆中です。</Unwritten.ChapterInWork>
+  <!-- EN: The facts in the last chapter are being checked. -->
+  <Unwritten.ChapterInCheck>最新の章の事実を確認しています。</Unwritten.ChapterInCheck>
+  <!-- EN: The fact check of the last chapter waits until you click "Send". -->
+  <Unwritten.ChapterAwaitsCheck>最新の章の事実確認は、「送信」をクリックするまで待機しています。</Unwritten.ChapterAwaitsCheck>
   <!-- EN: There is nothing new to tell yet. -->
   <Unwritten.NothingNew>まだ新しく語ることはありません。</Unwritten.NothingNew>
   <!-- EN: No chapter was written. {0} -->
@@ -543,6 +555,12 @@
   <!-- {0} = the title of the chapter -->
   <!-- EN: A new chapter is ready: "{0}". Read it in the Story tab, under Colony history. -->
   <Unwritten.ChapterReady>新しい章「{0}」ができました。「ストーリー」タブの「コロニーの歴史」で読めます。</Unwritten.ChapterReady>
+  <!-- After the sentence that the chapter is ready. {0} = a number -->
+  <!-- EN: Its facts were checked. Corrected sentences: {0} -->
+  <Unwritten.ChapterChecked>事実を確認しました。修正した文の数: {0}</Unwritten.ChapterChecked>
+  <!-- After the sentence that the chapter is ready. {0} = the reason -->
+  <!-- EN: Its facts could not be checked, so it stays as it was. {0} -->
+  <Unwritten.ChapterNotChecked>事実を確認できなかったため、章は元のままです。{0}</Unwritten.ChapterNotChecked>
   <!-- {0} = a number, {1} = the title -->
   <!-- EN: Chapter {0}: {1} -->
   <Unwritten.Chapter>第{0}章：{1}</Unwritten.Chapter>
@@ -554,6 +572,16 @@
   <Unwritten.CopyHistory>歴史をコピー</Unwritten.CopyHistory>
   <!-- EN: Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it. -->
   <Unwritten.CopyHistory.Tip>初日からの歴史をテキストとしてコピーし、保存や共有ができるようにします。章をコピーするには、その章を開いてください。</Unwritten.CopyHistory.Tip>
+  <!-- EN: Save as book -->
+  <Unwritten.SaveBook>本として保存</Unwritten.SaveBook>
+  <!-- EN: Save all chapters together as a text file, to keep, print or share. -->
+  <Unwritten.SaveBook.Tip>すべての章を1つのテキストファイルにまとめて保存します。保管、印刷、共有に使えます。</Unwritten.SaveBook.Tip>
+  <!-- {0} = where the file is -->
+  <!-- EN: All chapters are in this file:\n\n{0} -->
+  <Unwritten.BookSaved>すべての章はこのファイルにあります:\n\n{0}</Unwritten.BookSaved>
+  <!-- {0} = the reason -->
+  <!-- EN: The chapters could not be saved. {0} -->
+  <Unwritten.BookNotSaved>章を保存できませんでした。{0}</Unwritten.BookNotSaved>
   <!-- {0} = the name of the colony -->
   <!-- EN: {0}: colony history -->
   <Unwritten.HistoryOf>{0}：コロニーの歴史</Unwritten.HistoryOf>
