@@ -234,8 +234,8 @@
   <!-- Shown in the browser after signing in -->
   <!-- EN: It worked. You can close this page and go back to the game. -->
   <Unwritten.SignInDone>登录成功。你可以关闭此页面并返回游戏。</Unwritten.SignInDone>
-  <!-- EN: This sign-in did not work. Go back to the game and try again. -->
-  <Unwritten.SignInNotDone>这次登录未成功。请返回游戏重试。</Unwritten.SignInNotDone>
+  <!-- EN: This sign-in did not work. Go back to the game. If it is still waiting there, click "{0}", then try again. -->
+  <Unwritten.SignInNotDone>这次登录未成功。请返回游戏。如果游戏仍在等待，请点击「{0}」，然后重试。</Unwritten.SignInNotDone>
   <!-- EN: API key (usually not needed) -->
   <Unwritten.KeyNotNeeded>API密钥（通常不需要）</Unwritten.KeyNotNeeded>
   <!-- EN: API key: saved -->

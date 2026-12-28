@@ -234,8 +234,8 @@
   <!-- Shown in the browser after signing in -->
   <!-- EN: It worked. You can close this page and go back to the game. -->
   <Unwritten.SignInDone>C'est fait. Vous pouvez fermer cette page et retourner au jeu.</Unwritten.SignInDone>
-  <!-- EN: This sign-in did not work. Go back to the game and try again. -->
-  <Unwritten.SignInNotDone>Cette connexion a échoué. Retournez au jeu et réessayez.</Unwritten.SignInNotDone>
+  <!-- EN: This sign-in did not work. Go back to the game. If it is still waiting there, click "{0}", then try again. -->
+  <Unwritten.SignInNotDone>Cette connexion a échoué. Retournez au jeu. S'il attend encore, cliquez sur « {0} », puis réessayez.</Unwritten.SignInNotDone>
   <!-- EN: API key (usually not needed) -->
   <Unwritten.KeyNotNeeded>Clé API (rarement nécessaire)</Unwritten.KeyNotNeeded>
   <!-- EN: API key: saved -->

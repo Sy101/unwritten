@@ -35,7 +35,9 @@ public static class SignIn
                 try
                 {
                     // Side by side, because browsers also open connections that they never use.
-                    while (true) _ = Serve(await listener.AcceptTcpClientAsync(limit.Token).ConfigureAwait(false));
+                    while (true)
+                        try { _ = Serve(await listener.AcceptTcpClientAsync(limit.Token).ConfigureAwait(false)); }
+                        catch (SocketException e) when (e.SocketErrorCode == SocketError.ConnectionReset) { } // Somebody else's connection, broken off before it was taken.
                 }
                 catch (Exception e) { result.TrySetException(e); }
             }

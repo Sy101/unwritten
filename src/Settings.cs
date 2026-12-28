@@ -48,7 +48,7 @@ public class Settings : ModSettings
 
     public (string model, string effort, TimeSpan timeout) Planning => (Model, effort, Timeout);
     public (string model, string effort, TimeSpan timeout) Correcting =>
-        (Own(correctionModel) ?? Model, correctionEffort == "" ? effort : correctionEffort, correctionEffort == "" ? Timeout : Limit(Seconds(correctionEffort)));
+        (Own(correctionModel) ?? Model, correctionEffort == "" ? effort : correctionEffort, Limit(correctionEffort == "" ? timeoutSeconds : Seconds(correctionEffort), Own(correctionModel) ?? Model));
 
     internal Access With((string model, string effort, TimeSpan timeout) how) => new(Service, ProgramPath, Address, Key, how);
 
@@ -57,8 +57,8 @@ public class Settings : ModSettings
 
     public string Address => !Service.Local ? Service.Url : Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.AbsolutePath == "/" ? address.TrimEnd('/') + "/v1" : address;
     public string ProgramPath => Service.Program == null ? null : Programs.Find(Service.Program, program);
-    public TimeSpan Timeout => Limit(timeoutSeconds);
-    private TimeSpan Limit(int seconds) => TimeSpan.FromSeconds(Math.Max(seconds, Service.Local ? 300 : Model == Service.FreeModels ? 180 : 0));
+    public TimeSpan Timeout => Limit(timeoutSeconds, Model);
+    private TimeSpan Limit(int seconds, string model) => TimeSpan.FromSeconds(Math.Max(seconds, Service.Local ? 300 : model == Service.FreeModels ? 180 : 0));
 
     public string Key
     {
@@ -398,6 +398,7 @@ public class UnwrittenMod : Mod
         if (Card(row.LeftPartPixels(width), Say("Unwritten.FreeChoice.Title"), free, Say("Unwritten.SignInBrowser")))
         {
             PickService(settings, Service.Get("openrouter"));
+            settings.model = Service.FreeModels;
             if (settings.Key == "") StartSignIn();
         }
         if (Card(row.RightPartPixels(width), Say("Unwritten.OwnComputerChoice.Title"), own, Say("Unwritten.SetUp"))) PickService(settings, Service.Get("local"));
@@ -418,7 +419,7 @@ public class UnwrittenMod : Mod
     {
         StopSignIn();
         stopSignIn = new();
-        signIn = SignIn.Start(SignIn.Site, Application.OpenURL, Say("Unwritten.SignInDone"), Say("Unwritten.SignInNotDone"), TimeSpan.FromMinutes(5), stopSignIn.Token);
+        signIn = SignIn.Start(SignIn.Site, Application.OpenURL, Say("Unwritten.SignInDone"), Say("Unwritten.SignInNotDone", Say("CancelButton")), TimeSpan.FromMinutes(5), stopSignIn.Token);
     }
 
     private void StopSignIn()
@@ -631,7 +632,7 @@ public class UnwrittenMod : Mod
         {
             if (signIn is { IsCompleted: false }) Todo(list, Say("Unwritten.WaitingForBrowser"), null, (Say("CancelButton"), StopSignIn));
             else Todo(list, Say("Unwritten.NotConnected"), KeyTooltip, (Say("Unwritten.SignInBrowser"), StartSignIn));
-            if (signIn is { IsCompleted: true }) Warn(list, signIn.Result.problem.Shown);
+            if (signIn is { IsCompleted: true, Result.problem: { } problem }) Warn(list, problem.Shown);
             Hint(list, Say("Unwritten.SpendingLimit", $"${SignIn.DollarLimit}"));
             Buttons(list, Say("Unwritten.OrPasteKey"), Say("Unwritten.CreateKey"), (Say("Unwritten.GetKey"), () => Application.OpenURL(settings.Service.Page)), (Say("Paste"), Paste));
             return;

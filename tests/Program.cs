@@ -705,6 +705,12 @@ static async Task SignsIn()
     Check(listening.Count > 0 && listening.All(each => IPAddress.IsLoopback(each.Address)), "sign-in: other computers can't reach it: " + string.Join(", ", listening));
     string[] wrong = [await Visit(callback), await Visit(callback + "?code=evil"), await Visit(callback + "?code=evil&state=" + new string('0', 64)), await Visit($"{callback}?error=access_denied&state={asked["state"]}")];
     Check(wrong.All(page => page.StartsWith("400") && page.Contains("Not done")) && !result.IsCompleted, "sign-in: an answer that doesn't belong to it changes nothing");
+    for (int i = 0; i < 40; i++)
+    {
+        using var broken = new System.Net.Sockets.TcpClient("127.0.0.1", new Uri(callback).Port) { LingerState = new(true, 0) };
+    }
+    await Task.Delay(200);
+    Check(!result.IsCompleted, "sign-in: nor do connections that are broken off");
     var (sent, page) = await Approve(asked, 200, new JsonObject { ["key"] = Key, ["user_id"] = "user_1" }.ToJsonString());
     string challenge = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(Encoding.ASCII.GetBytes((string)sent["code_verifier"]))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     Check((string)sent["to"] == "POST /api/v1/auth/keys" && (string)sent["code"] == "the+code" && challenge == asked["code_challenge"] && (string)sent["code_challenge_method"] == "S256", "sign-in: the code is exchanged with the secret that fits");

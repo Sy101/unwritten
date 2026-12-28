@@ -42,6 +42,7 @@ public partial class SelfTest
         yield return Shot("setup-own-computer", 5);
 
         NewPlayer();
+        (Set.service, Set.model) = ("openrouter", "~openai/gpt-sol-latest"); // As in settings from before the player had to choose.
         yield return Frames(5);
         yield return Click(SignInButton);
         int Port() => int.Parse(Regex.Match(opened[^1], @"localhost%3A(\d+)%2Fcallback").Groups[1].Value);
@@ -70,6 +71,9 @@ public partial class SelfTest
         OurMod.signIn = Task.FromResult<(string, Phrase)>((Key, null));
         yield return Frames(5);
         Check(Set.Key == Key && SavedSettings().keys["openrouter"] == Key && OurMod.signIn == null && Set.Missing == null, "the key arrives in the settings and is saved at once");
+        (Set.model, Set.correctionModel) = ("~openai/gpt-sol-latest", Service.FreeModels);
+        Check(Set.Correcting.timeout.TotalSeconds == 180 && Set.Planning.timeout.TotalSeconds < 180, "the slow free models get more time, whatever they are used for");
+        (Set.model, Set.correctionModel) = (Service.FreeModels, "");
         Check(!Log.Messages.Any(message => message.text.Contains(Key)) && !ProblemReport.Write().Contains(Key), "but is in no log and no problem report");
         yield return ShotFits("setup-signed-in", "signed in, the settings fit");
         yield return LeaveSettings();

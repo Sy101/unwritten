@@ -234,8 +234,8 @@
   <!-- Shown in the browser after signing in -->
   <!-- EN: It worked. You can close this page and go back to the game. -->
   <Unwritten.SignInDone>完了しました。このページを閉じて、ゲームに戻ってください。</Unwritten.SignInDone>
-  <!-- EN: This sign-in did not work. Go back to the game and try again. -->
-  <Unwritten.SignInNotDone>サインインできませんでした。ゲームに戻って、もう一度お試しください。</Unwritten.SignInNotDone>
+  <!-- EN: This sign-in did not work. Go back to the game. If it is still waiting there, click "{0}", then try again. -->
+  <Unwritten.SignInNotDone>サインインできませんでした。ゲームに戻ってください。まだ待機中の場合は「{0}」をクリックしてから、もう一度お試しください。</Unwritten.SignInNotDone>
   <!-- EN: API key (usually not needed) -->
   <Unwritten.KeyNotNeeded>APIキー（通常は不要）</Unwritten.KeyNotNeeded>
   <!-- EN: API key: saved -->

@@ -129,7 +129,7 @@
   <Unwritten.SignInFailed>The sign-in did not work. {0}</Unwritten.SignInFailed>
   <!-- Shown in the browser after signing in -->
   <Unwritten.SignInDone>It worked. You can close this page and go back to the game.</Unwritten.SignInDone>
-  <Unwritten.SignInNotDone>This sign-in did not work. Go back to the game and try again.</Unwritten.SignInNotDone>
+  <Unwritten.SignInNotDone>This sign-in did not work. Go back to the game. If it is still waiting there, click "{0}", then try again.</Unwritten.SignInNotDone>
   <Unwritten.KeyNotNeeded>API key (usually not needed)</Unwritten.KeyNotNeeded>
   <Unwritten.KeySaved>API key: saved</Unwritten.KeySaved>
   <Unwritten.KeySavedEnds>API key: saved, ends in {0}</Unwritten.KeySavedEnds>

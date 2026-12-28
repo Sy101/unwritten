@@ -234,8 +234,8 @@
   <!-- Shown in the browser after signing in -->
   <!-- EN: It worked. You can close this page and go back to the game. -->
   <Unwritten.SignInDone>완료되었습니다. 이 페이지를 닫고 게임으로 돌아가세요.</Unwritten.SignInDone>
-  <!-- EN: This sign-in did not work. Go back to the game and try again. -->
-  <Unwritten.SignInNotDone>로그인하지 못했습니다. 게임으로 돌아가 다시 시도하세요.</Unwritten.SignInNotDone>
+  <!-- EN: This sign-in did not work. Go back to the game. If it is still waiting there, click "{0}", then try again. -->
+  <Unwritten.SignInNotDone>로그인하지 못했습니다. 게임으로 돌아가세요. 아직 기다리는 중이면 "{0}" 버튼을 클릭한 다음 다시 시도하세요.</Unwritten.SignInNotDone>
   <!-- EN: API key (usually not needed) -->
   <Unwritten.KeyNotNeeded>API 키 (보통은 필요 없음)</Unwritten.KeyNotNeeded>
   <!-- EN: API key: saved -->
