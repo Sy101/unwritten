@@ -79,8 +79,8 @@
   <Unwritten.UseMyPlan>使用我的订阅</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>地址</Unwritten.Address>
-  <!-- EN: Found on this computer -->
-  <Unwritten.FoundHere>在这台电脑上找到</Unwritten.FoundHere>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>在这台电脑上找到：{0}</Unwritten.FoundHere>
   <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
   <Unwritten.FoundHere.Tip>这台电脑上正在运行的AI程序。选择后会自动填入地址。</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->

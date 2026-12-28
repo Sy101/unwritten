@@ -86,7 +86,7 @@ public partial class SelfTest
                 foreach (string state in new[] { "", "nothing", "signed out", "works", "KoboldCpp" })
                 {
                     if (state == "nothing" && service.Program == null || state == "KoboldCpp" && !service.Local) continue;
-                    OurMod.here = service.Local ? [new Found(Service.KoboldAddress, "", "KoboldCpp")] : null;
+                    OurMod.here = service.Local ? [new Found(Service.KoboldAddress, "", "KoboldCpp"), new Found("http://localhost:1235/v1", "", "LM Studio Bionic")] : null;
                     Set.address = state == "KoboldCpp" ? Service.KoboldAddress : Service.LocalAddress;
                     (Set.service, Set.model, Set.program) = (service.Id, service.DefaultModel, state == "nothing" ? @"C:\nowhere\x.exe" : before.program);
                     if (state is "works" or "signed out")
@@ -99,7 +99,7 @@ public partial class SelfTest
                 }
             (Set.service, Set.model, Set.program, Set.address, OurMod.test) = ("claude", "sonnet", before.program, Service.LocalAddress, null);
             Set.serviceChosen = false;
-            OurMod.here = [new Found(Service.KoboldAddress, "", "KoboldCpp")];
+            OurMod.here = [new Found(Service.KoboldAddress, "", "KoboldCpp"), new Found("http://localhost:1235/v1", "", "LM Studio Bionic")];
             yield return See(folder, "settings-found");
             if (OurMod.height > 528) tall.Add($"AI settings with nothing chosen {OurMod.height:0}");
             var untouched = new Dialog_Welcome();

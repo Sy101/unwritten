@@ -59,7 +59,7 @@ public partial class SelfTest
             yield return 0;
         }
         Check(slowest < 20, $"looking for them never keeps the game waiting: {slowest} ms");
-        Check(OurMod.here?.Select(each => each.Program).SequenceEqual(["KoboldCpp", "llama.cpp"]) == true, "programs with a model are found, others at the same ports are not: " + string.Join(", ", (OurMod.here ?? []).Select(each => each.Program)));
+        Check(OurMod.here != null && OurMod.HereNames == "KoboldCpp, llama.cpp", "programs with a model are found, others at the same ports are not: " + OurMod.here?.Count);
         Check(Set.Untouched && Dialog_Welcome.Status(Set).Contains("KoboldCpp, llama.cpp"), "they are named, but none is chosen for the player: " + Dialog_Welcome.Status(Set));
         yield return Shot("welcome-found", 5);
         welcome.Close(false);
@@ -79,6 +79,9 @@ public partial class SelfTest
         yield return Shot("settings-llama-model", 5);
         Set.Write();
         Check(Set.Missing == null && SavedSettings().Model == Set.model, "a model that is called by its file can be used, also after a restart: " + SavedSettings().Model);
+        CloseSettings();
+        Check(OurMod.here == null && FieldOf("looked", OurMod) == null, "each time the settings are opened, the programs are looked for again");
+        ShowSettings();
         Set.address = Service.KoboldAddress;
         yield return Shot("settings-kobold-limits", 5);
         CloseSettings();

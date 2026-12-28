@@ -79,8 +79,8 @@
   <Unwritten.UseMyPlan>내 요금제 사용</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>주소</Unwritten.Address>
-  <!-- EN: Found on this computer -->
-  <Unwritten.FoundHere>이 컴퓨터에서 찾음</Unwritten.FoundHere>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>이 컴퓨터에서 찾음: {0}</Unwritten.FoundHere>
   <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
   <Unwritten.FoundHere.Tip>지금 이 컴퓨터에서 실행 중인 AI 프로그램입니다. 선택하면 주소가 입력됩니다.</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->

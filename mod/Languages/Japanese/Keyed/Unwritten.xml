@@ -79,8 +79,8 @@
   <Unwritten.UseMyPlan>プランを使う</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>アドレス</Unwritten.Address>
-  <!-- EN: Found on this computer -->
-  <Unwritten.FoundHere>このPCで見つかったもの</Unwritten.FoundHere>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>このPCで見つかったもの：{0}</Unwritten.FoundHere>
   <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
   <Unwritten.FoundHere.Tip>今このPCで動いているAIプログラムです。選ぶとアドレスが入力されます。</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->

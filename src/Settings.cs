@@ -255,6 +255,7 @@ public class UnwrittenMod : Mod
     internal static (string address, string program)[] LookAt = Service.Places;
     private Task<List<Found>> looked;
     internal List<Found> here;
+    internal string HereNames => string.Join(", ", here.Select(each => each.Program));
     private float lookAgain;
     private bool lookedOnce;
 
@@ -278,7 +279,7 @@ public class UnwrittenMod : Mod
         focused = null;
         Settings.Current.Write();
         SaveAddOn();
-        (plan, installed, here) = (null, null, null);
+        (plan, installed, here, looked) = (null, null, null, null);
         if (!Find.WindowStack.IsOpen<Dialog_Welcome>()) test = null;
         typing = null;
         GameMaster.Current?.TryAgain();
@@ -369,13 +370,13 @@ public class UnwrittenMod : Mod
             settings.address = Field(list, Say("Unwritten.Address"), settings.address, string.Join("\n", Service.Places.Select(each => $"{each.program}: {each.address}"))).Trim();
             FoundHere(list, settings);
             if (list.ButtonTextLabeledPct(Say("Unwritten.Model"), installed != null ? Say("Unwritten.Looking") : settings.Model == "" ? Say("Unwritten.Choose") : ModelLabel(settings.Model), 0.6f, TextAnchor.MiddleLeft, null, Say("Unwritten.LocalModel.Tip"))) ModelMenu(settings, "Model", name => settings.model = name);
-            if (settings.Model == "" && here?.Any(each => each.Address == settings.address) != true)
+            if (settings.Model == "" && here is not { Count: > 0 })
             {
                 Todo(list, Say("Unwritten.NoLocalModel"), null, (Say("Unwritten.Get", "Ollama"), () => Application.OpenURL(service.Page)), (Say("Unwritten.Get", "LM Studio"), () => Application.OpenURL(Service.LmStudioPage)));
                 Hint(list, Say("Unwritten.InstallLocal"));
             }
             else if (settings.Missing is { } missing) Warn(list, missing.Shown);
-            Hint(list, Say(settings.Address == Service.KoboldAddress ? "Unwritten.KoboldLimits" : "Unwritten.ContextLength"));
+            Hint(list, Say((Chosen(settings)?.Program ?? (settings.Address == Service.KoboldAddress ? "KoboldCpp" : "")) == "KoboldCpp" ? "Unwritten.KoboldLimits" : "Unwritten.ContextLength"));
         }
         else if (service.Program == null) ApiKey(list, settings);
         Connection(list, settings);
@@ -399,11 +400,13 @@ public class UnwrittenMod : Mod
         Hint(list, settings.Usage.Shown, settings.UsageDetails);
     }
 
+    private Found Chosen(Settings settings) => settings.Service.Local ? here?.Find(each => each.Address == settings.Address) : null;
+
     private void FoundHere(Listing_Standard list, Settings settings)
     {
         if (here is not { Count: > 0 }) return;
-        var now = settings.Service.Local ? here.Find(each => each.Address == settings.Address) : null;
-        Choose(list, Say("Unwritten.FoundHere"), now?.Program ?? Say("Unwritten.Choose"), here, each => $"{each.Program} ({each.Address})", each => { if (each != now) settings.Use(each); }, Say("Unwritten.FoundHere.Tip"));
+        var now = Chosen(settings);
+        Choose(list, Say("Unwritten.FoundHere", HereNames), now?.Program ?? Say("Unwritten.Choose"), here, each => $"{each.Program} ({each.Address})", each => { if (each != now) settings.Use(each); }, Say("Unwritten.FoundHere.Tip"));
     }
 
     private static void TakeLimit(Settings settings, string typed)

@@ -79,8 +79,8 @@
   <Unwritten.UseMyPlan>Usar assinatura</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>Endereço</Unwritten.Address>
-  <!-- EN: Found on this computer -->
-  <Unwritten.FoundHere>Encontrado neste computador</Unwritten.FoundHere>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>Encontrado neste computador: {0}</Unwritten.FoundHere>
   <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
   <Unwritten.FoundHere.Tip>Programas de IA abertos agora neste computador. Ao escolher um, o endereço dele é preenchido.</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->

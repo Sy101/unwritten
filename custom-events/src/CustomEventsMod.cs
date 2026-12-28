@@ -11,9 +11,10 @@ public class CustomEventsSettings : ModSettings
     public bool welcomed;
     public string customModel = "", customEffort = "medium";
     public string repairModel = "", repairEffort = "";
-    public string service = "claude";
+    public string service = "claude", address;
 
-    private string Own(string typed) => service == Settings.Current.service ? Settings.Current.Own(typed) : null;
+    internal bool IsFor(Settings settings) => service == settings.service && (address == null || !settings.Service.Local || address == settings.address);
+    private string Own(string typed) => IsFor(Settings.Current) ? Settings.Current.Own(typed) : null;
 
     private string CustomModel => Own(customModel) ?? (Settings.Current.Service.Id == "claude" ? "opus" : Settings.Current.Model);
     public (string model, string effort, TimeSpan timeout) Writing => Coding(CustomModel, customEffort);
@@ -30,6 +31,7 @@ public class CustomEventsSettings : ModSettings
         Scribe_Values.Look(ref repairModel, "repairModel", "");
         Scribe_Values.Look(ref repairEffort, "repairEffort", "");
         Scribe_Values.Look(ref service, "service", "claude");
+        Scribe_Values.Look(ref address, "address");
         if (Scribe.mode != LoadSaveMode.LoadingVars) return;
         (customModel, repairModel) = (customModel.Replace("\n", "\\n"), repairModel.Replace("\n", "\\n")); // The game turns the \n in a path like C:\new into a line break.
         if (!Settings.Efforts.Any(each => each.id == customEffort)) customEffort = "medium";
@@ -76,7 +78,8 @@ public class CustomEventsMod : Mod
     private static void Page(Listing_Standard list)
     {
         var (own, main, settings) = (CustomEventsSettings.Current, UnwrittenMod.Instance, Settings.Current);
-        if (own.service != settings.service) (own.service, own.customModel, own.repairModel) = (settings.service, "", "");
+        if (!own.IsFor(settings)) (own.customModel, own.repairModel) = ("", "");
+        (own.service, own.address) = (settings.service, settings.address);
         list.GapLine();
         list.CheckboxLabeled("Custom events (experimental)", ref own.customEvents, "The last resort: when neither the game's events nor the AI's own mix of them can do what the story needs, it invents a new event, days ahead. Switching this off also ends one that is going on.");
         UnwrittenMod.Warn(list, "With this on, your computer runs program code written by an AI. This mod compiles it while you play, and first tests it in a second, hidden copy of RimWorld. The code can't use files, the internet or other programs, but no check is perfect.");

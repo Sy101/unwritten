@@ -79,8 +79,8 @@
   <Unwritten.UseMyPlan>Usar mi plan</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>Dirección</Unwritten.Address>
-  <!-- EN: Found on this computer -->
-  <Unwritten.FoundHere>Encontrado en este ordenador</Unwritten.FoundHere>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>Encontrado en este ordenador: {0}</Unwritten.FoundHere>
   <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
   <Unwritten.FoundHere.Tip>Programas de IA que están en marcha ahora en este ordenador. Al elegir uno se rellena su dirección.</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
