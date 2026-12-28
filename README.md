@@ -31,7 +31,7 @@ If there is no release yet, or you want the newest state, build it yourself:
 
 A small window comes up in the first colony you play with the mod.
 
-1. Click **Connect your AI**. If Ollama or LM Studio is already running with a model, it is found and chosen for you. Otherwise pick an **AI service** from the list below. If you pick a plan, you first read what the risk is. Then use the button next to it: **Open install page**, **Get a key** or **Get Ollama**.
+1. Click **Connect your AI**. If Ollama or LM Studio is already running with a model, it is found and chosen for you. [Other programs](#other-local-programs) that run a model on your computer are listed under **Found on this computer**, and you choose one. Otherwise pick an **AI service** from the list below. If you pick a plan, you first read what the risk is. Then use the button next to it: **Open install page**, **Get a key** or **Get Ollama**.
 2. Click **Test the connection**. For a plan or Claude Code it only checks that you are signed in, which costs nothing. If you are not, it gives you the command to sign in and says where to paste it. For the others it sends one very short request.
 3. Close the settings, and pick an AI storyteller if you haven't yet.
 
@@ -42,7 +42,7 @@ You find the same page later under **Options > Mod options > Unwritten**. What y
 | Claude plan | [Claude Code](https://code.claude.com/docs), signed in |
 | ChatGPT plan | [Codex](https://github.com/openai/codex), signed in |
 | Google AI plan | [Antigravity](https://antigravity.google), signed in. **The riskiest choice:** users of similar setups report that Google suspended them from Antigravity |
-| Local model, free | [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) with a model downloaded, and its context length set to 32,000 tokens or more. In LM Studio, also start the server. If you have several models, pick one under **Model**. [Which model to take](#set-up-a-local-model) |
+| Local model, free | [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) with a model downloaded, and its context length set to 32,000 tokens or more. In LM Studio, also start the server. [Other programs](#other-local-programs) work too. If you have several models, pick one under **Model**. [Which model to take](#set-up-a-local-model) |
 | Claude Code with an API key or cloud service, paid per request | [Claude Code](https://code.claude.com/docs), set up with your key. The mod never sees it |
 | API key, paid per request | A key from OpenAI, Qwen, Mistral, DeepSeek or OpenRouter. Click **Get a key**, copy it there, then click **Paste** |
 
@@ -89,6 +89,16 @@ It is free and private, but needs a good graphics card. We compared more than te
 The game, your mods and the model have to fit on the graphics card together. If they don't, a plan takes minutes instead of half a minute. Task Manager shows it under **Performance**, **GPU**: the dedicated memory is full. Then close other games and programs that use the graphics card, or take the smaller file.
 
 Don't use `ollama pull` for this model. It then can't use the reasoning level, and takes 2 GB more of your graphics card.
+
+#### Other local programs
+
+The mod also finds these while they run with a model loaded, at the port they use by default: LM Studio Bionic, KoboldCpp, llama.cpp, Jan, TextGen, LocalAI and vLLM. Pick one under **Found on this computer**. If yours uses another port, or wants an API key as TabbyAPI does, type its address under **Address**, for example `http://localhost:5000/v1`. The key goes under **Advanced**.
+
+- **Any program:** set the context length to 32,000 tokens or more.
+- **KoboldCpp:** also raise **Default Gen Amt** to 8192, or longer answers are cut off.
+- **Jan:** start its local API server first. The mod doesn't list models that Jan only passes on to an online service.
+
+We have only tried Ollama with real models. The others are built from their documentation.
 
 ### Play
 
@@ -205,7 +215,7 @@ You can add or remove it in a running colony. Without it, custom events that wer
 
 ### Privacy
 
-The AI service gets a report on your colony: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, your colonies and caravans, and recent events. With a local model, nothing leaves your computer. API keys are kept as plain text in the mod's settings file, so don't share that file.
+The AI service gets a report on your colony: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, your colonies and caravans, and recent events. With a local model, nothing leaves your computer, unless your AI program itself passes requests on to an online service. API keys are kept as plain text in the mod's settings file, so don't share that file.
 
 ### Problems
 
@@ -216,11 +226,11 @@ The AI service gets a report on your colony: people with their past, health, moo
 | "... is not signed in with a paid API key or cloud service" | To use your plan, choose **Claude Code (Claude plan)**. To pay with a key, click **Test the connection**, then **Copy command**, and follow the line below it. That can switch all of your Claude Code to paid use |
 | "The request limit per ... is reached" | Wait, or raise the request limit |
 | "... did not answer within ..." | Choose a smaller model or a lower reasoning level. For a local model, see also [whether it fits on the graphics card](#set-up-a-local-model) |
-| "... read only part of the report" | Raise the context length in Ollama or LM Studio |
+| "... read only part of the report" | Raise the context length in Ollama, LM Studio or whatever runs your model |
 | "... said (402)" or "(429)", or that a limit is reached | A limit or your credit is used up. Wait, or top up at your AI service |
 | "... said (500)", "(503)" or "(529)" | The service is overloaded. Try again later, or choose another model |
 | "... said (401)" or "(403)" | The API key is wrong. Copy it again from the service's page, and paste it in the settings |
-| "Could not reach ..." | Check your internet connection. For a local model, check that Ollama or LM Studio is running |
+| "Could not reach ..." | Check your internet connection. For a local model, check that Ollama, LM Studio or whatever runs your model is running |
 | It got worse with an update | [Go back to an older version](#go-back-to-an-older-version) |
 | Anything else | Click **Copy problem report** in the **Story** tab, then **Report it on GitHub**, and paste it into a new [issue](https://github.com/Sy101/unwritten/issues). Everyone can read what you post there. It has the last request to the AI and its answer. API keys, your user name and the paths of your folders are left out, but your colony and spoilers are in it, so read it first. If the game itself shows errors, add your `Player.log` too (that one can contain your user name), from `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs` |
 
@@ -404,6 +414,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | AI services with a key or an address | `WebService` |
 | The problem report, and where to post it | `ReportWindow`, `WebService` |
 | The limit box, model names and saving in the settings | `SettingsTest` |
+| Finding and choosing AI programs on this computer | `LocalPrograms` |
 | Events of other mods, errors while a report is made | `OddEvents`, `BrokenReports` |
 | Texts and windows | `EveryLanguage` |
 | Asking and correcting the AI, choosing a service and signing in, the welcome window, request limits, held rolls, the stand-in when the AI fails, chapters, saving plans and memory | none: only the full `./test.ps1` tests these |
