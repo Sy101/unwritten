@@ -846,7 +846,7 @@ public static partial class Steps
         var pawns = everyone ? PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists.ToList() : [Someone(step, pawn => pawn.IsColonist)];
         pawns.RemoveAll(pawn => pawn?.needs?.mood == null);
         string whose = everyone ? $"all {pawns.Count} colonists" : pawns.Count > 0 ? Colony.Tag(pawns[0]) : "nobody, because they are gone";
-        scene.Master.Record($"Mood {step.Num("amount") ?? 0:+0.#;-0.#} for {step.Num("hours") ?? 24:0} hours for {whose}: {step.Str("text")}", told: pawns.Count > 0);
+        scene.Master.Record($"Mood {step.Num("amount") ?? 0:+0.#;-0.#} for {step.Num("hours") ?? 24:0} hours for {whose}: {step.Str("text")}", told: pawns.Count > 0, common: true);
         foreach (var pawn in pawns)
         {
             var thought = (Thought_Story)ThoughtMaker.MakeThought(DefDatabase<ThoughtDef>.GetNamed("Unwritten_StoryMood"));

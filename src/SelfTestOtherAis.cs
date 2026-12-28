@@ -201,17 +201,17 @@ public partial class SelfTest
         yield return OpenSettings(UnwrittenMod.Page.Advanced);
         yield return ShotFits("settings-other-ais-none", "without other AIs, the advanced settings fit");
         yield return Add(Service.Get("openrouter"));
-        Check(Set.backupAis is [{ service: "openrouter", model: "~anthropic/claude-sonnet-latest" }], $"the same service comes with a model that is not in use yet: {Set.backupAis.FirstOrDefault()?.model}");
+        Check(Set.backupAis is [{ service: "openrouter", model: "~openai/gpt-sol-latest" }], $"the same service comes with a model that is not in use yet: {Set.backupAis.FirstOrDefault()?.model}");
         yield return Shot("settings-other-ais-one", 0);
-        yield return Click("button Newest Claude Sonnet");
+        yield return Click("button Newest GPT Sol");
         CloseWindow<FloatMenu>();
         OurMod.typing = "1. " + Service.Get("openrouter").Label.Shown;
         yield return Frames(5);
-        yield return Click("field ~anthropic/claude-sonnet-latest");
+        yield return Click("field ~openai/gpt-sol-latest");
         yield return Press(Key.End, 1);
         yield return Type("x:free");
         yield return Click("button OK");
-        Check(OurMod.typing == null && Set.backupAis[0].model == "~anthropic/claude-sonnet-latestx:free", $"any other model can be typed: {Set.backupAis[0].model}");
+        Check(OurMod.typing == null && Set.backupAis[0].model == "~openai/gpt-sol-latestx:free", $"any other model can be typed: {Set.backupAis[0].model}");
 
         yield return Add(Service.Get("claude"));
         var warning = Find.WindowStack.Windows.OfType<Dialog_MessageBox>().SingleOrDefault();

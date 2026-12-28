@@ -7,7 +7,10 @@ namespace Unwritten;
 
 public static class WebAi
 {
-    private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 16 << 20 };
+    internal static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 16 << 20 };
+
+    // Best first. The names stay when a newer model of the family comes. Both hosts say that they don't train on what is sent (28 December 2026).
+    private static readonly string[] FreeModels = ["~z-ai/glm-latest:free", "~recursive/flint-latest:free"];
 
     public static async Task<AiReply> Ask(Service service, string address, string key, string model, string effort, string rules, string schema, IReadOnlyList<string> talk, TimeSpan timeout, CancellationToken cancel, Action<string> heard = null)
     {
@@ -31,6 +34,7 @@ public static class WebAi
             var attempts = new List<(string effort, bool json)> { (effort, true), (null, true), (effort, false), (null, false) };
             if (effort is "xhigh" or "max") attempts.Insert(1, ("high", true));
             Phrase refused = null;
+            string[] free = service.Id == "openrouter" && model == Service.FreeModels ? await FreeNow(address) : [];
             foreach (var attempt in attempts)
             {
                 string system = Protocol.InText(rules, schema);
@@ -45,6 +49,12 @@ public static class WebAi
                 // The same for everybody, because each account has its own cache.
                 if (service.Id == "mistral") body["prompt_cache_key"] = "unwritten";
                 if (service.Id == "openrouter") body["session_id"] = "unwritten";
+                if (free.Length > 0)
+                {
+                    body["model"] = free[0];
+                    if (free.Length > 1) body["models"] = new JsonArray([.. free.Skip(1)]);
+                    body["provider"] = new JsonObject { ["data_collection"] = "deny" }; // Leaves out hosts that may train on it. Without it that depends on the player's account.
+                }
                 if (attempt.effort != null) body["reasoning_effort"] = attempt.effort;
                 if (attempt.json) body["response_format"] = new JsonObject { ["type"] = "json_object" };
                 using var request = new HttpRequestMessage(HttpMethod.Post, address.TrimEnd('/') + "/chat/completions") { Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json") };
@@ -91,15 +101,24 @@ public static class WebAi
         catch (ArgumentException) { return null; } // A field that is there twice.
     }
 
-    public static async Task<List<string>> Models(string address, string key) =>
-        [.. (await Listed(address, key)).Select(each => each.Str("id")).Where(id => id != "").Order().Take(100)];
+    // A free model can be gone tomorrow, and a name that is gone could fail the whole request.
+    private static async Task<string[]> FreeNow(string address)
+    {
+        var listed = await Models(address, "", "?max_price=0");
+        return listed.Count == 0 ? FreeModels : FreeModels.Where(listed.Contains).ToArray() is { Length: > 0 } known ? known : [Service.FreeModels];
+    }
 
-    public static async Task<List<JsonObject>> Listed(string address, string key)
+    public static bool CanBeKey(string text) => text.Length is > 0 and <= 500 && text.All(c => c is > ' ' and <= '~');
+
+    public static async Task<List<string>> Models(string address, string key, string filter = "") =>
+        [.. (await Listed(address, key, filter)).Select(each => each.Str("id")).Where(id => id != "").Order().Take(100)];
+
+    public static async Task<List<JsonObject>> Listed(string address, string key, string filter = "")
     {
         try
         {
             using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            using var request = new HttpRequestMessage(HttpMethod.Get, address.TrimEnd('/') + "/models");
+            using var request = new HttpRequestMessage(HttpMethod.Get, address.TrimEnd('/') + "/models" + filter);
             if (key != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
             using var response = await Http.SendAsync(request, limit.Token);
             var root = Json.Parse<JsonObject>(await response.Content.ReadAsStringAsync(limit.Token)) ?? [];
@@ -109,7 +128,7 @@ public static class WebAi
         catch (Exception) { return []; }
     }
 
-    private static string ErrorIn(string output)
+    internal static string ErrorIn(string output)
     {
         var found = Regex.Match(output, @"""(?:message|detail|error)""\s*:\s*(""(?:[^""\\]|\\.)*"")");
         return found.Success ? (string)Json.Parse<JsonValue>(found.Groups[1].Value) ?? "" : "";

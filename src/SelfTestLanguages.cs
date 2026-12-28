@@ -97,8 +97,14 @@ public partial class SelfTest
                     yield return Frames(3);
                     if (OurMod.height > 528) tall.Add($"AI settings {service.Id} {state} {OurMod.height:0}");
                 }
-            (Set.service, Set.model, Set.program, Set.address, OurMod.test) = ("claude", "sonnet", before.program, Service.LocalAddress, null);
-            Set.serviceChosen = false;
+            (Set.service, Set.model, OurMod.test, OurMod.signIn) = ("openrouter", Service.FreeModels, null, new TaskCompletionSource<(string, Phrase)>().Task);
+            yield return See(folder, "sign-in");
+            if (OurMod.height > 528) tall.Add($"signing in {OurMod.height:0}");
+            OurMod.signIn = null;
+            NewPlayer();
+            yield return See(folder, "choices");
+            if (OurMod.height > 528) tall.Add($"first choice {OurMod.height:0}");
+            Set.address = Service.LocalAddress;
             OurMod.here = [new Found(Service.KoboldAddress, "", "KoboldCpp"), new Found("http://localhost:1235/v1", "", "LM Studio Bionic")];
             yield return See(folder, "settings-found");
             if (OurMod.height > 528) tall.Add($"AI settings with nothing chosen {OurMod.height:0}");
@@ -108,6 +114,7 @@ public partial class SelfTest
             if (untouched.height > untouched.Room) tall.Add($"welcome with nothing chosen {untouched.height:0} of {untouched.Room:0}");
             untouched.Close(false);
             Set.serviceChosen = true;
+            Set.program = before.program;
             foreach (var page in Enum.GetValues<UnwrittenMod.Page>())
             {
                 OurMod.page = page;

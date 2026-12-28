@@ -115,12 +115,14 @@ public static class Recorder
 
     private static (string label, string text)? english;
 
-    // For a letter with words of our own: the player gets them in another language than the AI, which reads every letter.
+    // For every letter with words of our own: the player may get them in another language than the AI, which reads every letter.
     public static void NextInEnglish(string label, string text) => english = (Colony.ForPlayer(label), Colony.ForPlayer(text));
 
     private static void TellAlone(string title, string text)
     {
-        if (!title.NullOrEmpty() && !text.NullOrEmpty()) Find.LetterStack.ReceiveLetter(Colony.ForPlayer(title), Colony.ForPlayer(text), LetterDefOf.NeutralEvent);
+        if (title.NullOrEmpty() || text.NullOrEmpty()) return;
+        NextInEnglish(title, text);
+        Find.LetterStack.ReceiveLetter(Colony.ForPlayer(title), Colony.ForPlayer(text), LetterDefOf.NeutralEvent);
     }
 
     // An ambush on a caravan makes its map and sends its letter in such a later step, so the words go along with it.
@@ -255,20 +257,22 @@ public static class Recorder
     private static class LetterHook
     {
         // Not done with customLetterText, because many events ignore it or show its {BASETEXT} mark to the player.
-        private static bool Prefix(Letter let)
+        private static bool Prefix(Letter let, out bool __state)
         {
+            __state = english != null || let is ChoiceLetter_Story;
             if (IsOfHalfBuilt(let)) return false;
             if (let is not ChoiceLetter letter) return true;
             if (!WordsLeft && !Asking && question is { } asked) (title, text, question) = (asked.title, asked.text, null);
             if (Steps.LeaderMissing) title = null; // The words may be about somebody who is not there.
             if (!WordsLeft) return true;
+            __state = true;
             if (title != "") letter.Label = Colony.ForPlayer(title);
             if (text != "") letter.Text = Colony.ForPlayer(text) + "\n\n" + letter.Text;
             title = null;
             return true;
         }
 
-        private static void Postfix(Letter let, int delayTicks)
+        private static void Postfix(Letter let, int delayTicks, bool __state)
         {
             var own = english;
             english = null;
@@ -276,7 +280,7 @@ public static class Recorder
             Safely(master =>
             {
                 var (label, text) = own ?? (let is Letter_Listening ? Prayers.Listens.English : let.Label.Resolve(), let is ChoiceLetter choice ? choice.Text.Resolve() : "");
-                master.Record($"{Text.Clean(label, 80)}: {Text.Clean(text, 170)}", told: let.CanShowInLetterStack && let is not ChoiceLetter_Answer);
+                master.Record($"{Text.Clean(label, 80)}: {Text.Clean(text, 170)}", told: let.CanShowInLetterStack && let is not ChoiceLetter_Answer, common: !__state);
             });
         }
     }

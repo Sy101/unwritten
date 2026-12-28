@@ -23,9 +23,10 @@
   <Unwritten.Uses.PaidKey>paid API key or cloud service</Unwritten.Uses.PaidKey>
   <Unwritten.Uses.Key>API key</Unwritten.Uses.Key>
   <Unwritten.Uses.KeySingapore>API key, Singapore region</Unwritten.Uses.KeySingapore>
-  <Unwritten.Uses.KeyMostModels>API key, most models</Unwritten.Uses.KeyMostModels>
+  <Unwritten.Uses.FreeOrKey>free models or API key</Unwritten.Uses.FreeOrKey>
   <!-- {0} = the name of an AI model, for example "Newest Sonnet" -->
   <Unwritten.NewestModel>Newest {0}</Unwritten.NewestModel>
+  <Unwritten.FreeModels>Free models</Unwritten.FreeModels>
   <Unwritten.Risk.claude>The mod starts your own Claude Code and never sees your login. Anthropic has not approved it, and asks developers to use API keys instead. We know of no confirmed ban for using a plan like this, but can't rule it out.</Unwritten.Risk.claude>
   <Unwritten.Risk.codex>The mod starts your own Codex and never sees your login. OpenAI lets local and open-source apps use a plan, but says so clearly only for existing ones. We know of no confirmed ban for using a plan like this, but can't rule it out.</Unwritten.Risk.codex>
   <Unwritten.Risk.antigravity>The mod starts your own Antigravity and never sees your login. Google allows automated use, but not for apps that only pass requests on to its models, and this mod comes close to that. Some users of similar setups report that they were suspended from Antigravity, so this is the riskiest of the three plans.</Unwritten.Risk.antigravity>
@@ -39,8 +40,15 @@
   <Unwritten.AiService>AI service</Unwritten.AiService>
   <Unwritten.AiService.Tip>With a plan, the mod starts that company's own program on your computer, signed in as you. A local model is free, and nothing leaves your computer. With an API key, you pay the service for each request.</Unwritten.AiService.Tip>
   <Unwritten.Choose>Choose</Unwritten.Choose>
-  <Unwritten.LocalIsSafest>A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. Other running programs, such as KoboldCpp or llama.cpp, are listed here for you to choose.</Unwritten.LocalIsSafest>
-  <Unwritten.PlanOrKey>You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request.</Unwritten.PlanOrKey>
+  <Unwritten.TwoFreeWays>An AI has to tell the story, and you choose which. These two ways are free:</Unwritten.TwoFreeWays>
+  <Unwritten.FreeChoice.Title>Free models from OpenRouter</Unwritten.FreeChoice.Title>
+  <Unwritten.FreeChoice>Free, without a card. You only sign in with your browser.\n\nLimits: 50 requests a day, enough for about 20 days in the game. The free models are often overloaded, and your backup storyteller then takes over.\n\nYou need: a free OpenRouter account, for people aged 18 or over.\n\nThe report on your colony goes to OpenRouter and the company that runs the model. The mod only asks companies that say they don't train their AI with it. Some keep it for up to 30 days.</Unwritten.FreeChoice>
+  <Unwritten.SignInBrowser>Sign in with your browser</Unwritten.SignInBrowser>
+  <Unwritten.OwnComputerChoice.Title>A model on your own computer</Unwritten.OwnComputerChoice.Title>
+  <Unwritten.OwnComputerChoice>Free, without an account, and nothing leaves your computer.\n\nLimits: no daily limit. Small models make more mistakes than those of the big companies.\n\nYou need: a graphics card with at least 12 GB of memory, better 16 GB. Also Ollama or LM Studio, both free, and a model to download, about 12 GB.\n\nIf one of them is already running with a model, it is chosen for you.</Unwritten.OwnComputerChoice>
+  <Unwritten.SetUp>Set it up</Unwritten.SetUp>
+  <Unwritten.HavePlanOrKey>Do you already have a Claude, ChatGPT or Google AI plan, or an API key?</Unwritten.HavePlanOrKey>
+  <Unwritten.OtherWays>Other ways</Unwritten.OtherWays>
   <Unwritten.SendsOnClick>Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced.</Unwritten.SendsOnClick>
   <Unwritten.SendsByItself>Requests are sent by themselves, because "Ask me before each request" is off under Advanced.</Unwritten.SendsByItself>
   <Unwritten.SafestChoices>The safest choices are a local model or an API key.</Unwritten.SafestChoices>
@@ -118,6 +126,15 @@
   <Unwritten.ApiKey.Tip>Kept as plain text in this mod's settings file on your computer, and only sent to this service. Don't share that file.</Unwritten.ApiKey.Tip>
   <Unwritten.GetKey>Get a key</Unwritten.GetKey>
   <Unwritten.CreateKey>Create a key on that page and copy it. Then come back and click "Paste".</Unwritten.CreateKey>
+  <Unwritten.FreeModels.Hint>Free: 50 requests a day, about 20 days in the game. The best free model is nearly always overloaded, and a simpler one then takes its place. If that is not good enough, "Newest DeepSeek Flash" usually costs less than a cent for a plan, but needs credits on OpenRouter.</Unwritten.FreeModels.Hint>
+  <Unwritten.NotConnected>You are not signed in to OpenRouter yet.</Unwritten.NotConnected>
+  <Unwritten.SpendingLimit>The page suggests a spending limit of {0} for the key. Keep it: free models cost nothing, and with a limit no mistake can get expensive.</Unwritten.SpendingLimit>
+  <Unwritten.WaitingForBrowser>Approve the sign-in in your browser, then come back.</Unwritten.WaitingForBrowser>
+  <Unwritten.OrPasteKey>Or use a key you make yourself</Unwritten.OrPasteKey>
+  <Unwritten.SignInFailed>The sign-in did not work. {0}</Unwritten.SignInFailed>
+  <!-- Shown in the browser after signing in -->
+  <Unwritten.SignInDone>It worked. You can close this page and go back to the game.</Unwritten.SignInDone>
+  <Unwritten.SignInNotDone>This sign-in did not work. Go back to the game. If it is still waiting there, click "{0}", then try again.</Unwritten.SignInNotDone>
   <Unwritten.KeyNotNeeded>API key (usually not needed)</Unwritten.KeyNotNeeded>
   <Unwritten.KeySaved>API key: saved</Unwritten.KeySaved>
   <Unwritten.KeySavedEnds>API key: saved, ends in {0}</Unwritten.KeySavedEnds>
@@ -145,6 +162,8 @@
   <Unwritten.EveryonePrays.Tip>Otherwise only the leader and the moral guides of your ideoligions can. Either way, one prayer a day is heard.</Unwritten.EveryonePrays.Tip>
   <Unwritten.TalkDirectly>Write to the storyteller directly</Unwritten.TalkDirectly>
   <Unwritten.TalkDirectly.Tip>Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony.</Unwritten.TalkDirectly.Tip>
+  <Unwritten.Gossip>Your people talk about the story ({0})</Unwritten.Gossip>
+  <Unwritten.Gossip.Tip>Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer.</Unwritten.Gossip.Tip>
   <Unwritten.CheckChapters>Check the facts in each chapter</Unwritten.CheckChapters>
   <Unwritten.CheckChapters.Tip>After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was.</Unwritten.CheckChapters.Tip>
 
@@ -203,7 +222,7 @@
   <Unwritten.AiSettings>AI settings</Unwritten.AiSettings>
   <Unwritten.LookingForAi>Looking for an AI on this computer...</Unwritten.LookingForAi>
   <Unwritten.TestFailed>The test found a problem. The settings show what to do.</Unwritten.TestFailed>
-  <Unwritten.WaysToConnect>With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key.</Unwritten.WaysToConnect>
+  <Unwritten.WaysToConnect>Free with OpenRouter or a model on your own computer,\nor with a plan or API key you already have.</Unwritten.WaysToConnect>
   <Unwritten.FoundToChoose>Found on this computer: {0}.\nYou can choose it in the settings.</Unwritten.FoundToChoose>
   <Unwritten.ChosenNotTested>{0} is chosen, but not tested yet.</Unwritten.ChosenNotTested>
   <Unwritten.ProgramNotTested>{0} was found, but not tested yet.</Unwritten.ProgramNotTested>
