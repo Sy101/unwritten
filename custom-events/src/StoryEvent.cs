@@ -21,22 +21,27 @@ public abstract class StoryEvent
 
     protected void End() => run.ended = true;
 
-    protected void Letter(string title, string text, string tone = "neutral", Thing lookAt = null) =>
-        Find.LetterStack.ReceiveLetter(Colony.ForPlayer(Text.Clean(title, 60)), Colony.ForPlayer(Text.Clean(text, 900, lines: true)), tone switch
+    protected void Letter(string title, string text, string tone = "neutral", Thing lookAt = null)
+    {
+        (title, text) = (Text.Clean(title, 60), Text.Clean(text, 900, lines: true));
+        Recorder.NextInEnglish(title, text);
+        Find.LetterStack.ReceiveLetter(Colony.ForPlayer(title), Colony.ForPlayer(text), tone switch
         {
             "good" => LetterDefOf.PositiveEvent, "bad" => LetterDefOf.NegativeEvent, "threat" => LetterDefOf.ThreatBig, _ => LetterDefOf.NeutralEvent,
         }, lookAt ?? LookTargets.Invalid);
+    }
 
     protected void Ask(string title, string text, params string[] options)
     {
         var usable = options.Select(RunningEvent.Savable).Where(option => Text.Clean(option, 120) != "").Take(4).ToList();
         if (usable.Count == 0) throw new ArgumentException("Ask needs at least one option with a text.");
-        title = Colony.ForPlayer(Text.Clean(title, 60));
-        var letter = (ChoiceLetter_Custom)LetterMaker.MakeLetter(title, Colony.ForPlayer(Text.Clean(text, 900, lines: true)), DefDatabase<LetterDef>.GetNamed("Unwritten_CustomChoice"));
+        (title, text) = (Colony.ForPlayer(Text.Clean(title, 60)), Colony.ForPlayer(Text.Clean(text, 900, lines: true)));
+        var letter = (ChoiceLetter_Custom)LetterMaker.MakeLetter(title, text, DefDatabase<LetterDef>.GetNamed("Unwritten_CustomChoice"));
         letter.title = title;
         letter.run = run.id;
         letter.options = usable;
         letter.StartTimeout(GenDate.TicksPerDay);
+        Recorder.NextInEnglish(title, text);
         Find.LetterStack.ReceiveLetter(letter);
     }
 

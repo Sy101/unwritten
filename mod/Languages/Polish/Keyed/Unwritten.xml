@@ -293,6 +293,10 @@
   <Unwritten.TalkDirectly>Pisanie wprost do narratora</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>Dodaje do zakładki Fabuła stronę, na której rozmawiasz z AI we własnym imieniu. To trochę psuje klimat: w samej opowieści do narratora mogą modlić się Twoi ludzie. Każda wiadomość to osobne zapytanie z całym raportem o Twojej kolonii.</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Your people talk about the story ({0}) -->
+  <Unwritten.Gossip>Twoi ludzie rozmawiają o fabule ({0})</Unwritten.Gossip>
+  <!-- EN: Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer. -->
+  <Unwritten.Gossip.Tip>Przekazuje {0} to, co już wiesz o fabule, żeby Twoi ludzie mogli o tym rozmawiać. Tekst trafia do usługi AI wybranej w {0} i nieco wydłuża każde zapytanie do niej.</Unwritten.Gossip.Tip>
   <!-- EN: Check the facts in each chapter -->
   <Unwritten.CheckChapters>Sprawdzaj fakty w każdym rozdziale</Unwritten.CheckChapters>
   <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
