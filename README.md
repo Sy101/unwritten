@@ -396,6 +396,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | Prayers and rituals | `PrayersTest` |
 | Pacing and the backup storyteller | `RhythmAndBackup` |
 | AI services with a key or an address | `WebService` |
+| Which AI is asked when the first one fails | `OtherAis`, and `SettingsTest` for its list in the settings |
 | The limit box, model names and saving in the settings | `SettingsTest` |
 | Events of other mods, errors while a report is made | `OddEvents`, `BrokenReports` |
 | Texts and windows | `EveryLanguage` |

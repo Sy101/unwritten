@@ -37,7 +37,7 @@ $addOn = [bool]($Custom -or $Idea)
 if ($Only) {
     if ($addOn -or $Live -or $Long -or $Bench -or $Mods -or $Languages) { throw '-Only is for the normal test.' }
     $parts = 'BrokenReports', 'EveryBlock', 'Feelings', 'LetterLinks', 'WhatTheAiKnows', 'RicherChoices', 'WhoComes', 'Truces', 'EventFields', 'WhoStays', 'OddEvents', 'EndingConditions', 'LastingChanges', 'Theft',
-        'TwoColonies', 'PlansAndMemory', 'IfAndWait', 'WebService', 'SettingsTest', 'FightRecords', 'PrayersTest', 'RhythmAndBackup', 'EveryLanguage'
+        'TwoColonies', 'PlansAndMemory', 'IfAndWait', 'WebService', 'OtherAis', 'SettingsTest', 'FightRecords', 'PrayersTest', 'RhythmAndBackup', 'EveryLanguage'
     $wanted = $Only -split ',' # With powershell -File they come as one text.
     $unknown = $wanted | Where-Object { $_ -notin $parts }
     if ($unknown) { throw "There is no part $($unknown -join ', '). The parts are: $($parts -join ', ')" }
