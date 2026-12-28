@@ -123,7 +123,7 @@ We have only tried Ollama with real models. The others are built from their docu
 3. Play as usual. The AI makes a plan about once per in-game day, and sooner after big moments such as a death or the end of a fight.
 4. Some letters let you choose. The price is on the choice: goods, or a prisoner you hand over. Some choices need a colonist with a certain skill. The last one is always free. If the story waits for something you should manage in time, an alert on the right shows it with the time left.
 5. Your people can turn to the storyteller ([below](#prayers-and-rituals)).
-6. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request. **Plan now** asks for a new plan.
+6. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request, or two if you let it [check the facts](#settings-worth-knowing). **Save as book** puts all chapters into one text file and shows you where it is. **Plan now** asks for a new plan.
 
 If the AI can't be reached or you hit your request limit, your backup storyteller stands in once the last plan has run out, and an alert tells you. The AI takes over again by itself, and tries at once when you close the mod's settings.
 
@@ -193,11 +193,12 @@ The settings have three pages: **AI**, **Story** and **Advanced**.
 | The AI also decides | all on | Untick mental breaks, weather and so on to leave them to the game's dice |
 | Everyone can pray to the storyteller | off | Not only the leader and the moral guides. Only with Ideology |
 | Write to the storyteller directly | off | A **Talk** page in the Story tab, where you write to the AI as yourself. Every message is at least one request |
-| Which model does what (advanced) | all as planning | A model and a reasoning level for each job: planning (also used for chapters) and correcting a plan. You can type any other model name |
+| Check the facts in each chapter | off | A second request compares each new chapter with what really happened and corrects mistakes, such as a wrong name. If that does not work, the chapter stays as it was. In our test it found every mistake we had put in, also with a small local model |
+| Which model does what (advanced) | all as planning | A model and a reasoning level for each job: planning (also used for chapters and their fact check) and correcting a plan. You can type any other model name |
 | Custom events (advanced) | off | Only there with the add-on ([below](#custom-events-experimental-add-on)) |
 | Look for unusual events (advanced) | on | The AI skips obvious ideas such as traders and visitors, and looks for events that fit your own people and neighbours. In a test, Claude Sonnet made clearly better plans this way but used about twice as many requests. Switched off, it will likely use fewer, and the story repeats itself more |
 | How much the AI is told (advanced) | | More detail gives a better picture and costs more |
-| Ask me before each request (advanced) | on with a plan, otherwise off | You send every request yourself, from a letter, the alert on the right or the Story tab. A chapter needs no second click. If you don't, your backup storyteller takes over once the last plan has run out |
+| Ask me before each request (advanced) | on with a plan, otherwise off | You send every request yourself, from a letter, the alert on the right or the Story tab. A chapter needs no second click, but its fact check does. If you don't, your backup storyteller takes over once the last plan has run out |
 
 ### Languages
 
@@ -209,7 +210,7 @@ The translations were made by AI, and no native speaker has checked them yet. If
 
 If you pay with a key, the settings and the **Story** tab show the tokens used so far and what they cost, for example "310,000 tokens so far, about $1.23 (estimate)". Point at it for the details and the day the count began.
 
-- It covers every request to that service that got an answer, in all your colonies: plans, lookups, corrections, custom events, chapters and connection tests. Loading an older save doesn't lower it. Each service has its own amount.
+- It covers every request to that service that got an answer, in all your colonies: plans, lookups, corrections, custom events, chapters, their fact checks and connection tests. Loading an older save doesn't lower it. Each service has its own amount.
 - It is worked out from the tokens in each answer. Claude Code and OpenRouter report the amount themselves. For OpenAI, Qwen, Mistral and DeepSeek the mod uses the prices on their websites on 25 December 2026.
 - For a model without a known price you see the tokens, but no amount.
 - Requests that ended without an answer are missing, and discounts, free quotas, fees and taxes are not counted. Only your bill is exact.
@@ -271,11 +272,11 @@ Steam updates mods by itself and keeps no older version. So every version is als
 
 **You can stay subscribed on the Workshop.** The mod list then shows Unwritten twice. The game uses the copy in the `Mods` folder, which Steam never changes. To get updates again, delete that folder: the game goes back to the copy from the Workshop, with the settings you had there.
 
-**An older version can usually open a newer save,** but not every pair of versions is tested, so keep the copy from step 1. What the older version doesn't know is dropped, such as a planned event of a new kind, and the game can show red errors about it once.
+**An older version can usually open a newer save,** but not every pair of versions is tested, so keep the copy from step 1. What the older version doesn't know is dropped, such as a planned event of a new kind, and the game can show red errors about it once. Versions up to 0.9.0 lose more of a newer save: the plans and the story's memory, the answers to open questions, and the moods and opinions from the story. So load a save from before the update there.
 
 ### Uninstalling
 
-You can unsubscribe or switch the mod off at any time. Your colony goes on with its **backup storyteller**, and what the AI had planned is gone. The game warns about the missing mod when you load, and logs some red errors about our letters and moods. They are gone once you have saved again. If you put the mod back later, load an older save, or pick an AI storyteller again on the storyteller screen.
+You can unsubscribe or switch the mod off at any time. If your last save is from version 0.9.0 or older, load and save the colony once with a newer version first: such a save logs red errors without the mod, and somebody who was praying in it stays broken. Your colony goes on with its **backup storyteller**, and letters stay as ordinary letters. What the AI had planned is gone, questions can't be answered any more, and the moods and opinions from its story end. The game warns about the missing mod when you load. If you put the mod back later, load an older save, or pick an AI storyteller again on the storyteller screen.
 
 If your backup storyteller comes from a mod too, keep that one.
 
@@ -329,7 +330,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 | `Personality.cs`, and `Storyteller.xml` in `mod/Defs/` | The storytellers' personalities, the window for your own, and the one for what the storyteller should know |
 | `Portrait.cs` | Your own picture for that storyteller |
 | `Conversation.cs` | One planning talk: report, lookups, plan, corrections |
-| `Chapter.cs` | One chapter about the colony, when the player asks for it |
+| `Chapter.cs` | One chapter about the colony, when the player asks for it, its fact check, and the book of all chapters |
 | `Briefing.cs` | Writes the report and answers lookups |
 | `Defences.cs`, `Fights.cs` | How strong the colony is, and a record of each fight |
 | `Character.cs` | One line about everybody for the report, and the whole file of one person for a lookup |
@@ -348,6 +349,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 | `Settings.cs`, `StoryTab.cs`, `StorytellerScreen.cs`, `Welcome.cs` | What the player sees |
 | `ProblemReport.cs` | What the player can copy for a bug report |
 | `Colony.cs`, `Text.cs` | Finding people and places by name, cleaning text, reading JSON safely |
+| `WithoutMod.cs` | Saves everything of ours so that the game can load the colony without the mod |
 | `AddOn.cs` | Where a separate mod can join in. Does nothing by itself |
 | `SelfTest*.cs`, `RhythmTest.cs`, `Benchmark.cs` | The tests in the game (debug builds only) |
 | `LongRun.cs`, `Autopilot.cs` | The long run: its records, and the colony with its automatic player (debug builds only) |
@@ -414,7 +416,7 @@ Leave out both options if you use Steam's default folder. `HarmonyDir` is only n
 | `dotnet run --project tests` | Seconds, without the game: talking to AI services, reading answers, and what custom events may do. Build both mods first |
 | `./test.ps1` | About a minute, in the real game with a fake AI and its own save folder. Unwritten alone, without the add-on |
 | `./test.ps1 -Only Theft,Truces` | About 40 seconds: only the parts you name ([below](#parts-of-the-test-in-the-game)). Needs only Harmony |
-| `./test.ps1 -Custom` | About five minutes: a custom event from idea to event, with real rehearsals. Then the same colony without the add-on, and with it again |
+| `./test.ps1 -Custom` | About five minutes: a custom event from idea to event, with real rehearsals. Then the same colony without the add-on, and with it again. At last a colony without Unwritten itself, and with it again |
 | `./test.ps1 -Languages` | About a minute: every window in every language, with screenshots, and which texts don't fit. The first one does it too, without the screenshots |
 | `./test.ps1 -Live` | A few days with the real Claude Code. Uses your plan. Add `-Service codex -Model gpt-6.2-sol` for another plan (`codex` or `antigravity`), also with `-Long` |
 | `./test.ps1 -Long` | A developed colony plays 30 days by itself with the real Claude Code. Uses your plan. Add `-Fake` for a free run with a fake AI |
@@ -437,6 +439,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | What the AI is told about people, fights | `WhatTheAiKnows`, `FightRecords` |
 | Plans, notes and history, more than one colony | `PlansAndMemory`, `TwoColonies` |
 | Prayers and rituals | `PrayersTest` |
+| The fact check of a chapter, saving the book | `CheckedChapters` |
 | What the storyteller should know | `WhatToKnow` |
 | Pacing and the backup storyteller | `RhythmAndBackup` |
 | AI services with a key or an address | `WebService` |
@@ -445,7 +448,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | Finding and choosing AI programs on this computer | `LocalPrograms` |
 | Events of other mods, errors while a report is made | `OddEvents`, `BrokenReports` |
 | Texts and windows | `EveryLanguage` |
-| Asking and correcting the AI, choosing another service and signing in to Claude Code, the welcome window, request limits, held rolls, the stand-in when the AI fails, chapters, saving plans and memory | none: only the full `./test.ps1` tests these |
+| Asking and correcting the AI, choosing another service and signing in to Claude Code, the welcome window, request limits, held rolls, the stand-in when the AI fails, writing a chapter, saving plans and memory | none: only the full `./test.ps1` tests these |
 
 If Windows blocks the script, use `powershell -ExecutionPolicy Bypass -File test.ps1`. It needs Harmony and [Leo - Events](https://steamcommunity.com/sharedfiles/filedetails/?id=3730168769) from the Steam Workshop. It takes `-RimWorldDir` and links `Mods\Unwritten` and `Mods\UnwrittenCustomEvents` to your checkout for your own game. Folders you copied there yourself are left alone.
 

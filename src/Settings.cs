@@ -37,6 +37,7 @@ public class Settings : ModSettings
     public string program = "";
     public bool everyonePrays;
     public bool talk;
+    public bool checkChapters;
     public string correctionModel = "", correctionEffort = "";
     public int peopleListed = 24, factionsListed = 20, activeQuestsListed = 12, recentDays = 7, eventsListed = 150, questsListed = 60, settlementsListed = 10;
     public List<string> leftToGame = [];
@@ -192,6 +193,7 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref program, "program", "");
         Scribe_Values.Look(ref everyonePrays, "everyonePrays");
         Scribe_Values.Look(ref talk, "talk");
+        Scribe_Values.Look(ref checkChapters, "checkChapters");
         Scribe_Values.Look(ref correctionModel, "correctionModel", "");
         Scribe_Values.Look(ref correctionEffort, "correctionEffort", "");
         Number(ref peopleListed, "peopleListed", 24, 5, 100);
@@ -576,6 +578,7 @@ public class UnwrittenMod : Mod
 
         if (ModsConfig.IdeologyActive) list.CheckboxLabeled(Say("Unwritten.EveryonePrays"), ref settings.everyonePrays, Say("Unwritten.EveryonePrays.Tip"));
         list.CheckboxLabeled(Say("Unwritten.TalkDirectly"), ref settings.talk, Say("Unwritten.TalkDirectly.Tip"));
+        list.CheckboxLabeled(Say("Unwritten.CheckChapters"), ref settings.checkChapters, Say("Unwritten.CheckChapters.Tip"));
     }
 
     private void AdvancedPage(Listing_Standard list, Settings settings)
