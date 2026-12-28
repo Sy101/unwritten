@@ -1,7 +1,8 @@
 # Builds the mod, runs it in a small muted RimWorld window with its own save folder, and checks the result.
 # Your normal saves, settings and mod list are not used.
-# Several can run at once, also from different checkouts: just start them. Results are in %TEMP%\unwritten-test\<checkout>\<test, custom, live, bench or languages>.
+# Several can run at once, also from different checkouts: just start them. Results are in %TEMP%\unwritten-test\<checkout>\<test, only-..., custom, live, bench or languages>.
 #   ./test.ps1          Unwritten alone, without the add-on for custom events. Uses a fake Claude with fixed answers
+#   ./test.ps1 -Only Theft,Truces    only these parts of it, see README.md
 #   ./test.ps1 -Live    plays a few days with the real Claude Code (uses your plan)
 #   ./test.ps1 -Custom  only the add-on: writing a custom event, rehearsal in a second hidden copy of the game, and the event itself.
 #                       Then loads that colony without the add-on, and once more with it (a few minutes)
@@ -28,11 +29,22 @@ param(
     [int]$Days = 30, [int]$Seed = 1, [ValidateSet('Cassandra', 'Phoebe', 'Randy')][string]$Backup = 'Cassandra',
     [ValidateSet('Peaceful', 'Easy', 'Medium', 'Rough', 'Hard', 'Extreme')][string]$Difficulty = 'Rough',
     [string]$Address = 'http://localhost:11434/v1', [string[]]$Compare = @(), [int]$Repeat = 3, [string]$Prayer = 'We are tired and afraid. Please send us medicine, and let nobody die this week.',
-    [string]$Language = 'English' # As its folder is called, for example 'German (Deutsch)'. Only for -Live, -Long and -Languages: the other tests look for English words.
+    [string]$Language = 'English', # As its folder is called, for example 'German (Deutsch)'. Only for -Live, -Long and -Languages: the other tests look for English words.
+    [string[]]$Only = @()
 )
 $ErrorActionPreference = 'Stop'
 if ($Service -ne 'claude' -and ($Idea -or -not $PSBoundParameters.ContainsKey('Model'))) { throw '-Service needs a -Model of that service, and does not work with -Idea.' }
 $addOn = [bool]($Custom -or $Idea)
+if ($Only) {
+    if ($addOn -or $Live -or $Long -or $Bench -or $Mods -or $Languages) { throw '-Only is for the normal test.' }
+    $parts = 'BrokenReports', 'EveryBlock', 'Feelings', 'LetterLinks', 'WhatTheAiKnows', 'RicherChoices', 'WhoComes', 'Truces', 'EventFields', 'WhoStays', 'OddEvents', 'EndingConditions', 'LastingChanges', 'Theft',
+        'TwoColonies', 'PlansAndMemory', 'IfAndWait', 'WebService', 'SettingsTest', 'FightRecords', 'PrayersTest', 'RhythmAndBackup', 'EveryLanguage'
+    $wanted = $Only -split ',' # With powershell -File they come as one text.
+    $unknown = $wanted | Where-Object { $_ -notin $parts }
+    if ($unknown) { throw "There is no part $($unknown -join ', '). The parts are: $($parts -join ', ')" }
+    $Only = $parts | Where-Object { $_ -in $wanted } # In the order of the full test, because later parts can build on earlier ones.
+    if (-not $PSBoundParameters.ContainsKey('WorkshopMods')) { $WorkshopMods = $WorkshopMods[0] } # The parts do without the big mod.
+}
 if ($addOn -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) { $TimeoutSeconds = 3000 }
 if ($Long) {
     if (-not $PSBoundParameters.ContainsKey('MaxCalls')) { $MaxCalls = if ($Fake) { 1000 } else { 3 * $Days } }
@@ -44,7 +56,7 @@ function Wait-Lock($lock) { try { [void]$lock.WaitOne() } catch [System.Threadin
 
 $env:TEMP = [IO.Path]::GetFullPath($env:TEMP) # Without short names like JOHNSM~1: the game doesn't find its own textures and sounds in such a folder.
 $checkout = Split-Path $PSScriptRoot -Leaf
-$data = Join-Path $env:TEMP "unwritten-test\$checkout\$(if ($addOn) { 'custom' } elseif ($Bench) { 'bench' } elseif ($Live) { 'live' } elseif ($Languages) { 'languages' } elseif ($Mods) { $Name } else { 'test' })"
+$data = Join-Path $env:TEMP "unwritten-test\$checkout\$(if ($addOn) { 'custom' } elseif ($Bench) { 'bench' } elseif ($Live) { 'live' } elseif ($Languages) { 'languages' } elseif ($Mods) { $Name } elseif ($Only) { "only-$($Only -join '-')" } else { 'test' })"
 if ($Long) {
     $data = Join-Path $env:TEMP "unwritten-long\$(Get-Date -Format 'yyyy-MM-dd_HH-mm-ss')"
     if ($From) { $Continue = $true; $data = (Resolve-Path $From).Path.TrimEnd('\') }
@@ -164,6 +176,7 @@ finally { $build.ReleaseMutex() }
 
 $env:UNWRITTEN_FAKE = $fakeFolder
 $env:UNWRITTEN_PROGRAM = "$gameFolder\FakeClaude\FakeClaude.exe"
+$env:UNWRITTEN_ONLY = $Only -join ','
 $env:UNWRITTEN_LANGUAGES = [bool]$Languages
 $env:UNWRITTEN_LIVE_SERVICE = $Service
 $env:UNWRITTEN_LIVE_MODEL = $Model

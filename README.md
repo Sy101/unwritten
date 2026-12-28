@@ -357,6 +357,7 @@ Leave out both options if you use Steam's default folder. `HarmonyDir` is only n
 |---|---|
 | `dotnet run --project tests` | Seconds, without the game: talking to AI services, reading answers, and what custom events may do. Build both mods first |
 | `./test.ps1` | About a minute, in the real game with a fake AI and its own save folder. Unwritten alone, without the add-on |
+| `./test.ps1 -Only Theft,Truces` | About 40 seconds: only the parts you name ([below](#parts-of-the-test-in-the-game)). Needs only Harmony |
 | `./test.ps1 -Custom` | About five minutes: a custom event from idea to event, with real rehearsals. Then the same colony without the add-on, and with it again. At last a colony without Unwritten itself, and with it again |
 | `./test.ps1 -Languages` | About a minute: every window in every language, with screenshots, and which texts don't fit. The first one does it too, without the screenshots |
 | `./test.ps1 -Live` | A few days with the real Claude Code. Uses your plan. Add `-Service codex -Model gpt-6.2-sol` for another plan (`codex` or `antigravity`), also with `-Long` |
@@ -364,6 +365,28 @@ Leave out both options if you use Steam's default folder. `HarmonyDir` is only n
 | `dotnet run --project tests -- ask claude haiku low report.txt` | Sends one saved report to a real service and prints the answer. Set `UNWRITTEN_PERSONALITY` to a name such as `Unwritten_Martha` to ask as that storyteller. `./test.ps1` leaves reports in `%TEMP%\unwritten-test\<your checkout>\test\fake\prompt-*.txt`. An API key goes in `UNWRITTEN_KEY` |
 
 Several `./test.ps1` can run at once, up to three games at a time. Just start them in separate terminals. They wait while you play the game yourself.
+
+#### Parts of the test in the game
+
+| You changed | `-Only` |
+|---|---|
+| A step the AI can use, camps, settlements, relations between factions | `EveryBlock` |
+| Choices in letters, what the player pays, prisoners as a price | `RicherChoices` |
+| Who comes and how: raids, visitors, allies | `WhoComes`, and `Truces` for truces |
+| Details of an event: which trader, which animals | `EventFields` |
+| People who join, prisoners and guests who arrive | `WhoStays` |
+| Lasting changes to a person, opinions and moods | `LastingChanges`, `Feelings` |
+| `if` and waiting for an answer, ending a condition, theft | `IfAndWait`, `EndingConditions`, `Theft` |
+| Links in letters | `LetterLinks` |
+| What the AI is told about people, fights | `WhatTheAiKnows`, `FightRecords` |
+| Plans, notes and history, more than one colony | `PlansAndMemory`, `TwoColonies` |
+| Prayers and rituals | `PrayersTest` |
+| Pacing and the backup storyteller | `RhythmAndBackup` |
+| AI services with a key or an address | `WebService` |
+| The limit box, model names and saving in the settings | `SettingsTest` |
+| Events of other mods, errors while a report is made | `OddEvents`, `BrokenReports` |
+| Texts and windows | `EveryLanguage` |
+| Asking and correcting the AI, choosing a service and signing in, the welcome window, request limits, held rolls, the stand-in when the AI fails, chapters, saving plans and memory | none: only the full `./test.ps1` tests these |
 
 If Windows blocks the script, use `powershell -ExecutionPolicy Bypass -File test.ps1`. It needs Harmony and [Leo - Events](https://steamcommunity.com/sharedfiles/filedetails/?id=3730168769) from the Steam Workshop. It takes `-RimWorldDir` and links `Mods\Unwritten` and `Mods\UnwrittenCustomEvents` to your checkout for your own game. Folders you copied there yourself are left alone.
 
@@ -392,7 +415,7 @@ If Windows blocks the script, use `powershell -ExecutionPolicy Bypass -File test
 - Hard-code no events, so other mods' events keep working.
 - Rules and schema together must stay under 25,000 characters, or they don't fit on a Windows command line.
 
-Pull requests are welcome. Write comments only as [AGENTS.md](AGENTS.md#comments) says. Run both `dotnet run --project tests` and `./test.ps1` first, and `./test.ps1 -Custom` if you touched the add-on, `AddOn.cs` or what is saved.
+Pull requests are welcome. Write comments only as [AGENTS.md](AGENTS.md#comments) says. Test what your change can affect, as [AGENTS.md](AGENTS.md#tests) says. The full suite is rarely needed.
 
 ## Legal
 
