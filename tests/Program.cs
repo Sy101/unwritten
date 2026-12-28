@@ -389,6 +389,28 @@ static async Task<int> Checks()
     Check((string)(await SentTo("mistral", "mistral-large-4-0"))["prompt_cache_key"] == "unwritten", "Mistral reuses more with a key");
     Check(await SentTo("openrouter", "~anthropic/claude-sonnet-latest") is { } claude && (string)claude["session_id"] == "unwritten" && Shape(claude) == """system:cache_control{"type":"ephemeral","ttl":"1h"} user user:cache_control{"type":"ephemeral"}""", "Claude is told what to keep");
     Check(Shape(await SentTo("openrouter", "~google/gemini-helium-latest")) == "system user", "but not other models");
+    async Task<(JsonObject sent, string asked)> FreeWith(string listed)
+    {
+        var asking = WebAi.Ask(Service.Get("openrouter"), address, Key, Service.FreeModels, "low", "RULES", "{}", ["Hi"], TimeSpan.FromSeconds(20), default);
+        var list = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        string about = list.Request.Url.PathAndQuery + " " + list.Request.Headers["Authorization"];
+        if (listed == null) list.Response.StatusCode = 500;
+        list.Response.Close(Encoding.UTF8.GetBytes(listed ?? ""), false);
+        var context = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        var sent = Object(await new StreamReader(context.Request.InputStream).ReadToEndAsync());
+        context.Response.Close(Encoding.UTF8.GetBytes(Says("{}")), false);
+        await asking;
+        return (sent, about);
+    }
+    static string Tried(JsonObject sent) => string.Join(" ", [(string)sent["model"], .. (sent["models"] as JsonArray ?? []).Select(each => (string)each)]);
+    var free = await FreeWith("""{"data":[{"id":"nvidia/x:free"},{"id":"~recursive/flint-latest:free"},{"id":"~z-ai/glm-latest:free"}]}""");
+    Check(Tried(free.sent) == "~z-ai/glm-latest:free ~recursive/flint-latest:free" && (string)free.sent["provider"]?["data_collection"] == "deny" && free.asked == "/v1/models?max_price=0 ", "free models: the best first, then the next, only from hosts that don't train on it: " + Tried(free.sent));
+    free = await FreeWith("""{"data":[{"id":"~recursive/flint-latest:free"},{"id":"new/one:free"}]}""");
+    Check(Tried(free.sent) == "~recursive/flint-latest:free", "free models: one that is gone is left out");
+    free = await FreeWith("""{"data":[{"id":"new/one:free"}]}""");
+    Check(Tried(free.sent) == "openrouter/free" && (string)free.sent["provider"]?["data_collection"] == "deny", "free models: if all we know are gone, OpenRouter picks one");
+    Check(Tried((await FreeWith(null)).sent) == "~z-ai/glm-latest:free ~recursive/flint-latest:free", "free models: without the list all are tried");
+    Check(await SentTo("openrouter", "~google/gemini-helium-latest") is { } paid && paid["models"] == null && paid["provider"] == null, "a model the player chose is never replaced by another");
     var listing = WebAi.Models(address, "");
     var asked = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
     asked.Response.Close(Encoding.UTF8.GetBytes("""{"data":[{"id":"qwen3:8b"},{"id":5},{"id":"mistral"}]}"""), false);
@@ -399,6 +421,8 @@ static async Task<int> Checks()
     Check(Service.All.All(each => Uri.TryCreate(each.Page, UriKind.Absolute, out var page) && page.Scheme == "https"), "every service has a page to get it from");
     Check((await Web("low", Key, 20)).reply.Error.English.StartsWith("Could not reach Testco"), "a service that is not there is reported");
     Check(Service.All.All(each => each.Models.Length == 0 || each.Models.Any(model => model.id == each.DefaultModel)) && Service.All.Select(each => each.Id).Distinct().Count() == Service.All.Length, "every default model is in its list");
+
+    await SignsIn();
 
     string Licence(string file) => File.ReadAllText(Path.Combine(Root, file)).ReplaceLineEndings("\n");
     Check(Licence("mod/LICENSE.txt") == Licence("LICENSE") && Licence("custom-events/mod/LICENSE.txt") == Licence("LICENSE"), "both mods come with the licence");
@@ -665,6 +689,88 @@ static void Translations(Dictionary<string, string> english)
             .. translated.Where(entry => english.TryGetValue(entry.Key, out string from) && (entry.Value.text.Trim() == "" || !Places(from).SequenceEqual(Places(entry.Value.text)))).Select(entry => entry.Key + " has other placeholders or line breaks than the English text"),
             .. translated.Where(entry => english.TryGetValue(entry.Key, out string from) && entry.Value.comment != "EN: " + from.Trim()).Select(entry => entry.Key + " was translated from another English text than the present one")];
     }
+}
+
+// Against a stand-in for OpenRouter on this computer.
+static async Task SignsIn()
+{
+    using var any = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+    any.Start();
+    string site = $"http://localhost:{((IPEndPoint)any.LocalEndpoint).Port}";
+    any.Stop();
+    using var stand = new HttpListener();
+    stand.Prefixes.Add(site + "/");
+    stand.Start();
+    using var browser = new HttpClient();
+    const string Key = "sk-or-v1-0123456789abcdef";
+
+    (Task<(string key, Phrase problem)> result, Dictionary<string, string> asked) Begin(double seconds = 20, CancellationToken cancel = default)
+    {
+        string opened = null;
+        var result = SignIn.Start(site, url => opened = url, "It <worked>", "Not done", TimeSpan.FromSeconds(seconds), cancel);
+        Check(opened?.StartsWith(site + "/auth?") == true, "sign-in: the browser is opened at once");
+        return (result, new Uri(opened).Query[1..].Split('&').Select(part => part.Split('=')).ToDictionary(part => part[0], part => Uri.UnescapeDataString(part[1])));
+    }
+    async Task<string> Visit(string address)
+    {
+        using var response = await browser.GetAsync(address.Replace("//localhost", "//127.0.0.1")); // Windows takes two seconds to notice that nobody listens at ::1.
+        return $"{(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}";
+    }
+    async Task<(JsonObject sent, string page)> Approve(Dictionary<string, string> asked, int status, string answer)
+    {
+        var page = Visit($"{asked["callback_url"]}?code=the%2Bcode&state={asked["state"]}");
+        var context = await stand.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        var sent = Object(await new StreamReader(context.Request.InputStream).ReadToEndAsync());
+        sent["to"] = $"{context.Request.HttpMethod} {context.Request.Url.AbsolutePath}";
+        context.Response.StatusCode = status;
+        context.Response.Close(Encoding.UTF8.GetBytes(answer), false);
+        return (sent, await page);
+    }
+    static List<IPEndPoint> Listening(string address) => [.. System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Where(each => each.Port == new Uri(address).Port)];
+
+    var (result, asked) = Begin();
+    string callback = asked["callback_url"];
+    Check(new Uri(callback) is { Scheme: "http", Host: "localhost" } && asked["code_challenge_method"] == "S256" && asked["limit"] == "5" && asked["state"].Length >= 32 && !asked.ContainsKey("code_verifier"), "sign-in: it asks for an answer to this computer, with a spending limit, and keeps its secret");
+    var listening = Listening(callback);
+    Check(listening.Count > 0 && listening.All(each => IPAddress.IsLoopback(each.Address)), "sign-in: other computers can't reach it: " + string.Join(", ", listening));
+    string[] wrong = [await Visit(callback), await Visit(callback + "?code=evil"), await Visit(callback + "?code=evil&state=" + new string('0', 64)), await Visit($"{callback}?error=access_denied&state={asked["state"]}")];
+    Check(wrong.All(page => page.StartsWith("400") && page.Contains("Not done")) && !result.IsCompleted, "sign-in: an answer that doesn't belong to it changes nothing");
+    for (int i = 0; i < 40; i++)
+    {
+        using var broken = new System.Net.Sockets.TcpClient("127.0.0.1", new Uri(callback).Port) { LingerState = new(true, 0) };
+    }
+    await Task.Delay(200);
+    Check(!result.IsCompleted, "sign-in: nor do connections that are broken off");
+    var (sent, page) = await Approve(asked, 200, new JsonObject { ["key"] = Key, ["user_id"] = "user_1" }.ToJsonString());
+    string challenge = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(Encoding.ASCII.GetBytes((string)sent["code_verifier"]))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    Check((string)sent["to"] == "POST /api/v1/auth/keys" && (string)sent["code"] == "the+code" && challenge == asked["code_challenge"] && (string)sent["code_challenge_method"] == "S256", "sign-in: the code is exchanged with the secret that fits");
+    Check(await result == (Key, null) && page.StartsWith("200") && page.Contains("It &lt;worked&gt;") && !page.Contains(Key), "sign-in: the key arrives, and the browser says so without showing it");
+    Check(Listening(callback).Count == 0, "sign-in: then nothing listens any more");
+    var (idle, meanwhile) = Begin();
+    using (var silent = new System.Net.Sockets.TcpClient("127.0.0.1", new Uri(meanwhile["callback_url"]).Port))
+    {
+        await Approve(meanwhile, 200, new JsonObject { ["key"] = Key }.ToJsonString());
+        Check((await idle).key == Key, "sign-in: a connection the browser opens and never uses holds nothing up");
+    }
+
+    var (again, other) = Begin();
+    Check(other["state"] != asked["state"] && other["code_challenge"] != asked["code_challenge"], "sign-in: every one has its own secrets");
+    page = (await Approve(other, 403, """{"error":{"code":403,"message":"Invalid code or code_verifier"}}""")).page;
+    Check((await again) is { key: null, problem.English: "OpenRouter said (403): Invalid code or code_verifier" } && page.Contains("Not done"), "sign-in: a refusal is passed on: " + (await again).problem);
+    foreach (string bad in (string[])["{}", "<html>", """{"key":""}""", """{"key":"a b"}""", """{"key":5}""", """{"key":"a","key":"b"}"""])
+    {
+        (again, other) = Begin();
+        await Approve(other, 200, bad);
+        Check((await again) is { key: null, problem: not null }, "sign-in: no key in " + bad);
+    }
+    (again, other) = Begin(1);
+    Check((await again) is { key: null, problem.English: "OpenRouter did not answer within 1 seconds." } && Listening(other["callback_url"]).Count == 0, "sign-in: it gives up in time");
+    using var stop = new CancellationTokenSource();
+    (again, other) = Begin(cancel: stop.Token);
+    stop.Cancel();
+    Check((await again) is { key: null, problem.English: "Cancelled." } && Listening(other["callback_url"]).Count == 0, "sign-in: it can be cancelled: " + (await again).problem);
+    again = SignIn.Start(site, _ => throw new InvalidOperationException("no browser"), "", "", TimeSpan.FromSeconds(9), default);
+    Check((await again).problem?.English == "The sign-in did not work. no browser", "sign-in: a browser that can't be opened is reported: " + (await again).problem);
 }
 
 static void NoPrivatePaths()

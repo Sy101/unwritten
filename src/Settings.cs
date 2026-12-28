@@ -50,7 +50,7 @@ public class Settings : ModSettings
 
     public (string model, string effort, TimeSpan timeout) Planning => (Model, effort, Timeout);
     public (string model, string effort, TimeSpan timeout) Correcting =>
-        (Own(correctionModel) ?? Model, correctionEffort == "" ? effort : correctionEffort, correctionEffort == "" ? Timeout : Limit(Seconds(correctionEffort)));
+        (Own(correctionModel) ?? Model, correctionEffort == "" ? effort : correctionEffort, Limit(correctionEffort == "" ? timeoutSeconds : Seconds(correctionEffort), Own(correctionModel) ?? Model));
 
     internal Access With((string model, string effort, TimeSpan timeout) how) => new(Service, ProgramPath, Address, Key, how);
 
@@ -59,8 +59,8 @@ public class Settings : ModSettings
 
     public string Address => !Service.Local ? Service.Url : Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.AbsolutePath == "/" ? address.TrimEnd('/') + "/v1" : address;
     public string ProgramPath => Service.Program == null ? null : Programs.Find(Service.Program, program);
-    public TimeSpan Timeout => Limit(timeoutSeconds);
-    private TimeSpan Limit(int seconds) => TimeSpan.FromSeconds(Service.Local ? Math.Max(seconds, 300) : seconds);
+    public TimeSpan Timeout => Limit(timeoutSeconds, Model);
+    private TimeSpan Limit(int seconds, string model) => TimeSpan.FromSeconds(Math.Max(seconds, Service.Local ? 300 : model == Service.FreeModels ? 180 : 0));
 
     public string Key
     {
@@ -260,6 +260,8 @@ public class UnwrittenMod : Mod
     internal string HereNames => string.Join(", ", here.Select(each => each.Program));
     private float lookAgain;
     private bool lookedOnce;
+    internal Task<(string key, Phrase problem)> signIn;
+    private CancellationTokenSource stopSignIn;
 
     public UnwrittenMod(ModContentPack content) : base(content)
     {
@@ -282,6 +284,7 @@ public class UnwrittenMod : Mod
         Settings.Current.Write();
         SaveAddOn();
         (plan, installed, here, looked) = (null, null, null, null);
+        StopSignIn();
         if (!Find.WindowStack.IsOpen<Dialog_Welcome>()) test = null;
         typing = null;
         GameMaster.Current?.TryAgain();
@@ -296,6 +299,12 @@ public class UnwrittenMod : Mod
             installed = null;
             if (names.Count == 0) Refuse("Unwritten.NoModelsFound");
             showInstalled(names);
+        }
+        if (signIn is { IsCompleted: true, Result.key: { } key })
+        {
+            Settings.Current.keys["openrouter"] = key;
+            Settings.Current.Write();
+            signIn = null;
         }
         inRect.yMin += TabDrawer.TabHeight;
         Widgets.DrawMenuSection(inRect);
@@ -355,15 +364,8 @@ public class UnwrittenMod : Mod
         list.CheckboxLabeled(Say("Unwritten.AiOn"), ref settings.aiOn, Say("Unwritten.AiOn.Tip"));
         list.GapLine();
 
-        Choose(list, Say("Unwritten.AiService"), settings.Untouched ? Say("Unwritten.Choose") : settings.Service.Label.Shown, Service.All, each => each.Label.Shown, each => PickService(settings, each),
-            Say("Unwritten.AiService.Tip"));
-        if (settings.Untouched)
-        {
-            Hint(list, Say("Unwritten.LocalIsSafest"));
-            Hint(list, Say("Unwritten.PlanOrKey"));
-            FoundHere(list, settings);
-            return;
-        }
+        if (settings.Untouched) { FirstChoice(list, settings); return; }
+        Choose(list, Say("Unwritten.AiService"), settings.Service.Label.Shown, Service.All, each => each.Label.Shown, each => PickService(settings, each), Say("Unwritten.AiService.Tip"));
         var service = settings.Service;
         if (service.OnPlan) Warn(list, Say("Unwritten.NextSentence", Sending(settings.AskFirst), service.Risk));
 
@@ -389,6 +391,7 @@ public class UnwrittenMod : Mod
             Choose(list, Say("Unwritten.Model"), ModelLabel(settings.Model), service.Models.Select(each => each.id), ModelLabel, value => settings.model = value,
                 service.Id == "claude" ? Say("Unwritten.ClaudeModels.Tip")
                 : Say("Unwritten.Models.Tip"));
+            if (settings.Model == Service.FreeModels) Hint(list, Say("Unwritten.FreeModels.Hint"), Say("Unwritten.FreeChoice"));
             if (service.Program != null) PlanUsage(list, settings);
             list.GapLine();
         }
@@ -400,6 +403,48 @@ public class UnwrittenMod : Mod
         if (Widgets.ButtonText(period, PeriodLabel(settings.callPeriod)))
             Menu(Enum.GetValues<Period>().Select(each => new FloatMenuOption(PeriodLabel(each), () => settings.callPeriod = each)));
         Hint(list, settings.Usage.Shown, settings.UsageDetails);
+    }
+
+    private void FirstChoice(Listing_Standard list, Settings settings)
+    {
+        const float Between = 16, Padding = 14, TitleHeight = 36, ButtonHeight = 42;
+        list.Label(Say("Unwritten.TwoFreeWays"));
+        list.Gap(4);
+        string free = Say("Unwritten.FreeChoice"), own = Say("Unwritten.OwnComputerChoice");
+        float width = (list.ColumnWidth - Between) / 2, textWidth = width - 2 * Padding, textHeight = Mathf.Max(Verse.Text.CalcHeight(free, textWidth), Verse.Text.CalcHeight(own, textWidth));
+        var row = list.GetRect(TitleHeight + textHeight + ButtonHeight + 3 * Padding);
+        if (Card(row.LeftPartPixels(width), Say("Unwritten.FreeChoice.Title"), free, Say("Unwritten.SignInBrowser")))
+        {
+            PickService(settings, Service.Get("openrouter"));
+            (settings.model, settings.correctionModel) = (Service.FreeModels, "");
+            if (settings.Key == "") StartSignIn();
+        }
+        if (Card(row.RightPartPixels(width), Say("Unwritten.OwnComputerChoice.Title"), own, Say("Unwritten.SetUp"))) PickService(settings, Service.Get("local"));
+        list.Gap(18);
+        FoundHere(list, settings);
+        Choose(list, Say("Unwritten.HavePlanOrKey"), Say("Unwritten.OtherWays"), Service.All.Where(each => !each.Local), each => each.Label.Shown, each => PickService(settings, each), Say("Unwritten.AiService.Tip"));
+
+        bool Card(Rect card, string title, string text, string button)
+        {
+            Widgets.DrawMenuSection(card);
+            card = card.ContractedBy(Padding);
+            Title(card.TopPartPixels(TitleHeight), title);
+            Widgets.Label(new Rect(card.x, card.y + TitleHeight, card.width, textHeight), text);
+            return Widgets.ButtonText(card.BottomPartPixels(ButtonHeight), button);
+        }
+    }
+
+    private void StartSignIn()
+    {
+        StopSignIn();
+        stopSignIn = new();
+        signIn = SignIn.Start(SignIn.Site, Application.OpenURL, Say("Unwritten.SignInDone"), Say("Unwritten.SignInNotDone", Say("CancelButton")), TimeSpan.FromMinutes(5), stopSignIn.Token);
+    }
+
+    private void StopSignIn()
+    {
+        stopSignIn?.Cancel();
+        (signIn, stopSignIn) = (null, null);
     }
 
     private Found Chosen(Settings settings) => settings.Service.Local ? here?.Find(each => each.Address == settings.Address) : null;
@@ -430,6 +475,7 @@ public class UnwrittenMod : Mod
             if (picked == settings.Service) return;
             (settings.service, settings.model, settings.correctionModel, settings.program) = (picked.Id, picked.DefaultModel, "", "");
             installed = null;
+            StopSignIn();
         }
     }
 
@@ -608,9 +654,18 @@ public class UnwrittenMod : Mod
     private static string KeyTooltip => Say("Unwritten.ApiKey.Tip");
 
     // Pasted, not typed, so the key is never on screen, for example in a stream.
-    private static void ApiKey(Listing_Standard list, Settings settings)
+    private void ApiKey(Listing_Standard list, Settings settings)
     {
         string key = settings.Key;
+        if (key == "" && settings.Service.Id == "openrouter")
+        {
+            if (signIn is { IsCompleted: false }) Todo(list, Say("Unwritten.WaitingForBrowser"), null, (Say("CancelButton"), StopSignIn));
+            else Todo(list, Say("Unwritten.NotConnected"), KeyTooltip, (Say("Unwritten.SignInBrowser"), StartSignIn));
+            if (signIn is { IsCompleted: true, Result.problem: { } problem }) Warn(list, problem.Shown);
+            Hint(list, Say("Unwritten.SpendingLimit", $"${SignIn.DollarLimit}"));
+            Buttons(list, Say("Unwritten.OrPasteKey"), Say("Unwritten.CreateKey"), (Say("Unwritten.GetKey"), () => Application.OpenURL(settings.Service.Page)), (Say("Paste"), Paste));
+            return;
+        }
         if (key == "" && !settings.Service.Local)
         {
             Todo(list, settings.Missing.Shown, KeyTooltip, (Say("Unwritten.GetKey"), () => Application.OpenURL(settings.Service.Page)), (Say("Paste"), Paste));
@@ -625,8 +680,9 @@ public class UnwrittenMod : Mod
         void Paste()
         {
             string pasted = (GUIUtility.systemCopyBuffer ?? "").Trim();
-            if (pasted.Length is > 0 and <= 500 && pasted.All(c => c is > ' ' and <= '~')) settings.Key = pasted;
-            else Refuse("Unwritten.NoKeyOnClipboard");
+            if (!WebAi.CanBeKey(pasted)) { Refuse("Unwritten.NoKeyOnClipboard"); return; }
+            settings.Key = pasted;
+            StopSignIn();
         }
     }
 
@@ -637,6 +693,11 @@ public class UnwrittenMod : Mod
     private static void Todo(Listing_Standard list, string text, string tooltip, params (string label, Action click)[] buttons)
     {
         GUI.color = ColorLibrary.Yellow;
+        Buttons(list, text, tooltip, buttons);
+    }
+
+    private static void Buttons(Listing_Standard list, string text, string tooltip, params (string label, Action click)[] buttons)
+    {
         var row = Row(list, text, tooltip);
         GUI.color = Color.white;
         var (left, right) = Halves(row);

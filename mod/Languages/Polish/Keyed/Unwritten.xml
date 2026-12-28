@@ -36,11 +36,13 @@
   <Unwritten.Uses.Key>klucz API</Unwritten.Uses.Key>
   <!-- EN: API key, Singapore region -->
   <Unwritten.Uses.KeySingapore>klucz API, region Singapur</Unwritten.Uses.KeySingapore>
-  <!-- EN: API key, most models -->
-  <Unwritten.Uses.KeyMostModels>klucz API, większość modeli</Unwritten.Uses.KeyMostModels>
+  <!-- EN: free models or API key -->
+  <Unwritten.Uses.FreeOrKey>darmowe modele lub klucz API</Unwritten.Uses.FreeOrKey>
   <!-- {0} = the name of an AI model, for example "Newest Sonnet" -->
   <!-- EN: Newest {0} -->
   <Unwritten.NewestModel>{0} (najnowszy)</Unwritten.NewestModel>
+  <!-- EN: Free models -->
+  <Unwritten.FreeModels>Darmowe modele</Unwritten.FreeModels>
   <!-- EN: The mod starts your own Claude Code and never sees your login. Anthropic has not approved it, and asks developers to use API keys instead. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
   <Unwritten.Risk.claude>Mod uruchamia Twój własny program Claude Code i nie widzi Twoich danych logowania. Firma Anthropic nie zatwierdziła tego moda i prosi twórców, by zamiast abonamentów używali kluczy API. Nie znamy żadnego potwierdzonego przypadku blokady za takie użycie abonamentu, ale nie możemy jej wykluczyć.</Unwritten.Risk.claude>
   <!-- EN: The mod starts your own Codex and never sees your login. OpenAI lets local and open-source apps use a plan, but says so clearly only for existing ones. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
@@ -65,10 +67,24 @@
   <Unwritten.AiService.Tip>Przy abonamencie mod uruchamia na Twoim komputerze program danej firmy, zalogowany na Twoje konto. Model lokalny jest darmowy i nic nie opuszcza Twojego komputera. Przy kluczu API płacisz usłudze za każde zapytanie.</Unwritten.AiService.Tip>
   <!-- EN: Choose -->
   <Unwritten.Choose>Wybierz</Unwritten.Choose>
-  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. Other running programs, such as KoboldCpp or llama.cpp, are listed here for you to choose. -->
-  <Unwritten.LocalIsSafest>Model lokalny jest darmowy i najbezpieczniejszy: nie potrzeba konta w żadnej firmie. Jeśli Ollama lub LM Studio już działa i ma model, zostanie wybrany automatycznie. Inne działające programy, na przykład KoboldCpp lub llama.cpp, pojawią się tutaj do wyboru.</Unwritten.LocalIsSafest>
-  <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
-  <Unwritten.PlanOrKey>Możesz też użyć abonamentu Claude, ChatGPT lub Google AI. Żadna z tych firm nie zatwierdziła tego moda, więc najpierw przeczytasz, co to oznacza. Przy kluczu API płacisz za każde zapytanie.</Unwritten.PlanOrKey>
+  <!-- EN: An AI has to tell the story, and you choose which. These two ways are free: -->
+  <Unwritten.TwoFreeWays>Historię musi opowiadać AI, a Ty wybierasz którą. Te dwa sposoby są darmowe:</Unwritten.TwoFreeWays>
+  <!-- EN: Free models from OpenRouter -->
+  <Unwritten.FreeChoice.Title>Darmowe modele z OpenRouter</Unwritten.FreeChoice.Title>
+  <!-- EN: Free, without a card. You only sign in with your browser.\n\nLimits: 50 requests a day, enough for about 20 days in the game. The free models are often overloaded, and your backup storyteller then takes over.\n\nYou need: a free OpenRouter account, for people aged 18 or over.\n\nThe report on your colony goes to OpenRouter and the company that runs the model. The mod only asks companies that say they don't train their AI with it. Some keep it for up to 30 days. -->
+  <Unwritten.FreeChoice>Za darmo i bez karty. Wystarczy zalogować się w przeglądarce.\n\nOgraniczenia: 50 zapytań dziennie, co starcza na około 20 dni w grze. Darmowe modele są często przeciążone i wtedy historię przejmuje Twój zastępczy narrator.\n\nPotrzebujesz: darmowego konta OpenRouter, dla osób od 18 lat.\n\nRaport o Twojej kolonii trafia do OpenRouter i firmy, która udostępnia model. Mod korzysta tylko z firm, które deklarują, że nie trenują na nim swojej AI. Niektóre przechowują go do 30 dni.</Unwritten.FreeChoice>
+  <!-- EN: Sign in with your browser -->
+  <Unwritten.SignInBrowser>Zaloguj się w przeglądarce</Unwritten.SignInBrowser>
+  <!-- EN: A model on your own computer -->
+  <Unwritten.OwnComputerChoice.Title>Model na Twoim komputerze</Unwritten.OwnComputerChoice.Title>
+  <!-- EN: Free, without an account, and nothing leaves your computer.\n\nLimits: no daily limit. Small models make more mistakes than those of the big companies.\n\nYou need: a graphics card with at least 12 GB of memory, better 16 GB. Also Ollama or LM Studio, both free, and a model to download, about 12 GB.\n\nIf one of them is already running with a model, it is chosen for you. -->
+  <Unwritten.OwnComputerChoice>Za darmo, bez konta i nic nie opuszcza Twojego komputera.\n\nOgraniczenia: bez dziennego limitu. Małe modele popełniają więcej błędów niż modele dużych firm.\n\nPotrzebujesz: karty graficznej z co najmniej 12 GB pamięci, a lepiej 16 GB. Do tego Ollama lub LM Studio, oba darmowe, oraz model do pobrania, około 12 GB.\n\nJeśli któryś z tych programów już działa i ma model, zostanie wybrany automatycznie.</Unwritten.OwnComputerChoice>
+  <!-- EN: Set it up -->
+  <Unwritten.SetUp>Skonfiguruj</Unwritten.SetUp>
+  <!-- EN: Do you already have a Claude, ChatGPT or Google AI plan, or an API key? -->
+  <Unwritten.HavePlanOrKey>Masz już abonament Claude, ChatGPT lub Google AI albo klucz API?</Unwritten.HavePlanOrKey>
+  <!-- EN: Other ways -->
+  <Unwritten.OtherWays>Inne sposoby</Unwritten.OtherWays>
   <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
   <Unwritten.SendsOnClick>Nic nie trafia do AI samo z siebie: mod czeka, aż klikniesz „Wyślij” (powiadomienie pojawi się po prawej stronie ekranu, tam gdzie wydarzenia). Możesz to zmienić na stronie „Zaawansowane”.</Unwritten.SendsOnClick>
   <!-- EN: Requests are sent by themselves, because "Ask me before each request" is off under Advanced. -->
@@ -209,6 +225,23 @@
   <Unwritten.GetKey>Zdobądź klucz</Unwritten.GetKey>
   <!-- EN: Create a key on that page and copy it. Then come back and click "Paste". -->
   <Unwritten.CreateKey>Utwórz klucz na tej stronie i skopiuj go. Potem wróć tutaj i kliknij „Wklej”.</Unwritten.CreateKey>
+  <!-- EN: Free: 50 requests a day, about 20 days in the game. The best free model is nearly always overloaded, and a simpler one then takes its place. If that is not good enough, "Newest DeepSeek Flash" usually costs less than a cent for a plan, but needs credits on OpenRouter. -->
+  <Unwritten.FreeModels.Hint>Za darmo: 50 zapytań dziennie, około 20 dni w grze. Najlepszy darmowy model jest prawie zawsze przeciążony i wtedy zastępuje go prostszy. Jeśli to za mało, „DeepSeek Flash (najnowszy)” kosztuje zwykle mniej niż jeden cent za plan, ale wymaga środków na koncie OpenRouter.</Unwritten.FreeModels.Hint>
+  <!-- EN: You are not signed in to OpenRouter yet. -->
+  <Unwritten.NotConnected>Nie zalogowano jeszcze do OpenRouter.</Unwritten.NotConnected>
+  <!-- EN: The page suggests a spending limit of {0} for the key. Keep it: free models cost nothing, and with a limit no mistake can get expensive. -->
+  <Unwritten.SpendingLimit>Strona proponuje dla klucza limit wydatków {0}. Zostaw go: darmowe modele nic nie kosztują, a z limitem żadna pomyłka nie będzie droga.</Unwritten.SpendingLimit>
+  <!-- EN: Approve the sign-in in your browser, then come back. -->
+  <Unwritten.WaitingForBrowser>Zatwierdź logowanie w przeglądarce, a potem wróć tutaj.</Unwritten.WaitingForBrowser>
+  <!-- EN: Or use a key you make yourself -->
+  <Unwritten.OrPasteKey>Albo użyj własnego klucza</Unwritten.OrPasteKey>
+  <!-- EN: The sign-in did not work. {0} -->
+  <Unwritten.SignInFailed>Logowanie się nie udało. {0}</Unwritten.SignInFailed>
+  <!-- Shown in the browser after signing in -->
+  <!-- EN: It worked. You can close this page and go back to the game. -->
+  <Unwritten.SignInDone>Udało się. Możesz zamknąć tę stronę i wrócić do gry.</Unwritten.SignInDone>
+  <!-- EN: This sign-in did not work. Go back to the game. If it is still waiting there, click "{0}", then try again. -->
+  <Unwritten.SignInNotDone>To logowanie się nie udało. Wróć do gry. Jeśli nadal czeka, kliknij „{0}” i spróbuj ponownie.</Unwritten.SignInNotDone>
   <!-- EN: API key (usually not needed) -->
   <Unwritten.KeyNotNeeded>Klucz API (zwykle zbędny)</Unwritten.KeyNotNeeded>
   <!-- EN: API key: saved -->
@@ -357,8 +390,8 @@
   <Unwritten.LookingForAi>Szukanie AI na tym komputerze...</Unwritten.LookingForAi>
   <!-- EN: The test found a problem. The settings show what to do. -->
   <Unwritten.TestFailed>Test wykrył problem. W ustawieniach znajdziesz, co zrobić.</Unwritten.TestFailed>
-  <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
-  <Unwritten.WaysToConnect>Przez abonament Claude, ChatGPT lub Google AI,\ndarmowy model na własnym komputerze albo klucz API.</Unwritten.WaysToConnect>
+  <!-- EN: Free with OpenRouter or a model on your own computer,\nor with a plan or API key you already have. -->
+  <Unwritten.WaysToConnect>Za darmo przez OpenRouter lub model na własnym komputerze\nalbo przez abonament lub klucz API, który już masz.</Unwritten.WaysToConnect>
   <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
   <Unwritten.FoundToChoose>Znaleziono na tym komputerze: {0}.\nMożesz wybrać w ustawieniach.</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
