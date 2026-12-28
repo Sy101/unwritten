@@ -14,6 +14,7 @@ public partial class SelfTest(Game game) : GameComponent
 {
     private static readonly bool Enabled = Environment.GetCommandLineArgs().Contains("-unwrittentest");
     private static readonly bool Live = Environment.GetCommandLineArgs().Contains("-unwrittenlive");
+    private static readonly string[] Only = (Environment.GetEnvironmentVariable("UNWRITTEN_ONLY") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
     internal static Func<IEnumerable> Other;
     private static bool On => Enabled || Live || Bench || Long;
     internal static readonly string Fake = Environment.GetEnvironmentVariable("UNWRITTEN_FAKE");
@@ -50,6 +51,7 @@ public partial class SelfTest(Game game) : GameComponent
             : Mods ? ModScript()
             : OnlyPrayers != "" ? PrayersAlone()
             : OnlyLanguages ? EveryLanguage()
+            : Only.Length > 0 ? OnlyParts()
             : Script()).GetEnumerator();
         bool more = false;
         try { more = script.MoveNext(); }
@@ -363,13 +365,46 @@ public partial class SelfTest(Game game) : GameComponent
         Check(!File.ReadAllText(GenFilePaths.FilePathForSavedGame("unwritten-without")).Contains("ChoiceLetter_Custom"), "saved again, nothing of it is left");
     }
 
-    private static IEnumerable Script()
+    private static void Prepare()
     {
         Set.program = FakeProgram;
         (Set.model, Set.effort, Set.timeoutSeconds) = ("claude-opus-5-5", "high", 5);
-        CorrectWith("claude-haiku-5-5", "max");
         Set.callLimit = 1000;
         foreach (var def in DefDatabase<FactionDef>.AllDefs) def.allowedArrivalTemperatureRange = new FloatRange(-300, 300); // The random map can be too hot or cold for raiders and allies.
+    }
+
+    private static (Faction North, Faction South, Faction Pirates) TestFactions()
+    {
+        Faction Named(string name, string def)
+        {
+            if (Find.FactionManager.AllFactionsListForReading.Find(faction => faction.Name == name) is { } known) return known;
+            FactionGenerator.CreateFactionAndAddToManager(FactionDef.Named(def));
+            var made = Find.FactionManager.AllFactionsListForReading.Last();
+            made.Name = name;
+            return made;
+        }
+        return (Named("Northern Pact", "OutlanderCivil"), Named("Southern League", "OutlanderCivil"), Named("Red Knives", "Pirate"));
+    }
+
+    private static IEnumerable OnlyParts()
+    {
+        Prepare();
+        TestFactions();
+        SpawnNear(ThingMaker.MakeThing(AnyMachine), OurPeople.First().Position, 8).SetFaction(Faction.OfPlayer);
+        if (!Only.Contains(nameof(EveryBlock))) Find.TickManager.DebugSetTicksGame(NowTick + 20 * GenDate.TicksPerDay); // The game allows no quests or raids in the first days. EveryBlock skips them itself.
+        IncidentWorker_Broken.CheckBreaks = false;
+        yield return QuietPlan();
+        foreach (string part in Only)
+        {
+            var method = AccessTools.Method(typeof(SelfTest), part);
+            yield return method.Invoke(null, method.GetParameters().Select(each => each.DefaultValue).ToArray()) ?? 0;
+        }
+    }
+
+    private static IEnumerable Script()
+    {
+        Prepare();
+        CorrectWith("claude-haiku-5-5", "max");
         var people = OurPeople.ToList();
         var (one, two, three) = (people[0], people[1], people[2]);
         one.Name = new NameTriple("Ann", "<b>Ann</b> {0}", "Smith");
@@ -1567,13 +1602,7 @@ public partial class SelfTest(Game game) : GameComponent
         friend.defeated = false;
         Check(Excuse(Checked(DealStep("Offer", pay, Goodwill(5)))) != "", "paid goodwill has a reason ready too");
 
-        Faction Fresh(string def)
-        {
-            FactionGenerator.CreateFactionAndAddToManager(FactionDef.Named(def));
-            return Find.FactionManager.AllFactionsListForReading.Last();
-        }
-        var (north, south, pirates) = (Fresh("OutlanderCivil"), Fresh("OutlanderCivil"), Fresh("Pirate"));
-        (north.Name, south.Name, pirates.Name) = ("Northern Pact", "Southern League", "Red Knives");
+        var (north, south, pirates) = TestFactions();
         north.TryAffectGoodwillWith(south, -north.GoodwillWith(south), canSendMessage: false, canSendHostilityLetter: false);
         Settlement Build(string name)
         {
