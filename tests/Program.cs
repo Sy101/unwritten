@@ -77,10 +77,10 @@ static int FakeProgram(string[] args)
         Console.Write("""{"type":"system","subtype":"init","tools":["StructuredOutput"]}""" + "\n");
     }
     int number = Directory.GetFiles(folder, "prompt-*.txt").Length + 1;
-    File.WriteAllText(Path.Combine(folder, $"prompt-{number:00}.txt"), prompt);
-    File.WriteAllText(Path.Combine(folder, $"parts-{number:00}.txt"), parts.Count.ToString());
-    File.WriteAllLines(Path.Combine(folder, $"args-{number:00}.txt"), args);
-    File.WriteAllLines(Path.Combine(folder, $"env-{number:00}.txt"), Environment.GetEnvironmentVariables().Keys.Cast<string>().Append("TTL=" + Environment.GetEnvironmentVariable("CLAUDE_CODE_PROMPT_CACHE_TTL")));
+    File.WriteAllText(Path.Combine(folder, $"prompt-{number:000}.txt"), prompt);
+    File.WriteAllText(Path.Combine(folder, $"parts-{number:000}.txt"), parts.Count.ToString());
+    File.WriteAllLines(Path.Combine(folder, $"args-{number:000}.txt"), args);
+    File.WriteAllLines(Path.Combine(folder, $"env-{number:000}.txt"), Environment.GetEnvironmentVariables().Keys.Cast<string>().Append("TTL=" + Environment.GetEnvironmentVariable("CLAUDE_CODE_PROMPT_CACHE_TTL")));
 
     string next = Directory.GetFiles(folder, "answer-*.json").Order().FirstOrDefault();
     var script = next == null ? [] : Object(File.ReadAllText(next));
