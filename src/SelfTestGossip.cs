@@ -9,7 +9,7 @@ public partial class SelfTest
     private static IEnumerable StoryForRimTalk()
     {
         var api = AccessTools.TypeByName("RimTalk.API.RimTalkPromptAPI");
-        Check(Gossip.Linked == (api != null), "RimTalk hears of the story if it is there: " + Gossip.Linked);
+        Check(Gossip.Linked == (api?.GetMethod("RegisterEnvironmentHook") != null), "RimTalk hears of the story if it is there and has not changed: " + Gossip.Linked);
         Check(!Gossip.Link(null) && !Gossip.Link(typeof(SelfTest)), "without it, or with one that has changed, nothing happens");
 
         List<LogLine> log = (List<LogLine>)Master.Log, chronicle = (List<LogLine>)Master.Chronicle;
@@ -75,7 +75,7 @@ public partial class SelfTest
         Check(Told().Contains("Still to be managed in time: Steel for the bridge ("), "what the alert on the right asks for is in it: " + Told());
         PlanList.Clear();
 
-        if (api != null)
+        if (Gossip.Linked)
         {
             Later(6 * Hour);
             Find.LetterStack.ReceiveLetter("A quiet morning", "Nothing stirs.", LetterDefOf.NeutralEvent);
