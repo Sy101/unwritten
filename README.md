@@ -126,7 +126,7 @@ We have only tried Ollama with real models. The others are built from their docu
 6. Your people can turn to the storyteller ([below](#prayers-and-rituals)).
 7. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request, or two if you let it [check the facts](#settings-worth-knowing). **Save as book** puts all chapters into one text file and shows you where it is. **Plan now** asks for a new plan.
 
-If the AI can't be reached or you hit your request limit, your backup storyteller stands in once the last plan has run out, and an alert tells you. The AI takes over again by itself, and tries at once when you close the mod's settings.
+If the AI can't be reached or you hit your request limit, your backup storyteller stands in once the last plan has run out, and an alert tells you. The AI takes over again by itself, and tries at once when you close the mod's settings. You can also list [other AIs to try first](#other-ais-to-try-first).
 
 ### Storytellers
 
@@ -200,8 +200,22 @@ The settings have three pages: **AI**, **Story** and **Advanced**.
 | Which model does what (advanced) | all as planning | A model and a reasoning level for each job: planning (also used for chapters and their fact check) and correcting a plan. You can type any other model name |
 | Custom events (advanced) | off | Only there with the add-on ([below](#custom-events-experimental-add-on)) |
 | Look for unusual events (advanced) | on | The AI skips obvious ideas such as traders and visitors, and looks for events that fit your own people and neighbours. In a test, Claude Sonnet made clearly better plans this way but used about twice as many requests. Switched off, it will likely use fewer, and the story repeats itself more |
+| Other AIs to try (advanced) | none | Who is asked when your AI makes no plan ([below](#other-ais-to-try-first)) |
 | How much the AI is told (advanced) | | More detail gives a better picture and costs more |
 | Ask me before each request (advanced) | on with a plan, otherwise off | You send every request yourself, from a letter, the alert on the right or the Story tab. A chapter needs no second click, but its fact check does. If you don't, your backup storyteller takes over once the last plan has run out |
+
+### Other AIs to try first
+
+A service can be overloaded, which happens often with free ones. Normally the next try then comes a few hours later in the game. If you don't want to wait, list other AIs under **Advanced > Other AIs to try**, with the **+** button. This is not the [backup storyteller](#difficulty-and-backup-storyteller), who still takes over when none of them makes a plan.
+
+- They are asked from top to bottom. An entry can be another service, or the same one with another model, which helps with OpenRouter's free models. The arrow moves one up, the bin removes it. The next plan starts with your first AI again.
+- The next one is asked whenever an AI gives no plan that can be used: overloaded, its own limit reached, no connection, too slow, not signed in, no key, or an unusable answer. It goes on where the last one stopped, with what was looked up so far.
+- Only services on the list are asked. Each gets the same report on your colony, and may cost money.
+- A plan still shows its risk before you add it, and switches on **Ask me before each request** for all of them unless you decided about that yourself. With it on, each AI needs a click of its own, and the letter says who would be asked.
+- The request limit counts all of them together. If you pay for a service, its tokens and cost are shown below it.
+- All of them share one time limit, so several slow ones don't add up. After a few that never answer, the mod stops and tries again later.
+- The **Story** tab says which AI made the plan, and why the ones before it didn't.
+- Chapters and custom events only use your first AI.
 
 ### Languages
 
@@ -243,7 +257,7 @@ You can add or remove it in a running colony. Without it, custom events that wer
 
 ### Privacy
 
-The AI service gets what you write for the storyteller and a report on your colony: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, your colonies and caravans, and recent events. With a local model, nothing leaves your computer, unless your AI program itself passes requests on to an online service.
+The AI service gets what you write for the storyteller and a report on your colony, and so does each of the [other AIs](#other-ais-to-try-first) you list, when it is asked: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, your colonies and caravans, and recent events. With a local model, nothing leaves your computer, unless your AI program itself passes requests on to an online service.
 
 If you use RimTalk or EchoColony, what you have already seen of the story also goes to the AI service you chose **in that mod**, with its requests. That can be another company than the one you chose here. Switch it off under **Story** in the settings.
 
@@ -454,6 +468,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | What the storyteller should know | `WhatToKnow` |
 | Pacing and the backup storyteller | `RhythmAndBackup` |
 | AI services with a key or an address | `WebService` |
+| Which AI is asked when the first one fails | `OtherAis`, and `SettingsTest` for its list in the settings |
 | The problem report, and where to post it | `ReportWindow`, `WebService` |
 | The limit box, model names and saving in the settings, the two free choices, signing in to OpenRouter | `SettingsTest` |
 | Finding and choosing AI programs on this computer | `LocalPrograms` |

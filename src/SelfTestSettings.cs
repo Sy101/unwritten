@@ -78,6 +78,7 @@ public partial class SelfTest
         yield return RequestLimit();
         yield return ModelNames();
         yield return LateModels();
+        yield return OtherAisPage();
         yield return FirstSetup();
         harmony.UnpatchAll(harmony.Id);
         yield return SavingFails();

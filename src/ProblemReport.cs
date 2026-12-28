@@ -93,6 +93,7 @@ public static class ProblemReport
             Unwritten {typeof(ProblemReport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion}, RimWorld {VersionControl.CurrentVersionStringWithRev}, {RuntimeInformation.OSDescription}
             Storyteller {Find.Storyteller.def.LabelCap}, backup {master.Backup.LabelCap}, difficulty {Find.Storyteller.difficultyDef.LabelCap}, {Briefing.Day(Now)}
             AI {(settings.aiOn ? "on" : "off")}, {(master.AiInCharge ? "in charge" : "not in charge")}. {settings.Service.Label}, model {settings.Model}. {settings.Usage}
+            Other AIs to try: {settings.BackupAis.Select(each => $"{each.Service.Label}, model {each.Model}").Listed("none")}
             Problem: {settings.Missing ?? master.Problem ?? "none"}
             """;
     }

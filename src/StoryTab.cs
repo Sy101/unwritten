@@ -171,7 +171,7 @@ public class MainTabWindow_Story : MainTabWindow
         if (Settings.Current.Untouched) return Say("Unwritten.ChooseAi", backup);
         int left = master.NextPlanTick - Now;
         Phrase next = master.AwaitsClick ? new("Unwritten.ClickSend") : master.Thinking ? new("Unwritten.AwaitsAnswer") : left <= 0 ? new("Unwritten.PlansWhenTimeRuns") : new("Unwritten.NextPlan", left.ToStringTicksToPeriod());
-        return new[] { master.Thinking ? null : master.Problem, next, master.AiInCharge ? null : new("Unwritten.BackupUntilThen", backup) }.Where(part => part != null)
+        return (master.WhyBackupAi is { } why ? why.Shown + "\n" : "") + new[] { master.Thinking ? null : master.Problem, next, master.AiInCharge ? null : new("Unwritten.BackupUntilThen", backup) }.Where(part => part != null)
             .Aggregate((some, more) => new("Unwritten.NextSentence", some, more)).Shown;
     }
 
@@ -251,7 +251,7 @@ public class MainTabWindow_Story : MainTabWindow
 
 public class Alert_Send : Alert
 {
-    public static string What => Say("Unwritten.WantsToAsk", Settings.Current.Service.Label);
+    public static string What => GameMaster.Current?.Question.Shown;
 
     public Alert_Send()
     {
@@ -270,7 +270,7 @@ public class ChoiceLetter_Send : ChoiceLetter
 {
     public override IEnumerable<DiaOption> Choices =>
     [
-        new DiaOption(Say("Unwritten.Send")) { resolveTree = true, action = () => GameMaster.Current?.Click() },
+        new DiaOption(Say("Unwritten.Send")) { resolveTree = true, action = () => { if (GameMaster.Current is { } master && master.SendLetter == this) master.Click(); } },
         Option_Postpone,
     ];
 

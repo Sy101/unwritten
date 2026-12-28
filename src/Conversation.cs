@@ -19,6 +19,7 @@ public sealed class Plan
     public Dictionary<string, string> Remarks = [];
     public IReadOnlyList<Plea> Heard = [];
     public JsonObject Answer;
+    public Phrase ByBackupAi; // Null if the first AI made it.
 
     // A quiet day still has a reason. Taken as a plan, an empty answer would only wipe the notes.
     public bool Empty => Extra == null && Answer == null && Events.Count + Weather.Count + Rolls.Count + Cancel.Count == 0 && Reason + Notes + ChronicleAdd + ChronicleRewrite == "";
@@ -43,31 +44,50 @@ public sealed class Conversation
     private bool corrected;
     private bool clicked;
     private int giveUpTick;
-    private JsonObject firstAnswer; // Read only if no correction comes, because the checks are for that moment.
+    private (JsonObject answer, Service from, Phrase byBackupAi) first; // Read only if no correction comes, because the checks are for that moment.
 
-    // Fixed for the whole talk, because the player may be changing the settings meanwhile.
-    private readonly Service service = Settings.Current.Service;
-    private readonly Phrase missing = Settings.Current.Missing;
-    private readonly Access planning = Settings.Current.With(Settings.Current.Planning), correcting;
+    // Fixed until the next AI is asked, because the player may be changing the settings meanwhile.
+    private Service service;
+    private Access planning, correcting;
+    private TimeSpan longest = Settings.Current.Timeout;
+    private readonly Service firstService = Settings.Current.Service;
+    private readonly List<(Service service, string model)> tried = [];
+    private bool over; // Another AI would not help, or must not be asked.
+    private bool sent;
+
     private readonly List<Plea> heard = GameMaster.Current.Prayers.Next;
-    private readonly string rules, schema;
+    private readonly string rules, schema, report;
 
     public Plan Result { get; private set; }
     public Phrase Problem { get; private set; }
     public bool HitLimit { get; private set; }
     public bool Unsent { get; private set; }
     public bool AwaitsClick { get; private set; }
+    public Phrase WhyBackupAi { get; private set; } // Null while the first AI is asked.
+    public Service Service => service;
+    public Phrase Asks => new("Unwritten.List", service.Label, service.NameOf(tried[^1].model));
 
     public Conversation(GameMaster master, Scan scan, Map map)
     {
         bool weather = !Settings.Current.leftToGame.Contains("weather");
         (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality, weather, Settings.Current.unusualEvents, Settings.Current.remarks), Protocol.SchemaFor(weather, Settings.Current.remarks));
-        correcting = planning with { How = Settings.Current.Correcting };
         master.AddOn.Offer(ref rules, ref schema);
         rules += Protocol.ToKnowRulesFor(master.ToKnow);
         if (heard.Count > 0) (rules, schema) = (rules + Protocol.AnswerRulesFor(heard.Any(plea => !plea.Direct), heard.Any(plea => plea.Direct)), Protocol.WithAnswer(schema));
-        talk.Add(Briefing.Write(master, scan, map, out condensedUntil) + Briefing.ToKnow(master) + master.Prayers.Report(heard) + (service.Local ? Briefing.Reminder(master, map) : ""));
-        Send();
+        report = Briefing.Write(master, scan, map, out condensedUntil) + Briefing.ToKnow(master) + master.Prayers.Report(heard);
+        talk.Add(report);
+        if (Use(Settings.Current)) Send();
+    }
+
+    private bool Use(Settings ai)
+    {
+        tried.Add(ai.Ai);
+        (service, planning) = (ai.Service, ai.With(ai.Planning));
+        correcting = planning with { How = ai.Correcting };
+        talk[0] = report + (service.Local ? Briefing.Reminder(master, map) : "");
+        if (ai.Missing is not { } missing) return true;
+        (Problem, Unsent) = (new("Unwritten.SeeSettings", missing), true);
+        return false;
     }
 
     public void Cancel() => cancel.Cancel();
@@ -75,14 +95,45 @@ public sealed class Conversation
 
     public bool Poll()
     {
-        if (Problem != null) return true;
+        if (Problem == null && !Hear()) return false;
+        // The player may be in the middle of adding one or typing its model.
+        if (Problem != null && !over && Settings.Current.backupAis.Count > 0 && Find.WindowStack.IsOpen<Dialog_ModSettings>()) return false;
+        while (Problem != null && AskNext()) { }
+        if (Problem != null && first.answer != null)
+        {
+            service = first.from;
+            if (Read(first.answer, [], replaceBroken: true) is { Empty: false } rest)
+            {
+                Log.Message("[Unwritten] No correction, so only the good parts of the plan are used: " + Problem);
+                rest.ByBackupAi = first.byBackupAi;
+                (Problem, HitLimit, Result) = (null, false, rest);
+            }
+        }
+        return Problem != null || Result != null;
+    }
+
+    private bool AskNext()
+    {
+        var next = over || firstService != Settings.Current.Service ? null : Settings.Current.BackupAis.FirstOrDefault(each => !tried.Contains(each.Ai));
+        if (next == null && WhyBackupAi == null) return false;
+        var why = over ? Problem : new("Unwritten.TitleAndWhy", service.NameOf(tried[^1].model), Problem);
+        if (WhyBackupAi != null) why = new("Unwritten.NextLine", WhyBackupAi, why);
+        sent |= !Unsent;
+        if (next == null) { (Problem, Unsent) = (why, !sent); return false; }
+        (WhyBackupAi, Problem, Unsent, asked) = (why, null, false, null);
+        if (Use(next)) SendNext();
+        return true;
+    }
+
+    private bool Hear()
+    {
         if (AwaitsClick)
         {
-            var over = service != Settings.Current.Service ? OtherService : !clicked && Now > giveUpTick ? new Phrase("Unwritten.NotSentInTime") : null;
-            if (over == null && Settings.Current.AskFirst && !clicked) return false;
+            var late = Left ? OtherService : !clicked && Now > giveUpTick ? new Phrase("Unwritten.NotSentInTime") : null;
+            if (late == null && Settings.Current.AskFirst && !clicked) return false;
             AwaitsClick = clicked = false;
             clock.Start();
-            if (over != null) (Problem, Unsent) = (over, true);
+            if (late != null) (Problem, Unsent, over) = (late, true, true);
             else Send();
         }
         else if (!waiting.IsCompleted) return false;
@@ -99,19 +150,17 @@ public sealed class Conversation
             Problem = new("Unwritten.AnswerUnusable", Text.Clean(e.GetBaseException().Message, 120));
         }
         if (Problem != null) asked?.Problem = Problem;
-        if (Problem != null && firstAnswer != null && Read(firstAnswer, [], replaceBroken: true) is { Empty: false } rest)
-        {
-            Log.Message("[Unwritten] No correction, so only the good parts of the plan are used: " + Problem);
-            (Problem, HitLimit, Result) = (null, false, rest);
-        }
         return Problem != null || Result != null;
     }
 
     private static Phrase OtherService => new("Unwritten.OtherService");
 
+    // The player may have left it because of the risk or the cost.
+    private bool Left => firstService != Settings.Current.Service || WhyBackupAi != null && !Settings.Current.BackupAis.Any(each => each.Ai == tried[^1]);
+
     private void SendNext()
     {
-        if (service != Settings.Current.Service) { (Problem, Unsent) = (OtherService, true); return; } // The player may have left it because of the risk.
+        if (Left) { (Problem, Unsent, over) = (OtherService, true, true); return; }
         AwaitsClick = Settings.Current.AskFirst;
         if (!AwaitsClick) { Send(); return; }
         clock.Stop();
@@ -120,9 +169,10 @@ public sealed class Conversation
 
     private void Send()
     {
-        if (clock.Elapsed > 2.5 * planning.How.timeout) { Problem = new("Unwritten.TookTooLong"); return; }
-        if (missing != null) { (Problem, Unsent) = (new("Unwritten.SeeSettings", missing), true); return; }
-        if (!Settings.Current.TryUseCall()) { (Problem, HitLimit) = (GameMaster.LimitText, true); return; }
+        // For all AIs together, so a slow one can't make the player wait longer for each backup.
+        if (clock.Elapsed > 2.5 * longest) { (Problem, over) = (new("Unwritten.TookTooLong"), true); return; }
+        if (planning.How.timeout > longest) longest = planning.How.timeout;
+        if (!Settings.Current.TryUseCall()) { (Problem, HitLimit, over) = (GameMaster.LimitText, true, true); return; }
         asked = Exchange.Start(corrected ? "Correcting a plan" : lookupRounds > 0 ? "Planning, after a lookup" : "Planning",
             corrected ? correcting : planning, rules, schema, [.. talk], cancel.Token);
         waiting = asked.Reply;
@@ -133,7 +183,8 @@ public sealed class Conversation
         var lookups = answer.List("lookups").Take(4).ToList();
         if (lookups.Count > 0 && !answer.List("events").Any())
         {
-            if (lookupRounds++ == MaxLookupRounds) { Problem = new("Unwritten.KeptAsking"); return; }
+            if (lookupRounds == MaxLookupRounds) { Problem = new("Unwritten.KeptAsking"); return; }
+            lookupRounds++;
             talk.Add("\n\n=== YOU ASKED, HERE ARE THE RESULTS ===" + string.Concat(lookups.Select(lookup => "\n" + Briefing.Lookup(lookup, master, scan)))
                 + (lookupRounds == MaxLookupRounds ? "\n\nNo more lookups now. Answer with a plan." : "\n\nAnswer with a plan, or look up more."));
             SendNext();
@@ -142,10 +193,11 @@ public sealed class Conversation
 
         var errors = new List<string>();
         var plan = Read(answer, errors, corrected);
+        if (WhyBackupAi != null) plan.ByBackupAi = new("Unwritten.ByOtherAi", Asks, WhyBackupAi);
         if (errors.Count > 0 && !corrected)
         {
             corrected = true;
-            firstAnswer = answer;
+            first = (answer, service, plan.ByBackupAi);
             talk.Add($"\n\n=== YOUR PLAN ===\n{answer.ToJsonString(Json.Readable)}\n\n=== MISTAKES ===\n- {string.Join("\n- ", errors.Take(15))}"
                 + "\n\nSend the whole plan again with these fixed. This is the last chance: events that are still wrong are replaced by an ordinary one.");
             SendNext();
@@ -182,7 +234,7 @@ public sealed class Conversation
         foreach (var item in answer.List("events").Take(4))
         {
             Phrase title = item.Said("title", 60) is { Length: > 0 } named ? named : new Phrase("Unwritten.Event");
-            var check = new Check(scan, map) { At = $"event {++number} \"{title}\"" };
+            var check = new Check(scan, map) { Local = service.Local, At = $"event {++number} \"{title}\"" };
             float hours = item.Num("in_hours") ?? 0;
             int tick = check.StartTick + Steps.Hours(hours), latest = tick;
             (check.Tick, check.Latest, check.Rares, check.WorldMoves, check.Swayed) = (tick, latest, rares, worldMoves, swayed);
@@ -230,7 +282,7 @@ public sealed class Conversation
         string text = said.Said("text", 900, lines: true);
         if (text == "") { errors.Add("answer: has no text, but somebody spoke to you. Set ignore to true if you mean to ignore them"); return; }
         plan.Answer = new JsonObject { ["do"] = "letter", ["title"] = "Answer", ["text"] = text, ["choices"] = said["choices"]?.DeepClone() };
-        var check = new Check(scan, map) { At = "answer" };
+        var check = new Check(scan, map) { Local = service.Local, At = "answer" };
         Steps.CheckList([plan.Answer], check);
         if (check.Errors.Count == 0) return;
         errors.AddRange(check.Errors);
