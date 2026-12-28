@@ -203,7 +203,7 @@ You can add or remove it in a running colony. Without it, custom events that wer
 
 ### Privacy
 
-The AI service gets a report on your colony: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, your colonies and caravans, and recent events. With a local model, nothing leaves your computer. API keys are kept as plain text in the mod's settings file, so don't share that file.
+The AI service gets a report on your colony: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, quests, your colonies and caravans, and recent events. With a local model, nothing leaves your computer. API keys are kept as plain text in the mod's settings file, so don't share that file.
 
 ### Problems
 
@@ -275,6 +275,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 | `Conversation.cs` | One planning talk: report, lookups, plan, corrections |
 | `Chapter.cs` | One chapter about the colony, when the player asks for it |
 | `Briefing.cs` | Writes the report and answers lookups |
+| `ActiveQuests.cs` | What the report and the lookups say about the quests that are offered or going on |
 | `Defences.cs`, `Fights.cs` | How strong the colony is, and a record of each fight |
 | `Character.cs` | One line about everybody for the report, and the whole file of one person for a lookup |
 | `Protocol.cs` | The rules the AI gets, and the JSON schema of its answer |
