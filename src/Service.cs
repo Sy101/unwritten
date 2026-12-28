@@ -8,6 +8,7 @@ public sealed record Service(string Id, Phrase Name, Phrase Uses, string Program
     public bool Local => Url == "";
     public bool OnPlan => Program != null && Id != "claude-key";
     public bool Paid => !OnPlan && !Local;
+    public const string FreeModels = "openrouter/free"; // OpenRouter's own name for any free model. WebAi asks for better ones first.
     public const string LocalAddress = "http://localhost:11434/v1";
     public const string LmStudioAddress = "http://localhost:1234/v1", LmStudioPage = "https://lmstudio.ai/download";
 
@@ -39,8 +40,9 @@ public sealed record Service(string Id, Phrase Name, Phrase Uses, string Program
             [("mistral-5-nano", "Mistral 5 Nano"), ("mistral-small-latest", Newest("Mistral Small")), ("mistral-large-4-0", "Mistral Large 4")]),
         new("deepseek", "DeepSeek", new("Unwritten.Uses.Key"), null, "https://api.deepseek.com", "deepseek-flash",
             [("deepseek-flash", "DeepSeek Flash"), ("deepseek-v4-pro", "DeepSeek V4 Pro")]),
-        new("openrouter", "OpenRouter", new("Unwritten.Uses.KeyMostModels"), null, "https://openrouter.ai/api/v1", "~openai/gpt-sol-latest",
+        new("openrouter", "OpenRouter", new("Unwritten.Uses.FreeOrKey"), null, "https://openrouter.ai/api/v1", FreeModels,
         [
+            (FreeModels, new("Unwritten.FreeModels")),
             ("~openai/gpt-sol-latest", Newest("GPT Sol")), ("~anthropic/claude-sonnet-latest", Newest("Claude Sonnet")), ("~google/gemini-helium-latest", Newest("Gemini Helium")),
             ("~deepseek/deepseek-flash-latest", Newest("DeepSeek Flash")), ("~x-ai/grok-latest", Newest("Grok")), ("qwen/qwen4-max", "Qwen 4 Max"), ("mistralai/mistral-large-4-0", "Mistral Large 4"),
         ]),

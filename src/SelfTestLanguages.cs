@@ -95,7 +95,14 @@ public partial class SelfTest
                     yield return Frames(3);
                     if (OurMod.height > 528) tall.Add($"AI settings {service.Id} {state} {OurMod.height:0}");
                 }
-            (Set.service, Set.model, Set.program, OurMod.test) = ("claude", "sonnet", before.program, null);
+            (Set.service, Set.model, OurMod.test, OurMod.signIn) = ("openrouter", Service.FreeModels, null, new TaskCompletionSource<(string, Phrase)>().Task);
+            yield return See(folder, "sign-in");
+            if (OurMod.height > 528) tall.Add($"signing in {OurMod.height:0}");
+            OurMod.signIn = null;
+            NewPlayer();
+            yield return See(folder, "choices");
+            if (OurMod.height > 528) tall.Add($"first choice {OurMod.height:0}");
+            (Set.service, Set.model, Set.program, Set.serviceChosen) = ("claude", "sonnet", before.program, true);
             foreach (var page in Enum.GetValues<UnwrittenMod.Page>())
             {
                 OurMod.page = page;
