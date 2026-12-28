@@ -126,6 +126,14 @@ It is always the AI you chose in the settings, but with a different personality:
 
 You can switch at any time. The new one plans within a few hours of the game, and decides then what stays of the old story. A personality changes how the AI plays, but not the limits below, so on the game's own difficulties even Drusilla can't send a raid every day.
 
+### What the storyteller should know
+
+Click **What the storyteller should know** in the **Story** tab to write down what always holds for this colony, in up to 1,000 characters: who your people are, or what should stay out of the story. For example: "We are exiled nobles. No insect attacks. Leave Ann's baby out of it."
+
+It works with all six AI storytellers, is saved with the colony, and counts from the next plan on. Chapters, answers to prayers and custom events follow it too. You can change it at any time.
+
+It is a request to the AI, not a switch, so now and then something can slip through. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It doesn't move the limits below.
+
 ### Prayers and rituals
 
 To your colony, the storyteller is a higher being. They can beg, offer a deal, give thanks or defy it, in your own words if you like, and it answers in character. It owes you nothing: expect a price, a catch, a no, or to be ignored, except from the kind ones.
@@ -215,7 +223,7 @@ You can add or remove it in a running colony. Without it, custom events that wer
 
 ### Privacy
 
-The AI service gets a report on your colony: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, your colonies and caravans, and recent events. With a local model, nothing leaves your computer, unless your AI program itself passes requests on to an online service. API keys are kept as plain text in the mod's settings file, so don't share that file.
+The AI service gets what you write for the storyteller and a report on your colony: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, your colonies and caravans, and recent events. With a local model, nothing leaves your computer, unless your AI program itself passes requests on to an online service. API keys are kept as plain text in the mod's settings file, so don't share that file.
 
 ### Problems
 
@@ -300,7 +308,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 |---|---|
 | `GameMaster.cs` | When to plan, what is due, held rolls, memory, past threats, the backup storyteller. Most of what is saved |
 | `Rhythm.cs` | Reads from a storyteller how often and how strong its threats come: the reference for the AI |
-| `Personality.cs`, and `Storyteller.xml` in `mod/Defs/` | The storytellers' personalities, and the window for your own |
+| `Personality.cs`, and `Storyteller.xml` in `mod/Defs/` | The storytellers' personalities, the window for your own, and the one for what the storyteller should know |
 | `Portrait.cs` | Your own picture for that storyteller |
 | `Conversation.cs` | One planning talk: report, lookups, plan, corrections |
 | `Chapter.cs` | One chapter about the colony, when the player asks for it |
@@ -410,6 +418,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | What the AI is told about people, fights | `WhatTheAiKnows`, `FightRecords` |
 | Plans, notes and history, more than one colony | `PlansAndMemory`, `TwoColonies` |
 | Prayers and rituals | `PrayersTest` |
+| What the storyteller should know | `WhatToKnow` |
 | Pacing and the backup storyteller | `RhythmAndBackup` |
 | AI services with a key or an address | `WebService` |
 | The problem report, and where to post it | `ReportWindow`, `WebService` |
@@ -444,7 +453,7 @@ If Windows blocks the script, use `powershell -ExecutionPolicy Bypass -File test
 - One broken event or hook must never stop the others or the game.
 - What the player reads is a `Phrase` with a text in `mod/Languages/English`. What the AI reads, what is saved and what is compared stays English.
 - Hard-code no events, so other mods' events keep working.
-- Rules and schema together must stay under 25,000 characters, or they don't fit on a Windows command line.
+- Rules and schema together must stay under 28,000 characters. A Windows command line takes 32,767, and the marks around quotes and the other arguments need room too.
 
 Pull requests are welcome. Write comments only as [AGENTS.md](AGENTS.md#comments) says. Test what your change can affect, as [AGENTS.md](AGENTS.md#tests) says. The full suite is rarely needed.
 

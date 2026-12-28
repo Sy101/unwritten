@@ -414,6 +414,14 @@
   <!-- EN: Start from... -->
   <Unwritten.StartFrom>Partir de...</Unwritten.StartFrom>
 
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <!-- EN: What the storyteller should know -->
+  <Unwritten.ToKnow>Lo que el narrador debe saber</Unwritten.ToKnow>
+  <!-- EN: Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits. -->
+  <Unwritten.ToKnow.Help>Cuéntale a la IA lo que siempre vale para esta colonia, en cualquier idioma: quién es tu gente, cómo es su mundo o qué debe quedar fuera de la historia.\n\nSe le pide a la IA que lo respete, pero puede pasar algo por alto. Tu narrador suplente no lo lee, y tampoco las misiones, otros mods ni el propio juego. No cambia las reglas ni los límites del mod.</Unwritten.ToKnow.Help>
+  <!-- EN: For example: We are exiled nobles. No insect attacks. -->
+  <Unwritten.ToKnow.Example>Por ejemplo: Somos nobles exiliados. Nada de ataques de insectos.</Unwritten.ToKnow.Example>
+
   <!-- The Story tab: its title, which says what the AI is doing -->
   <!-- EN: The AI is off -->
   <Unwritten.State.Off>IA desactivada</Unwritten.State.Off>
