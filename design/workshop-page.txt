@@ -22,7 +22,7 @@ Nobody scripted this. The AI picked up what happened in the colony and built on 
 [table]
 [tr][th]AI[/th][th]What it costs[/th][th]What you need[/th][/tr]
 [tr][td]Model on your PC[/td][td]Free[/td][td]Ollama, or LM Studio (not tested yet), and a good graphics card[/td][/tr]
-[tr][td]API key[/td][td]Paid per request[/td][td]A key from OpenAI, Mistral, DeepSeek, Qwen or OpenRouter, or Claude Code set up with your own key. Not tested with a real key yet[/td][/tr]
+[tr][td]API key[/td][td]Paid per request[/td][td]A key from OpenAI, Mistral, DeepSeek, Qwen or OpenRouter, or Claude Code set up with your own key. So far only OpenAI's keys are tested[/td][/tr]
 [tr][td]Claude plan[/td][td]Uses part of your plan[/td][td]Claude Code, signed in. Best tested[/td][/tr]
 [tr][td]ChatGPT plan[/td][td]Uses part of your plan[/td][td]Codex, signed in[/td][/tr]
 [tr][td]Google AI plan[/td][td]Uses part of your plan[/td][td]Antigravity, signed in. Works in short tests, but the riskiest choice[/td][/tr]
@@ -59,7 +59,7 @@ The game's difficulty still counts, and so do limits on how often and how hard b
 [*]The [b]Story[/b] button shows what the AI decided and why. What is coming stays hidden until you ask for spoilers.
 [*]It can write chapters about your colony, from what you saw yourself.
 [*]Events, quests and storytellers from other mods are picked up by themselves.
-[*]The AI writes in the language you play in. The mod's own windows are in English.
+[*]The AI writes in the language you play in. The mod's own windows are in English, German, French, Spanish, Brazilian Portuguese, Polish, Russian, Japanese, Korean and Simplified Chinese (translated by AI).
 [/list]
 
 [h2]Good to know[/h2]
