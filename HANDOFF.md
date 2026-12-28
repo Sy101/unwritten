@@ -43,7 +43,8 @@ Checked on 24 December 2026, the ChatGPT and Google plans again on 26 December. 
 | ChatGPT plan | Codex (`codex exec`), 0.180 | Real plans in the game with all four models at low effort (`-Long -Seed 7`, 3 to 6 days, and a new colony with `gpt-6.2-sol`): 23 plans in 23 requests, 5 to 10 s each |
 | Google AI plan | Antigravity (`agy`), 1.6.4 | Real plans in the game with all four models at low effort (`-Long -Seed 7`, 1.5 to 4 days): 14 plans in 16 requests, two of them lookups, 8 to 20 s each |
 | Open model on this computer | Ollama or LM Studio, over their OpenAI-style web API | Real plans with Ollama and `qwen3:8b`, outside the game: 16 s on an RTX 5070 Ti. LM Studio not tested |
-| API key: OpenAI, Qwen, Mistral, DeepSeek, OpenRouter | The same web API | Addresses and error messages only. No real plan yet, because that needs keys |
+| API key: OpenAI | The same web API | Works with a real key: 33 requests with GPT-6 Luna and GPT-6.2 Sol on 27 December |
+| API key: Qwen, Mistral, DeepSeek, OpenRouter | The same web API | Addresses and error messages only. No real plan yet, because that needs keys |
 
 - **Only the plan:** a key in the environment comes before the plan's login, without a word. For Claude Code that is everything named `ANTHROPIC_...` or `CLAUDE_CODE_USE_...`, for Codex `CODEX_API_KEY` and the `OPENAI_...` workload identity (0.180 ignores `OPENAI_API_KEY` and `OPENAI_BASE_URL`). `Programs.Run` removes them. `CLAUDE_CODE_OAUTH_TOKEN` and `CODEX_ACCESS_TOKEN` are plan logins and stay.
 - **Claude Code with a key** (`claude-key`) is a service of its own. Anthropic doesn't want products that run Claude Code to restrict its sign-in methods, and nobody with a plan should pay for a key by accident. There nothing is removed, the settings files count, and a plan login is refused.
@@ -188,11 +189,11 @@ Three pages: **AI** (which one, how often), **Story** (what the AI decides) and 
 - **Report size (advanced):** the most people, factions, settlements nearby, active quests, days of recent events, events and new quests the report lists. The size limit of each part grows with its setting. With everything at the maximum the report stays under about 100,000 characters.
 
 ### Problem report
-The button **Copy problem report** in the Story tab (`ProblemReport.cs`). It is always there, on every page, and the alert "AI storyteller away" leads to it.
+The button **Copy problem report** in the Story tab (`ProblemReport.cs`). It is always there, on every page, and the alert "AI storyteller away" leads to it. It copies the report and opens a window that leads to our issues page, says that everyone can read what is posted there, and lists the problems that don't come from the mod. The mod itself uploads nothing.
 
 - **What is in it:** the state of the mod, the last decisions, the mod's own lines from the game's log, and the last request with its answer. A lookup or correction repeats the whole talk, so one request is enough. The rules are left out: they are the same for everybody with this version, except for the personality and what the add-on adds. An answer that could not be read is in it word for word (`heard` in `Programs.Ask` and `WebAi.Ask`).
 - **The one that failed stays,** next to the last one: the mod tries again by itself, and that would push it out before the player looks.
-- **Private:** everything goes through `Text.WithoutPrivate` before it is cut to length: the saved keys, keys and tokens from the environment, whatever looks like one, mail addresses, the user name, and any name in a path under `Users` or `home`.
+- **Private:** everything goes through `Text.WithoutPrivate` before it is cut to length: the saved keys, keys and tokens from the environment, whatever looks like one, mail addresses, the user name, and the folders in every path, because one can be called after an employer. Of a path only the last part stays, which can be a folder too. Not covered: a network path such as `\\server\folder`, and on Linux paths outside `home`, `mnt` and `media`.
 - **60,000 characters at most,** cut in the middle of a part, because GitHub takes 65,536 in an issue. It is written as a code block, or every #12 would become a link there.
 - Requests are only kept in memory. After a restart, only the state, the decisions and the log are left.
 
@@ -300,7 +301,7 @@ What each service reuses of an earlier request (27 December 2026). The programs,
 - **Tokens, not guesses:** every answer says how many tokens it used, also a useless one. Claude Code (`modelUsage`, with `costBasis`) and OpenRouter (`usage.cost`) report the amount too. For the others the price list is in `Costs.cs`, with its sources and date. Look the prices up again now and then, and when a model is added. Without a price only the tokens are shown.
 - **"So far"** means every request to that service, in all colonies, since the first one counted. It is kept in the mod's settings: in a save, loading an older one would make spent money disappear.
 - **Too low by:** requests that end without an answer (a time limit, a cancelled plan), because nobody says what they used. **Too high by:** discounts and free quotas.
-- Not yet tried with a real key. The answers in the tests are from the documentation, and one amount is from a real Claude Code session.
+- Only OpenAI has been tried with a real key. For the others, the answers in the tests are from the documentation, and one amount is from a real Claude Code session.
 
 ### Memory
 Each part has a size limit, so the briefing doesn't grow with the colony's age. What is left out is counted:
@@ -341,6 +342,7 @@ Keep the full log in the save, but never send all of it. The game's own archive 
 
 ## Before publishing
 - **Version:** `modVersion` in both `About.xml` files, always the same number (the offline tests check it). The game shows it in the mod list, and the build puts it with the commit into `Unwritten.dll`, where the problem report reads it. Raise it before each upload.
+- **Downloads:** `./release.ps1 -Publish` builds both mods from the newest main, runs the offline tests, and puts a zip of each on GitHub as release `v<version>`. Without `-Publish` it does the same with the present commit and uploads nothing. Run `./test.ps1` first, it doesn't. It runs on this computer and not on GitHub, because the build needs the game's own files. Do it for every version that goes to Steam: Steam keeps no older ones, so these are the only way back.
 - **Names:** until 25 December 2026 the mod and its repo were called Rim Slop. Old links to the repo lead to the new one, as long as nobody makes a new repo with the old name. Colonies and settings from before are not carried over, because nobody else had the mod. From the first upload on, `packageId`, namespace, def names, `UnwrittenMod` (part of the settings file's name) and the folders for portraits and events have to stay, or players lose their colonies, settings or files. A checkout from before needs its `Assemblies` and `Compiler` folders deleted once, or the old DLLs load too.
 - **Private paths:** the debug data inside our DLLs (it gives error logs their line numbers) held the builder's folder and user name. `PathMap` in all project files removes it, and Source Link is off because its data held the path too. `DeterministicSourcePaths` is no alternative: without `.git` it leaves the path in. After changing such a property on the command line only, build with `--no-incremental`, otherwise the old DLL stays. The tests check the built DLLs, so build before testing and publishing.
 - **Two mods:** publish `mod` and `custom-events/mod` from the same build, and Unwritten first. Always both, even when only one changed: the add-on stays off with any other build of Unwritten. The add-on then needs the Workshop address of Unwritten in its `About.xml`. The offline tests check that Unwritten can't load code and has nothing of custom events in it. A `mod/Compiler` from before the split has to go.

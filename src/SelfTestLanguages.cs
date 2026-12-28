@@ -113,6 +113,13 @@ public partial class SelfTest
             CloseWindow<Dialog_MessageBox>();
             CloseSettings();
 
+            var report = ProblemReport.WhereToReport();
+            Find.WindowStack.Add(report);
+            yield return See(folder, "report");
+            // What the game leaves for the text of such a window, next to its title, buttons and scroll bar.
+            if (Verse.Text.CalcHeight(report.text, 588) is > 342 and var needed) tall.Add($"problem report {needed:0}");
+            report.Close(false);
+
             FillStory();
             said.UnionWith(Master.Decisions.Select(line => MainTabWindow_Story.When(line.tick)));
             foreach (var page in Enum.GetValues<MainTabWindow_Story.Page>())
