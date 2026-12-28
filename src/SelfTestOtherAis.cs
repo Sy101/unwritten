@@ -212,16 +212,18 @@ public partial class SelfTest
         yield return Add(Service.Get("local"));
         yield return Shot("settings-other-ais", 0);
         Check(Set.backupAis.Select(each => each.service).SequenceEqual(["openrouter", "claude", "local"]) && Set.service == "openrouter" && Set.AskFirst, $"they are asked in the order they were added: {Commas(Set.backupAis.Select(each => each.service))}");
+        Set.backupAis[2].model = @"C:\new\Muse Glimmer.gguf";
         UseAi("claude-key", "sonnet"); // So that the plan is asked with the test's own program too.
         Login("none");
         OurMod.TestConnection(Set.Using(Set.backupAis[1]));
         while (!OurMod.test.IsCompleted) yield return 0;
         yield return Frames(5);
         Check(OurMod.test?.Result?.English.Contains("not signed in") == true && Shows("button Copy command") && !OurMod.Failed, "the connection of each can be tested, which says nothing about the first AI");
+        Check(Shows("button Muse Glimmer.gguf"), "a local model that is called by its file is shown without its folder");
         yield return Shot("settings-other-ais-signed-out", 0);
         Login(null);
         yield return LeaveSettings();
-        Check(SavedSettings().service == "claude-key" && SavedSettings().backupAis.Count == 3, "saved with the settings, and the first AI stays the first");
+        Check(SavedSettings().service == "claude-key" && SavedSettings().backupAis.Select(each => each.model).SequenceEqual(Set.backupAis.Select(each => each.model)), "saved with the settings, and the first AI stays the first");
         Set.askFirst = false;
         Try();
         Set.keys.Remove("openrouter");

@@ -31,6 +31,7 @@ public partial class SelfTest(Game game) : GameComponent
     {
         if (!On) return;
         Set.welcomed = true;
+        UnwrittenMod.LookAt = []; // Or the AI programs that really run on this computer are found and chosen.
         (Set.serviceChosen, Set.askFirst) = (true, false);
         game.storyteller.def = Catalog.Ours;
         game.storyteller.Notify_DefChanged();
@@ -849,15 +850,13 @@ public partial class SelfTest(Game game) : GameComponent
         {
             var player = new Settings();
             choose(player);
-            player.Take(new Found(Service.LmStudioAddress, "qwen3:8b"));
+            player.Take(new Found(Service.LmStudioAddress, "qwen3:8b", "LM Studio"));
             return player;
         }
         Check(new Settings { program = FakeProgram } is { Untouched: true, Missing.English: "No AI is chosen yet." }, "a plan is not used before the player chooses it, also when its program is there");
         Check(With(_ => { }) is { service: "local", model: "qwen3:8b", address: Service.LmStudioAddress, Untouched: false, AskFirst: false }, "a new player starts with the local model that is on their computer");
         Check(Service.All.All(each => new Settings { service = each.Id }.AskFirst == each.OnPlan && new Settings { service = each.Id, askFirst = !each.OnPlan }.AskFirst != each.OnPlan && each.OnPlan == (each.Risk != null)), "a plan asks before each request and says what the risk is, unless the player decides otherwise");
         (Set.serviceChosen, Set.askFirst) = (false, null);
-        SetField("looked", OurMod, null);
-        SetField("lookAgain", OurMod, float.MaxValue); // Or a local model on this computer is chosen meanwhile.
         ShowSettings();
         yield return Shot("settings-new");
         OurMod.PickService(Set, Service.Get("claude"));
@@ -1045,6 +1044,7 @@ public partial class SelfTest(Game game) : GameComponent
         yield return OtherAis();
         yield return ReportWindow();
         yield return SettingsTest();
+        yield return LocalPrograms();
 
         yield return FightRecords();
         three = SameOne(three) ?? OurPeople.First(pawn => pawn.DevelopmentalStage.Adult());
