@@ -28,8 +28,8 @@
   <Unwritten.Uses.ChatGptPlan>ChatGPTプラン</Unwritten.Uses.ChatGptPlan>
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>Google AIプラン</Unwritten.Uses.GooglePlan>
-  <!-- EN: Ollama or LM Studio, free -->
-  <Unwritten.Uses.Local>Ollama/LM Studio、無料</Unwritten.Uses.Local>
+  <!-- EN: free -->
+  <Unwritten.Uses.Local>無料</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>有料APIキー/クラウド</Unwritten.Uses.PaidKey>
   <!-- EN: API key -->
@@ -65,8 +65,8 @@
   <Unwritten.AiService.Tip>プランを使う場合、このModは提供元の公式プログラムをあなたのPC上で、あなたのログイン状態のまま起動します。ローカルモデルは無料で、データがPCの外に出ることはありません。APIキーを使う場合は、リクエストごとにサービスへの料金がかかります。</Unwritten.AiService.Tip>
   <!-- EN: Choose -->
   <Unwritten.Choose>選択</Unwritten.Choose>
-  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. -->
-  <Unwritten.LocalIsSafest>ローカルモデルは無料で、どの会社のアカウントも使わない最も安全な選択です。OllamaかLM Studioでモデルがすでに動いていれば、自動で選ばれます。</Unwritten.LocalIsSafest>
+  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. Other running programs, such as KoboldCpp or llama.cpp, are listed here for you to choose. -->
+  <Unwritten.LocalIsSafest>ローカルモデルは無料で、どの会社のアカウントも使わない最も安全な選択です。OllamaかLM Studioでモデルがすでに動いていれば、自動で選ばれます。KoboldCppやllama.cppなど、動作中のほかのプログラムはここに表示され、選択できます。</Unwritten.LocalIsSafest>
   <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
   <Unwritten.PlanOrKey>お持ちのClaude、ChatGPT、Google AIのプランも使えます。このModを承認している会社はないため、先に注意事項をお読みいただきます。APIキーの場合は、リクエストごとに料金がかかります。</Unwritten.PlanOrKey>
   <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
@@ -79,6 +79,10 @@
   <Unwritten.UseMyPlan>プランを使う</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>アドレス</Unwritten.Address>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>このPCで見つかったもの：{0}</Unwritten.FoundHere>
+  <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
+  <Unwritten.FoundHere.Tip>今このPCで動いているAIプログラムです。選ぶとアドレスが入力されます。</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
   <Unwritten.Model>モデル</Unwritten.Model>
   <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
@@ -94,10 +98,12 @@
   <Unwritten.Get>{0}を入手</Unwritten.Get>
   <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
   <Unwritten.InstallLocal>どちらかをインストールし、その中でモデルをダウンロードしてください。LM Studioの場合は、Developerページでサーバーも起動してください。</Unwritten.InstallLocal>
-  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
-  <Unwritten.ContextLength>OllamaまたはLM Studioで、コンテキスト長を32,000トークン以上に設定してください。短いと、AIがレポートの一部を読み落とします。</Unwritten.ContextLength>
-  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
-  <Unwritten.NoModelsFound>このアドレスにモデルが見つかりません。先にOllamaかLM Studioを起動し、モデルをダウンロードしてください。APIキーが必要な場合は「詳細設定」で入力できます。</Unwritten.NoModelsFound>
+  <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>お使いのAIプログラムで、コンテキスト長を32,000トークン以上に設定してください。短いと、AIがレポートの一部を読み落とします。</Unwritten.ContextLength>
+  <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
+  <Unwritten.KoboldLimits>KoboldCppで「Context Size」を32768以上、「Default Gen Amt」を8192に設定してください。そうしないと、AIがレポートの一部を読み落とし、回答も途中で切れます。</Unwritten.KoboldLimits>
+  <!-- EN: No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>このアドレスにモデルが見つかりません。先にAIプログラムを起動し、モデルを読み込んでください。APIキーが必要な場合は「詳細設定」で入力できます。</Unwritten.NoModelsFound>
   <!-- EN: Request limit -->
   <Unwritten.RequestLimit>リクエスト上限</Unwritten.RequestLimit>
   <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
@@ -349,6 +355,8 @@
   <Unwritten.TestFailed>テストで問題が見つかりました。対処方法は設定に表示されています。</Unwritten.TestFailed>
   <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
   <Unwritten.WaysToConnect>Claude、ChatGPT、Google AIのプラン、\n自分のPCの無料モデル、またはAPIキーが使えます。</Unwritten.WaysToConnect>
+  <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
+  <Unwritten.FoundToChoose>このPCで見つかりました：{0}。\n設定で選択できます。</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
   <Unwritten.ChosenNotTested>{0}を選択しました（未テスト）。</Unwritten.ChosenNotTested>
   <!-- EN: {0} was found, but not tested yet. -->

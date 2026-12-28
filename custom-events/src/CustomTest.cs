@@ -321,6 +321,11 @@ public static class CustomTest
         Check(loaded.Writing == (Set.Model, "xhigh", TimeSpan.FromSeconds(840)) && loaded.Repairing == ("gpt-6.3-astra", "high", TimeSpan.FromSeconds(480)), $"the settings are still there after a restart: {loaded.Writing}, {loaded.Repairing}");
         Set.service = "claude";
         Check(Own.Writing.model == "opus" && Own.Repairing.model == "opus", "and not used for another service");
+        (Set.service, Own.service, Own.address, Own.customModel) = ("local", "local", Set.address, "coder:30b");
+        bool kept = Own.Writing.model == "coder:30b";
+        Own.address = "http://localhost:1/v1";
+        Check(kept && Own.Writing.model == Set.Model, "nor for another program on this computer");
+        (Set.service, Own.service, Own.address, Own.customModel) = ("claude", "codex", null, "");
         Own.customEvents = true;
         CloseSettings();
         Workshop.Start(EventBuilder.Fingerprint(plain), "Numbers", Map);
