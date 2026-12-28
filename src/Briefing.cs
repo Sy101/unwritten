@@ -20,7 +20,7 @@ public static class Briefing
         Part(text, "CAMPS AND OTHER PLACES NEARBY", Late(() => Colony.Nearest(map, Find.WorldObjects.Sites)).Where(near => near.tiles <= Colony.NearTiles && near.place.parts.Count > 0).Select(near => Spot(near)
             + (near.place.Faction == null ? "" : ", " + Text.Clean(near.place.Faction.Name, 40)) + (HoursLeft(near.place) is int left ? $", gone in {left} hours" : "")), 1000);
         Part(text, "FACTIONS AMONG THEMSELVES (those not listed are neutral)", Late(Among), 2500);
-        Part(text, "ACTIVE QUESTS (what the player knows: how it stands, who is in it, how its description begins)", Late(ActiveQuests.Report), 3000, 130, settings.activeQuestsListed);
+        Part(text, "ACTIVE QUESTS (only what the player knows. The lookup \"events\" with the name of one gives its whole text)", Late(ActiveQuests.Report), 3000, 130, settings.activeQuestsListed);
 
         Part(text, master.ChronicleFull ? "CHRONICLE (full: please send chronicle_rewrite, under 1500 characters)" : "CHRONICLE", master.Chronicle.Select(line => $"{Day(line.tick)}: {line.text}"), 6000, newest: true);
         int recentFrom = Now - settings.recentDays * GenDate.TicksPerDay;
