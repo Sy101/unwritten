@@ -28,8 +28,8 @@
   <Unwritten.Uses.ChatGptPlan>ChatGPT订阅</Unwritten.Uses.ChatGptPlan>
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>Google AI订阅</Unwritten.Uses.GooglePlan>
-  <!-- EN: Ollama or LM Studio, free -->
-  <Unwritten.Uses.Local>Ollama或LM Studio，免费</Unwritten.Uses.Local>
+  <!-- EN: free -->
+  <Unwritten.Uses.Local>免费</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>付费API密钥或云服务</Unwritten.Uses.PaidKey>
   <!-- EN: API key -->
@@ -65,8 +65,8 @@
   <Unwritten.AiService.Tip>使用订阅时，本Mod会在你的电脑上启动该公司自己的程序，并使用你的登录状态。本地模型免费，且任何数据都不会离开你的电脑。使用API密钥时，你需要为每次请求向服务商付费。</Unwritten.AiService.Tip>
   <!-- EN: Choose -->
   <Unwritten.Choose>选择</Unwritten.Choose>
-  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. -->
-  <Unwritten.LocalIsSafest>本地模型免费，也是最安全的选择：不涉及任何公司的账号。如果Ollama或LM Studio已经在运行并载入了模型，就会自动选用。</Unwritten.LocalIsSafest>
+  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. Other running programs, such as KoboldCpp or llama.cpp, are listed here for you to choose. -->
+  <Unwritten.LocalIsSafest>本地模型免费，也是最安全的选择：不涉及任何公司的账号。如果Ollama或LM Studio已经在运行并载入了模型，就会自动选用。其他正在运行的程序（如KoboldCpp或llama.cpp）会列在这里供你选择。</Unwritten.LocalIsSafest>
   <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
   <Unwritten.PlanOrKey>你也可以使用自己的Claude、ChatGPT或Google AI订阅。这些公司都没有批准本Mod，所以请先阅读相关风险说明。使用API密钥则按请求付费。</Unwritten.PlanOrKey>
   <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
@@ -79,6 +79,10 @@
   <Unwritten.UseMyPlan>使用我的订阅</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>地址</Unwritten.Address>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>在这台电脑上找到：{0}</Unwritten.FoundHere>
+  <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
+  <Unwritten.FoundHere.Tip>这台电脑上正在运行的AI程序。选择后会自动填入地址。</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
   <Unwritten.Model>模型</Unwritten.Model>
   <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
@@ -94,10 +98,12 @@
   <Unwritten.Get>获取{0}</Unwritten.Get>
   <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
   <Unwritten.InstallLocal>安装其中一个，并在里面下载一个模型。使用LM Studio时，还需在它的Developer页面启动服务器。</Unwritten.InstallLocal>
-  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
-  <Unwritten.ContextLength>请在Ollama或LM Studio中将上下文长度设为32000个token或更多，否则AI会漏读部分报告。</Unwritten.ContextLength>
-  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
-  <Unwritten.NoModelsFound>在此地址没有找到模型。请先启动Ollama或LM Studio，并在里面下载一个模型。如果需要API密钥，请在「高级」中输入。</Unwritten.NoModelsFound>
+  <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>请在你的AI程序中将上下文长度设为32000个token或更多，否则AI会漏读部分报告。</Unwritten.ContextLength>
+  <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
+  <Unwritten.KoboldLimits>请在KoboldCpp中将“Context Size”设为32768或更多，将“Default Gen Amt”设为8192，否则AI会漏读部分报告，回答也会被截断。</Unwritten.KoboldLimits>
+  <!-- EN: No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>在此地址没有找到模型。请先启动你的AI程序，并在里面载入一个模型。如果需要API密钥，请在「高级」中输入。</Unwritten.NoModelsFound>
   <!-- EN: Request limit -->
   <Unwritten.RequestLimit>请求上限</Unwritten.RequestLimit>
   <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
@@ -353,6 +359,8 @@
   <Unwritten.TestFailed>测试发现了问题。设置中会说明该怎么做。</Unwritten.TestFailed>
   <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
   <Unwritten.WaysToConnect>可使用Claude、ChatGPT或Google AI订阅，\n自己电脑上的免费模型，或API密钥。</Unwritten.WaysToConnect>
+  <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
+  <Unwritten.FoundToChoose>在这台电脑上找到：{0}。\n你可以在设置中选用。</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
   <Unwritten.ChosenNotTested>已选择{0}，但尚未测试。</Unwritten.ChosenNotTested>
   <!-- EN: {0} was found, but not tested yet. -->

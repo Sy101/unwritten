@@ -354,8 +354,8 @@ static async Task<int> Checks()
     Check((string)web.sent[0]["model"] == "some/model:1" && (string)web.sent[0]["reasoning_effort"] == "low" && (string)web.sent[0]["response_format"]["type"] == "json_object"
         && (string)web.sent[0]["messages"][0]["content"] is { } system && system.StartsWith("RULES") && system.Contains("""{"type":"object"}""") && (string)web.sent[0]["messages"][1]["content"] == "Héllo", "model, reasoning level, rules, schema and report are sent");
     const string Refusal = """{"error":{"message":"unsupported"}}""";
-    web = await Web("max", "", 20, (400, Refusal), (422, Refusal), (400, Refusal), (200, Says("<think>{hm}</think>Sure:\n```json\n{\"reason\":\"ok\"}\n```")));
-    Check((string)web.reply.Answer?["reason"] == "ok" && web.sent.Select(each => (string)each["reasoning_effort"]).SequenceEqual(["max", "high", null, null]) && web.sent[2]["response_format"] != null && web.sent[3]["response_format"] == null && web.auth.EndsWith("completions "), "settings the model refuses are left out, step by step, and no key means none is sent");
+    web = await Web("max", "", 20, (400, Refusal), (422, Refusal), (400, Refusal), (400, Refusal), (200, Says("<think>{hm}</think>Sure:\n```json\n{\"reason\":\"ok\"}\n```")));
+    Check((string)web.reply.Answer?["reason"] == "ok" && web.sent.Select(each => (string)each["reasoning_effort"]).SequenceEqual(["max", "high", null, "max", null]) && web.sent[2]["response_format"] != null && web.sent[3]["response_format"] == null && web.sent[4]["response_format"] == null && web.auth.EndsWith("completions "), "settings the model refuses are left out, step by step, and no key means none is sent");
     reply = await WebReply(200, Says(JsonNode.Parse("""[{"type":"thinking","thinking":[{"type":"text","text":"{no}"}]},{"type":"text","text":"{\"reason\":\"parts\"}"}]""")));
     Check((string)reply.Answer?["reason"] == "parts", "an answer in parts is put together, without the thoughts");
     reply = await WebReply(401, """{"error":{"message":"Wrong \"key\" KEY","code":1}}""".Replace("KEY", Key));
@@ -393,16 +393,7 @@ static async Task<int> Checks()
     var asked = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
     asked.Response.Close(Encoding.UTF8.GetBytes("""{"data":[{"id":"qwen3:8b"},{"id":5},{"id":"mistral"}]}"""), false);
     Check(asked.Request.Url.AbsolutePath == "/v1/models" && (await listing).SequenceEqual(["mistral", "qwen3:8b"]), "the models of a local server are listed");
-    async Task<Found> Look(string models, params string[] first)
-    {
-        var looking = Service.OnThisComputer([.. first, address]);
-        (await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10))).Response.Close(Encoding.UTF8.GetBytes(models), false);
-        return await looking;
-    }
-    const string One = """{"data":[{"id":"nomic-embed-text"},{"id":"gpt-oss:120b-cloud"},{"id":"glm-4.6:cloud"},{"id":"qwen3:8b"}]}""", Two = """{"data":[{"id":"qwen3:8b"},{"id":"mistral"}]}""", None = """{"data":[]}""";
-    Check(await Look(One) == new Found(address, "qwen3:8b") && await Look(Two, "http://127.0.0.1:47833/v1") == new Found(address, ""), "a local model is found at the second address too, and only chosen if there is just one");
-    Check(await Look(None) == null, "without a local model there is nothing");
-    Check(await Look("""{"data":[{"id":"glm-4.6:cloud"}]}""") == null, "a model on Ollama's own servers is never taken for a local one");
+    await FindsPrograms(server, address);
     server.Stop();
     Check((await WebAi.Models(address, "")).Count == 0, "no server, no models");
     Check(Service.All.All(each => Uri.TryCreate(each.Page, UriKind.Absolute, out var page) && page.Scheme == "https"), "every service has a page to get it from");
@@ -418,6 +409,45 @@ static async Task<int> Checks()
     NoPrivatePaths();
     Console.WriteLine(failed == 0 ? "PASS" : $"FAIL {failed}");
     return failed;
+}
+
+// Answers as in each program's documentation or code.
+static async Task FindsPrograms(HttpListener server, string address)
+{
+    async Task<Found> Look(string answer, string usual = "Usual", int code = 200, params (string, string)[] others)
+    {
+        var looking = Service.OnThisComputer([.. others, (address, usual)]);
+        var asked = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        asked.Response.StatusCode = code;
+        asked.Response.Close(Encoding.UTF8.GetBytes(answer), false);
+        return (await looking).SingleOrDefault();
+    }
+    static string Listed(params (string id, string owner)[] models) => new JsonObject { ["object"] = "list", ["data"] = new JsonArray([.. models.Select(each => new JsonObject { ["id"] = each.id, ["object"] = "model", ["owned_by"] = each.owner })]) }.ToJsonString();
+
+    foreach (var (id, owner, usual, program) in new[]
+    {
+        ("qwen3:8b", "library", "Ollama", "Ollama"), ("qwen/qwen3-8b", "organization_owner", "LM Studio", "LM Studio"), (@"..\models\new model (Q4).gguf", "llamacpp", "llama.cpp", "llama.cpp"),
+        ("qwen3-8b", "llamacpp", "LocalAI", "llama.cpp"), ("qwen3-8b", null, "LocalAI", "LocalAI"), ("/home/me/models/qwen3", "vllm", "vLLM", "vLLM"), ("Qwen3 8B.gguf", "user", "TextGen", "TextGen"),
+        ("Qwen3-8B-exl3", "tabbyAPI", "TextGen", "TabbyAPI"), ("koboldcpp/Qwen3-8B", "koboldcpp", "KoboldCpp", "KoboldCpp"), ("qwen3-8b", "llama.cpp", "Jan", "Jan"),
+    })
+        Check(await Look(Listed((id, owner)), usual) is var found && found == new Found(address, id, program), $"{program} is found with its model: {found}");
+
+    Check(await Look(Listed(("nomic-embed-text", "library"), ("gpt-oss:120b-cloud", "library"), ("glm-4.6:cloud", "library"), ("qwen3:8b", "library"))) is { Model: "qwen3:8b" }, "what can't write or isn't on this computer doesn't count");
+    Check(await Look(Listed(("qwen3:8b", "library"), ("mistral", "library"))) is { Model: "" }, "with several models the player picks one");
+    Check(await Look(Listed(("mistral", "library")), others: ("http://127.0.0.1:47833/v1", "Closed")) is { Model: "mistral" }, "a port where nothing answers doesn't stop the others");
+    Check(await Look(Listed(("glm-4.6:cloud", "library"))) == null, "a model on Ollama's own servers is never taken for a local one");
+    Check(await Look(Listed(("gpt-6.2-sol", "remote"))) == null, "nor is an online service behind Jan");
+    Check(await Look(Listed(("inactive", "koboldcpp"))) == null, "KoboldCpp without a model has nothing to offer");
+    foreach (string other in (string[])[Listed(), "<html><title>My app</title></html>", "", "[]", """{"data":"x"}""", """{"data":[{"id":7,"name":"Golf"}]}""", """{"data":[{"id":"golf","name":"Golf"}]}""", """{"data":[{"id":"golf","id":"polo"}]}"""])
+        Check(await Look(other) == null, "another program at the same port is not taken for an AI: " + other);
+    Check(await Look("""{"error":{"message":"Invalid API key"}}""", code: 401) == null, "a program that wants a key is not listed");
+
+    var clock = Stopwatch.StartNew();
+    var silent = Service.OnThisComputer([(address, "Silent")]);
+    var kept = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
+    Check((await silent).Count == 0 && clock.Elapsed.TotalSeconds < 8, $"a program that never answers is given up on: {clock.Elapsed.TotalSeconds:0.0} s");
+    kept.Response.Abort();
+    Check(Service.Places.All(each => new Uri(each.address) is { IsLoopback: true, AbsolutePath: "/v1" }) && Service.Places.Distinct().Count() == 9, "only this computer is searched");
 }
 
 // Answers as in the services' documentation, amounts by hand from their price lists.
