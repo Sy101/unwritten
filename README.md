@@ -378,7 +378,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | Lasting changes to a person, opinions and moods | `LastingChanges`, `Feelings` |
 | `if` and waiting for an answer, ending a condition, theft | `IfAndWait`, `EndingConditions`, `Theft` |
 | Links in letters | `LetterLinks` |
-| What the AI is told about people, fights | `WhatTheAiKnows`, `FightRecords` |
+| What the AI is told about people, fights, quests | `WhatTheAiKnows`, `FightRecords`, `QuestsInTheReport` |
 | Plans, notes and history, more than one colony | `PlansAndMemory`, `TwoColonies` |
 | Prayers and rituals | `PrayersTest` |
 | Pacing and the backup storyteller | `RhythmAndBackup` |
