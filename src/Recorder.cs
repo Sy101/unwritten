@@ -304,9 +304,27 @@ public static class Recorder
         ];
 
         // A colonist who is let out of prison, or a slave who was one before, stays.
-        private static void Postfix(Thing __0) => Safely(master =>
+        private static void Postfix(Thing __0, MethodBase __originalMethod) => Safely(master =>
         {
-            if (__0 is Pawn { RaceProps.Humanlike: true, IsFreeNonSlaveColonist: false } gone) Gone(master, gone, "was let go or sent away");
+            if (__0 is Pawn { RaceProps.Humanlike: true, IsFreeNonSlaveColonist: false } gone) Gone(master, gone, __originalMethod.Name switch { nameof(PawnBanishUtility.Banish) => "was banished", "GuestRelease" => "was set free", _ => "was given away" });
+        });
+    }
+
+    // What a storyteller may take to heart. The rest of what the game counts here is everyday work, or has a line of its own.
+    private static readonly HashSet<string> Deeds = ["ExecutedPrisonerInnocent", "ExecutedPrisonerGuilty", "ExecutedGuest", "ExecutedColonist", "HarvestedOrganFromColonist", "HarvestedOrganFromGuest", "EnslavedPrisoner", "ButcheredHuman", "AteHumanMeat"];
+
+    [HarmonyPatch(typeof(HistoryEventsManager), nameof(HistoryEventsManager.RecordEvent))]
+    private static class DeedHook
+    {
+        private static void Postfix(HistoryEvent historyEvent) => Safely(master =>
+        {
+            if (historyEvent.def is not { } def || !Deeds.Contains(def.defName) && !def.defName.StartsWith("Charity")) return;
+            bool byOne = historyEvent.args.TryGetArg(HistoryEventArgsNames.Doer, out Pawn doer);
+            if (byOne && doer?.IsColonist != true) return;
+            string what = ": " + Text.Clean(def.label, 60);
+            // Every meal and every corpse counts, but one line a day is enough.
+            if (master.Log.Reverse().TakeWhile(line => Now - line.tick < GenDate.TicksPerDay).Any(line => line.text.EndsWith(what))) return;
+            master.Record((byOne ? Colony.Tag(doer) : "The colony") + what, told: true);
         });
     }
 

@@ -611,6 +611,19 @@
   <Unwritten.Ignored>{0} ignoriert {1}</Unwritten.Ignored>
   <!-- EN: No answer came. {0} paid no attention. -->
   <Unwritten.NoAnswerCame>Es kam keine Antwort. {0} hat nicht zugehört.</Unwritten.NoAnswerCame>
+  <!-- How the storyteller feels about the colony. {1} = what they remember, in their own words -->
+  <!-- EN: {0} holds you dear: "{1}" -->
+  <Unwritten.Attitude.Devoted>{0} hat dich ins Herz geschlossen: „{1}“</Unwritten.Attitude.Devoted>
+  <!-- EN: {0} thinks kindly of you: "{1}" -->
+  <Unwritten.Attitude.Fond>{0} ist dir wohlgesinnt: „{1}“</Unwritten.Attitude.Fond>
+  <!-- EN: {0} holds a grudge against you: "{1}" -->
+  <Unwritten.Attitude.Grudge>{0} ist nachtragend: „{1}“</Unwritten.Attitude.Grudge>
+  <!-- EN: {0} bears you a bitter grudge: "{1}" -->
+  <Unwritten.Attitude.Bitter>{0} hegt bitteren Groll gegen dich: „{1}“</Unwritten.Attitude.Bitter>
+  <!-- EN: {0} has forgiven you: "{1}" -->
+  <Unwritten.Attitude.Forgiven>{0} hat dir verziehen: „{1}“</Unwritten.Attitude.Forgiven>
+  <!-- EN: {0} is no longer so fond of you: "{1}" -->
+  <Unwritten.Attitude.Cooled>{0} ist dir nicht mehr so wohlgesinnt: „{1}“</Unwritten.Attitude.Cooled>
 
   <!-- Letters of the story, and what the player pays in them. {0} = the choice, {1} = the price, for example "50 silver" -->
   <!-- EN: {0} (costs {1}) -->

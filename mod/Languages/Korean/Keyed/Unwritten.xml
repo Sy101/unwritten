@@ -611,6 +611,19 @@
   <Unwritten.Ignored>{0}(이)가 {1}(을)를 무시했습니다</Unwritten.Ignored>
   <!-- EN: No answer came. {0} paid no attention. -->
   <Unwritten.NoAnswerCame>답이 오지 않았습니다. {0}(은)는 관심을 보이지 않았습니다.</Unwritten.NoAnswerCame>
+  <!-- How the storyteller feels about the colony. {1} = what they remember, in their own words -->
+  <!-- EN: {0} holds you dear: "{1}" -->
+  <Unwritten.Attitude.Devoted>{0}(은)는 당신을 소중히 여깁니다: "{1}"</Unwritten.Attitude.Devoted>
+  <!-- EN: {0} thinks kindly of you: "{1}" -->
+  <Unwritten.Attitude.Fond>{0}(은)는 당신을 좋게 봅니다: "{1}"</Unwritten.Attitude.Fond>
+  <!-- EN: {0} holds a grudge against you: "{1}" -->
+  <Unwritten.Attitude.Grudge>{0}(은)는 당신에게 앙심을 품고 있습니다: "{1}"</Unwritten.Attitude.Grudge>
+  <!-- EN: {0} bears you a bitter grudge: "{1}" -->
+  <Unwritten.Attitude.Bitter>{0}(은)는 당신에게 깊은 원한을 품고 있습니다: "{1}"</Unwritten.Attitude.Bitter>
+  <!-- EN: {0} has forgiven you: "{1}" -->
+  <Unwritten.Attitude.Forgiven>{0}(은)는 당신을 용서했습니다: "{1}"</Unwritten.Attitude.Forgiven>
+  <!-- EN: {0} is no longer so fond of you: "{1}" -->
+  <Unwritten.Attitude.Cooled>{0}(은)는 더 이상 당신을 그만큼 좋게 보지 않습니다: "{1}"</Unwritten.Attitude.Cooled>
 
   <!-- Letters of the story, and what the player pays in them. {0} = the choice, {1} = the price, for example "50 silver" -->
   <!-- EN: {0} (costs {1}) -->

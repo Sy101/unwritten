@@ -611,6 +611,19 @@
   <Unwritten.Ignored>{0}没有理会{1}</Unwritten.Ignored>
   <!-- EN: No answer came. {0} paid no attention. -->
   <Unwritten.NoAnswerCame>没有回应。{0}毫不在意。</Unwritten.NoAnswerCame>
+  <!-- How the storyteller feels about the colony. {1} = what they remember, in their own words -->
+  <!-- EN: {0} holds you dear: "{1}" -->
+  <Unwritten.Attitude.Devoted>{0}十分珍视你：“{1}”</Unwritten.Attitude.Devoted>
+  <!-- EN: {0} thinks kindly of you: "{1}" -->
+  <Unwritten.Attitude.Fond>{0}对你颇有好感：“{1}”</Unwritten.Attitude.Fond>
+  <!-- EN: {0} holds a grudge against you: "{1}" -->
+  <Unwritten.Attitude.Grudge>{0}对你怀恨在心：“{1}”</Unwritten.Attitude.Grudge>
+  <!-- EN: {0} bears you a bitter grudge: "{1}" -->
+  <Unwritten.Attitude.Bitter>{0}对你恨之入骨：“{1}”</Unwritten.Attitude.Bitter>
+  <!-- EN: {0} has forgiven you: "{1}" -->
+  <Unwritten.Attitude.Forgiven>{0}原谅了你：“{1}”</Unwritten.Attitude.Forgiven>
+  <!-- EN: {0} is no longer so fond of you: "{1}" -->
+  <Unwritten.Attitude.Cooled>{0}对你不再那么有好感：“{1}”</Unwritten.Attitude.Cooled>
 
   <!-- Letters of the story, and what the player pays in them. {0} = the choice, {1} = the price, for example "50 silver" -->
   <!-- EN: {0} (costs {1}) -->

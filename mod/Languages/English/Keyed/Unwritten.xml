@@ -338,6 +338,13 @@
   <!-- {1} = the one who prayed -->
   <Unwritten.Ignored>{0} ignored {1}</Unwritten.Ignored>
   <Unwritten.NoAnswerCame>No answer came. {0} paid no attention.</Unwritten.NoAnswerCame>
+  <!-- How the storyteller feels about the colony. {1} = what they remember, in their own words -->
+  <Unwritten.Attitude.Devoted>{0} holds you dear: "{1}"</Unwritten.Attitude.Devoted>
+  <Unwritten.Attitude.Fond>{0} thinks kindly of you: "{1}"</Unwritten.Attitude.Fond>
+  <Unwritten.Attitude.Grudge>{0} holds a grudge against you: "{1}"</Unwritten.Attitude.Grudge>
+  <Unwritten.Attitude.Bitter>{0} bears you a bitter grudge: "{1}"</Unwritten.Attitude.Bitter>
+  <Unwritten.Attitude.Forgiven>{0} has forgiven you: "{1}"</Unwritten.Attitude.Forgiven>
+  <Unwritten.Attitude.Cooled>{0} is no longer so fond of you: "{1}"</Unwritten.Attitude.Cooled>
 
   <!-- Letters of the story, and what the player pays in them. {0} = the choice, {1} = the price, for example "50 silver" -->
   <Unwritten.Costs>{0} (costs {1})</Unwritten.Costs>

@@ -157,7 +157,10 @@ static async Task<int> Checks()
     Check(personalities.Count == 5 && personalities.Values.All(text => text.Length is > 300 and <= 1500 && Protocol.RulesFor(text) is var rules && rules.Contains(text) && !rules.Contains("[PERSONALITY]")),
         "five storytellers have a personality, and it is in the rules");
     string whole = Protocol.WithAnswer(EventProtocol.WithCustom(Protocol.Schema));
-    Check(JsonNode.Parse(Protocol.Schema) is JsonObject && JsonNode.Parse(Protocol.ChapterSchema) is JsonObject && Protocol.ChapterRules.Contains("[PERSONALITY]") && JsonNode.Parse(whole)["properties"] is JsonObject parts && parts["answer"] != null && parts["custom"] != null && (Protocol.RulesFor(new string('x', 1500)) + EventProtocol.CustomRules + Protocol.AnswerRulesFor(true, true) + whole).Length < 25_000 && EventProtocol.WriterRules.Length + string.Join(" ", Allowed.GameTypes).Length < 25_000, "the schema is valid and fits on a Windows command line");
+    // Windows allows 32,767. Each quote gets a backslash there, and the program and its other arguments need room too.
+    string longest = Protocol.RulesFor(new string('x', 1500)) + EventProtocol.CustomRules + Protocol.AnswerRulesFor(true, true) + whole;
+    int length = longest.Length + longest.Count(c => c == '"');
+    Check(JsonNode.Parse(Protocol.Schema) is JsonObject && JsonNode.Parse(Protocol.ChapterSchema) is JsonObject && Protocol.ChapterRules.Contains("[PERSONALITY]") && JsonNode.Parse(whole)["properties"] is JsonObject parts && parts["answer"] != null && parts["custom"] != null && length < 31_000 && EventProtocol.WriterRules.Length + string.Join(" ", Allowed.GameTypes).Length < 25_000, $"the schema is valid and fits on a Windows command line: {length}");
 
     Check(Protocol.RulesFor("") is var unusual && Protocol.RulesFor("", unusual: false) is var ordinary && unusual.Contains(" Your first idea is") && !ordinary.Contains("first idea") && ordinary.Contains("Do not repeat an event you used recently.") && ordinary.Contains("- Let real events"), "the player can switch off the search for unusual events");
     string[] skyless = [Protocol.RulesFor("I like the weather.", weather: false), EventProtocol.WithCustom(Protocol.WithAnswer(Protocol.SchemaFor(false)))];

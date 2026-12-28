@@ -29,6 +29,7 @@ public partial class SelfTest
         Set.callLimit = 60;
         yield return PlanRound();
         yield return PrayersTest(live);
+        if (!live) yield return Attitudes();
     }
 
     private static IEnumerable PrayersTest(bool live = false)

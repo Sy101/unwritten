@@ -132,6 +132,8 @@ public class GameMaster : GameComponent
     private string backup = Settings.Current.backup;
     private string personality = Settings.Current.personality;
     private string portrait = Settings.Current.portrait;
+    private List<Attitude> attitudes = [];
+    private int judgedUntil;
     private List<PastThreat> threats = [];
     private int threatsInAll = -1;
 
@@ -202,6 +204,9 @@ public class GameMaster : GameComponent
     }
 
     public string Personality => Catalog.PersonalityOf(game.storyteller.def) is { Length: > 0 } own ? own : personality != "" ? personality : Protocol.Balanced;
+
+    public Attitude Attitude => attitudes.Find(attitude => attitude.teller == game.storyteller.def.defName);
+    public int JudgedUntil => judgedUntil;
 
     public Rhythm Rhythm => rhythm?.Of == Backup ? rhythm : rhythm = new Rhythm(Backup);
 
@@ -402,6 +407,8 @@ public class GameMaster : GameComponent
         Prayers.Answer(this, plan); // Before the next line, because its answer can be a letter about them.
         foreach (var pawn in goneMeanwhile) Forget(pawn, inNewPlan: true);
         if (planAgainSoon) PlanSoon();
+        judgedUntil = plan.Asked;
+        if (plan.Feeling != 0 && plan.Teller == game.storyteller.def) Feel(plan.Feeling, plan.Because);
 
         if (plan.Notes != "" || plan.Heard.Count == 0) Notes = plan.Notes; // A plan that is hardly more than an answer must not wipe them.
         if (plan.ChronicleRewrite != "" && ChronicleFull)
@@ -414,6 +421,16 @@ public class GameMaster : GameComponent
         ShortenChronicle(lasting: false, 2 * FullChronicle);
         ShortenChronicle(lasting: true, MaxLastingChronicle);
         if (Prefs.DevMode) Verse.Log.Message($"[Unwritten] New plan with {plan.Events.Count} events.");
+    }
+
+    private void Feel(float change, string because)
+    {
+        var attitude = Attitude;
+        if (attitude == null) attitudes.Add(attitude = new Attitude { teller = game.storyteller.def.defName });
+        Record($"{Prayers.Name} took this to heart: {because} ({change:+0;-0})");
+        if (attitude.Move(change, because) is not { } news) return;
+        Decide(news);
+        Messages.Message(news.Shown, MessageTypeDefOf.NeutralEvent, historical: false);
     }
 
     private void Chronicled(LogLine line)
@@ -724,6 +741,8 @@ public class GameMaster : GameComponent
         Scribe_Values.Look(ref backup, "backup", Settings.Current.backup, forceSave: true); // forceSave, because the default is a setting that can change later.
         Scribe_Values.Look(ref personality, "personality", "");
         Scribe_Values.Look(ref portrait, "portrait", "");
+        Look(ref attitudes, "attitudes");
+        Scribe_Values.Look(ref judgedUntil, "judgedUntil");
         Look(ref threats, "threats");
         Scribe_Values.Look(ref threatsInAll, "threatsInAll", -1);
         if (Scribe.mode != LoadSaveMode.PostLoadInit) return;

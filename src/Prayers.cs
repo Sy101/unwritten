@@ -276,10 +276,11 @@ public class Dialog_Plea : Window
     private readonly GameMaster master = GameMaster.Current;
     private readonly Pawn pawn;
     private readonly Letter_Listening listening;
+    private readonly string feeling = GameMaster.Current.Attitude?.Line?.Shown;
     internal int tone;
     internal string words = "";
 
-    public override Vector2 InitialSize => new(740, 410);
+    public override Vector2 InitialSize => new(740, feeling == null ? 410 : 470);
 
     public Dialog_Plea(Pawn pawn, Letter_Listening listening = null)
     {
@@ -309,6 +310,12 @@ public class Dialog_Plea : Window
         {
             float tall = Verse.Text.CalcHeight(listening.what, width);
             Widgets.Label(new Rect(left, y, width, tall), listening.what);
+            y += tall + 8;
+        }
+        if (feeling != null)
+        {
+            float tall = Verse.Text.CalcHeight(feeling, width);
+            UnwrittenMod.Gray(new Rect(left, y, width, tall), feeling);
             y += tall + 8;
         }
         for (int i = 0; i < Prayers.Tones.Length; i++)

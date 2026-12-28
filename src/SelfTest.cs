@@ -1021,6 +1021,7 @@ public partial class SelfTest(Game game) : GameComponent
         Find.Storyteller.def = Catalog.Ours;
 
         yield return PrayersTest();
+        yield return Attitudes();
 
         bool Rescue()
         {
