@@ -7,7 +7,9 @@ public partial class SelfTest
     {
         bool Told(string text) => LastReport.ReplaceLineEndings("\n").Contains($"\n\n{Protocol.ToKnowTitle}\n«{text}»") && LastArguments.Contains(Protocol.ToKnowTitle);
 
-        Check(Master.ToKnow == "", "a colony begins with nothing the storyteller should know");
+        bool Reminded() => Briefing.Reminder(Master, Map).Contains("what the player wants you to know");
+
+        Check(Master.ToKnow == "" && !Reminded(), "a colony begins with nothing the storyteller should know");
         yield return QuietPlan();
         Check(!(LastReport + LastArguments).Contains(Protocol.ToKnowTitle), "and then the AI hears nothing of it");
         MainTabWindow_Story.page = MainTabWindow_Story.Page.Decisions;
@@ -23,6 +25,7 @@ public partial class SelfTest
         Master.ToKnow = "We are «Varn».";
         Check(Briefing.ToKnow(Master).EndsWith("\n«We are \"Varn\".»"), "marks in it can't end it early: " + Briefing.ToKnow(Master));
         Master.ToKnow = Wish;
+        Check(Reminded(), "a local model is told at the end that it may use it");
         foreach (string teller in (string[])["Unwritten_Drusilla", Catalog.Ours.defName])
         {
             Tell(teller);

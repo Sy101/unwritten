@@ -388,6 +388,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | What the AI is told about people, fights | `WhatTheAiKnows`, `FightRecords` |
 | Plans, notes and history, more than one colony | `PlansAndMemory`, `TwoColonies` |
 | Prayers and rituals | `PrayersTest` |
+| What the storyteller should know | `WhatToKnow` |
 | Pacing and the backup storyteller | `RhythmAndBackup` |
 | AI services with a key or an address | `WebService` |
 | The limit box, model names and saving in the settings | `SettingsTest` |
