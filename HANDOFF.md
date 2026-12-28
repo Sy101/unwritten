@@ -184,7 +184,7 @@ The button **Copy problem report** in the Story tab (`ProblemReport.cs`). It is 
 
 - **What is in it:** the state of the mod, the last decisions, the mod's own lines from the game's log, and the last request with its answer. A lookup or correction repeats the whole talk, so one request is enough. The rules are left out: they are the same for everybody with this version, except for the personality and what the add-on adds. An answer that could not be read is in it word for word (`heard` in `Programs.Ask` and `WebAi.Ask`).
 - **The one that failed stays,** next to the last one: the mod tries again by itself, and that would push it out before the player looks.
-- **Private:** everything goes through `Text.WithoutPrivate` before it is cut to length: the saved keys, keys and tokens from the environment, whatever looks like one, mail addresses, the user name, and the folders in every path, because one can be called after an employer. Of a path only the last part stays. Not covered: a network path such as `\\server\folder`.
+- **Private:** everything goes through `Text.WithoutPrivate` before it is cut to length: the saved keys, keys and tokens from the environment, whatever looks like one, mail addresses, the user name, and the folders in every path, because one can be called after an employer. Of a path only the last part stays, which can be a folder too. Not covered: a network path such as `\\server\folder`, and on Linux paths outside `home`, `mnt` and `media`.
 - **60,000 characters at most,** cut in the middle of a part, because GitHub takes 65,536 in an issue. It is written as a code block, or every #12 would become a link there.
 - Requests are only kept in memory. After a restart, only the state, the decisions and the log are left.
 

@@ -50,7 +50,7 @@ public static class Text
         // Windows also shortens long names, to FELIXH~1. After a name found above, only what still belongs to the folder.
         text = Regex.Replace(text, @"([\\/](?:Users|home|Documents and Settings)[\\/]+)(?!\(user\)(?![^\\/""<>|:*?\r\n]*[\\/]))[^\\/""<>|:*?\r\n]+", "$1(user)", RegexOptions.IgnoreCase);
         // Other folders can be called after an employer or a client. Only the name of the file stays.
-        return Regex.Replace(text, @"(?:(?<!\w)|(?<=\\[nrt]))(?:[A-Za-z]:|(?=/(?:home|Users|mnt|media|Volumes)/))(?:[\\/]+[^\\/:*?""<>|\r\n]+)+(?=[\\/])", "(folder)");
+        return Regex.Replace(text, Start + @"(?:[A-Za-z]:|(?=/(?:home|Users|mnt|media|Volumes)/))(?:[\\/]+[^\\/:*?""<>|\r\n]+)+(?=[\\/])", "(folder)");
 
         // Also as JSON or an address on the web writes it, or a folder name made from it.
         static string Escaped(string plain) => string.Concat(plain.Select(c => char.IsAsciiLetterOrDigit(c) ? c.ToString()

@@ -8,7 +8,8 @@ function Assert-Success($what) { if ($LASTEXITCODE) { throw "$what failed, so th
 
 $work = Join-Path ([IO.Path]::GetFullPath($env:TEMP)) 'unwritten-release'
 $out = "$PSScriptRoot\release"
-if (Test-Path $work) { git -C $PSScriptRoot worktree remove --force $work; Assert-Success 'Removing the last build' }
+if (Test-Path $work) { Remove-Item $work -Recurse -Force }
+git -C $PSScriptRoot worktree prune; Assert-Success 'Removing the last build'
 if ($Publish) { git -C $PSScriptRoot fetch --quiet origin main; Assert-Success 'Getting the newest main' }
 $commit = git -C $PSScriptRoot rev-parse $(if ($Publish) { 'origin/main' } else { 'HEAD' })
 git -C $PSScriptRoot worktree add --quiet --detach $work $commit; Assert-Success 'The checkout'
@@ -21,7 +22,7 @@ try {
 
     dotnet build "$work\custom-events\compiler" -c Release -nologo -v quiet; Assert-Success 'The build of the compiler'
     dotnet build "$work\custom-events\src" -c Release -nologo -v quiet; Assert-Success 'The build of the mods'
-    dotnet run --project "$work\tests"; Assert-Success 'A check'
+    dotnet run -c Release --project "$work\tests"; Assert-Success 'A check'
     $libraries = (Get-ChildItem "$work\mod", "$work\custom-events\mod" -Recurse -Filter *.dll | Sort-Object Name | ForEach-Object Name) -join ', '
     # The files of the game and of Harmony may not be published.
     if ($libraries -ne 'Microsoft.CodeAnalysis.CSharp.dll, Microsoft.CodeAnalysis.dll, Unwritten.Compiler.dll, Unwritten.CustomEvents.dll, Unwritten.dll') { throw "These are not the libraries that belong in the downloads: $libraries" }
