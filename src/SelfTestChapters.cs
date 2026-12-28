@@ -52,6 +52,7 @@ public partial class SelfTest
         Messages.Clear();
         yield return Ticks(1);
         Master.Record("The well ran dry", told: true);
+        Master.ToKnow = "Rose and Mia are sisters.";
         SayChapter();
         SayCheck();
         Master.WriteChapter();
@@ -59,8 +60,9 @@ public partial class SelfTest
         Check(Master.WritesChapter && Last().text == First && LastMessage() == "", "the first version is kept while it is checked, but not announced yet: " + LastMessage());
         while (Master.WritesChapter) yield return 0;
         string report = LastReport;
+        Master.ToKnow = "";
         Check(Asked == asked + 2 && Set.CallsUsed == used + 2 && Master.Chapters.Count == chapters + 1 && Last().text == Better, $"with it a chapter is two requests, both count for the limit, and the mistakes are gone: {Asked - asked}, {Set.CallsUsed - used}, {Last().text}");
-        Check(HasAll(report, "The well ran dry", "--- WHO IS WHO", "(check this) ---\n" + First) && !report.Contains("Write the chapter.") && !report.Contains("Secret raid"), "the check gets the same record and the chapter, and none of the secrets");
+        Check(HasAll(report, "The well ran dry", "--- WHO IS WHO", $"{Protocol.ToKnowTitle}\n«Rose and Mia are sisters.»", "(check this) ---\n" + First) && !report.Contains("Write the chapter.") && !report.Contains("Secret raid"), "the check gets the same record, what the player wants it to know and the chapter, and none of the secrets");
         Check(LastMessage().Contains("\"Mia Wins\"") && LastMessage().Contains("Corrected sentences: 2"), "the player hears how much was corrected: " + LastMessage());
         Check(ProblemReport.Write().Contains("REQUEST: Checking a chapter, at "), "the problem report has the check");
         yield return Shot("story-chapter-checked");

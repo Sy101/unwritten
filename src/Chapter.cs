@@ -42,7 +42,7 @@ public sealed class ChapterWriter
         this.master = master;
         if (Settings.Current.Missing is { } missing) { Problem = new("Unwritten.SeeSettings", missing); return; }
         data = Data(master);
-        Send("Writing a chapter", Protocol.ChapterRules.Replace("[PERSONALITY]", master.Personality), Protocol.ChapterSchema, "\n\n=== YOUR TURN ===\nWrite the chapter. ");
+        Send("Writing a chapter", Protocol.ChapterRules.Replace("[PERSONALITY]", master.Personality) + Protocol.ToKnowRulesFor(master.ToKnow), Protocol.ChapterSchema, "\n\n=== YOUR TURN ===\nWrite the chapter. ");
     }
 
     private void Send(string what, string rules, string schema, string turn)
@@ -132,7 +132,7 @@ public sealed class ChapterWriter
             + $"The colony: {Text.Clean(Faction.OfPlayer.Name, 40)}\n\n--- WHO IS WHO (today) ---\n{string.Join("\n", who)}"
             + (before.Count == 0 ? "" : $"\n\n--- WHAT CAME BEFORE (only so that you know it) ---\n{Told(before)}")
             + (master.Chapters.Count == 0 ? "" : $"\n\n--- THE LAST CHAPTER (already told) ---\n{master.Chapters[^1].text}")
-            + $"\n\n--- THE RECORD (tell this) ---\n{Told(lines)}";
+            + $"\n\n--- THE RECORD (tell this) ---\n{Told(lines)}{Briefing.ToKnow(master)}";
 
         static string Told(List<LogLine> lines) => string.Join("\n", lines.Select(line => $"{Briefing.Day(line.tick)}: {Text.ForPlayer(line.text)}"));
     }

@@ -21,12 +21,13 @@ public class MainTabWindow_Story : MainTabWindow
     private float height;
     private List<Entry> history = [];
     private (int, int, bool) historyOf;
+    private readonly Dictionary<string, string> shortened = [];
     internal string message = "";
 
     // Lines carry ticks, because turning one into a date is slow and only needed for those that are drawn.
     private readonly record struct Entry(string Text, string When = null, int Tick = 0, bool Quiet = false, LogLine Chapter = null);
 
-    public override Vector2 RequestedTabSize => new(760, 560);
+    public override Vector2 RequestedTabSize => new(760, 596);
 
     public MainTabWindow_Story() => closeOnAccept = false;
 
@@ -39,6 +40,7 @@ public class MainTabWindow_Story : MainTabWindow
             tabs.Add(new TabRecord(Say("Unwritten.StoryPage." + each), () => { page = each; scroll = Vector2.zero; }, () => page == each));
         spoilers = false;
         (history, historyOf) = ([], default);
+        shortened.Clear();
     }
 
     public override void DoWindowContents(Rect inRect)
@@ -78,7 +80,14 @@ public class MainTabWindow_Story : MainTabWindow
             UnwrittenMod.Gray(usage, used);
             TooltipHandler.TipRegion(usage, Say("Unwritten.Usage.Tip") + (settings.UsageDetails is { } cost ? "\n\n" + cost : ""));
         }
-        y += usedHeight + 8 + TabDrawer.TabHeight;
+        y += usedHeight + 8;
+
+        string knowLabel = Say("Unwritten.ToKnow"), knows = master.ToKnow == "" ? Say("Unwritten.ToKnow.Example") : master.ToKnow.Replace("\r", "").Replace('\n', ' ');
+        var know = new Rect(0, y, Wide(knowLabel, 125, 20), 28);
+        if (Widgets.ButtonText(know, knowLabel)) Find.WindowStack.Add(new Dialog_ToKnow(master));
+        var known = new Rect(know.xMax + 10, y + 3, inRect.width - know.xMax - 10, 24);
+        UnwrittenMod.Gray(known, knows.Truncate(known.width, shortened));
+        y += know.height + 8 + TabDrawer.TabHeight;
 
         var body = new Rect(0, y, inRect.width, inRect.height - y);
         Widgets.DrawMenuSection(body);
