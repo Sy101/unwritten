@@ -92,8 +92,8 @@ public class MainTabWindow_Story : MainTabWindow
         }
         else if (page == Page.Chronicle)
         {
-            string noChapter = master.ChecksChapter ? Say("Unwritten.ChapterInCheck") : master.WritesChapter ? Say("Unwritten.ChapterInWork") : ChapterWriter.WhyNot(master);
-            string copyLabel = Say("Unwritten.CopyHistory"), saveLabel = Say("Unwritten.SaveBook"), writeLabel = Say(master.ChecksChapter ? "Unwritten.Checking" : master.WritesChapter ? "Unwritten.Writing" : "Unwritten.WriteChapter");
+            string noChapter = master.ChecksChapter ? Say(master.ChapterAwaitsClick ? "Unwritten.ChapterAwaitsCheck" : "Unwritten.ChapterInCheck") : master.WritesChapter ? Say("Unwritten.ChapterInWork") : ChapterWriter.WhyNot(master);
+            string copyLabel = Say("Unwritten.CopyHistory"), saveLabel = Say("Unwritten.SaveBook"), writeLabel = Say(master.ChapterAwaitsClick ? "Unwritten.WriteChapter" : master.ChecksChapter ? "Unwritten.Checking" : master.WritesChapter ? "Unwritten.Writing" : "Unwritten.WriteChapter");
             float copyWidth = Wide(copyLabel, 125, 20), writeWidth = Wide(writeLabel, 135, 20), saveWidth = Wide(saveLabel, 125, 20);
             var write = new Rect(body.xMax - copyWidth - 10 - writeWidth, body.y, writeWidth, 28);
             TooltipHandler.TipRegion(write, noChapter ?? Say("Unwritten.WriteChapter.Tip", (string)Find.Storyteller.def.LabelCap, settings.Service.Label) + (settings.checkChapters ? "\n\n" + Say("Unwritten.CheckCosts") : ""));

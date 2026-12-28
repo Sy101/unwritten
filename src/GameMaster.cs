@@ -217,6 +217,7 @@ public class GameMaster : GameComponent
     public IReadOnlyList<LogLine> Chapters => chapters;
     public bool WritesChapter => writer != null;
     public bool ChecksChapter => writer?.Result != null;
+    public bool ChapterAwaitsClick => AwaitsClick && writer?.AwaitsClick == true;
     public IReadOnlyList<LogLine> Decisions => decisions;
     public int NextId() => nextId++;
     public int CondensedUntil => condensedUntil;
@@ -373,14 +374,19 @@ public class GameMaster : GameComponent
         var done = writer;
         writer = null;
         if (done.Result == null) Messages.Message(Say("Unwritten.NoChapterWritten", done.Problem), MessageTypeDefOf.NegativeEvent, historical: false);
-        else if (done.Problem != null) Messages.Message(Say("Unwritten.ChapterNotChecked", ChapterWriter.TitleOf(done.Result), done.Problem), MessageTypeDefOf.NegativeEvent, historical: false);
-        else if (done.Corrected is { } count) Messages.Message(Say("Unwritten.ChapterChecked", ChapterWriter.TitleOf(done.Result), $"{count}"), MessageTypeDefOf.PositiveEvent, historical: false);
+        else TellReady(done.Result, done.Problem != null ? new("Unwritten.ChapterNotChecked", done.Problem) : done.Corrected is { } count ? new("Unwritten.ChapterChecked", $"{count}") : null);
     }
 
     public void Add(LogLine chapter)
     {
         chapters.Add(chapter);
-        Messages.Message(Say("Unwritten.ChapterReady", ChapterWriter.TitleOf(chapter)), MessageTypeDefOf.PositiveEvent, historical: false);
+        if (Settings.Current is { checkChapters: true, AskFirst: true }) TellReady(chapter);
+    }
+
+    private static void TellReady(LogLine chapter, Phrase check = null)
+    {
+        Phrase ready = new("Unwritten.ChapterReady", ChapterWriter.TitleOf(chapter));
+        Messages.Message((check == null ? ready : new("Unwritten.NextSentence", ready, check)).Shown, MessageTypeDefOf.PositiveEvent, historical: false);
     }
 
     private void Accept(Plan plan)

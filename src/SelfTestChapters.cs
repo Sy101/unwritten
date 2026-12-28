@@ -18,8 +18,9 @@ public partial class SelfTest
         const string Tale = "Rose Wins\nRose won. Osei cried. It rained.\n\nIt rained. A fire came.\n\nThey slept.";
         Check(Fixed(Tale, Entry("Osei cried.", "Mia cried."), 1) == Tale.Replace("Osei", "Mia") && Fixed(Tale, Entry("Rose Wins", "Mia Wins"), 1) == Tale.Replace("Rose Wins", "Mia Wins"), "a corrected sentence takes the place of the wrong one, also in the title");
         Check(Fixed(Tale, Entry("Osei cried.", "") + "," + Entry("They slept.", ""), 2) == "Rose Wins\nRose won. It rained.\n\nIt rained. A fire came.", "what never happened is taken out, without a gap");
-        Check(Fixed(Tale, string.Join(",", Entry("It rained.", "It snowed."), Entry("Osei wept.", "Mia wept."), Entry("Rose Wins", ""), Entry("", "More."), Entry("Osei cried.", new string('x', 200)), """{"sentence":"Osei cried."}""", """{"sentence":"Osei cried.","corrected":null}""", "7"), 0) == Tale,
-            "a sentence that is there twice or not at all, a much longer one and a missing correction change nothing");
+        Check(Fixed(Tale, string.Join(",", Entry("It rained.", "It snowed."), Entry("Osei wept.", "Mia wept."), Entry("Rose Wins", ""), Entry("", "More."), Entry("Osei cried.", new string('x', 200)), Entry("Rose won. Osei cried.", "none"), Entry("They slept.", "They woke."), """{"sentence":"Osei cried."}""", """{"sentence":"Osei cried.","corrected":null}""", "7"), 1) == Tale.Replace("slept", "woke"),
+            "a sentence that is there twice or not at all, a much longer or shorter one and a missing correction change nothing");
+        Check(Fixed(Tale, Entry("Osei wept.", "Mia wept."), 0) == null && Fixed(Tale, "\"Osei wept.\"", 0) == null && Fixed(Tale, Entry("They slept.", "They slept."), 0) == Tale && Fixed(Tale, "", 0) == Tale, "corrections that fit nowhere are not a check, but no mistakes are");
         Check(ChapterWriter.Correct(Tale, [], out _) == null && Fixed(Tale, Entry("Rose won. Osei cried. It rained.", "") + "," + Entry("It rained. A fire came.", ""), 2) == null, "an answer without a list, or one that takes out most of the chapter, is not used");
 
         LogLine Last() => Master.Chapters[^1];
@@ -53,12 +54,12 @@ public partial class SelfTest
         SayCheck();
         Master.WriteChapter();
         while (!Master.ChecksChapter) yield return 0;
-        Check(Master.WritesChapter && Last().text == First, "the first version is there while it is checked");
+        Check(Master.WritesChapter && Last().text == First && LastMessage() == "", "the first version is kept while it is checked, but not announced yet: " + LastMessage());
         while (Master.WritesChapter) yield return 0;
         string report = LastReport;
         Check(Asked == asked + 2 && Set.CallsUsed == used + 2 && Master.Chapters.Count == chapters + 1 && Last().text == Better, $"with it a chapter is two requests, both count for the limit, and the mistakes are gone: {Asked - asked}, {Set.CallsUsed - used}, {Last().text}");
         Check(HasAll(report, "The well ran dry", "--- WHO IS WHO", "(check this) ---\n" + First) && !report.Contains("Write the chapter.") && !report.Contains("Secret raid"), "the check gets the same record and the chapter, and none of the secrets");
-        Check(LastMessage().Contains("Corrected sentences: 2"), "the player hears how much was corrected: " + LastMessage());
+        Check(LastMessage().Contains("\"Mia Wins\"") && LastMessage().Contains("Corrected sentences: 2"), "the player hears how much was corrected: " + LastMessage());
         Check(ProblemReport.Write().Contains("REQUEST: Checking a chapter, at "), "the problem report has the check");
         yield return Shot("story-chapter-checked");
 
@@ -82,22 +83,23 @@ public partial class SelfTest
         asked = Asked;
         yield return Written();
         yield return Frames(20);
-        Check(Asked == asked + 1 && Master.AwaitsClick && Master.SendLetter != null && Last().text == First, "the check waits for a click of its own, and the chapter can be read meanwhile");
+        Check(Asked == asked + 1 && Master.AwaitsClick && Master.SendLetter != null && Last().text == First && Master.ChapterAwaitsClick, "the check waits for a click of its own, and the chapter can be read meanwhile");
         yield return Shot("story-chapter-waits");
         SayCheck();
         Master.Click();
         while (Master.WritesChapter) yield return 0;
         Check(Asked == asked + 2 && !Master.AwaitsClick && Last().text == Better, $"and goes on after it: {Asked - asked}, {Last().text}");
 
-        foreach (string end in (string[])["half a day later", "another service", "the AI is off"])
+        foreach (string end in (string[])["half a day later", "another service", "the AI is off", "the check is off"])
         {
             asked = Asked;
             yield return Written();
             if (end == "half a day later") SetField("giveUpTick", FieldOf("writer", Master), NowTick - 1);
             if (end == "another service") Set.service = "codex";
             if (end == "the AI is off") Set.aiOn = false;
+            if (end == "the check is off") Set.checkChapters = false;
             while (Master.WritesChapter) yield return 0;
-            (Set.service, Set.aiOn) = ("claude", true);
+            (Set.service, Set.aiOn, Set.checkChapters) = ("claude", true, true);
             Check(Asked == asked + 1 && Last().text == First && !Master.AwaitsClick, $"{end}: the check that nobody sent is dropped, and the chapter stays");
         }
         (Set.askFirst, Set.checkChapters) = (false, false);
@@ -114,13 +116,13 @@ public partial class SelfTest
         Check(!Find.WindowStack.IsOpen<Dialog_MessageBox>() && LastMessage().Contains("could not be saved"), "a book that can't be saved is told to the player: " + LastMessage());
         File.Delete(folder);
 
-        foreach (string colony in (string[])["New: \"A/B\\C\" <1>?*|", "CON", "...", "新しい町"])
+        foreach (string colony in (string[])["New: \"A/B\\C\" <1>?*|", "CON", "...", "Base #2", "新しい町"])
         {
             Faction.OfPlayer.Name = colony;
             string first = StoryBook.Save(Master), text = File.ReadAllText(first);
             File.WriteAllText(first, "mine");
             string second = StoryBook.Save(Master);
-            Check(Path.GetDirectoryName(first) == Path.GetFullPath(folder) && first != second && File.ReadAllText(first) == "mine" && File.ReadAllText(second) == text && text.StartsWith(colony), $"the colony {colony} gets a file, and a second one next to it: {Path.GetFileName(first)}, {Path.GetFileName(second)}");
+            Check(Path.GetDirectoryName(first) == Path.GetFullPath(folder) && first != second && File.ReadAllText(first) == "mine" && File.ReadAllText(second) == text && text.StartsWith(colony) && Text.ForPlayer(first) == first, $"the colony {colony} gets a file, and a second one next to it: {Path.GetFileName(first)}, {Path.GetFileName(second)}");
         }
         Faction.OfPlayer.Name = name;
         string book = StoryBook.Write(Master);

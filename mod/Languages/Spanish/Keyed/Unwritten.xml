@@ -524,6 +524,8 @@
   <Unwritten.ChapterInWork>El capítulo se está escribiendo.</Unwritten.ChapterInWork>
   <!-- EN: The facts in the last chapter are being checked. -->
   <Unwritten.ChapterInCheck>Se están comprobando los hechos del último capítulo.</Unwritten.ChapterInCheck>
+  <!-- EN: The fact check of the last chapter waits until you click "Send". -->
+  <Unwritten.ChapterAwaitsCheck>La comprobación del último capítulo espera a que hagas clic en "Enviar".</Unwritten.ChapterAwaitsCheck>
   <!-- EN: There is nothing new to tell yet. -->
   <Unwritten.NothingNew>Todavía no hay nada nuevo que contar.</Unwritten.NothingNew>
   <!-- EN: No chapter was written. {0} -->
@@ -533,12 +535,12 @@
   <!-- {0} = the title of the chapter -->
   <!-- EN: A new chapter is ready: "{0}". Read it in the Story tab, under Colony history. -->
   <Unwritten.ChapterReady>Hay un nuevo capítulo: "{0}". Léelo en la pestaña Relato, en Crónica.</Unwritten.ChapterReady>
-  <!-- {0} = the title of the chapter, {1} = a number -->
-  <!-- EN: The facts in "{0}" were checked. Corrected sentences: {1} -->
-  <Unwritten.ChapterChecked>Se han comprobado los hechos de "{0}". Frases corregidas: {1}</Unwritten.ChapterChecked>
-  <!-- {0} = the title of the chapter, {1} = the reason -->
-  <!-- EN: The facts in "{0}" could not be checked, so the chapter stays as it was. {1} -->
-  <Unwritten.ChapterNotChecked>No se han podido comprobar los hechos de "{0}", así que el capítulo se queda como estaba. {1}</Unwritten.ChapterNotChecked>
+  <!-- After the sentence that the chapter is ready. {0} = a number -->
+  <!-- EN: Its facts were checked. Corrected sentences: {0} -->
+  <Unwritten.ChapterChecked>Se han comprobado sus hechos. Frases corregidas: {0}</Unwritten.ChapterChecked>
+  <!-- After the sentence that the chapter is ready. {0} = the reason -->
+  <!-- EN: Its facts could not be checked, so it stays as it was. {0} -->
+  <Unwritten.ChapterNotChecked>No se han podido comprobar sus hechos, así que se queda como estaba. {0}</Unwritten.ChapterNotChecked>
   <!-- {0} = a number, {1} = the title -->
   <!-- EN: Chapter {0}: {1} -->
   <Unwritten.Chapter>Capítulo {0}: {1}</Unwritten.Chapter>

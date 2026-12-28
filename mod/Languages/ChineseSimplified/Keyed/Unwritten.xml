@@ -523,7 +523,9 @@
   <!-- EN: The chapter is being written. -->
   <Unwritten.ChapterInWork>章节正在撰写中。</Unwritten.ChapterInWork>
   <!-- EN: The facts in the last chapter are being checked. -->
-  <Unwritten.ChapterInCheck>正在核对上一章的事实。</Unwritten.ChapterInCheck>
+  <Unwritten.ChapterInCheck>正在核对最新一章的事实。</Unwritten.ChapterInCheck>
+  <!-- EN: The fact check of the last chapter waits until you click "Send". -->
+  <Unwritten.ChapterAwaitsCheck>最新一章的事实核对正在等待你点击「发送」。</Unwritten.ChapterAwaitsCheck>
   <!-- EN: There is nothing new to tell yet. -->
   <Unwritten.NothingNew>暂时没有新鲜事可讲。</Unwritten.NothingNew>
   <!-- EN: No chapter was written. {0} -->
@@ -533,12 +535,12 @@
   <!-- {0} = the title of the chapter -->
   <!-- EN: A new chapter is ready: "{0}". Read it in the Story tab, under Colony history. -->
   <Unwritten.ChapterReady>新章节已写好：“{0}”。可在「故事」标签页的「殖民地历史」中阅读。</Unwritten.ChapterReady>
-  <!-- {0} = the title of the chapter, {1} = a number -->
-  <!-- EN: The facts in "{0}" were checked. Corrected sentences: {1} -->
-  <Unwritten.ChapterChecked>已核对“{0}”中的事实。改正的句子数：{1}</Unwritten.ChapterChecked>
-  <!-- {0} = the title of the chapter, {1} = the reason -->
-  <!-- EN: The facts in "{0}" could not be checked, so the chapter stays as it was. {1} -->
-  <Unwritten.ChapterNotChecked>无法核对“{0}”中的事实，因此该章节保持原样。{1}</Unwritten.ChapterNotChecked>
+  <!-- After the sentence that the chapter is ready. {0} = a number -->
+  <!-- EN: Its facts were checked. Corrected sentences: {0} -->
+  <Unwritten.ChapterChecked>事实已核对。改正的句子数：{0}</Unwritten.ChapterChecked>
+  <!-- After the sentence that the chapter is ready. {0} = the reason -->
+  <!-- EN: Its facts could not be checked, so it stays as it was. {0} -->
+  <Unwritten.ChapterNotChecked>无法核对事实，因此该章节保持原样。{0}</Unwritten.ChapterNotChecked>
   <!-- {0} = a number, {1} = the title -->
   <!-- EN: Chapter {0}: {1} -->
   <Unwritten.Chapter>第{0}章：{1}</Unwritten.Chapter>

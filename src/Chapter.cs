@@ -79,6 +79,7 @@ public sealed class ChapterWriter
 
     private bool SendCheck()
     {
+        if (!Settings.Current.checkChapters) return false;
         if (service != Settings.Current.Service) Problem = new("Unwritten.OtherService");
         else if (clicked || !Settings.Current.AskFirst)
         {
@@ -94,19 +95,23 @@ public sealed class ChapterWriter
     internal static string Correct(string chapter, JsonObject answer, out int corrected)
     {
         corrected = 0;
-        if (answer["corrections"] is not JsonArray) return null;
+        if (answer["corrections"] is not JsonArray list) return null;
         string text = chapter;
-        foreach (var entry in answer.List("corrections"))
+        bool tried = list.Any(entry => entry is not JsonObject);
+        foreach (var entry in list.OfType<JsonObject>())
         {
             string wrong = entry.Said("sentence", 12_000), right = Text.ForPlayer(entry.Said("corrected", 12_000));
             int at = wrong == "" ? -1 : text.IndexOf(wrong, StringComparison.Ordinal);
-            if (at < 0 || wrong == right || text.IndexOf(wrong, at + 1, StringComparison.Ordinal) >= 0 || right.Length > 2 * wrong.Length + 20) continue;
+            if (wrong == right && wrong != "") continue;
+            tried = true;
+            if (at < 0 || text.IndexOf(wrong, at + 1, StringComparison.Ordinal) >= 0 || right.Length > 2 * wrong.Length + 20) continue;
             // Some models leave out a field they have nothing for, which must not delete anything. Nor may the title go.
             if (right == "" && (entry["corrected"]?.GetValueKind() != JsonValueKind.String || at < text.IndexOf('\n'))) continue;
+            if (right != "" && 3 * right.Length < wrong.Length) continue; // A note such as "not there" instead of a sentence.
             text = Text.Clean(text.Remove(at, wrong.Length).Insert(at, right), 20_000, lines: true);
             corrected++;
         }
-        return text.Length < chapter.Length * 2 / 3 ? null : text;
+        return tried && corrected == 0 || text.Length < chapter.Length * 2 / 3 ? null : text;
     }
 
     internal static string Data(GameMaster master)
@@ -136,7 +141,7 @@ public sealed class ChapterWriter
 
     public static string TitleOf(LogLine chapter) => chapter.text.Split('\n')[0].Trim();
 
-    internal static string TextOf(LogLine chapter) => chapter.text[(chapter.text.IndexOf('\n') + 1)..].Replace("\r", ""); // Loading a save adds these.
+    internal static string TextOf(LogLine chapter) => chapter.text[(chapter.text.IndexOf('\n') + 1)..].Replace("\r", "").Trim(); // Loading a save adds these.
 
     public static void Read(LogLine chapter)
     {
@@ -156,7 +161,7 @@ public static class StoryBook
     internal static string Save(GameMaster master)
     {
         Directory.CreateDirectory(Folder);
-        string name = Path.Combine(Folder, GenText.SanitizeFilename($"{DateTime.Now:yyyy-MM-dd} {Text.Clean(Faction.OfPlayer.Name, 60)}").Trim()), path = name + ".txt";
+        string name = Path.Combine(Folder, GenText.SanitizeFilename($"{DateTime.Now:yyyy-MM-dd} {Text.ForPlayer(Text.Clean(Faction.OfPlayer.Name, 60))}").Trim()), path = name + ".txt";
         for (int i = 2; File.Exists(path); i++) path = $"{name} ({i}).txt";
         using var file = new StreamWriter(path, System.Text.Encoding.UTF8, new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write });
         file.Write(Write(master).ReplaceLineEndings());

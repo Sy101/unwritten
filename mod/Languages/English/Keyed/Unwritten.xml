@@ -286,15 +286,16 @@
   <Unwritten.CheckCosts>Checking the facts afterwards takes one more request.</Unwritten.CheckCosts>
   <Unwritten.ChapterInWork>The chapter is being written.</Unwritten.ChapterInWork>
   <Unwritten.ChapterInCheck>The facts in the last chapter are being checked.</Unwritten.ChapterInCheck>
+  <Unwritten.ChapterAwaitsCheck>The fact check of the last chapter waits until you click "Send".</Unwritten.ChapterAwaitsCheck>
   <Unwritten.NothingNew>There is nothing new to tell yet.</Unwritten.NothingNew>
   <Unwritten.NoChapterWritten>No chapter was written. {0}</Unwritten.NoChapterWritten>
   <Unwritten.NoChapterInAnswer>The AI's answer had no chapter in it.</Unwritten.NoChapterInAnswer>
   <!-- {0} = the title of the chapter -->
   <Unwritten.ChapterReady>A new chapter is ready: "{0}". Read it in the Story tab, under Colony history.</Unwritten.ChapterReady>
-  <!-- {0} = the title of the chapter, {1} = a number -->
-  <Unwritten.ChapterChecked>The facts in "{0}" were checked. Corrected sentences: {1}</Unwritten.ChapterChecked>
-  <!-- {0} = the title of the chapter, {1} = the reason -->
-  <Unwritten.ChapterNotChecked>The facts in "{0}" could not be checked, so the chapter stays as it was. {1}</Unwritten.ChapterNotChecked>
+  <!-- After the sentence that the chapter is ready. {0} = a number -->
+  <Unwritten.ChapterChecked>Its facts were checked. Corrected sentences: {0}</Unwritten.ChapterChecked>
+  <!-- After the sentence that the chapter is ready. {0} = the reason -->
+  <Unwritten.ChapterNotChecked>Its facts could not be checked, so it stays as it was. {0}</Unwritten.ChapterNotChecked>
   <!-- {0} = a number, {1} = the title -->
   <Unwritten.Chapter>Chapter {0}: {1}</Unwritten.Chapter>
   <Unwritten.OpenChapter>Click to read or copy this chapter.</Unwritten.OpenChapter>
