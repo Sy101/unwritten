@@ -393,6 +393,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | Pacing and the backup storyteller | `RhythmAndBackup` |
 | AI services with a key or an address | `WebService` |
 | The limit box, model names and saving in the settings | `SettingsTest` |
+| Finding and choosing AI programs on this computer | `LocalPrograms` |
 | Events of other mods, errors while a report is made | `OddEvents`, `BrokenReports` |
 | Texts and windows | `EveryLanguage` |
 | Asking and correcting the AI, choosing a service and signing in, the welcome window, request limits, held rolls, the stand-in when the AI fails, chapters, saving plans and memory | none: only the full `./test.ps1` tests these |
