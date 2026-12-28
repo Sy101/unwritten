@@ -1043,6 +1043,7 @@ public partial class SelfTest(Game game) : GameComponent
 
         yield return WebService();
         yield return OtherAis();
+        yield return ReportWindow();
         yield return SettingsTest();
 
         yield return FightRecords();

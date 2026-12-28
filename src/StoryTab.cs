@@ -68,7 +68,7 @@ public class MainTabWindow_Story : MainTabWindow
         y += detailsHeight;
         var report = new Rect(inRect.width - 170, y, 170, 28);
         TooltipHandler.TipRegion(report, Say("Unwritten.CopyReport.Tip"));
-        if (Widgets.ButtonText(report, Say("Unwritten.CopyReport"))) UnwrittenMod.Copy(ProblemReport.Write(), "Unwritten.ReportCopied");
+        if (Widgets.ButtonText(report, Say("Unwritten.CopyReport"))) ProblemReport.Copy();
         string used = settings.Usage.Shown;
         float usedHeight = Mathf.Max(24, Verse.Text.CalcHeight(used, report.x - 10));
         if (settings.aiOn)

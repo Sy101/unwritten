@@ -3,6 +3,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using UnityEngine;
+using static Unwritten.Phrase;
 
 namespace Unwritten;
 
@@ -51,6 +53,15 @@ public static class ProblemReport
 
     public static Exchange Sent(string what, Service service, string program, string model, string effort, string request) =>
         last = new Exchange($"{what}, at {DateTime.Now:HH:mm}, with {service.Label}, model {model}, reasoning level {effort}", program, request);
+
+    internal static void Copy()
+    {
+        GUIUtility.systemCopyBuffer = Write();
+        Find.WindowStack.Add(WhereToReport());
+    }
+
+    internal static Dialog_MessageBox WhereToReport() => new(Say("Unwritten.WhereToReport"), Say("Unwritten.ReportOnGitHub"), () => Application.OpenURL("https://github.com/Sy101/unwritten/issues"),
+        Say("Close"), null, Say("Unwritten.ReportCopied"), cancelAction: () => { }); // Without a cancel action, Escape would not close it.
 
     public static string Write()
     {
