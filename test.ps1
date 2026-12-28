@@ -211,8 +211,9 @@ try {
     }
     while (Get-CimInstance Win32_Process -Filter "Name='RimWorld.exe'" | Where-Object CommandLine -NotMatch '-unwritten') { Start-Sleep 5 }
     $withAddOn = $modList + 'sy101.unwritten.customevents'
+    if ($Custom) { Remove-Item "$data\Saves\unwritten-*.rws" -ErrorAction SilentlyContinue }
     $results = @(Play $(if ($addOn) { $withAddOn } else { $modList }) $(if ($Long) { '-unwrittenlong' } elseif ($Bench) { '-unwrittenbench' } elseif ($Live) { '-unwrittenlive' } elseif ($Custom) { '-unwrittentest -unwrittencustom' } elseif ($Mods) { '-unwrittentest -unwrittenmods' } else { '-unwrittentest' }))
-    if ($Custom -and -not $Live -and $results[0] -like 'PASS*') {
+    if ($Custom -and -not $Live -and (Test-Path "$data\Saves\unwritten-with.rws")) {
         $results += Play $modList '-unwrittentest' 'unwritten-with'
         $results += Play $withAddOn '-unwrittentest -unwrittencustom' 'unwritten-without'
         $results += Play (@($modList | Where-Object { $_ -ne 'sy101.unwritten' }) + 'sy101.unwritten.removed') '-unwrittenremoved' 'unwritten-full'

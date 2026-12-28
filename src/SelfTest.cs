@@ -47,7 +47,6 @@ public partial class SelfTest(Game game) : GameComponent
             : Bench ? Benchmark()
             : Live ? LiveScript()
             : Saved == "unwritten-plain" ? BackAgain()
-            : Saved == "DEV" ? LeaveBehind()
             : Saved != null ? WithoutAddOn()
             : Mods ? ModScript()
             : OnlyPrayers != "" ? PrayersAlone()

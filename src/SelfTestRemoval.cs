@@ -1,4 +1,5 @@
 #if DEBUG
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Verse.AI;
 
@@ -9,6 +10,7 @@ public partial class SelfTest
     // test.ps1 loads this save without the mod, so it needs one of everything that can be in a save. A feature that saves something new belongs in here too.
     internal static IEnumerable LeaveBehind()
     {
+        (Set.program, Set.timeoutSeconds) = (FakeProgram, 5);
         WakeAll();
         foreach (var site in Find.WorldObjects.Sites.ToList()) site.Destroy();
         while (OurPeople.Count(pawn => !pawn.Downed && !pawn.InMentalState) < 3) SpawnNear(PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer), OurPeople.First().Position, 8);
@@ -18,9 +20,9 @@ public partial class SelfTest
         PlaceNear(ThingDefOf.Steel, 75, one.Position, Map).SetForbidden(false, false);
         var trait = DefDatabase<TraitDef>.AllDefs.First(def => def.degreeDatas.Count == 1 && !one.story.traits.HasTrait(def));
 
-        RunSteps("Left behind", AskStep("Answered already", "Well?", Choice("Yes", GiveStep("gold", 1)), Choice("No")));
+        RunSteps("Left behind", AskStep("Answered already", "Well?", Choice("Yes", GiveStep("Gold", 1)), Choice("No")));
         ((ChoiceLetter_Story)Letter("Answered already")).Choices.First().action();
-        RunSteps("Left behind", AskStep("Shelter?", $"{one.LabelShort} {Id(one)} found a stranger. Let them in?", Choice("Yes", GiveStep("gold", 1), DelayStep(5), LetterStep("Thanks", "They thank you.")), Choice("No")));
+        RunSteps("Left behind", AskStep("Shelter?", $"{one.LabelShort} {Id(one)} found a stranger. Let them in?", Choice("Yes", GiveStep("Gold", 1), DelayStep(5), LetterStep("Thanks", "They thank you.")), Choice("No")));
         Find.Archive.Pin(Letter("Shelter?"));
         RunSteps("Left behind", string.Join(",",
             """{"do":"mood","who":"all","amount":4,"hours":48,"text":"helped a stranger"}""", """{"do":"mood","who":"all","amount":-3,"hours":60,"text":"heard the wolves"}""",
@@ -28,13 +30,13 @@ public partial class SelfTest
             $$"""{"do":"change","who":"{{Id(three)}}","action":"gain trait","name":"{{trait.degreeDatas[0].label}}","title":"Changed","text":"Something in them changed.","tone":"bad"}""",
             $$"""{"do":"theft","name":"Steel","amount":20,"faction":"{{thief}}","hours":200,"title":"Thieves","text":"Tracks lead east."}""",
             $$"""{"do":"camp","name":"{{thief}}","kind":"bandit camp","hours":90,"title":"A camp","text":"Smoke in the north."}""",
-            """{"do":"event","name":"Eclipse","target":"home","title":"Darkness","text":"The sun is gone."}""",
             """{"do":"weather","name":"Rain","hours":9}"""));
+        Map.gameConditionManager.RegisterCondition(GameConditionMaker.MakeCondition(GameConditionDefOf.Eclipse, 2 * GenDate.TicksPerDay));
         Master.StartTruce(Find.FactionManager.FirstFactionOfDef(FactionDefOf.Mechanoid), NowTick + 3 * GenDate.TicksPerDay);
-        Check(Find.WorldObjects.Sites.Count == 2 && Master.hideout > 0 && Map.gameConditionManager.ConditionIsActive(GameConditionDefOf.Eclipse) && Master.changed.ContainsKey(three.thingIDNumber), $"the colony has a hideout, a camp, an eclipse and somebody who changed: {Commas(Find.WorldObjects.Sites.Select(site => site.Label))}, {LastDecision}");
+        Check(Find.WorldObjects.Sites.Count == 2 && Master.hideout > 0 && Map.gameConditionManager.ConditionIsActive(GameConditionDefOf.Eclipse) && Master.changed.ContainsKey(three.thingIDNumber), $"the colony has a hideout, a camp, an eclipse and somebody who changed: {Commas(Find.WorldObjects.Sites.Select(site => site.Label))}, {Master.Decisions.LastOrDefault()?.text}");
 
         Master.Prayers.Say(new Plea { way = Way.Ritual, with = "Festival", tone = "gives thanks", words = "Thank you." });
-        Say(Answer($"[{PlanEvent("Traders", 30, EventStep("TraderCaravanArrival"))}]", ""","answer":{"text":"Something for something.","choices":[{"label":"Pay","if_not":"","steps":[{"do":"items","name":"gold","amount":1}]},{"label":"No","if_not":"","steps":[]}]}"""));
+        Say(Answer($"[{PlanEvent("Traders", 30, EventStep("TraderCaravanArrival"))}]", ""","answer":{"text":"Something for something.","choices":[{"label":"Pay","if_not":"","steps":[{"do":"items","name":"Gold","amount":1}]},{"label":"No","if_not":"","steps":[]}]}"""));
         yield return PlanRound();
         Check(InPlans("Traders") && LetterList.OfType<ChoiceLetter_Answer>().Any(), $"it has a plan, and an answer with a choice: {Master.Problem}");
         foreach (int delay in (int[])[0, 9 * GenDate.TicksPerHour])
@@ -71,14 +73,14 @@ public partial class SelfTest
 
     private static string Remains()
     {
-        string Saved(IExposable each) => AsBefore(XDocument.Parse(Scribe.saver.DebugOutputFor(each))).ToString();
+        string Saved(IExposable each) => Regex.Replace(AsBefore(XDocument.Parse(Scribe.saver.DebugOutputFor(each))).ToString(), @"\s*<age>\d+</age>", ""); // A few ticks pass after loading.
         var pawns = Map.mapPawns.FreeColonistsSpawned.OrderBy(pawn => pawn.thingIDNumber).ToList();
         return string.Join("\n", new[] { Find.Storyteller.def.defName, Saved(Master) }
             .Concat(LetterList.Select(letter => $"{letter.GetType()} {letter.ID} {letter.def}"))
             .Concat(((List<Letter>)FieldOf("letterQueue", Find.LetterStack)).Select(letter => $"{letter.GetType()} {letter.def} later {Saved(letter)}"))
             .Concat(Find.Archive.ArchivablesListForReading.Select(each => $"{each.GetType()} {Find.Archive.IsPinned(each)} {Saved(each)}"))
             .Concat(pawns.SelectMany(pawn => pawn.needs.mood.thoughts.memories.Memories.Select(thought => $"{thought.GetType()} {thought.def} {thought.LabelCap} {thought.MoodOffset()} {Saved(thought)}")))
-            .Concat(pawns.Select(pawn => $"{pawn.thingIDNumber} {pawn.CurJobDef} {pawn.jobs.curDriver?.GetType()} {pawn.jobs.curDriver?.ticksLeftThisToil} {pawn.jobs.curDriver?.CurToilIndex} {Commas(pawn.jobs.jobQueue.Select(queued => queued.job.def))}"))).ReplaceLineEndings("\n");
+            .Concat(pawns.Select(pawn => $"{pawn.thingIDNumber} {pawn.CurJobDef} {pawn.jobs.curDriver?.GetType()} {pawn.jobs.curDriver?.CurToilIndex} {Commas(pawn.jobs.jobQueue.Select(queued => queued.job.def))}"))).ReplaceLineEndings("\n");
     }
 
     // How everything of ours was saved up to version 0.9.0.

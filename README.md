@@ -219,7 +219,7 @@ The AI service gets a report on your colony: people with their past, health, moo
 
 ### Uninstalling
 
-You can unsubscribe or switch the mod off at any time. Your colony goes on with its **backup storyteller**, and letters stay as ordinary letters. What the AI had planned is gone, questions can't be answered any more, and the moods and opinions from its story end. The game warns about the missing mod when you load. If your last save is from version 0.9.0 or older, it also logs some red errors about our letters and moods, which are gone once you have saved again. If you put the mod back later, load an older save, or pick an AI storyteller again on the storyteller screen.
+You can unsubscribe or switch the mod off at any time. If your last save is from version 0.9.0 or older, load and save the colony once with a newer version first: such a save logs red errors without the mod, and somebody who was praying in it stays broken. Your colony goes on with its **backup storyteller**, and letters stay as ordinary letters. What the AI had planned is gone, questions can't be answered any more, and the moods and opinions from its story end. The game warns about the missing mod when you load. If you put the mod back later, load an older save, or pick an AI storyteller again on the storyteller screen.
 
 If your backup storyteller comes from a mod too, keep that one.
 
