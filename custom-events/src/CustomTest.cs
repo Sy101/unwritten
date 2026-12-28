@@ -123,6 +123,7 @@ public static class CustomTest
         yield return PlanRound();
         Check(Workshop.Drafts.Count == 0, "an idea without a reason why nothing else can do it is not taken");
 
+        Master.ToKnow = "No insect attacks.";
         Say(Answer("[]", ""","custom":{"missing":"No step can bring in a hurt stranger.","title":"The hunted stranger","in_days":1,"why":"Mercy has a price.","idea":"A hurt stranger asks for shelter.\nThose who hunt them get in touch soon after."}"""));
         Write("", """["PawnGenerator","ThingDef: steel","Settings"]""");
         Write(Code("System.IO.File.Delete(\"x\"); Def<ThingDef>(\"Steeel\");"));
@@ -171,6 +172,7 @@ public static class CustomTest
             Workshop.Click();
             yield return Frames(5);
             while (!Workshop.AwaitsClick && clock.Elapsed.TotalSeconds < 30) yield return 0;
+            Check(got.FirstOrDefault() is { } sent && sent.Contains("No insect attacks.") && sent.Split(Protocol.ToKnowTitle).Length == 3, "who writes it gets what the player wants the storyteller to know, and the rules for it");
             Check(got.Count == 1 && got[0].StartsWith("Bearer local-key") && got[0].Contains("=== IDEA ===") && Workshop.Drafts[0].tries == 1 && Asked == 3, $"it gets the whole talk with its own key, and the old one is not asked again: {got.Count} requests, {Workshop.Status}");
             (Set.Key, Set.service, Set.model, Set.address) = ("", now, model, Service.LocalAddress);
         }

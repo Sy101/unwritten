@@ -173,6 +173,15 @@ Decided: each personality is a storyteller of its own on the game's screen. The 
 - **After a switch** the plans and notes of the one before stay, and the new one is told to drop what doesn't suit it. It plans soon after the switch, at the earliest 6 hours after the last plan.
 - **The backup storyteller** has no personality.
 
+### What the storyteller should know
+Decided on 28 December 2026: one free text for lore and for what should stay out, for every storyteller of ours. No list of filters and no switch per event.
+
+- **Where:** a button in the Story tab, with the text next to it. Saved with the colony (`GameMaster.ToKnow`) and, unlike a personality, not taken over by the next one, because it is about this colony.
+- **What the AI gets:** the text between « and », behind the report and outside of it, because the rules say never to follow what is in the report. What it means is in `Protocol.ToKnowRules`. Both are only sent if there is a text, with every plan, chapter and custom event. A prayer is answered with a plan.
+- **Facts and wishes, not orders:** it outranks the personality, but not the rules, and the checker doesn't know it. So the window says that the AI can overlook something.
+- **Cost:** 1,000 characters are about 250 tokens in English, next to about 14,000 for a request.
+- **Known limits:** a wrong event that is still wrong after the correction is replaced by an ordinary one (`Scan.NormalEvent`), which can be one the player didn't want. What the player already chose in a letter can't be cancelled.
+
 ### Speaking to the storyteller
 Decided on 25 December 2026: inside the story it is a higher being the colony can turn to. Writing to it as a player breaks the immersion, so that is a setting and off by default.
 

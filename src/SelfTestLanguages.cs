@@ -148,7 +148,7 @@ public partial class SelfTest
             Verse.Text.Font = GameFont.Small;
 
             int what = 0;
-            foreach (var dialog in new Window[] { new Dialog_Personality(Master), new Dialog_Plea(Map.mapPawns.FreeColonists.First()), new Dialog_Plea(null, new Letter_Listening { what = Phrase.Say("Unwritten.ListensNow", "Funeral", "good", Prayers.Name) }), new Page_SelectStorytellerInGame() })
+            foreach (var dialog in new Window[] { new Dialog_Personality(Master), new Dialog_ToKnow(Master), new Dialog_Plea(Map.mapPawns.FreeColonists.First()), new Dialog_Plea(null, new Letter_Listening { what = Phrase.Say("Unwritten.ListensNow", "Funeral", "good", Prayers.Name) }), new Page_SelectStorytellerInGame() })
             {
                 Find.WindowStack.Add(dialog);
                 yield return See(folder, $"{dialog.GetType().Name}{(dialog is Dialog_Plea && what++ % 2 == 1 ? "-ritual" : "")}");

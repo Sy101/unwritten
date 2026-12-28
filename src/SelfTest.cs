@@ -1072,6 +1072,7 @@ public partial class SelfTest(Game game) : GameComponent
         yield return Ticks(240);
         Check(!Rescue() && OurPeople.Any(pawn => pawn.kindDef.defName == "StrangerInBlack" && !pawn.Downed), "and he arrives");
 
+        yield return WhatToKnow();
         yield return RhythmAndBackup();
         yield return EveryLanguage();
     }
