@@ -617,7 +617,7 @@
   <!-- EN: {0} thinks kindly of you: "{1}" -->
   <Unwritten.Attitude.Fond>{0} ist dir wohlgesinnt: „{1}“</Unwritten.Attitude.Fond>
   <!-- EN: {0} holds a grudge against you: "{1}" -->
-  <Unwritten.Attitude.Grudge>{0} ist nachtragend: „{1}“</Unwritten.Attitude.Grudge>
+  <Unwritten.Attitude.Grudge>{0} trägt dir etwas nach: „{1}“</Unwritten.Attitude.Grudge>
   <!-- EN: {0} bears you a bitter grudge: "{1}" -->
   <Unwritten.Attitude.Bitter>{0} hegt bitteren Groll gegen dich: „{1}“</Unwritten.Attitude.Bitter>
   <!-- EN: {0} has forgiven you: "{1}" -->

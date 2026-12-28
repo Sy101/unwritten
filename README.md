@@ -127,7 +127,7 @@ A prayer doesn't move the limits below.
 
 How you speak to your storyteller, and what your colony does, can win them over or start a grudge. Each has their own values: put a harmless prisoner to death, and Drusilla is delighted while Martha and Viktor hold it against you. Viktor likes to be defied, Drusilla doesn't.
 
-- **You see it** in one line, in the **Story** tab and when somebody prays, for example: Drusilla Dread holds a grudge against you: "You told me, rather rudely, that you do not kneel." A short message tells you when it changes. If there is no line, they feel nothing in particular.
+- **You see it** in one line, in the **Story** tab and when somebody prays, for example: Drusilla Dread holds a grudge against you: "You told me, rather rudely, that you do not kneel." A short message tells you when something wins them over, offends them or makes peace. If there is no line, they feel nothing in particular.
 - **What it changes:** their tone, what they ask for a favour, whom they send, and the kind of trouble. It never brings more, earlier or stronger threats, or bigger gifts.
 - **To make up,** apologise, give thanks, or do something they love. It also fades by itself: a fresh grudge is mostly gone after about a week, a bitter one can take a season or more.
 - **If you switch,** the new storyteller starts without a grudge. The old one still remembers when you come back, as far as it hasn't faded.

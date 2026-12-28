@@ -617,7 +617,7 @@
   <!-- EN: {0} thinks kindly of you: "{1}" -->
   <Unwritten.Attitude.Fond>{0}はあなたに好意を抱いています：「{1}」</Unwritten.Attitude.Fond>
   <!-- EN: {0} holds a grudge against you: "{1}" -->
-  <Unwritten.Attitude.Grudge>{0}はあなたを根に持っています：「{1}」</Unwritten.Attitude.Grudge>
+  <Unwritten.Attitude.Grudge>{0}はあなたを恨んでいます：「{1}」</Unwritten.Attitude.Grudge>
   <!-- EN: {0} bears you a bitter grudge: "{1}" -->
   <Unwritten.Attitude.Bitter>{0}はあなたを深く恨んでいます：「{1}」</Unwritten.Attitude.Bitter>
   <!-- EN: {0} has forgiven you: "{1}" -->

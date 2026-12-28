@@ -50,17 +50,21 @@ public partial class SelfTest
 
         Tell("Unwritten_Drusilla");
         Check(Master.Attitude == null, "another storyteller has a feeling of her own");
-        Master.AllowedTick(Map, Rare.BigThreat);
         yield return Judged("""{"change":-25,"because":"You called me a hag before the whole colony."}""");
         Check(Line()?.StartsWith("Drusilla Dread holds a grudge against you: ") == true, "she can hold a grudge: " + Line());
         var pawn = OurPeople.First();
         Find.WindowStack.Add(new Dialog_Plea(pawn));
         yield return ShotThenClose<Dialog_Plea>("attitude-grudge-prayer");
+        Feel(-40, "You called me a hag before the whole colony.");
         yield return Judged("""{"change":-25,"because":"You called me a hag, twice."}""");
         Check(Line()?.StartsWith("Drusilla Dread bears you a bitter grudge: ") == true, "which can grow: " + Line());
         var limits = Limits();
         Feel(0, "");
         Check(limits == Limits(), $"but it moves no limit: {limits} and {Limits()}");
+        Feel(-55, "You called me a hag, twice.");
+        int told = Master.Decisions.Count;
+        yield return Judged("""{"change":20,"because":"You said something like sorry."}""");
+        Check(Line() == "Drusilla Dread holds a grudge against you: \"You called me a hag, twice.\"" && Master.Decisions.Count == told + 1, $"an apology that is not enough doesn't become the reason for the grudge, and is no news: {Line()}, {Master.Decisions.Count - told}");
         Feel(-20, "You called me a hag, twice.");
         yield return StoryShot("attitude-grudge");
         yield return Judged("""{"change":15,"because":"You begged my pardon, on your knees."}""");
@@ -90,7 +94,9 @@ public partial class SelfTest
         SpawnNear(victim, pawn.Position, 5);
         victim.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner);
         for (int i = 0; i < 2; i++) ThoughtUtility.GiveThoughtsForPawnExecuted(victim, pawn, PawnExecutionKind.GenericBrutal);
-        Check(Logged("executed innocent prisoner") == $"{pawn.LabelShort}: executed innocent prisoner", "an execution is written down, once a day: " + Logged("executed innocent prisoner"));
+        Check(Logged("executed innocent prisoner") == $"{pawn.LabelShort}: executed innocent prisoner, {pawn.LabelShort}: executed innocent prisoner", "every execution is written down: " + Logged("executed innocent prisoner"));
+        for (int i = 0; i < 2; i++) Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.ButcheredHuman, pawn.Named(HistoryEventArgsNames.Doer)));
+        Check(Logged("butchered human") == $"{pawn.LabelShort}: butchered human", "but butchering only once a day: " + Logged("butchered human"));
         ThoughtUtility.GiveThoughtsForPawnOrganHarvested(victim, pawn);
         Check(Logged("harvested guest organ") != "", "and so is a stolen organ: " + Logged("harvested guest organ"));
         Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.Mined, pawn.Named(HistoryEventArgsNames.Doer)));
@@ -99,7 +105,7 @@ public partial class SelfTest
         if (ModsConfig.IdeologyActive)
         {
             Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.CharityRefused_Beggars));
-            Check(Logged("beggars refused") == "The colony: beggars refused", "who is turned away counts too: " + Logged("beggars refused"));
+            Check(Logged("beggars refused (or not helped in time)") == "The colony: beggars refused (or not helped in time)", "who is turned away counts too: " + Master.Log[^1].text);
         }
         GenGuest.PrisonerRelease(victim);
         Check(Logged("was set free") != "", "to set somebody free is not the same as to banish them: " + Master.Log[^1].text);

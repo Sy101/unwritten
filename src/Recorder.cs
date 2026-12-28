@@ -321,9 +321,10 @@ public static class Recorder
             if (historyEvent.def is not { } def || !Deeds.Contains(def.defName) && !def.defName.StartsWith("Charity")) return;
             bool byOne = historyEvent.args.TryGetArg(HistoryEventArgsNames.Doer, out Pawn doer);
             if (byOne && doer?.IsColonist != true) return;
-            string what = ": " + Text.Clean(def.label, 60);
-            // Every meal and every corpse counts, but one line a day is enough.
-            if (master.Log.Reverse().TakeWhile(line => Now - line.tick < GenDate.TicksPerDay).Any(line => line.text.EndsWith(what))) return;
+            // The game also counts it as refused if a guest dies before anybody could help.
+            string what = ": " + Text.Clean(def.label, 60) + (def.defName.StartsWith("CharityRefused") ? " (or not helped in time)" : "");
+            // Comes with every meal and every corpse.
+            if (def.defName is "AteHumanMeat" or "ButcheredHuman" && master.Log.Reverse().TakeWhile(line => Now - line.tick < GenDate.TicksPerDay).Any(line => line.text.EndsWith(what))) return;
             master.Record((byOne ? Colony.Tag(doer) : "The colony") + what, told: true);
         });
     }

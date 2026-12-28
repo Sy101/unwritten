@@ -18,12 +18,13 @@ public class Attitude : IExposable
 
     public string ForAi => Math.Round(Value) is var now && now == 0 ? null : $"{now:+0;-0}. What you remember: {why}";
 
-    // What the player is told, or null if they would not notice.
     public Phrase Move(float change, string because)
     {
         int before = Level;
-        (value, why, tick) = (Math.Clamp(Value + change, -Most, Most), because, Now);
-        return Level == before ? null : Line ?? new(before < 0 ? "Unwritten.Attitude.Forgiven" : "Unwritten.Attitude.Cooled", Prayers.Name, why);
+        (value, tick) = (Math.Clamp(Value + change, -Most, Most), Now);
+        if (value * change > 0) why = because; // An apology that is not enough is no reason for the grudge that is left.
+        else if (Level != 0) return null;
+        return Level == before ? null : Line ?? new(before < 0 ? "Unwritten.Attitude.Forgiven" : "Unwritten.Attitude.Cooled", Prayers.Name, because);
     }
 
     public void ExposeData()
