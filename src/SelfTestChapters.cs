@@ -37,6 +37,8 @@ public partial class SelfTest
             while (Master.WritesChapter && !Master.AwaitsClick) yield return 0;
         }
 
+        MainTabWindow_Story.page = MainTabWindow_Story.Page.Chronicle;
+        ShowStory();
         Check(!new Settings().checkChapters, "the fact check is off until the player wants it");
         Set.askFirst = false;
         int asked = Asked;
