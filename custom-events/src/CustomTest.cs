@@ -498,6 +498,9 @@ public static class CustomTest
         Check(LastArguments.Contains("in_days") && LastReport.Contains("--- CUSTOM EVENTS ---") && Workshop.Drafts.Any(draft => draft.title == "Back again"), "and the AI can invent events again: " + Workshop.Status);
         GiveUpDrafts();
         yield return Ticks(120);
+        Begin(Asks, "Still going on");
+        yield return LeaveBehind();
+        Check(Letter("Still there?") is ChoiceLetter_Custom && Workshop.Running.Count == 1, "the custom event and its open question too");
     }
 
     private static IEnumerable LiveIdea()
