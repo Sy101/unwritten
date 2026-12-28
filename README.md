@@ -379,6 +379,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | People who join, prisoners and guests who arrive | `WhoStays` |
 | Lasting changes to a person, opinions and moods | `LastingChanges`, `Feelings` |
 | `if` and waiting for an answer, ending a condition, theft | `IfAndWait`, `EndingConditions`, `Theft` |
+| Short remarks between plans | `ShortRemarks` |
 | Links in letters | `LetterLinks` |
 | What the AI is told about people, fights | `WhatTheAiKnows`, `FightRecords` |
 | Plans, notes and history, more than one colony | `PlansAndMemory`, `TwoColonies` |
