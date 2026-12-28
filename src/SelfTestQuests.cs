@@ -22,6 +22,11 @@ public partial class SelfTest
         public override IEnumerable<Faction> InvolvedFactions => throw new InvalidOperationException("broken quest");
     }
 
+    private sealed class UnreadablePawn : Pawn
+    {
+        public override string LabelShort => throw new InvalidOperationException("broken pawn");
+    }
+
     private static IEnumerable QuestsInTheReport()
     {
         var manager = Find.QuestManager;
@@ -34,7 +39,7 @@ public partial class SelfTest
         Quest Made(string name, params QuestPart[] parts)
         {
             var quest = Quest.MakeRaw();
-            (quest.name, quest.description) = (name, "A farmer lost 460 geese. " + new string('x', 122) + " and 123456789 more to find. The reward is a golden egg.");
+            (quest.name, quest.root, quest.description) = (name, DefDatabase<QuestScriptDef>.GetNamed("TradeRequest"), "A farmer lost 460 geese. " + new string('x', 122) + " and 123456789 more to find. The reward is a golden egg.");
             foreach (var part in parts) quest.AddPart(part);
             quest.SetInitiallyAccepted();
             manager.Add(quest);
@@ -78,6 +83,9 @@ public partial class SelfTest
         Check(!line.Contains("betray") && !line.Contains(Colony.Tag(away)), "what is not going on now, and who can't be seen, stays out");
         Check(line.EndsWith("x and..."), "a long description doesn't end inside a number: " + line[^30..]);
         Check(HasAll(Asked("goose"), "golden egg", "Bring Goose Bob") && !Asked("").Contains("active quest"), "the lookup has what the report leaves out");
+        geese.root = null;
+        Check(!LineOf(geese).Contains("Factions:"), "without a definition the game shows no factions, so neither does the report");
+        geese.root = DefDatabase<QuestScriptDef>.GetNamed("TradeRequest");
         geese.hidden = true;
         Check(!Section().Contains("Goose Chase") && !Asked("goose").Contains("Goose Chase"), "a hidden quest is in neither");
         geese.hidden = false;
@@ -85,10 +93,23 @@ public partial class SelfTest
         var broken = Made("Broken Bridge", new QuestPart_Counter { done = "Stones 1 / 2" }, new QuestPart_Broken { done = "never read" });
         Check(HasAll(LineOf(broken), "Stones 1 / 2", "About: A farmer") && LineOf(geese) == line, $"a broken quest loses only what is broken, and the others nothing: {LineOf(broken)}");
 
-        string full = new('W', 60);
-        for (int i = 0; i < 40; i++) Made($"{i} {full}", new QuestPart_Counter { done = full }, new QuestPart_Counter { done = full }, new QuestPart_LookTargets { targets = [.. OurPeople] });
+        var body = PawnGenerator.GeneratePawn(PawnKindDefOf.Pirate);
+        SpawnNear(body, one.Position, 6);
+        var (wake, unreadable) = (Made("Wake", new QuestPart_LookTargets { targets = [body] }), Made("Unreadable"));
+        body.Kill(null);
+        Check(LineOf(wake).Contains($"People: {Colony.Tag(body)} (dead)"), "who died is not taken for alive: " + LineOf(wake));
+        body.Corpse?.Destroy();
+        SetField("accepterPawn", unreadable, new UnreadablePawn());
+        unreadable.initiallyAccepted = false;
+        Check(LineOf(unreadable) == "" && LineOf(geese) == line, "a quest whose first line breaks doesn't take the others with it");
+        manager.Remove(unreadable);
+        (geese.acceptanceTick, geese.acceptanceExpireTick) = (-1, NowTick + GenDate.TicksPerHour);
+        Check(LineOf(geese).Contains("(offered, 1 hours left to accept)"), "the last hours of an offer are not 0 days: " + LineOf(geese));
+
+        string full = new('W', 100);
+        for (int i = 0; i < 40; i++) Made($"{i} {full}", new QuestPart_Counter { done = full }, new QuestPart_Counter { done = full }, new QuestPart_Counter { done = full }, new QuestPart_InvolvedFactions { factions = [.. Colony.Factions] }, new QuestPart_LookTargets { targets = [.. OurPeople] });
         string many = Section();
-        Check(many.Length < 3100 && many.Split('\n').Count(entry => entry.Contains("About:")) <= 5 && many.Contains(" more not listed)"), $"many quests don't make the report longer: {many.Length} characters");
+        Check(many.Length is > 2300 and < 3100 && many.Split('\n').Count(entry => entry.Contains(" (")) < 12 && many.Contains(" more not listed)"), $"many quests don't make the report longer: {many.Length} characters");
         foreach (var quest in manager.QuestsListForReading.ToList()) manager.Remove(quest);
     }
 }
