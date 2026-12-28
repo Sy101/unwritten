@@ -80,6 +80,8 @@ public static class Briefing
             """;
     }) ?? "";
 
+    public static string ToKnow(GameMaster master) => master.ToKnow == "" ? "" : $"\n\n{Protocol.ToKnowTitle}\n«{master.ToKnow}»";
+
     private static string YourTurn(GameMaster master, Map map)
     {
         int bigThreat = master.AllowedTick(map, Rare.BigThreat) - Now, settlement = master.AllowedTick(map, Rare.Settlement) - Now;

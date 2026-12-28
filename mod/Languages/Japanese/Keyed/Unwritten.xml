@@ -406,6 +406,14 @@
   <!-- EN: Start from... -->
   <Unwritten.StartFrom>元にする性格...</Unwritten.StartFrom>
 
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <!-- EN: What the storyteller should know -->
+  <Unwritten.ToKnow>ストーリーテラーに伝えておくこと</Unwritten.ToKnow>
+  <!-- EN: Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits. -->
+  <Unwritten.ToKnow.Help>このコロニーでいつも変わらないことをAIに伝えましょう。言語は問いません。住民が何者なのか、どんな世界なのか、物語に出してほしくないものは何か。\n\nAIにはこれに従うよう頼みますが、見落とすこともあります。代理ストーリーテラーはこれを読みません。クエスト、ほかのMod、ゲーム本体も同じです。Modのルールや制限は変わりません。</Unwritten.ToKnow.Help>
+  <!-- EN: For example: We are exiled nobles. No insect attacks. -->
+  <Unwritten.ToKnow.Example>例：私たちは追放された貴族。虫の襲撃はなし。</Unwritten.ToKnow.Example>
+
   <!-- The Story tab: its title, which says what the AI is doing -->
   <!-- EN: The AI is off -->
   <Unwritten.State.Off>AIはオフ</Unwritten.State.Off>
