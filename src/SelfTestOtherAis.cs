@@ -42,7 +42,7 @@ public partial class SelfTest
             Login(null);
             Set.program = program;
             Check(got.Count == had + 1 && Asked == asked + (unsent ? 0 : 1) && Set.CallsUsed == used + (unsent ? 1 : 2) && InPlans("Plan after " + trouble) && Master.Problem == null && Failures() == 0
-                && LastDecision.StartsWith("Another AI made this plan: Local model (Ollama or LM Studio, free), qwen3:8b. Newest Sonnet: "), $"{trouble}: the next AI makes the plan, each request counts, and the player reads why: {Set.CallsUsed - used} requests, {Master.Problem} {LastDecision}");
+                && LastDecision.StartsWith($"Another AI made this plan: {Service.Get("local").Label.English}, qwen3:8b. Newest Sonnet: "), $"{trouble}: the next AI makes the plan, each request counts, and the player reads why: {Set.CallsUsed - used} requests, {Master.Problem} {LastDecision}");
         }
         Check(got[^1].Contains("CAN HAPPEN NOW") && got[^1].Contains("THE FACTS AGAIN") && got[^1].StartsWith("Bearer local-key"), "it gets the whole report, with the reminder for local models and its own key");
         yield return StoryShot("story-other-ai");
