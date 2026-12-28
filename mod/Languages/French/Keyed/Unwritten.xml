@@ -8,6 +8,8 @@
   <!-- Put together from the texts below: two sentences, a statement with its reason, an event with what it is for, a list -->
   <!-- EN: {0} {1} -->
   <Unwritten.NextSentence>{0} {1}</Unwritten.NextSentence>
+  <!-- EN: {0}\n{1} -->
+  <Unwritten.NextLine>{0}\n{1}</Unwritten.NextLine>
   <!-- EN: {0}. {1} -->
   <Unwritten.WithReason>{0}. {1}</Unwritten.WithReason>
   <!-- EN: {0}: {1} -->
@@ -279,6 +281,17 @@
   <Unwritten.TypeName>Saisir un nom...</Unwritten.TypeName>
   <!-- EN: That can't be a model name. -->
   <Unwritten.NoModelName>Ce nom de modèle n'est pas valable.</Unwritten.NoModelName>
+  <!-- A list of AIs. {0} = the service that is asked first. The backup storyteller is somebody else, so don't call these "backup" -->
+  <!-- EN: Other AIs to try -->
+  <Unwritten.OtherAis>Autres IA à essayer</Unwritten.OtherAis>
+  <!-- EN: If your AI can't make a plan, for example because its service is overloaded, the next one on this list is asked. It gets the same report on your colony, and a request to it can cost money. Every request counts towards your request limit. A service that is not on this list is never asked.\n\nThis is not your backup storyteller, who only stands in when none of these AIs made a plan either. -->
+  <Unwritten.OtherAis.Tip>Si votre IA ne peut pas faire de plan, par exemple parce que son service est surchargé, la suivante de cette liste est sollicitée. Elle reçoit le même rapport sur votre colonie, et une requête peut être payante. Chaque requête compte dans votre limite de requêtes. Un service absent de cette liste n'est jamais sollicité.\n\nÀ ne pas confondre avec votre narrateur de secours, qui n'intervient que si aucune de ces IA n'a fait de plan.</Unwritten.OtherAis.Tip>
+  <!-- EN: If {0} makes no plan, these are asked from top to bottom, with the same report on your colony. The next plan starts with {0} again. -->
+  <Unwritten.OtherAis.Hint>Sans plan de {0}, ces IA sont sollicitées de haut en bas, avec le même rapport sur votre colonie. Le plan suivant recommence avec {0}.</Unwritten.OtherAis.Hint>
+  <!-- EN: Add an AI -->
+  <Unwritten.AddAi>Ajouter une IA</Unwritten.AddAi>
+  <!-- EN: Ask this one earlier -->
+  <Unwritten.AskEarlier>Solliciter celle-ci plus tôt</Unwritten.AskEarlier>
   <!-- Reasoning levels, on small buttons -->
   <!-- EN: Low -->
   <Unwritten.Effort.low>Faible</Unwritten.Effort.low>
@@ -651,6 +664,9 @@
   <!-- {0} = one of the reasons here, as a whole sentence -->
   <!-- EN: No new plan. {0} -->
   <Unwritten.NoNewPlan>Pas de nouveau plan. {0}</Unwritten.NoNewPlan>
+  <!-- {0} = an AI service and its model, {1} = why the ones before it made none -->
+  <!-- EN: Another AI made this plan: {0}.\n{1} -->
+  <Unwritten.ByOtherAi>Une autre IA a fait ce plan : {0}.\n{1}</Unwritten.ByOtherAi>
   <!-- {1} = an error message -->
   <!-- EN: Could not run {0}: {1} -->
   <Unwritten.CouldNotRun>Impossible de lancer {0} : {1}</Unwritten.CouldNotRun>

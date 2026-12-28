@@ -7,6 +7,7 @@
 
   <!-- Put together from the texts below: two sentences, a statement with its reason, an event with what it is for, a list -->
   <Unwritten.NextSentence>{0} {1}</Unwritten.NextSentence>
+  <Unwritten.NextLine>{0}\n{1}</Unwritten.NextLine>
   <Unwritten.WithReason>{0}. {1}</Unwritten.WithReason>
   <Unwritten.TitleAndWhy>{0}: {1}</Unwritten.TitleAndWhy>
   <Unwritten.List>{0}, {1}</Unwritten.List>
@@ -154,6 +155,12 @@
   <Unwritten.Same>Same</Unwritten.Same>
   <Unwritten.TypeName>Type a name...</Unwritten.TypeName>
   <Unwritten.NoModelName>That can't be a model name.</Unwritten.NoModelName>
+  <!-- A list of AIs. {0} = the service that is asked first. The backup storyteller is somebody else, so don't call these "backup" -->
+  <Unwritten.OtherAis>Other AIs to try</Unwritten.OtherAis>
+  <Unwritten.OtherAis.Tip>If your AI can't make a plan, for example because its service is overloaded, the next one on this list is asked. It gets the same report on your colony, and a request to it can cost money. Every request counts towards your request limit. A service that is not on this list is never asked.\n\nThis is not your backup storyteller, who only stands in when none of these AIs made a plan either.</Unwritten.OtherAis.Tip>
+  <Unwritten.OtherAis.Hint>If {0} makes no plan, these are asked from top to bottom, with the same report on your colony. The next plan starts with {0} again.</Unwritten.OtherAis.Hint>
+  <Unwritten.AddAi>Add an AI</Unwritten.AddAi>
+  <Unwritten.AskEarlier>Ask this one earlier</Unwritten.AskEarlier>
   <!-- Reasoning levels, on small buttons -->
   <Unwritten.Effort.low>Low</Unwritten.Effort.low>
   <Unwritten.Effort.medium>Medium</Unwritten.Effort.medium>
@@ -362,6 +369,8 @@
   <Unwritten.LimitReached.Week>The request limit per week is reached.</Unwritten.LimitReached.Week>
   <!-- {0} = one of the reasons here, as a whole sentence -->
   <Unwritten.NoNewPlan>No new plan. {0}</Unwritten.NoNewPlan>
+  <!-- {0} = an AI service and its model, {1} = why the ones before it made none -->
+  <Unwritten.ByOtherAi>Another AI made this plan: {0}.\n{1}</Unwritten.ByOtherAi>
   <!-- {1} = an error message -->
   <Unwritten.CouldNotRun>Could not run {0}: {1}</Unwritten.CouldNotRun>
   <Unwritten.CouldNotReach>Could not reach {0}: {1}</Unwritten.CouldNotReach>

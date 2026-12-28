@@ -5,6 +5,7 @@ public sealed record Found(string Address, string Model);
 public sealed record Service(string Id, Phrase Name, Phrase Uses, string Program, string Url, string DefaultModel, (string id, Phrase label)[] Models)
 {
     public Phrase Label => new("Unwritten.ServiceLabel", Name, Uses);
+    public Phrase NameOf(string model) => Models.FirstOrDefault(each => each.id == model).label ?? model;
     public bool Local => Url == "";
     public bool OnPlan => Program != null && Id != "claude-key";
     public bool Paid => !OnPlan && !Local;

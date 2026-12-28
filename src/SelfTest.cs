@@ -1006,6 +1006,7 @@ public partial class SelfTest(Game game) : GameComponent
         three = SameOne(three); // All three load a save, which makes new pawns.
 
         yield return WebService();
+        yield return OtherAis();
         yield return SettingsTest();
 
         yield return FightRecords();

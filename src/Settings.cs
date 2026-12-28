@@ -7,6 +7,17 @@ namespace Unwritten;
 
 public enum Period { Hour, Day, Week }
 
+public class BackupAi : IExposable
+{
+    public string service = "", model = "";
+
+    public void ExposeData()
+    {
+        Scribe_Values.Look(ref service, "service", "");
+        Scribe_Values.Look(ref model, "model", "");
+    }
+}
+
 public class Settings : ModSettings
 {
     public static Settings Current = new();
@@ -20,7 +31,7 @@ public class Settings : ModSettings
     public bool aiOn = true;
     public bool unusualEvents = true;
     public bool? askFirst; // Null until the player decides.
-    public bool AskFirst => askFirst ?? Service.OnPlan;
+    public bool AskFirst => askFirst ?? (Service.OnPlan || backupAis.Any(each => Service.Get(each.service).OnPlan));
     public string service = "claude";
     public bool serviceChosen;
     public string model = "sonnet";
@@ -37,6 +48,7 @@ public class Settings : ModSettings
     public bool everyonePrays;
     public bool talk;
     public string correctionModel = "", correctionEffort = "";
+    public List<BackupAi> backupAis = []; // Not to be confused with "backup", the storyteller of the game.
     public int peopleListed = 24, factionsListed = 20, activeQuestsListed = 12, recentDays = 7, eventsListed = 150, questsListed = 60, settlementsListed = 10;
     public List<string> leftToGame = [];
     private List<long> callTimes = [];
@@ -45,6 +57,19 @@ public class Settings : ModSettings
 
     public Service Service => Service.Get(service);
     public string Model => ModelName.IsMatch(model) ? model : Service.DefaultModel;
+
+    internal (Service service, string model) Ai => (Service, Model);
+    internal IEnumerable<Settings> BackupAis => Untouched ? [] : backupAis.Select(Using);
+
+    // Only to read from and to set a key: saved, it would replace the player's first AI.
+    internal Settings Using(BackupAi ai)
+    {
+        var copy = (Settings)MemberwiseClone();
+        (copy.service, copy.model, copy.correctionModel, copy.serviceChosen) = (ai.service, ai.model, "", true);
+        // shortcut: a program that only a backup AI uses is found in its usual places only, give it a location of its own if somebody needs that.
+        if (copy.Service.Program != Service.Program) copy.program = "";
+        return copy;
+    }
 
     public (string model, string effort, TimeSpan timeout) Planning => (Model, effort, Timeout);
     public (string model, string effort, TimeSpan timeout) Correcting =>
@@ -188,6 +213,7 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref talk, "talk");
         Scribe_Values.Look(ref correctionModel, "correctionModel", "");
         Scribe_Values.Look(ref correctionEffort, "correctionEffort", "");
+        Scribe_Collections.Look(ref backupAis, "backupAis", LookMode.Deep);
         Number(ref peopleListed, "peopleListed", 24, 5, 100);
         Number(ref factionsListed, "factionsListed", 20, 5, 60);
         Number(ref activeQuestsListed, "activeQuestsListed", 12, 3, 40);
@@ -208,6 +234,7 @@ public class Settings : ModSettings
         address ??= "";
         if (service != Service.Id) (service, model, correctionModel, serviceChosen) = (Service.Id, Service.DefaultModel, "", false); // One we no longer have. The player chooses again.
         keys.RemoveAll(each => Service.Get(each.Key).Id != each.Key);
+        backupAis = (backupAis ?? []).Where(each => each != null && Service.Get(each.service).Id == each.service).ToList();
         program = program.Replace("\n", "\\n"); // The game turns the \n in a path like C:\npm into a line break.
         planDays = Mathf.Clamp(planDays, 0.5f, 3);
         model = Model;
@@ -237,7 +264,7 @@ public class UnwrittenMod : Mod
     private string looking;
     private (string address, string key) lookingAt;
     internal string typing;
-    private static (Service service, string typed, string path, float until) found;
+    private static readonly Dictionary<(Service service, string typed), (string path, float until)> found = [];
     internal Task<Phrase> test;
     private (Service, string, string, string, string) tested;
     internal Task<List<PlanLimit>> plan;
@@ -277,7 +304,7 @@ public class UnwrittenMod : Mod
 
     public override void DoSettingsWindowContents(Rect inRect)
     {
-        if (lookingAt != (Settings.Current.Address, Settings.Current.Key)) installed = null;
+        if (installed != null && !Settings.Current.BackupAis.Prepend(Settings.Current).Any(each => lookingAt == (each.Address, each.Key))) installed = null;
         if (installed is { IsCompleted: true })
         {
             var names = installed.Result.Where(name => Settings.ModelName.IsMatch(name)).ToList();
@@ -309,8 +336,9 @@ public class UnwrittenMod : Mod
     internal static string ShownPath(Settings settings)
     {
         float now = Time.realtimeSinceStartup;
-        if (found.service != settings.Service || found.typed != settings.program || now >= found.until) found = (settings.Service, settings.program, settings.ProgramPath, now + 1);
-        return found.path;
+        var asked = (settings.Service, settings.program);
+        if (!found.TryGetValue(asked, out var known) || now >= known.until) found[asked] = known = (settings.ProgramPath, now + 1);
+        return known.path;
     }
 
     internal void LookAround(Settings settings)
@@ -390,11 +418,16 @@ public class UnwrittenMod : Mod
 
     private static string Sending(bool asks) => Say(asks ? "Unwritten.SendsOnClick" : "Unwritten.SendsByItself");
 
-    internal void PickService(Settings settings, Service picked)
+    private static void WarnFirst(Settings settings, Service picked, Action pick)
     {
         if (picked.OnPlan && (settings.Untouched || picked != settings.Service))
-            Find.WindowStack.Add(new Dialog_MessageBox($"{Sending(settings.askFirst ?? true)}\n\n{picked.Risk.Shown}\n\n{Say("Unwritten.SafestChoices")}", Say("Unwritten.UseMyPlan"), Pick, Say("GoBack"), null, picked.Label.Shown));
-        else Pick();
+            Find.WindowStack.Add(new Dialog_MessageBox($"{Sending(settings.askFirst ?? true)}\n\n{picked.Risk.Shown}\n\n{Say("Unwritten.SafestChoices")}", Say("Unwritten.UseMyPlan"), pick, Say("GoBack"), null, picked.Label.Shown));
+        else pick();
+    }
+
+    internal void PickService(Settings settings, Service picked)
+    {
+        WarnFirst(settings, picked, Pick);
 
         void Pick()
         {
@@ -435,14 +468,15 @@ public class UnwrittenMod : Mod
 
     private void Connection(Listing_Standard list, Settings settings)
     {
-        if (test != null && tested != Tested(settings)) test = null;
+        if (this.test != null && !Settings.Current.BackupAis.Prepend(Settings.Current).Any(each => tested == Tested(each))) this.test = null;
+        var test = tested == Tested(settings) ? this.test : null;
         var service = settings.Service;
         string program = ShownPath(settings);
         if (settings.MissingWith(program) is { } missing)
         {
             if (service.Program == null) return;
             Todo(list, missing.Shown, null, (Say("Unwritten.OpenInstallPage"), () => Application.OpenURL(service.Page)));
-            Hint(list, Say("Unwritten.InstallProgram"));
+            if (service.Program == Settings.Current.Service.Program) Hint(list, Say("Unwritten.InstallProgram"));
             return;
         }
         if (list.ButtonTextLabeledPct(Say("Unwritten.Connection"), Say(test is { IsCompleted: false } ? "Unwritten.Testing" : "Unwritten.TestConnection"), 0.6f, TextAnchor.MiddleLeft, null,
@@ -471,7 +505,7 @@ public class UnwrittenMod : Mod
         var (service, program, address, key, model) = tested;
         var timeout = settings.Timeout;
         test = service.Program != null ? Task.Run(() => Programs.SignInProblem(service, program, default))
-            : !settings.TryUseCall() ? Task.FromResult(GameMaster.LimitText)
+            : !Settings.Current.TryUseCall() ? Task.FromResult(GameMaster.LimitText)
             : Task.Run(async () =>
             {
                 var reply = await WebAi.Ask(service, address, key, model, "low", "This only tests the connection.", """{"type":"object","properties":{"ok":{"type":"boolean"}}}""", ["Answer with {\"ok\":true}"], timeout, default);
@@ -520,6 +554,7 @@ public class UnwrittenMod : Mod
             Job(list, settings, Say("Unwritten.CorrectJob"), settings.correctionModel, settings.Correcting.model, value => settings.correctionModel = value,
                 settings.correctionEffort, value => settings.correctionEffort = value, Say("Unwritten.SameAsPlanning"),
                 Say("Unwritten.CorrectJob.Tip"));
+            OtherAis(list, settings);
         }
         AddOnPage(list);
         list.GapLine();
@@ -546,14 +581,7 @@ public class UnwrittenMod : Mod
     internal void Job(Listing_Standard list, Settings settings, string label, string model, string used, Action<string> setModel, string effort, Action<string> setEffort, string same, string tooltip)
     {
         var row = Row(list, label, tooltip);
-        if (typing == label)
-        {
-            setModel(Widgets.TextField(row.LeftPart(0.8f), model).Trim());
-            if (!Widgets.ButtonText(row.RightPart(0.18f), Say("OK"))) return;
-            if (model == "" || Settings.ModelName.IsMatch(model)) typing = null;
-            else Refuse("Unwritten.NoModelName");
-            return;
-        }
+        if (Typed(row, label, model, setModel)) return;
         var (left, right) = Halves(row);
         string shown = installed != null && looking == label ? Say("Unwritten.Looking") : model == "" && same != null ? same : used == "" ? Say("Unwritten.Choose") : ModelLabel(used);
         if (Widgets.ButtonText(left, shown.Truncate(left.width - 20)))
@@ -564,6 +592,56 @@ public class UnwrittenMod : Mod
         FloatMenuOption[] Same(Action<string> set) => same == null ? [] : [new(same, () => set(""))];
     }
 
+    private bool Typed(Rect row, string label, string model, Action<string> setModel)
+    {
+        if (typing != label) return false;
+        setModel(Widgets.TextField(row.LeftPart(0.8f), model).Trim());
+        if (!Widgets.ButtonText(row.RightPart(0.18f), Say("OK"))) return true;
+        if (model == "" || Settings.ModelName.IsMatch(model)) typing = null;
+        else Refuse("Unwritten.NoModelName");
+        return true;
+    }
+
+    private void OtherAis(Listing_Standard list, Settings settings)
+    {
+        list.GapLine();
+        var ais = settings.backupAis;
+        if (Widgets.ButtonText(Row(list, Say("Unwritten.OtherAis"), Say("Unwritten.OtherAis.Tip")), "+  " + Say("Unwritten.AddAi")))
+            Menu(Service.All.Select(each => new FloatMenuOption(each.Label.Shown, () => AddBackupAi(settings, each))));
+        if (ais.Count > 0) Hint(list, Say("Unwritten.OtherAis.Hint", settings.Service.Name));
+        List<Service> shown = [settings.Service];
+        for (int i = 0; i < ais.Count; i++)
+        {
+            var (ai, its) = (ais[i], settings.Using(ais[i]));
+            var service = its.Service;
+            string label = $"{i + 1}. {service.Label.Shown}";
+            var row = Row(list, label, service.Risk?.Shown);
+            void SetModel(string model) => ai.model = model;
+            if (!Typed(row, label, ai.model, SetModel))
+            {
+                var pick = row.LeftPartPixels(row.width - 60);
+                string name = installed != null && looking == label ? Say("Unwritten.Looking") : its.Model == "" ? Say("Unwritten.Choose") : service.NameOf(its.Model).Shown;
+                if (Widgets.ButtonText(pick, name.Truncate(pick.width - 20))) ModelMenu(its, label, SetModel, new FloatMenuOption(Say("Unwritten.TypeName"), () => typing = label));
+                if (i > 0 && Widgets.ButtonImage(new Rect(row.xMax - 54, row.y + 3, 24, 24), TexButton.ReorderUp, true, Say("Unwritten.AskEarlier"))) { (ais[i - 1], ais[i], typing) = (ai, ais[i - 1], null); return; }
+                if (Widgets.ButtonImage(new Rect(row.xMax - 24, row.y + 3, 24, 24), TexButton.Delete, true, Say("Unwritten.Remove"))) { ais.RemoveAt(i); typing = null; return; }
+            }
+            if (service.Local && its.Missing is { } missing) Warn(list, missing.Shown);
+            if (shown.Contains(service)) continue;
+            shown.Add(service);
+            if (service.Local) settings.address = Field(list, Say("Unwritten.Address"), settings.address, $"Ollama: {Service.LocalAddress}\nLM Studio: {Service.LmStudioAddress}").Trim();
+            if (service.Program == null) ApiKey(list, its);
+            Connection(list, its);
+            if (its.UsageDetails is { } details) Hint(list, its.Usage.Shown, details);
+        }
+    }
+
+    internal static void AddBackupAi(Settings settings, Service picked) => WarnFirst(settings, picked, () =>
+    {
+        var used = settings.BackupAis.Prepend(settings).Select(each => each.Ai).ToList();
+        string model = picked.Models.Select(each => each.id).Prepend(picked.DefaultModel).FirstOrDefault(each => !used.Contains((picked, each))) ?? picked.DefaultModel;
+        settings.backupAis.Add(new BackupAi { service = picked.Id, model = model });
+    });
+
     private void ModelMenu(Settings settings, string label, Action<string> pick, params FloatMenuOption[] more)
     {
         if (!settings.Service.Local) Show(settings.Service.Models.Select(each => each.id));
@@ -571,7 +649,7 @@ public class UnwrittenMod : Mod
 
         void Show(IEnumerable<string> names)
         {
-            List<FloatMenuOption> options = [.. names.Select(name => new FloatMenuOption(ModelLabel(name), () => pick(name))), .. more];
+            List<FloatMenuOption> options = [.. names.Select(name => new FloatMenuOption(settings.Service.NameOf(name).Shown, () => pick(name))), .. more];
             if (options.Count > 0) Menu(options);
         }
     }
@@ -644,7 +722,7 @@ public class UnwrittenMod : Mod
 
     private static string PeriodLabel(Period period) => Say("Unwritten.Per." + period);
 
-    private static string ModelLabel(string id) => Settings.Current.Service.Models.FirstOrDefault(each => each.id == id).label?.Shown ?? id;
+    private static string ModelLabel(string id) => Settings.Current.Service.NameOf(id).Shown;
 
     private static string EffortLabel(string id) => Say("Unwritten.Effort." + id);
 

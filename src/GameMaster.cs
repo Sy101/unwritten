@@ -208,6 +208,9 @@ public class GameMaster : GameComponent
     public bool Thinking => talk != null || scan != null;
     public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || AddOn.AwaitsClick);
     public Phrase Problem => problem;
+    public Phrase WhyBackupAi => talk?.WhyBackupAi;
+    private Service Asks => talk?.AwaitsClick == true ? talk.Service : Settings.Current.Service;
+    public Phrase Question => talk is { AwaitsClick: true, WhyBackupAi: { } why } ? new("Unwritten.NextLine", why, new Phrase("Unwritten.WantsToAsk", talk.Asks)) : new("Unwritten.WantsToAsk", Asks.Label);
     public int NextPlanTick => nextPlanTick;
     public IReadOnlyList<Planned> Plans => plans;
     public IReadOnlyList<HeldRoll> Held => held;
@@ -244,7 +247,7 @@ public class GameMaster : GameComponent
         if (!Settings.Current.welcomed && !Find.WindowStack.WindowsForcePause) Find.WindowStack.Add(new Dialog_Welcome());
         if (!Active && Find.WindowStack.IsOpen<Page_SelectStorytellerInGame>()) return; // There, a click to read about a storyteller already chooses it.
         Work();
-        object asks = AwaitsClick ? Settings.Current.Service : null;
+        object asks = AwaitsClick ? Asks : null;
         if (told == asks) return;
         TakeLetter();
         if (asks != null)
@@ -289,10 +292,11 @@ public class GameMaster : GameComponent
         }
         if (Thinking || !Settings.Current.aiOn || Now < nextPlanTick) return;
         readyToPlan = false;
-        if (Settings.Current.Missing is { } missing) { PlanningFailed(new("Unwritten.SeeSettings", missing), unsent: true); return; }
+        var missing = Settings.Current.Missing;
+        if (missing != null && Settings.Current.BackupAis.All(each => each.Missing != null)) { PlanningFailed(new("Unwritten.SeeSettings", missing), unsent: true); return; }
         if (Settings.Current.AtLimit) { PlanningFailed(LimitText, limit: true); return; }
         if (Colony.Home == null) { nextPlanTick = Now + GenDate.TicksPerHour; return; }
-        if (Settings.Current.AskFirst && !Clicked) { readyToPlan = true; return; }
+        if (missing == null && Settings.Current.AskFirst && !Clicked) { readyToPlan = true; return; }
         Clicked = false;
         try { scan = new Scan(); }
         catch (Exception e) { ReportFailed(e); }
@@ -384,6 +388,7 @@ public class GameMaster : GameComponent
         coveredUntil = nextPlanTick + GraceTicks;
 
         if (plan.Reason != "") Decide(plan.Reason);
+        if (plan.ByBackupAi != null) Decide(plan.ByBackupAi, problem: true);
         foreach (var title in plans.Where(item => plan.Cancel.Contains(item.id)).Select(item => item.title).ToList())
             Record($"You cancelled \"{title}\"");
         plans.RemoveAll(item => plan.Cancel.Contains(item.id));
