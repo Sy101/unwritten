@@ -145,6 +145,7 @@ public partial class SelfTest(Game game) : GameComponent
 
     internal static IEnumerable StoryShot(string name)
     {
+        foreach (var window in Find.WindowStack.Windows.OfType<Dialog_GiveName>().ToList()) window.Close(false);
         ShowStory();
         yield return Shot(name);
         CloseStory();
@@ -1161,7 +1162,6 @@ public partial class SelfTest(Game game) : GameComponent
         Check(Asked == asked + 3 && Set.Usage.English.EndsWith(" 38,400 tokens so far, about $0.10 (estimate).") && Set.UsageDetails.Contains(": 36,000 tokens sent and 2,400 written"), $"lookup, plan and correction all count: {Asked - asked} requests. {Set.Usage} {Set.UsageDetails}");
         Set.callLimit = new Settings().callLimit;
         times.RemoveRange(0, times.Count - 3);
-        foreach (var window in Find.WindowStack.Windows.OfType<Dialog_GiveName>().ToList()) window.Close(false);
         yield return StoryShot("story-cost");
         ShowSettings();
         yield return ShotFits("settings-cost", "with the cost, the settings still fit");
