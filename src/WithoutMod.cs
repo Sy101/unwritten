@@ -14,7 +14,7 @@ internal static class WithoutMod
     [HarmonyPatch(typeof(Game), "ExposeSmallComponents")]
     private static class Components
     {
-        private static bool Own(GameComponent component) => component.GetType().Assembly == typeof(WithoutMod).Assembly;
+        private static bool Own(GameComponent component) => component?.GetType().Assembly == typeof(WithoutMod).Assembly;
 
         private static void Prefix(Game __instance, out List<GameComponent> __state)
         {

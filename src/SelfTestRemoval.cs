@@ -11,6 +11,10 @@ public partial class SelfTest
     internal static IEnumerable LeaveBehind()
     {
         (Set.program, Set.timeoutSeconds) = (FakeProgram, 5);
+        Type[] handled = [typeof(Letter), typeof(Thought_Memory), typeof(GameComponent), typeof(JobDriver_Pray), typeof(ModSettings)];
+        var unknown = new[] { typeof(GameMaster).Assembly, Master.AddOn.GetType().Assembly }.Distinct().SelectMany(from => from.GetTypes())
+            .Where(type => type.DeclaringType != typeof(SelfTest) && typeof(IExposable).IsAssignableFrom(type.BaseType) && !handled.Any(known => known.IsAssignableFrom(type))).ToList();
+        Check(unknown.Count == 0, $"WithoutMod knows every kind of ours that the game saves: {Commas(unknown)}");
         WakeAll();
         foreach (var site in Find.WorldObjects.Sites.ToList()) site.Destroy();
         while (OurPeople.Count(pawn => !pawn.Downed && !pawn.InMentalState) < 3) SpawnNear(PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer), OurPeople.First().Position, 8);
