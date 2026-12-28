@@ -163,6 +163,15 @@ Decided on 25 December 2026: inside the story it is a higher being the colony ca
 - **Tried and left out:** a shrine for offerings, because a deal can be made in a prayer. It is in the history of the pull request.
 - **Known limits:** apart from a truce, a promise only lives in the AI's notes, nothing enforces it.
 
+### Short remarks between plans
+Decided on 28 December 2026: small and rare. RimAgent sends a request for each comment, we don't.
+
+- **With each plan** the AI may write up to 4 remarks, each for one situation of a fixed list (`remarks` in `Protocol.cs`). `Remarks.cs` looks every 250 ticks whether one holds, says it once and forgets it. The next plan replaces the rest, and so does another storyteller. A death drops them too, because a joke would come at the wrong time.
+- **Only what the code can check:** a fight is over and no colonist died, a colonist bleeds, is ill, is close to a mental break or has nothing to do, food for under two days, and half a day without news. What is already so when the plan comes is left out, so the same trouble doesn't get a remark every day.
+- **True when shown:** the AI doesn't know what else will have changed by then. So a remark with a digit or a colonist's name is dropped, and the rules forbid other details. In a first live run it still wrote "a world with nothing built", so the rule now names supplies and buildings.
+- **Never a mistake:** a remark that can't be used is left out without a word. It costs no correction and doesn't stop a plan. In the schema it comes after everything else, so the plan is written first.
+- **Shown** as one of the game's own messages, without a sound, at most every 8 hours. Never during a fight, a danger on any map or a large fire. It isn't in the game's archive, because RimTalk and others read there what happened. It can be read again under **AI decisions**, and the AI gets its last 4 in the report so that it doesn't repeat itself.
+
 ### More than one colony
 - The main colony is the one with the most colonists, so it can change at any time. A plan, a letter and what comes of them keep the id of the colony they were made for (`Colony.HomeOf`). "home" in a step means that colony.
 - If that colony is gone, the main one takes over. A gravship destroys the map it leaves, also the last one, so there may be no map at all during the flight. With a grav anchor the old map stays. If it is still a home of the player, plans and prices stay there, even with nobody on it.

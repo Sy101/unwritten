@@ -94,8 +94,9 @@ Don't use `ollama pull` for this model. It then can't use the reasoning level, a
 2. On the same screen, pick the **difficulty** and a **backup storyteller** ([below](#difficulty-and-backup-storyteller)). You can change both at any time.
 3. Play as usual. The AI makes a plan about once per in-game day, and sooner after big moments such as a death or the end of a fight.
 4. Some letters let you choose. The price is on the choice: goods, or a prisoner you hand over. Some choices need a colonist with a certain skill. The last one is always free. If the story waits for something you should manage in time, an alert on the right shows it with the time left.
-5. Your people can turn to the storyteller ([below](#prayers-and-rituals)).
-6. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request. **Plan now** asks for a new plan.
+5. Now and then the storyteller comments on the colony, in one line at the top left: on a quiet day, for example, or when somebody is hurt or food runs low. That changes nothing in the game.
+6. Your people can turn to the storyteller ([below](#prayers-and-rituals)).
+7. Click **Story** at the bottom of the screen to see what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Copy history** copies the history as text, to keep or share. **Write a chapter** lets your storyteller tell what happened since the last one, in about 500 words and only from what you saw yourself. After a very long time that is only the latest part. That sends one request. **Plan now** asks for a new plan.
 
 If the AI can't be reached or you hit your request limit, your backup storyteller stands in once the last plan has run out, and an alert tells you. The AI takes over again by itself, and tries at once when you close the mod's settings.
 
@@ -157,6 +158,7 @@ The settings have three pages: **AI**, **Story** and **Advanced**.
 | The AI also decides | all on | Untick mental breaks, weather and so on to leave them to the game's dice |
 | Everyone can pray to the storyteller | off | Not only the leader and the moral guides. Only with Ideology |
 | Write to the storyteller directly | off | A **Talk** page in the Story tab, where you write to the AI as yourself. Every message is at least one request |
+| Short remarks from the storyteller | on | At most one every 8 in-game hours, never during a fight. They are written together with each plan, so they cost no extra request, only about 2% more tokens |
 | Which model does what (advanced) | all as planning | A model and a reasoning level for each job: planning (also used for chapters) and correcting a plan. You can type any other model name |
 | Custom events (advanced) | off | Only there with the add-on ([below](#custom-events-experimental-add-on)) |
 | Look for unusual events (advanced) | on | The AI skips obvious ideas such as traders and visitors, and looks for events that fit your own people and neighbours. In a test, Claude Sonnet made clearly better plans this way but used about twice as many requests. Switched off, it will likely use fewer, and the story repeats itself more |
@@ -283,6 +285,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 | `OtherMods.cs` | Lets the code of other mods work with our storyteller: the rules of a backup storyteller, and the strength of events that measure the colony themselves |
 | `AlliedHelp.cs` | Allies who help in a fight |
 | `Prayers.cs` | Prayers, rituals and writing to the storyteller, and its answers |
+| `Remarks.cs` | The storyteller's short remarks between plans: which can be true, and when to say one |
 | `Rolls.cs` | Hooks into the game's dice |
 | `Recorder.cs` | Writes down what happens, and puts the AI's words on letters |
 | `Service.cs`, `Programs.cs`, `WebAi.cs` | The AI services and how to ask them |
@@ -389,7 +392,7 @@ If Windows blocks the script, use `powershell -ExecutionPolicy Bypass -File test
 - One broken event or hook must never stop the others or the game.
 - What the player reads is a `Phrase` with a text in `mod/Languages/English`. What the AI reads, what is saved and what is compared stays English.
 - Hard-code no events, so other mods' events keep working.
-- Rules and schema together must stay under 25,000 characters, or they don't fit on a Windows command line.
+- Rules and schema together must stay under 31,000 characters, with each quotation mark counted twice, or they don't fit on a Windows command line.
 
 Pull requests are welcome. Write comments only as [AGENTS.md](AGENTS.md#comments) says. Run both `dotnet run --project tests` and `./test.ps1` first, and `./test.ps1 -Custom` if you touched the add-on, `AddOn.cs` or what is saved.
 

@@ -23,7 +23,7 @@ public partial class SelfTest
             }
         }
         void Cut() => one.TakeDamage(new DamageInfo(DamageDefOf.Cut, 6, 999, hitPart: one.RaceProps.body.corePart));
-        void FallIll() => one.health.AddHediff(HediffDefOf.Flu);
+        void FallIll() => HealthUtility.AdjustSeverity(one, HediffDef.Named("Flu"), 0.5f);
         static string Remark(string when, string text) => new JsonObject { ["when"] = when, ["text"] = text }.ToJsonString();
         static void Plan(params string[] remarks) => Say(Answer("[]", $",\"remarks\":[{string.Join(",", remarks)}]"));
         string Told() => string.Join(" | ", live.Select(message => message.text));
