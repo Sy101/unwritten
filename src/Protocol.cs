@@ -80,12 +80,12 @@ Steps ("do" picks the kind, other fields as listed):
 - person: somebody comes to stay. Needs title and text, optional tone; sends that letter itself. New, if YOUR TURN allows it: optional name, gender, faction (home), skill, amount (its level, up to 12), trait, prisoner (true: handed over). Or who: a kidnapped or former colonist returns, at least 3 days after the loss. One per event. Only later texts can speak of them.
 - theft: name of an item, amount, faction (the thief, best an enemy), hours (120 to 480, default 240), optional strength, title, text, optional tone. The goods go from the colony into a guarded hideout nearby, where the player can win them back until time runs out: say that it is short. At most half of what they have, one theft at a time. Sends its own letter, as camp does.
 - mood: who, amount from -12 to 12, hours (1 to 120), text (the reason as the colonist feels it, a few words).
-  Optional with: a second person. Then it changes what who thinks of them instead (opinions run from -100 to 100), one way only: amount from -20 to 20, hours (1 to 360). Both by name, never "random" or "all".
+  Optional with: a second person. Then it changes what who thinks of them instead (opinions run from -100 to 100), one way only: amount from -20 to 20, hours (1 to 360), text as before. Both by name, never "random" or "all".
 - weather: name from WEATHER, hours (1 to 72).
 - end_condition: name from CONDITIONS YOU CAN END, such as a toxic fallout. It is over at once, and the game tells the player.
 - change: who (one person by name), action (gain trait, lose trait, skill, passion), name (the trait or skill, like "kind"), amount (skill: levels from -4 to 4, passion: 1 or -1). It lasts, so the story must earn it: one per event, one per person in 30 days. A new trait replaces its opposite. Needs a title and a text, and sends that letter itself.
 - mental_break: who, name. Only for someone whose mood is already below their break limit.
-- inspiration: who, name.
+- inspiration: who, name (Inspired_Creativity, Inspired_Recruitment, Inspired_Surgery, Inspired_Taming, Inspired_Trade, Frenzy_Work, Frenzy_Go or Frenzy_Shoot).
 - party. No fields.
 - prison_break: who. slave_rebellion: who. social_fight: who, with (two colonists by name, not "random").
 - breakdown: a random machine stops working. No fields.

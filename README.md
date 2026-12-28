@@ -84,6 +84,8 @@ It is free and private, but needs a good graphics card. We compared more than te
 4. Open a terminal in that folder and run `ollama create muse-small -f muse.txt`. After that you can delete the download, because Ollama keeps its own copy.
 5. In the mod's settings, choose **Local model** and pick `muse-small` under **Model**. Leave the reasoning level on **Low**: in our tests, medium was no better.
 
+The game, your mods and the model have to fit on the graphics card together. If they don't, a plan takes minutes instead of half a minute. Task Manager shows it under **Performance**, **GPU**: the dedicated memory is full. Then close other games and programs that use the graphics card, or take the smaller file.
+
 Don't use `ollama pull` for this model. It then can't use the reasoning level, and takes 2 GB more of your graphics card.
 
 ### Play
@@ -219,7 +221,7 @@ The AI service gets what you write for the storyteller and a report on your colo
 | "... is not signed in with a ... plan" | Click **Test the connection** in the settings, then **Copy command**, and follow the line below it. An API key does not count here: to pay with one, choose a service with an API key |
 | "... is not signed in with a paid API key or cloud service" | To use your plan, choose **Claude Code (Claude plan)**. To pay with a key, click **Test the connection**, then **Copy command**, and follow the line below it. That can switch all of your Claude Code to paid use |
 | "The request limit per ... is reached" | Wait, or raise the request limit |
-| "... did not answer within ..." | Choose a smaller model or a lower reasoning level |
+| "... did not answer within ..." | Choose a smaller model or a lower reasoning level. For a local model, see also [whether it fits on the graphics card](#set-up-a-local-model) |
 | "... read only part of the report" | Raise the context length in Ollama or LM Studio |
 | Anything else | Click **Copy problem report** in the **Story** tab and paste it into [a new issue](https://github.com/Sy101/unwritten/issues). It has the last request to the AI and its answer. API keys and your user name are left out, but your colony and spoilers are in it, so read it before you post it. If the game itself shows errors, add your `Player.log` too (that one can contain your user name), from `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs` |
 
