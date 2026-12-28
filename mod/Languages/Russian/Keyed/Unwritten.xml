@@ -37,7 +37,7 @@
   <!-- EN: API key, Singapore region -->
   <Unwritten.Uses.KeySingapore>ключ API, регион Сингапур</Unwritten.Uses.KeySingapore>
   <!-- EN: free models or API key -->
-  <Unwritten.Uses.FreeOrKey>бесплатные модели или ключ API</Unwritten.Uses.FreeOrKey>
+  <Unwritten.Uses.FreeOrKey>бесплатно или ключ API</Unwritten.Uses.FreeOrKey>
   <!-- {0} = the name of an AI model, for example "Newest Sonnet" -->
   <!-- EN: Newest {0} -->
   <Unwritten.NewestModel>{0} (новейшая)</Unwritten.NewestModel>

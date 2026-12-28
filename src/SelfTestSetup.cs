@@ -13,7 +13,7 @@ public partial class SelfTest
 
     private static void NewPlayer()
     {
-        (Set.service, Set.model, Set.serviceChosen) = ("claude", "sonnet", false);
+        (Set.service, Set.model, Set.program, Set.serviceChosen) = ("claude", "sonnet", FakeProgram, false);
         SetField("looked", OurMod, null);
         SetField("lookAgain", OurMod, float.MaxValue); // Or a local model on this computer is chosen meanwhile.
     }
@@ -24,11 +24,11 @@ public partial class SelfTest
         const string SignInButton = "button Sign in with your browser", Key = "sk-or-v1-test0123456789wxyz";
         var harmony = new Harmony("Sy101.Unwritten.Browser");
         harmony.Patch(AccessTools.Method(typeof(Application), nameof(Application.OpenURL)), new(DontOpen));
-        var before = (Set.service, Set.model, Set.serviceChosen);
+        var before = (Set.service, Set.model, Set.correctionModel, Set.program, Set.serviceChosen);
 
         NewPlayer();
         yield return OpenSettings();
-        Check(Shows(SignInButton) && Shows("button Set it up") && Shows("button Other ways") && drawn.Count(each => each.text.StartsWith("button ")) <= 5, "a new player sees two free choices and one way to the rest: " + string.Join(" | ", drawn.Select(each => each.text)));
+        Check(Shows(SignInButton) && Shows("button Set it up") && Shows("button Other ways") && !Service.All.Any(service => Shows("button " + service.Label.Shown)), "a new player sees two free choices and one way to the rest: " + string.Join(" | ", drawn.Select(each => each.text)));
         yield return ShotFits("setup-choices", "and they fit without scrolling");
         yield return Click("button Other ways");
         var others = Find.WindowStack.WindowOfType<FloatMenu>();
@@ -79,7 +79,7 @@ public partial class SelfTest
         yield return LeaveSettings();
 
         Set.keys.Remove("openrouter");
-        (Set.service, Set.model, Set.serviceChosen) = before;
+        (Set.service, Set.model, Set.correctionModel, Set.program, Set.serviceChosen) = before; // Without the path, the tests after this would ask the real Claude Code.
         harmony.UnpatchAll(harmony.Id);
     }
 }
