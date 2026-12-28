@@ -29,13 +29,21 @@ param(
     [ValidateSet('Peaceful', 'Easy', 'Medium', 'Rough', 'Hard', 'Extreme')][string]$Difficulty = 'Rough',
     [string]$Address = 'http://localhost:11434/v1', [string[]]$Compare = @(), [int]$Repeat = 3, [string]$Prayer = 'We are tired and afraid. Please send us medicine, and let nobody die this week.',
     [string]$Language = 'English', # As its folder is called, for example 'German (Deutsch)'. Only for -Live, -Long and -Languages: the other tests look for English words.
-    [ValidateSet('BrokenReports', 'EveryBlock', 'Feelings', 'LetterLinks', 'WhatTheAiKnows', 'RicherChoices', 'WhoComes', 'Truces', 'EventFields', 'WhoStays', 'OddEvents', 'EndingConditions', 'LastingChanges', 'Theft',
-        'TwoColonies', 'PlansAndMemory', 'IfAndWait', 'WebService', 'SettingsTest', 'FightRecords', 'PrayersTest', 'RhythmAndBackup', 'EveryLanguage')][string[]]$Only = @()
+    [string[]]$Only = @()
 )
 $ErrorActionPreference = 'Stop'
 if ($Service -ne 'claude' -and ($Idea -or -not $PSBoundParameters.ContainsKey('Model'))) { throw '-Service needs a -Model of that service, and does not work with -Idea.' }
 $addOn = [bool]($Custom -or $Idea)
-if ($Only -and -not $PSBoundParameters.ContainsKey('WorkshopMods')) { $WorkshopMods = $WorkshopMods[0] } # The parts do without the big mod.
+if ($Only) {
+    if ($addOn -or $Live -or $Long -or $Bench -or $Mods -or $Languages) { throw '-Only is for the normal test.' }
+    $parts = 'BrokenReports', 'EveryBlock', 'Feelings', 'LetterLinks', 'WhatTheAiKnows', 'RicherChoices', 'WhoComes', 'Truces', 'EventFields', 'WhoStays', 'OddEvents', 'EndingConditions', 'LastingChanges', 'Theft',
+        'TwoColonies', 'PlansAndMemory', 'IfAndWait', 'WebService', 'SettingsTest', 'FightRecords', 'PrayersTest', 'RhythmAndBackup', 'EveryLanguage'
+    $wanted = $Only -split ',' # With powershell -File they come as one text.
+    $unknown = $wanted | Where-Object { $_ -notin $parts }
+    if ($unknown) { throw "There is no part $($unknown -join ', '). The parts are: $($parts -join ', ')" }
+    $Only = $parts | Where-Object { $_ -in $wanted } # In the order of the full test, because later parts can build on earlier ones.
+    if (-not $PSBoundParameters.ContainsKey('WorkshopMods')) { $WorkshopMods = $WorkshopMods[0] } # The parts do without the big mod.
+}
 if ($addOn -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) { $TimeoutSeconds = 3000 }
 if ($Long) {
     if (-not $PSBoundParameters.ContainsKey('MaxCalls')) { $MaxCalls = if ($Fake) { 1000 } else { 3 * $Days } }

@@ -29,7 +29,7 @@ Test only what your change can realistically affect. Think about what could brea
 | Your change | Run |
 |---|---|
 | Documents, comments, pictures, scripts the mod doesn't use | nothing |
-| Any code or text of the mod | `dotnet run --project tests` (seconds) |
+| Any code or text of the mod | [build both mods](README.md#build), then `dotnet run --project tests` (seconds) |
 | What happens in the game | also `./test.ps1 -Only <parts>` with the [parts](README.md#parts-of-the-test-in-the-game) that cover it, usually one or two |
 | The add-on, `AddOn.cs`, or what is saved | also `./test.ps1 -Custom` |
 | Something nearly everything depends on, such as `GameMaster.cs`, or the shared code that runs every step, or something no part covers | the full `./test.ps1`, once, at the end |
