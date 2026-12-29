@@ -65,6 +65,7 @@ public sealed class Conversation
     public bool AwaitsClick { get; private set; }
     public Phrase WhyBackupAi { get; private set; } // Null while the first AI is asked.
     public Service Service => service;
+    public bool OtherChosen => tried[0] != Settings.Current.Ai;
     public Phrase Asks => new("Unwritten.List", service.Label, service.NameOf(tried[^1].model));
 
     public Conversation(GameMaster master, Scan scan, Map map)
