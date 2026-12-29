@@ -50,8 +50,12 @@ public static class Rolls
 
     private static readonly MethodInfo Commonality = AccessTools.Method(typeof(WeatherDecider), "CurrentWeatherCommonality");
 
-    public static List<WeatherDef> PossibleWeather(Map map) => map.weatherDecider.ForcedWeather is { } forced ? [forced]
-        : DefDatabase<WeatherDef>.AllDefs.Where(def => def == map.weatherManager.curWeather || (float)Commonality.Invoke(map.weatherDecider, [def]) > 0).ToList();
+    // Without the forced weather, because a plan for it would make it outlast what forces it.
+    public static List<WeatherDef> PossibleWeather(Map map)
+    {
+        var forced = map.weatherDecider.ForcedWeather;
+        return DefDatabase<WeatherDef>.AllDefs.Where(def => def != forced && (def == map.weatherManager.curWeather || (float)Commonality.Invoke(map.weatherDecider, [def]) > 0)).ToList();
+    }
 
     private static readonly FieldInfo Duration = AccessTools.Field(typeof(WeatherDecider), "curWeatherDuration");
 
