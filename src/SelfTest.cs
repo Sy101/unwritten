@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using HarmonyLib;
 using RimWorld.Planet;
+using RimWorld.QuestGen;
 using Verse.AI.Group;
 
 namespace Unwritten;
@@ -1377,6 +1378,14 @@ public partial class SelfTest(Game game) : GameComponent
         Check(Map == home, "the test goes on at home");
     }
 
+    private sealed class QuestNode_OnlyNormal : QuestNode
+    {
+        public QuestNode inner;
+        public float points;
+        protected override void RunInt() => inner.Run();
+        protected override bool TestRunInt(Slate slate) => Math.Abs(slate.Get<float>("points") - points) < 1 && inner.TestRun(slate);
+    }
+
     private static IEnumerable EveryBlock()
     {
         foreach (var condition in Map.gameConditionManager.ActiveConditions.ToList()) condition.End();
@@ -1856,6 +1865,16 @@ public partial class SelfTest(Game game) : GameComponent
             Check(errors.Count == 0 && (worked == null ? !trouble.Contains("broke and") : trouble == "" && !waits && worked()), $"building block {kind}{(waits ? " (waits for a better moment)" : "")} {trouble}");
             yield return 0;
         }
+        var choosy = scan.Quests.First(Catalog.FromTheGame);
+        var root = choosy.root;
+        choosy.root = new QuestNode_OnlyNormal { inner = root, points = StorytellerUtility.DefaultThreatPointsNow(Find.World) };
+        foreach (string strength in (string[])["0.5", "1.5"])
+        {
+            int offers = Find.QuestManager.QuestsListForReading.Count;
+            RunSteps("Choosy quest", $$"""{"do":"quest","name":"{{choosy.defName}}","strength":{{strength}}}""", 60_000);
+            Check(Unplan("Choosy quest") == 0 && Find.QuestManager.QuestsListForReading.Count > offers, $"{choosy.defName}, not possible at strength {strength}, comes at normal strength");
+        }
+        choosy.root = root;
         int midnight = NowTick + (24 - GenLocalDate.HourInteger(Map)) * GenDate.TicksPerHour;
         Check(Briefing.Day(midnight) != Briefing.Day(midnight - GenDate.TicksPerHour) && Briefing.Day(midnight) == Briefing.Day(midnight + 23 * GenDate.TicksPerHour), "a new day begins at midnight");
         RunSteps("World", Camp("Southern League", "outpost"));
