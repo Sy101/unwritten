@@ -5,7 +5,7 @@ public static class ActiveQuests
 {
     private const int InDetail = 5;
 
-    private static IEnumerable<Quest> All => Find.QuestManager.QuestsListForReading.Where(quest => !quest.hidden && quest.State is QuestState.NotYetAccepted or QuestState.Ongoing)
+    private static IEnumerable<Quest> All => Find.QuestManager.QuestsListForReading.Where(quest => !quest.hidden && !quest.dismissed && quest.State is QuestState.NotYetAccepted or QuestState.Ongoing)
         .OrderByDescending(quest => quest.State == QuestState.Ongoing).ThenByDescending(quest => quest.appearanceTick);
 
     public static IEnumerable<string> Report() => All.Select((quest, i) => Briefing.Safely("an active quest", () => Headline(quest) + (i < InDetail ? Details(quest) : "")));
