@@ -291,7 +291,7 @@ public static class Recorder
         private static void Postfix(TaleDef def, object[] args) => Safely(master =>
         {
             var pawns = (args ?? []).OfType<Pawn>().ToList();
-            if (def == TaleDefOf.SoldPrisoner && args is [_, Pawn sold, ..]) Gone(master, sold, TradeSession.Active && TradeSession.giftMode ? "was let go or sent away" : "was sold");
+            if (def == TaleDefOf.SoldPrisoner && args is [_, Pawn sold, ..]) Gone(master, sold, TradeSession.Active && TradeSession.giftMode ? "was given away" : "was sold");
             else if (def == TaleDefOf.GaveBirth && pawns is [{ RaceProps.Humanlike: true, Faction.IsPlayer: true } mother, ..] && !Unheard(mother)) master.Milestone(new("Unwritten.HadChild", Colony.Tag(mother)));
             else if (def == TaleDefOf.Marriage && pawns is [var one, var other, ..]) master.Milestone(new("Unwritten.Married", Colony.Tag(one), Colony.Tag(other)));
         });
