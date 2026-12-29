@@ -34,6 +34,7 @@ public partial class SelfTest
         var held = (List<HeldRoll>)Master.Held;
         held.Clear();
         held.Add(new HeldRoll { id = -1, kind = "mental_break", what = rage, since = now });
+        Feel(-60, "You swore me an oath at the harvest feast and broke it before the first snow.");
         Master.Sky.Clear();
         Master.Sky.Add(new SkyPlan { weather = "Rain", ticks = 9 * GenDate.TicksPerHour });
 

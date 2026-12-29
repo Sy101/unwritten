@@ -185,7 +185,7 @@ Decided: each personality is a storyteller of its own on the game's screen. The 
 - **What makes one of ours** is the extension `Personality` on the `StorytellerDef` (`Catalog.IsOurs`). All share the parent `UnwrittenStoryteller` with its components. `Catalog.Ours` is only the plain one, whose personality the player can write. That text is saved with the colony, and the last one is the default for the next.
 - **Its portrait** can be the player's too (`Portrait.cs`). The file window is the engine's own (`Waylith.Windowing`), so it works on every system. A copy cut to 580 x 620 goes to `UnwrittenPortraits` in the save data folder, named after its content. The colony saves that name, and without a file, it is the muffalo. The left edge of the large one is faded out, because the game writes its text over it. The engine reads only PNG and JPG, and ignores the rotation a phone notes in a photo.
 - **Only text for the AI,** under "WHO YOU ARE" in the rules (`Protocol.RulesFor`). What holds for everybody stays in the rules: a way out, never destroying the colony, the limits. What was a matter of taste there ("fair, not kind", the dry narrator) is now the balanced personality (`Protocol.Balanced`).
-- **They want different things** instead of being five steps of difficulty: feel at home, a tale, a laugh, a worthy opponent, suffering. Each text says the same things: what it sends, how it leans on threats in numbers, a struggling and a thriving colony, held rolls, voice.
+- **They want different things** instead of being five steps of difficulty: feel at home, a tale, a laugh, a worthy opponent, suffering. Each text says the same things: what it sends, how it leans on threats in numbers, a struggling and a thriving colony, held rolls, what it loves and resents, voice.
 - **Letters** take on the voice but never say "I", because the storyteller isn't part of the world. The one exception is its answer to somebody who [spoke to it](#speaking-to-the-storyteller). In the reasons under **Story** it speaks for itself. The writer of custom events gets the personality only for the voice of the letters.
 - **After a switch** the plans and notes of the one before stay, and the new one is told to drop what doesn't suit it. It plans soon after the switch, at the earliest 6 hours after the last plan.
 - **The backup storyteller** has no personality.
@@ -210,6 +210,19 @@ Decided on 25 December 2026: inside the story it is a higher being the colony ca
 - **It can ignore them:** `ignore` in the answer. The player then gets a letter that says only that, or "(ignored you)" under **Talk**. An answer that stays broken after the correction looks the same.
 - **Tried and left out:** a shrine for offerings, because a deal can be made in a prayer. It is in the history of the pull request.
 - **Known limits:** apart from a truce, a promise only lives in the AI's notes, nothing enforces it.
+
+### What the storyteller remembers
+Added on 28 December 2026. Before, only the AI's notes could hold an insult or a debt, and the next storyteller read them too.
+
+- **One number and one reason** for each storyteller (`Attitude.cs`), from -100 to 100, saved with the colony. The player reads only words, and nothing at all under 10. The reason is a short sentence of the storyteller, because "You begged my pardon, on your knees." tells more about them than a report would.
+- **Judged in the normal plan,** in the optional field `feeling`. There is no extra request, and a broken one is left out instead of being sent back. One plan moves it by 25 at most. It fades by 2 a day, worked out when it is read, so nothing has to tick.
+- **Each deed once:** what happened stays in the report for a week, so the report says until when it has been judged (`JudgedUntil`, the moment the report was written and not when the answer came), and every judgement stands among the recent days.
+- **Values** are one line in each personality. For one without that line, the rules tell the AI to work them out. In a try with a forest god of three sentences it did ("You killed a kind, harmless prisoner under my trees.").
+- **It moves no limit.** No check in `Steps.cs` or `Rhythm.cs` reads it, and the rules say that it changes neither number, time nor strength of threats, nor the size of gifts. So a grudge can't become a burst of raids.
+- **Deeds:** the AI did not hear of executions, organs taken, slaves made, cannibalism and people turned away, or only that a prisoner died. The game counts all of these for the religions (`HistoryEventsManager`), so one hook there writes them down (`Recorder.Deeds`), human meat and butchering once a day. Who was turned away or helped is only counted with Ideology, and there a guest who dies before help comes counts as refused too, so the line says both. "Was let go or sent away" is now three things, because to set somebody free and to banish them are opposites here.
+- **After a switch** the feeling stays with its storyteller, so switching doesn't wipe a grudge, and nobody inherits one. The player's own personality keeps its feeling when its text is changed, because fixing a typo should not wipe it either. An answer that is still on its way when the player switches moves nobody.
+- **It keeps its reason** when it only gets weaker. Otherwise the Story tab would show a grudge "because" of the apology that was not enough.
+- **Tried** with Sonnet at low effort on one saved colony. "We do not kneel": Drusilla -10, Viktor +12. A harmless prisoner put to death: Drusilla +15, Martha -18, Viktor -20. An apology to an angry Drusilla: +14. With nothing new, the field was left out. The same ten medicine cost 220 silver from a fond Viktor and 450 with a grudge, and 450 and 600 from Drusilla. One request each, so take the numbers as a direction only.
 
 ### Short remarks between plans
 Decided on 28 December 2026: small and rare. RimAgent sends a request for each comment, we don't.
@@ -419,4 +432,4 @@ Keep the full log in the save, but never send all of it. The game's own archive 
 
 ## Open decisions
 - Are the defaults right (one plan per in-game day, Sonnet, low reasoning, 40 requests per hour)? Needs real play.
-- Do the personalities hold up over weeks? They were tried on single reports only.
+- Do the personalities hold up over weeks? They were tried on single reports only. The same goes for how fast a feeling grows and fades (`Attitude.cs`).

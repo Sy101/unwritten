@@ -15,7 +15,10 @@ public sealed class Plan
     public readonly List<RollChoice> Rolls = [];
     public HashSet<int> Cancel = [];
     public string Reason = "", Notes = "", ChronicleAdd = "", ChronicleRewrite = "";
-    public int CondensedUntil;
+    public int CondensedUntil, Asked;
+    public StorytellerDef Teller;
+    public float Feeling;
+    public string Because = "";
     public Dictionary<string, string> Remarks = [];
     public IReadOnlyList<Plea> Heard = [];
     public JsonObject Answer;
@@ -37,7 +40,8 @@ public sealed class Conversation
     private readonly List<string> talk = [];
     private readonly CancellationTokenSource cancel = new();
     private readonly Stopwatch clock = Stopwatch.StartNew();
-    private readonly int condensedUntil;
+    private readonly int condensedUntil, askedAt = Now;
+    private readonly StorytellerDef teller = Find.Storyteller.def;
     private Task<AiReply> waiting;
     private Exchange asked;
     private int lookupRounds;
@@ -219,6 +223,8 @@ public sealed class Conversation
             ChronicleAdd = answer.Said("chronicle_add", 400),
             ChronicleRewrite = answer.Said("chronicle_rewrite", 2000, lines: true),
             CondensedUntil = condensedUntil,
+            Asked = askedAt,
+            Teller = teller,
             Remarks = Briefing.Safely("the remarks", () => Unwritten.Remarks.Read(answer)) ?? [],
             Cancel = (answer["cancel"] as JsonArray ?? []).Select(node => Json.Num(node) is { } id && id == (int)id ? (int)id : -1)
                 .Where(id => !master.Plans.Any(item => item.id == id && item.promised)).ToHashSet(),
@@ -270,6 +276,8 @@ public sealed class Conversation
         }
 
         plan.Extra = master.AddOn.Read(answer, map.uniqueID);
+        if (answer["feeling"] is JsonObject feeling && feeling.Said("because", 120).Trim('"', '“', '”', '„', '«', '»') is { Length: > 0 } because)
+            (plan.Feeling, plan.Because) = (Math.Clamp(feeling.Num("change") ?? 0, -Attitude.MostAtOnce, Attitude.MostAtOnce), because);
 
         foreach (var entry in answer.List("rolls").Take(30)) ReadRoll(entry, plan, errors);
         if (heard.Count > 0) ReadAnswer(answer["answer"] as JsonObject ?? [], plan, errors);

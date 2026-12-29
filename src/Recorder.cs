@@ -291,7 +291,7 @@ public static class Recorder
         private static void Postfix(TaleDef def, object[] args) => Safely(master =>
         {
             var pawns = (args ?? []).OfType<Pawn>().ToList();
-            if (def == TaleDefOf.SoldPrisoner && args is [_, Pawn sold, ..]) Gone(master, sold, TradeSession.Active && TradeSession.giftMode ? "was let go or sent away" : "was sold");
+            if (def == TaleDefOf.SoldPrisoner && args is [_, Pawn sold, ..]) Gone(master, sold, TradeSession.Active && TradeSession.giftMode ? "was given away" : "was sold");
             else if (def == TaleDefOf.GaveBirth && pawns is [{ RaceProps.Humanlike: true, Faction.IsPlayer: true } mother, ..] && !Unheard(mother)) master.Milestone(new("Unwritten.HadChild", Colony.Tag(mother)));
             else if (def == TaleDefOf.Marriage && pawns is [var one, var other, ..]) master.Milestone(new("Unwritten.Married", Colony.Tag(one), Colony.Tag(other)));
         });
@@ -308,9 +308,28 @@ public static class Recorder
         ];
 
         // A colonist who is let out of prison, or a slave who was one before, stays.
-        private static void Postfix(Thing __0) => Safely(master =>
+        private static void Postfix(Thing __0, MethodBase __originalMethod) => Safely(master =>
         {
-            if (__0 is Pawn { RaceProps.Humanlike: true, IsFreeNonSlaveColonist: false } gone) Gone(master, gone, "was let go or sent away");
+            if (__0 is Pawn { RaceProps.Humanlike: true, IsFreeNonSlaveColonist: false } gone) Gone(master, gone, __originalMethod.Name switch { nameof(PawnBanishUtility.Banish) => "was banished", "GuestRelease" => "was set free", _ => "was given away" });
+        });
+    }
+
+    // What a storyteller may take to heart. The rest of what the game counts here is everyday work, or has a line of its own.
+    private static readonly HashSet<string> Deeds = ["ExecutedPrisonerInnocent", "ExecutedPrisonerGuilty", "ExecutedGuest", "ExecutedColonist", "HarvestedOrganFromColonist", "HarvestedOrganFromGuest", "EnslavedPrisoner", "ButcheredHuman", "AteHumanMeat"];
+
+    [HarmonyPatch(typeof(HistoryEventsManager), nameof(HistoryEventsManager.RecordEvent))]
+    private static class DeedHook
+    {
+        private static void Postfix(HistoryEvent historyEvent) => Safely(master =>
+        {
+            if (historyEvent.def is not { } def || !Deeds.Contains(def.defName) && !def.defName.StartsWith("Charity")) return;
+            bool byOne = historyEvent.args.TryGetArg(HistoryEventArgsNames.Doer, out Pawn doer);
+            if (byOne && doer?.IsColonist != true) return;
+            // The game also counts it as refused if a guest dies before anybody could help.
+            string what = ": " + Text.Clean(def.label, 60) + (def.defName.StartsWith("CharityRefused") ? " (or not helped in time)" : "");
+            // Comes with every meal and every corpse.
+            if (def.defName is "AteHumanMeat" or "ButcheredHuman" && master.Log.Reverse().TakeWhile(line => Now - line.tick < GenDate.TicksPerDay).Any(line => line.text.EndsWith(what))) return;
+            master.Record((byOne ? Colony.Tag(doer) : "The colony") + what, told: true);
         });
     }
 

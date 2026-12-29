@@ -160,6 +160,17 @@ To your colony, the storyteller is a higher being. They can beg, offer a deal, g
 
 A prayer doesn't move the limits below.
 
+### What your storyteller remembers
+
+How you speak to your storyteller, and what your colony does, can win them over or start a grudge. Each has their own values: put a harmless prisoner to death, and Drusilla is delighted while Martha and Viktor hold it against you. Viktor likes to be defied, Drusilla doesn't.
+
+- **You see it** in one line, in the **Story** tab and when somebody prays, for example: Drusilla Dread holds a grudge against you: "You told me, rather rudely, that you do not kneel." A short message tells you when something wins them over, offends them or makes peace. If there is no line, they feel nothing in particular.
+- **What it changes:** their tone, what they ask for a favour, whom they send, and the kind of trouble. It never brings more, earlier or stronger threats, or bigger gifts.
+- **To make up,** apologise, give thanks, or do something they love. It also fades by itself: a fresh grudge is mostly gone after about a week, a bitter one can take a season or more.
+- **If you switch,** the new storyteller starts without a grudge. The old one still remembers when you come back, as far as it hasn't faded.
+
+Your own personality works too. Write what it loves and resents, or let the AI work it out from the rest.
+
 ### Difficulty and backup storyteller
 
 These two decide how hard and how often threats come. The AI knows both. How far it leans away from what is normal depends on the storyteller, and on the story.
@@ -350,6 +361,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 | `GameMaster.cs` | When to plan, what is due, held rolls, memory, past threats, the backup storyteller. Most of what is saved |
 | `Rhythm.cs` | Reads from a storyteller how often and how strong its threats come: the reference for the AI |
 | `Personality.cs`, and `Storyteller.xml` in `mod/Defs/` | The storytellers' personalities, the window for your own, and the one for what the storyteller should know |
+| `Attitude.cs` | How each storyteller feels about the colony, and why |
 | `Portrait.cs` | Your own picture for that storyteller |
 | `Conversation.cs` | One planning talk: report, lookups, plan, corrections |
 | `Chapter.cs` | One chapter about the colony, when the player asks for it, its fact check, and the book of all chapters |
@@ -409,7 +421,7 @@ Any other event with a base chance of 0 is left out, because its mod normally st
 
 ### Add a storyteller
 
-A personality is plain text in a `StorytellerDef`, so a mod needs no code for it. Copy one from [`Storyteller.xml`](mod/Defs/Storyteller.xml), with `ParentName="UnwrittenStoryteller"`, make your mod load after Unwritten, and change the `defName`, the name, the description, the two portraits and the text, which may have up to 1,500 characters. Say what the storyteller sends, how it leans on threats, what it does with a struggling and a thriving colony, and how it sounds.
+A personality is plain text in a `StorytellerDef`, so a mod needs no code for it. Copy one from [`Storyteller.xml`](mod/Defs/Storyteller.xml), with `ParentName="UnwrittenStoryteller"`, make your mod load after Unwritten, and change the `defName`, the name, the description, the two portraits and the text, which may have up to 1,500 characters. Say what the storyteller sends, how it leans on threats, what it does with a struggling and a thriving colony, what it loves and resents in people, and how it sounds.
 
 ### Translate the mod
 
@@ -466,6 +478,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | What the AI is told about people, fights, quests | `WhatTheAiKnows`, `FightRecords`, `QuestsInTheReport` |
 | Plans, notes and history, more than one colony | `PlansAndMemory`, `TwoColonies` |
 | Prayers and rituals | `PrayersTest` |
+| What the storyteller remembers of how the colony treats it | `Attitudes` |
 | The fact check of a chapter, saving the book | `CheckedChapters` |
 | What the storyteller should know | `WhatToKnow` |
 | Pacing and the backup storyteller | `RhythmAndBackup` |
@@ -503,7 +516,7 @@ If Windows blocks the script, use `powershell -ExecutionPolicy Bypass -File test
 - One broken event or hook must never stop the others or the game.
 - What the player reads is a `Phrase` with a text in `mod/Languages/English`. What the AI reads, what is saved and what is compared stays English.
 - Hard-code no events, so other mods' events keep working.
-- Rules and schema together must stay under 28,000 characters. A Windows command line takes 32,767, and the marks around quotes and the other arguments need room too.
+- Rules and schema together must stay under 31,000 characters, with every quotation mark counted twice, or they don't fit on a Windows command line. The offline tests check it.
 
 Pull requests are welcome. Write comments only as [AGENTS.md](AGENTS.md#comments) says. Test what your change can affect, as [AGENTS.md](AGENTS.md#tests) says. The full suite is rarely needed.
 
