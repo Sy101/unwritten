@@ -130,7 +130,7 @@ public static class Briefing
         foreach (var each in find()) yield return each;
     }
 
-    private static readonly (IncidentDef def, string what)[] Visits =
+    private static (IncidentDef def, string what)[] Visits =>
         [(IncidentDefOf.RaidEnemy, "raid"), (IncidentDefOf.VisitorGroup, "visit"), (IncidentDefOf.TraderCaravanArrival, "trade"), (IncidentDefOf.RaidFriendly, "help in a fight")];
 
     internal static IEnumerable<string> Factions(Map map) => Colony.Factions
