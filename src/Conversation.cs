@@ -70,7 +70,7 @@ public sealed class Conversation
     public Conversation(GameMaster master, Scan scan, Map map)
     {
         bool weather = !Settings.Current.leftToGame.Contains("weather");
-        (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality, weather, Settings.Current.unusualEvents, Settings.Current.remarks), Protocol.SchemaFor(weather, Settings.Current.remarks));
+        (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality, weather, Settings.Current.unusualEvents, Settings.Current.remarks, Settings.Current.remindOfQuests), Protocol.SchemaFor(weather, Settings.Current.remarks));
         master.AddOn.Offer(ref rules, ref schema);
         rules += Protocol.ToKnowRulesFor(master.ToKnow);
         if (heard.Count > 0) (rules, schema) = (rules + Protocol.AnswerRulesFor(heard.Any(plea => !plea.Direct), heard.Any(plea => plea.Direct)), Protocol.WithAnswer(schema));

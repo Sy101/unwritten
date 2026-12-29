@@ -6,9 +6,10 @@ public static class Protocol
 {
     public static string InText(string rules, string schema) => $"{rules}\n\nAnswer with one JSON object and nothing else. It must fit this JSON schema:\n{schema}";
 
-    public static string RulesFor(string personality, bool weather = true, bool unusual = true, bool remarks = true)
+    public static string RulesFor(string personality, bool weather = true, bool unusual = true, bool remarks = true, bool quests = true)
     {
         string rules = unusual ? Rules : Regex.Replace(Rules, @" Your first idea is[^\r\n]*", "");
+        if (!quests) rules = Regex.Replace(rules, "(?m)^- Open quests belong to the story.*\n", "");
         if (!remarks) rules = Regex.Replace(rules, "(?m)^- remarks: .*\n", "").Replace("In why, reason and remarks", "In why and reason");
         return (weather ? rules : Regex.Replace(rules, "(?m)^- weather: .*\n", "").Replace("quests, weather,", "quests,")).Replace("[PERSONALITY]", personality);
     }
