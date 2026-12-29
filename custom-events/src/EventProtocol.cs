@@ -34,6 +34,7 @@ public class Event : StoryEvent
 StoryEvent gives you:
 - Map Map; int HoursPassed (since Start; compare with >= and note in Memory what is done, not with ==); List<Pawn> Colonists (free colonists on the map, may be empty)
 - float Points: what all enemies this event ever brings may cost together (sum of kindDef.combatPower). Stay below it
+- List<Faction> Enemies: the hostile factions that may attack now, without one that has a truce with the colony. May be empty
 - Letter(string title, string text, string tone = "neutral", Thing lookAt = null): tone is good, neutral, bad or threat
 - Ask(string title, string text, params string[] options): a letter with 2 to 4 choices
 - End(): the event is over. Always call it at some point, but never while a question from Ask is still open. After 6 days it is ended anyway
@@ -54,6 +55,7 @@ Rules, checked by the game:
 - Never kill colonists directly and never destroy a large part of the colony. Danger must come from things the player can react to. Leave a way out.
 - What the player gets for free may be worth about 300 silver plus 2 % of the colony's wealth.
 - A young colony has only about 35 to 100 Points, and a group that is asked for with fewer points than its faction needs comes out empty. Check that as in the example.
+- The player was promised that a faction with a truce won't attack, and a truce can begin after you wrote the code. So whenever attackers of a faction come, take it from Enemies at that moment, also if the idea names it. If it isn't there, let something else happen or call End(). Hidden factions, such as mechanoids and insects, never have a truce and are not listed there: find those yourself.
 - Everybody you spawn needs something to do: give groups a lord (LordMaker.MakeNewLord). Everybody hostile or visiting must leave or be dealt with in the end.
 - Nobody plays during the rehearsal: nobody is rescued, captured or drafted, and a hurt stranger crawls off the map within hours. If you use Ask, let it come early or whatever the player did, because an event whose question never comes is refused.
 - Always tell the player what is going on with letters: plain words, 1 to 4 short sentences, no markup, in the voice of WHO TELLS THE STORY but never with "I". Say what they see, not how it works.
@@ -103,7 +105,7 @@ public class Event : StoryEvent
             End();
             return;
         }
-        Faction hunters = Find.FactionManager.AllFactionsVisible.Where(faction => faction.HostileTo(Faction.OfPlayer) && faction.def.humanlikeFaction
+        Faction hunters = Enemies.Where(faction => faction.def.humanlikeFaction
             && faction.def.MinPointsToGeneratePawnGroup(PawnGroupKindDefOf.Combat) <= Points).RandomElementWithFallback();
         if (hunters == null || !RCellFinder.TryFindRandomPawnEntryCell(out IntVec3 spot, Map, CellFinder.EdgeRoadChance_Hostile)) { End(); return; }
         var group = PawnGroupMakerUtility.GeneratePawns(new PawnGroupMakerParms { groupKind = PawnGroupKindDefOf.Combat, tile = Map.Tile, faction = hunters, points = Points }).ToList();
