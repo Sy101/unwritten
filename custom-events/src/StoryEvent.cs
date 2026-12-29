@@ -14,6 +14,7 @@ public abstract class StoryEvent
     protected Dictionary<string, string> Memory => run.memory;
     protected float Points => run.Points;
     protected List<Pawn> Colonists => Map.mapPawns.FreeColonistsSpawned.ToList();
+    protected List<Faction> Enemies => Find.FactionManager.AllFactionsVisible.Where(faction => !faction.defeated && faction.HostileTo(Faction.OfPlayer) && !Truce.Protects(Map, faction)).ToList();
 
     public abstract void Start();
     public virtual void EveryHour() { }
