@@ -14,6 +14,8 @@ public static class Portrait
     private static (Texture2D large, Texture2D tiny)? loaded;
     private static string shown = "";
 
+    internal static void Forget() => (normal, shown) = (null, null);
+
     // The game draws what the def holds, but each colony has its own picture.
     public static void Show()
     {
