@@ -106,7 +106,7 @@ public static class EventCompiler
 
     // The method and the parameter it writes into. Those that only take lists the game never keeps are left out.
     private static readonly HashSet<string> Fills = ["CopyToList.target", "InRandomOrder.workingList", "CopyTo.array", "Copy.destinationArray", "ConstrainedCopy.destinationArray", "Sort.items", "Shuffle.values", "GetThingsOfType.list",
-        "GetAllThings.list", "GetDirectRelations.list", "GetAllGameConditionsAffectingMap.listToFill", "SpawnIrregularLump.area", "SpawnIrregularLump.spawned"];
+        "GetAllThings.list", "GetDirectRelations.list", "GetAllGameConditionsAffectingMap.listToFill", "SpawnIrregularLump.area", "SpawnIrregularLump.spawned", "Refuel.fuelThings", "Arrive.pawns"];
 
     // These are not kept by the game, or like hediffs have no other record that would no longer fit.
     private static readonly HashSet<string> Changeable = ["HediffSet.hediffs", "IncidentParms", "LookTargets", "PawnGenerationRequest", "DamageResult", "GenCollection.TakeRandomDistinct"];
