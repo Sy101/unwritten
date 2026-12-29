@@ -604,10 +604,16 @@ public static partial class Steps
     {
         var parms = StorytellerUtility.DefaultParmsNow(IncidentCategoryDefOf.GiveQuest, Find.World);
         if (parms.points <= 0) parms.points = StorytellerUtility.DefaultThreatPointsNow(Find.World);
-        parms.points = Points(parms.points, step);
+        float normal = parms.points;
+        parms.points = Points(normal, step);
         parms.questScriptDef = Def<QuestScriptDef>(step);
         var giver = IncidentDefOf.GiveQuest_Random;
-        if (!CanFire(giver.Worker, parms)) return Outcome.Later;
+        if (!CanFire(giver.Worker, parms))
+        {
+            // Some quests only exist within a range of points, so normal strength may still do.
+            parms.points = normal;
+            if (!CanFire(giver.Worker, parms)) return Outcome.Later;
+        }
         using (Recorder.Watch("AI"))
             return Recorder.Fire(new FiringIncident(giver, null, parms), out var broken) ? Outcome.Done
                 : scene.Fail(broken == null ? new("Unwritten.QuestNotOffered", parms.questScriptDef.defName) : new("Unwritten.QuestNotOfferedBecause", parms.questScriptDef.defName, broken));
