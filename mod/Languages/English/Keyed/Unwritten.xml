@@ -7,6 +7,7 @@
 
   <!-- Put together from the texts below: two sentences, a statement with its reason, an event with what it is for, a list -->
   <Unwritten.NextSentence>{0} {1}</Unwritten.NextSentence>
+  <Unwritten.NextLine>{0}\n{1}</Unwritten.NextLine>
   <Unwritten.WithReason>{0}. {1}</Unwritten.WithReason>
   <Unwritten.TitleAndWhy>{0}: {1}</Unwritten.TitleAndWhy>
   <Unwritten.List>{0}, {1}</Unwritten.List>
@@ -18,13 +19,14 @@
   <Unwritten.Uses.ClaudePlan>Claude plan</Unwritten.Uses.ClaudePlan>
   <Unwritten.Uses.ChatGptPlan>ChatGPT plan</Unwritten.Uses.ChatGptPlan>
   <Unwritten.Uses.GooglePlan>Google AI plan</Unwritten.Uses.GooglePlan>
-  <Unwritten.Uses.Local>Ollama or LM Studio, free</Unwritten.Uses.Local>
+  <Unwritten.Uses.Local>free</Unwritten.Uses.Local>
   <Unwritten.Uses.PaidKey>paid API key or cloud service</Unwritten.Uses.PaidKey>
   <Unwritten.Uses.Key>API key</Unwritten.Uses.Key>
   <Unwritten.Uses.KeySingapore>API key, Singapore region</Unwritten.Uses.KeySingapore>
-  <Unwritten.Uses.KeyMostModels>API key, most models</Unwritten.Uses.KeyMostModels>
+  <Unwritten.Uses.FreeOrKey>free models or API key</Unwritten.Uses.FreeOrKey>
   <!-- {0} = the name of an AI model, for example "Newest Sonnet" -->
   <Unwritten.NewestModel>Newest {0}</Unwritten.NewestModel>
+  <Unwritten.FreeModels>Free models</Unwritten.FreeModels>
   <Unwritten.Risk.claude>The mod starts your own Claude Code and never sees your login. Anthropic has not approved it, and asks developers to use API keys instead. We know of no confirmed ban for using a plan like this, but can't rule it out.</Unwritten.Risk.claude>
   <Unwritten.Risk.codex>The mod starts your own Codex and never sees your login. OpenAI lets local and open-source apps use a plan, but says so clearly only for existing ones. We know of no confirmed ban for using a plan like this, but can't rule it out.</Unwritten.Risk.codex>
   <Unwritten.Risk.antigravity>The mod starts your own Antigravity and never sees your login. Google allows automated use, but not for apps that only pass requests on to its models, and this mod comes close to that. Some users of similar setups report that they were suspended from Antigravity, so this is the riskiest of the three plans.</Unwritten.Risk.antigravity>
@@ -38,13 +40,23 @@
   <Unwritten.AiService>AI service</Unwritten.AiService>
   <Unwritten.AiService.Tip>With a plan, the mod starts that company's own program on your computer, signed in as you. A local model is free, and nothing leaves your computer. With an API key, you pay the service for each request.</Unwritten.AiService.Tip>
   <Unwritten.Choose>Choose</Unwritten.Choose>
-  <Unwritten.LocalIsSafest>A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you.</Unwritten.LocalIsSafest>
-  <Unwritten.PlanOrKey>You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request.</Unwritten.PlanOrKey>
+  <Unwritten.TwoFreeWays>An AI has to tell the story, and you choose which. These two ways are free:</Unwritten.TwoFreeWays>
+  <Unwritten.FreeChoice.Title>Free models from OpenRouter</Unwritten.FreeChoice.Title>
+  <Unwritten.FreeChoice>Free, without a card. You only sign in with your browser.\n\nLimits: 50 requests a day, enough for about 20 days in the game. The free models are often overloaded, and your backup storyteller then takes over.\n\nYou need: a free OpenRouter account, for people aged 18 or over.\n\nThe report on your colony goes to OpenRouter and the company that runs the model. The mod only asks companies that say they don't train their AI with it. Some keep it for up to 30 days.</Unwritten.FreeChoice>
+  <Unwritten.SignInBrowser>Sign in with your browser</Unwritten.SignInBrowser>
+  <Unwritten.OwnComputerChoice.Title>A model on your own computer</Unwritten.OwnComputerChoice.Title>
+  <Unwritten.OwnComputerChoice>Free, without an account, and nothing leaves your computer.\n\nLimits: no daily limit. Small models make more mistakes than those of the big companies.\n\nYou need: a graphics card with at least 12 GB of memory, better 16 GB. Also Ollama or LM Studio, both free, and a model to download, about 12 GB.\n\nIf one of them is already running with a model, it is chosen for you.</Unwritten.OwnComputerChoice>
+  <Unwritten.SetUp>Set it up</Unwritten.SetUp>
+  <Unwritten.HavePlanOrKey>Do you already have a Claude, ChatGPT or Google AI plan, or an API key?</Unwritten.HavePlanOrKey>
+  <Unwritten.OtherWays>Other ways</Unwritten.OtherWays>
   <Unwritten.SendsOnClick>Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced.</Unwritten.SendsOnClick>
   <Unwritten.SendsByItself>Requests are sent by themselves, because "Ask me before each request" is off under Advanced.</Unwritten.SendsByItself>
   <Unwritten.SafestChoices>The safest choices are a local model or an API key.</Unwritten.SafestChoices>
   <Unwritten.UseMyPlan>Use my plan</Unwritten.UseMyPlan>
   <Unwritten.Address>Address</Unwritten.Address>
+  <!-- {0} = the names of AI programs, for example "KoboldCpp, Jan" -->
+  <Unwritten.FoundHere>Found on this computer: {0}</Unwritten.FoundHere>
+  <Unwritten.FoundHere.Tip>AI programs that are running on this computer now. Choosing one fills in its address.</Unwritten.FoundHere.Tip>
   <Unwritten.Model>Model</Unwritten.Model>
   <Unwritten.LocalModel.Tip>Bigger models tell better stories, small ones make more mistakes.</Unwritten.LocalModel.Tip>
   <Unwritten.ClaudeModels.Tip>Haiku is fastest and uses the least of your plan, then Sonnet, then Opus. Fable is the most capable and uses the most. "Newest" moves on by itself when a new version comes out.</Unwritten.ClaudeModels.Tip>
@@ -53,8 +65,9 @@
   <!-- A button that opens a download page. {0} = Ollama or LM Studio -->
   <Unwritten.Get>Get {0}</Unwritten.Get>
   <Unwritten.InstallLocal>Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page.</Unwritten.InstallLocal>
-  <Unwritten.ContextLength>In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report.</Unwritten.ContextLength>
-  <Unwritten.NoModelsFound>No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced.</Unwritten.NoModelsFound>
+  <Unwritten.ContextLength>Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report.</Unwritten.ContextLength>
+  <Unwritten.KoboldLimits>In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off.</Unwritten.KoboldLimits>
+  <Unwritten.NoModelsFound>No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced.</Unwritten.NoModelsFound>
   <Unwritten.RequestLimit>Request limit</Unwritten.RequestLimit>
   <Unwritten.RequestLimit.Tip>A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again.</Unwritten.RequestLimit.Tip>
   <!-- Shown after the number of requests. "Real" means not an hour in the game -->
@@ -113,6 +126,15 @@
   <Unwritten.ApiKey.Tip>Kept as plain text in this mod's settings file on your computer, and only sent to this service. Don't share that file.</Unwritten.ApiKey.Tip>
   <Unwritten.GetKey>Get a key</Unwritten.GetKey>
   <Unwritten.CreateKey>Create a key on that page and copy it. Then come back and click "Paste".</Unwritten.CreateKey>
+  <Unwritten.FreeModels.Hint>Free: 50 requests a day, about 20 days in the game. The best free model is nearly always overloaded, and a simpler one then takes its place. If that is not good enough, "Newest DeepSeek Flash" usually costs less than a cent for a plan, but needs credits on OpenRouter.</Unwritten.FreeModels.Hint>
+  <Unwritten.NotConnected>You are not signed in to OpenRouter yet.</Unwritten.NotConnected>
+  <Unwritten.SpendingLimit>The page suggests a spending limit of {0} for the key. Keep it: free models cost nothing, and with a limit no mistake can get expensive.</Unwritten.SpendingLimit>
+  <Unwritten.WaitingForBrowser>Approve the sign-in in your browser, then come back.</Unwritten.WaitingForBrowser>
+  <Unwritten.OrPasteKey>Or use a key you make yourself</Unwritten.OrPasteKey>
+  <Unwritten.SignInFailed>The sign-in did not work. {0}</Unwritten.SignInFailed>
+  <!-- Shown in the browser after signing in -->
+  <Unwritten.SignInDone>It worked. You can close this page and go back to the game.</Unwritten.SignInDone>
+  <Unwritten.SignInNotDone>This sign-in did not work. Go back to the game. If it is still waiting there, click "{0}", then try again.</Unwritten.SignInNotDone>
   <Unwritten.KeyNotNeeded>API key (usually not needed)</Unwritten.KeyNotNeeded>
   <Unwritten.KeySaved>API key: saved</Unwritten.KeySaved>
   <Unwritten.KeySavedEnds>API key: saved, ends in {0}</Unwritten.KeySavedEnds>
@@ -140,6 +162,12 @@
   <Unwritten.EveryonePrays.Tip>Otherwise only the leader and the moral guides of your ideoligions can. Either way, one prayer a day is heard.</Unwritten.EveryonePrays.Tip>
   <Unwritten.TalkDirectly>Write to the storyteller directly</Unwritten.TalkDirectly>
   <Unwritten.TalkDirectly.Tip>Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony.</Unwritten.TalkDirectly.Tip>
+  <Unwritten.Remarks>Short remarks from the storyteller</Unwritten.Remarks>
+  <Unwritten.Remarks.Tip>Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens.</Unwritten.Remarks.Tip>
+  <Unwritten.Gossip>Your people talk about the story ({0})</Unwritten.Gossip>
+  <Unwritten.Gossip.Tip>Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer.</Unwritten.Gossip.Tip>
+  <Unwritten.CheckChapters>Check the facts in each chapter</Unwritten.CheckChapters>
+  <Unwritten.CheckChapters.Tip>After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was.</Unwritten.CheckChapters.Tip>
 
   <!-- Settings: the Advanced page -->
   <Unwritten.WhichModel>Which model does what</Unwritten.WhichModel>
@@ -154,6 +182,12 @@
   <Unwritten.Same>Same</Unwritten.Same>
   <Unwritten.TypeName>Type a name...</Unwritten.TypeName>
   <Unwritten.NoModelName>That can't be a model name.</Unwritten.NoModelName>
+  <!-- A list of AIs. {0} = the service that is asked first. The backup storyteller is somebody else, so don't call these "backup" -->
+  <Unwritten.OtherAis>Other AIs to try</Unwritten.OtherAis>
+  <Unwritten.OtherAis.Tip>If your AI can't make a plan, for example because its service is overloaded, the next one on this list is asked. It gets the same report on your colony, and a request to it can cost money. Every request counts towards your request limit. A service that is not on this list is never asked.\n\nThis is not your backup storyteller, who only stands in when none of these AIs made a plan either.</Unwritten.OtherAis.Tip>
+  <Unwritten.OtherAis.Hint>If {0} makes no plan, these are asked from top to bottom, with the same report on your colony. The next plan starts with {0} again.</Unwritten.OtherAis.Hint>
+  <Unwritten.AddAi>Add an AI</Unwritten.AddAi>
+  <Unwritten.AskEarlier>Ask this one earlier</Unwritten.AskEarlier>
   <!-- Reasoning levels, on small buttons -->
   <Unwritten.Effort.low>Low</Unwritten.Effort.low>
   <Unwritten.Effort.medium>Medium</Unwritten.Effort.medium>
@@ -164,7 +198,7 @@
   <Unwritten.ProgramLocation>{0} location</Unwritten.ProgramLocation>
   <Unwritten.ProgramLocation.Tip>Leave this empty to let the mod find it.</Unwritten.ProgramLocation.Tip>
   <Unwritten.AskFirst>Ask me before each request</Unwritten.AskFirst>
-  <Unwritten.AskFirst.Tip>On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out.</Unwritten.AskFirst.Tip>
+  <Unwritten.AskFirst.Tip>On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out.</Unwritten.AskFirst.Tip>
   <Unwritten.UnusualEvents>Look for unusual events</Unwritten.UnusualEvents>
   <Unwritten.UnusualEvents.Tip>The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often.</Unwritten.UnusualEvents.Tip>
   <Unwritten.MostTold>The most the AI is told about your colony</Unwritten.MostTold>
@@ -190,7 +224,8 @@
   <Unwritten.AiSettings>AI settings</Unwritten.AiSettings>
   <Unwritten.LookingForAi>Looking for an AI on this computer...</Unwritten.LookingForAi>
   <Unwritten.TestFailed>The test found a problem. The settings show what to do.</Unwritten.TestFailed>
-  <Unwritten.WaysToConnect>With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key.</Unwritten.WaysToConnect>
+  <Unwritten.WaysToConnect>Free with OpenRouter or a model on your own computer,\nor with a plan or API key you already have.</Unwritten.WaysToConnect>
+  <Unwritten.FoundToChoose>Found on this computer: {0}.\nYou can choose it in the settings.</Unwritten.FoundToChoose>
   <Unwritten.ChosenNotTested>{0} is chosen, but not tested yet.</Unwritten.ChosenNotTested>
   <Unwritten.ProgramNotTested>{0} was found, but not tested yet.</Unwritten.ProgramNotTested>
   <Unwritten.OwnRisk>Using a plan is at your own risk.</Unwritten.OwnRisk>
@@ -222,6 +257,11 @@
   <Unwritten.Characters>{0} of {1} characters. It counts from the next plan on.</Unwritten.Characters>
   <Unwritten.StartFrom>Start from...</Unwritten.StartFrom>
 
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <Unwritten.ToKnow>What the storyteller should know</Unwritten.ToKnow>
+  <Unwritten.ToKnow.Help>Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits.</Unwritten.ToKnow.Help>
+  <Unwritten.ToKnow.Example>For example: We are exiled nobles. No insect attacks.</Unwritten.ToKnow.Example>
+
   <!-- The Story tab: its title, which says what the AI is doing -->
   <Unwritten.State.Off>The AI is off</Unwritten.State.Off>
   <Unwritten.State.WaitingForYou>The AI is waiting for you</Unwritten.State.WaitingForYou>
@@ -249,7 +289,9 @@
   <Unwritten.AlreadyPlanning>The AI is already planning.</Unwritten.AlreadyPlanning>
   <Unwritten.CopyReport>Copy problem report</Unwritten.CopyReport>
   <Unwritten.CopyReport.Tip>Something went wrong, or the AI did something odd? This copies its last request and answer, to paste into a bug report. Nothing is sent.\n\nIt contains your colony and what the AI has planned for it, so there are spoilers in it. API keys and the user name of your computer are left out. Read it before you post it in public.</Unwritten.CopyReport.Tip>
-  <Unwritten.ReportCopied>Problem report copied. It contains your colony and spoilers, but no API keys. Read it before you post it.</Unwritten.ReportCopied>
+  <Unwritten.ReportCopied>Problem report copied</Unwritten.ReportCopied>
+  <Unwritten.ReportOnGitHub>Report it on GitHub</Unwritten.ReportOnGitHub>
+  <Unwritten.WhereToReport>Paste it into a new issue on our page on GitHub. Everyone can read what you post there.\n\nAPI keys, your user name and the paths of your folders are left out. Your colony and spoilers are in it, so read it first.\n\nThese problems don't come from the mod:\n- A limit or your credit is used up (often error 402 or 429): wait, or top up at your AI service.\n- The service is overloaded (often 500, 503 or 529): try again later, or choose another model.\n- The key is wrong (often 401 or 403): copy it again from the service's page, and paste it in the mod's settings.\n- No connection: check your internet, or for a local model, whether its program is running.</Unwritten.WhereToReport>
   <Unwritten.Usage.Tip>How often the AI was asked, and how often it may be. Change it in the settings.</Unwritten.Usage.Tip>
   <!-- Its pages -->
   <Unwritten.StoryPage.Decisions>AI decisions</Unwritten.StoryPage.Decisions>
@@ -278,20 +320,34 @@
   <Unwritten.Notes>AI's notes</Unwritten.Notes>
   <Unwritten.WriteChapter>Write a chapter</Unwritten.WriteChapter>
   <Unwritten.Writing>Writing...</Unwritten.Writing>
+  <Unwritten.Checking>Checking...</Unwritten.Checking>
   <!-- {0} = the storyteller, {1} = the AI service -->
   <Unwritten.WriteChapter.Tip>Let {0} write a short chapter about what happened since the last one. This sends one request to {1}.</Unwritten.WriteChapter.Tip>
+  <Unwritten.CheckCosts>Checking the facts afterwards takes one more request.</Unwritten.CheckCosts>
   <Unwritten.ChapterInWork>The chapter is being written.</Unwritten.ChapterInWork>
+  <Unwritten.ChapterInCheck>The facts in the last chapter are being checked.</Unwritten.ChapterInCheck>
+  <Unwritten.ChapterAwaitsCheck>The fact check of the last chapter waits until you click "Send".</Unwritten.ChapterAwaitsCheck>
   <Unwritten.NothingNew>There is nothing new to tell yet.</Unwritten.NothingNew>
   <Unwritten.NoChapterWritten>No chapter was written. {0}</Unwritten.NoChapterWritten>
   <Unwritten.NoChapterInAnswer>The AI's answer had no chapter in it.</Unwritten.NoChapterInAnswer>
   <!-- {0} = the title of the chapter -->
   <Unwritten.ChapterReady>A new chapter is ready: "{0}". Read it in the Story tab, under Colony history.</Unwritten.ChapterReady>
+  <!-- After the sentence that the chapter is ready. {0} = a number -->
+  <Unwritten.ChapterChecked>Its facts were checked. Corrected sentences: {0}</Unwritten.ChapterChecked>
+  <!-- After the sentence that the chapter is ready. {0} = the reason -->
+  <Unwritten.ChapterNotChecked>Its facts could not be checked, so it stays as it was. {0}</Unwritten.ChapterNotChecked>
   <!-- {0} = a number, {1} = the title -->
   <Unwritten.Chapter>Chapter {0}: {1}</Unwritten.Chapter>
   <Unwritten.OpenChapter>Click to read or copy this chapter.</Unwritten.OpenChapter>
   <Unwritten.ChapterCopied>The chapter is on your clipboard.</Unwritten.ChapterCopied>
   <Unwritten.CopyHistory>Copy history</Unwritten.CopyHistory>
   <Unwritten.CopyHistory.Tip>Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it.</Unwritten.CopyHistory.Tip>
+  <Unwritten.SaveBook>Save as book</Unwritten.SaveBook>
+  <Unwritten.SaveBook.Tip>Save all chapters together as a text file, to keep, print or share.</Unwritten.SaveBook.Tip>
+  <!-- {0} = where the file is -->
+  <Unwritten.BookSaved>All chapters are in this file:\n\n{0}</Unwritten.BookSaved>
+  <!-- {0} = the reason -->
+  <Unwritten.BookNotSaved>The chapters could not be saved. {0}</Unwritten.BookNotSaved>
   <!-- {0} = the name of the colony -->
   <Unwritten.HistoryOf>{0}: colony history</Unwritten.HistoryOf>
   <Unwritten.HistoryCopied>The colony history is on your clipboard.</Unwritten.HistoryCopied>
@@ -362,6 +418,8 @@
   <Unwritten.LimitReached.Week>The request limit per week is reached.</Unwritten.LimitReached.Week>
   <!-- {0} = one of the reasons here, as a whole sentence -->
   <Unwritten.NoNewPlan>No new plan. {0}</Unwritten.NoNewPlan>
+  <!-- {0} = an AI service and its model, {1} = why the ones before it made none -->
+  <Unwritten.ByOtherAi>Another AI made this plan: {0}.\n{1}</Unwritten.ByOtherAi>
   <!-- {1} = an error message -->
   <Unwritten.CouldNotRun>Could not run {0}: {1}</Unwritten.CouldNotRun>
   <Unwritten.CouldNotReach>Could not reach {0}: {1}</Unwritten.CouldNotReach>

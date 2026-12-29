@@ -8,6 +8,8 @@
   <!-- Put together from the texts below: two sentences, a statement with its reason, an event with what it is for, a list -->
   <!-- EN: {0} {1} -->
   <Unwritten.NextSentence>{0} {1}</Unwritten.NextSentence>
+  <!-- EN: {0}\n{1} -->
+  <Unwritten.NextLine>{0}\n{1}</Unwritten.NextLine>
   <!-- EN: {0}. {1} -->
   <Unwritten.WithReason>{0}. {1}</Unwritten.WithReason>
   <!-- EN: {0}: {1} -->
@@ -28,19 +30,21 @@
   <Unwritten.Uses.ChatGptPlan>assinatura ChatGPT</Unwritten.Uses.ChatGptPlan>
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>assinatura Google AI</Unwritten.Uses.GooglePlan>
-  <!-- EN: Ollama or LM Studio, free -->
-  <Unwritten.Uses.Local>Ollama ou LM Studio, grátis</Unwritten.Uses.Local>
+  <!-- EN: free -->
+  <Unwritten.Uses.Local>grátis</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>chave de API/nuvem, paga</Unwritten.Uses.PaidKey>
   <!-- EN: API key -->
   <Unwritten.Uses.Key>chave de API</Unwritten.Uses.Key>
   <!-- EN: API key, Singapore region -->
   <Unwritten.Uses.KeySingapore>chave de API, Singapura</Unwritten.Uses.KeySingapore>
-  <!-- EN: API key, most models -->
-  <Unwritten.Uses.KeyMostModels>chave de API, mais modelos</Unwritten.Uses.KeyMostModels>
+  <!-- EN: free models or API key -->
+  <Unwritten.Uses.FreeOrKey>modelos grátis ou chave de API</Unwritten.Uses.FreeOrKey>
   <!-- {0} = the name of an AI model, for example "Newest Sonnet" -->
   <!-- EN: Newest {0} -->
   <Unwritten.NewestModel>{0} mais recente</Unwritten.NewestModel>
+  <!-- EN: Free models -->
+  <Unwritten.FreeModels>Modelos grátis</Unwritten.FreeModels>
   <!-- EN: The mod starts your own Claude Code and never sees your login. Anthropic has not approved it, and asks developers to use API keys instead. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
   <Unwritten.Risk.claude>O mod inicia o seu próprio Claude Code e nunca vê o seu login. A Anthropic não aprovou isso e pede que os desenvolvedores usem chaves de API. Não sabemos de nenhum banimento confirmado por usar uma assinatura assim, mas não podemos descartar a possibilidade.</Unwritten.Risk.claude>
   <!-- EN: The mod starts your own Codex and never sees your login. OpenAI lets local and open-source apps use a plan, but says so clearly only for existing ones. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
@@ -65,10 +69,24 @@
   <Unwritten.AiService.Tip>Com uma assinatura, o mod inicia no seu computador o programa da própria empresa, com o seu login. Um modelo local é grátis, e nada sai do seu computador. Com uma chave de API, você paga ao serviço por cada pedido.</Unwritten.AiService.Tip>
   <!-- EN: Choose -->
   <Unwritten.Choose>Escolher</Unwritten.Choose>
-  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. -->
-  <Unwritten.LocalIsSafest>Um modelo local é grátis e é a escolha mais segura: não envolve conta de nenhuma empresa. Se o Ollama ou o LM Studio já estiver aberto com um modelo, ele é escolhido para você.</Unwritten.LocalIsSafest>
-  <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
-  <Unwritten.PlanOrKey>Você também pode usar a sua assinatura do Claude, do ChatGPT ou do Google AI. Nenhuma empresa aprovou este mod, por isso você lê primeiro o que isso significa. Com uma chave de API, você paga por cada pedido.</Unwritten.PlanOrKey>
+  <!-- EN: An AI has to tell the story, and you choose which. These two ways are free: -->
+  <Unwritten.TwoFreeWays>Uma IA precisa contar a história, e você escolhe qual. Estas duas opções são grátis:</Unwritten.TwoFreeWays>
+  <!-- EN: Free models from OpenRouter -->
+  <Unwritten.FreeChoice.Title>Modelos grátis do OpenRouter</Unwritten.FreeChoice.Title>
+  <!-- EN: Free, without a card. You only sign in with your browser.\n\nLimits: 50 requests a day, enough for about 20 days in the game. The free models are often overloaded, and your backup storyteller then takes over.\n\nYou need: a free OpenRouter account, for people aged 18 or over.\n\nThe report on your colony goes to OpenRouter and the company that runs the model. The mod only asks companies that say they don't train their AI with it. Some keep it for up to 30 days. -->
+  <Unwritten.FreeChoice>Grátis e sem cartão. Você só precisa entrar pelo navegador.\n\nLimites: 50 pedidos por dia, o bastante para cerca de 20 dias no jogo. Os modelos grátis costumam ficar sobrecarregados, e então o seu narrador reserva assume.\n\nVocê precisa de: uma conta grátis no OpenRouter, para maiores de 18 anos.\n\nO relatório sobre a sua colônia vai para o OpenRouter e para a empresa que hospeda o modelo. O mod só usa empresas que dizem não treinar a IA delas com ele. Algumas o guardam por até 30 dias.</Unwritten.FreeChoice>
+  <!-- EN: Sign in with your browser -->
+  <Unwritten.SignInBrowser>Entrar pelo navegador</Unwritten.SignInBrowser>
+  <!-- EN: A model on your own computer -->
+  <Unwritten.OwnComputerChoice.Title>Um modelo no seu computador</Unwritten.OwnComputerChoice.Title>
+  <!-- EN: Free, without an account, and nothing leaves your computer.\n\nLimits: no daily limit. Small models make more mistakes than those of the big companies.\n\nYou need: a graphics card with at least 12 GB of memory, better 16 GB. Also Ollama or LM Studio, both free, and a model to download, about 12 GB.\n\nIf one of them is already running with a model, it is chosen for you. -->
+  <Unwritten.OwnComputerChoice>Grátis, sem conta, e nada sai do seu computador.\n\nLimites: sem limite diário. Modelos pequenos erram mais do que os das grandes empresas.\n\nVocê precisa de: uma placa de vídeo com pelo menos 12 GB de memória, de preferência 16 GB. Também do Ollama ou do LM Studio, ambos grátis, e de um modelo para baixar, com cerca de 12 GB.\n\nSe um deles já estiver aberto com um modelo, ele é escolhido para você.</Unwritten.OwnComputerChoice>
+  <!-- EN: Set it up -->
+  <Unwritten.SetUp>Configurar</Unwritten.SetUp>
+  <!-- EN: Do you already have a Claude, ChatGPT or Google AI plan, or an API key? -->
+  <Unwritten.HavePlanOrKey>Você já tem uma assinatura do Claude, do ChatGPT ou do Google AI, ou uma chave de API?</Unwritten.HavePlanOrKey>
+  <!-- EN: Other ways -->
+  <Unwritten.OtherWays>Outras opções</Unwritten.OtherWays>
   <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
   <Unwritten.SendsOnClick>Nada é enviado à IA sem você: o mod espera até você clicar em "Enviar" (aparece um aviso à direita da tela, onde surgem os seus eventos). Você pode mudar isso em Avançado.</Unwritten.SendsOnClick>
   <!-- EN: Requests are sent by themselves, because "Ask me before each request" is off under Advanced. -->
@@ -79,6 +97,10 @@
   <Unwritten.UseMyPlan>Usar assinatura</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>Endereço</Unwritten.Address>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>Encontrado neste computador: {0}</Unwritten.FoundHere>
+  <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
+  <Unwritten.FoundHere.Tip>Programas de IA abertos agora neste computador. Ao escolher um, o endereço dele é preenchido.</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
   <Unwritten.Model>Modelo</Unwritten.Model>
   <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
@@ -94,10 +116,12 @@
   <Unwritten.Get>Baixar {0}</Unwritten.Get>
   <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
   <Unwritten.InstallLocal>Instale um dos dois e baixe um modelo nele. No LM Studio, inicie também o servidor, na página Developer.</Unwritten.InstallLocal>
-  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
-  <Unwritten.ContextLength>No Ollama ou no LM Studio, defina o tamanho do contexto em 32.000 tokens ou mais, senão a IA perde parte do relatório.</Unwritten.ContextLength>
-  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
-  <Unwritten.NoModelsFound>Nenhum modelo foi encontrado neste endereço. Primeiro abra o Ollama ou o LM Studio e baixe um modelo nele. Se for preciso uma chave de API, digite-a em Avançado.</Unwritten.NoModelsFound>
+  <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>No seu programa de IA, defina o tamanho do contexto em 32.000 tokens ou mais, senão a IA perde parte do relatório.</Unwritten.ContextLength>
+  <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
+  <Unwritten.KoboldLimits>No KoboldCpp, defina "Context Size" em 32768 ou mais e "Default Gen Amt" em 8192, senão a IA perde parte do relatório e as respostas dela ficam cortadas.</Unwritten.KoboldLimits>
+  <!-- EN: No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>Nenhum modelo foi encontrado neste endereço. Primeiro abra o seu programa de IA e carregue um modelo nele. Se for preciso uma chave de API, digite-a em Avançado.</Unwritten.NoModelsFound>
   <!-- EN: Request limit -->
   <Unwritten.RequestLimit>Limite de pedidos</Unwritten.RequestLimit>
   <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
@@ -203,6 +227,23 @@
   <Unwritten.GetKey>Obter chave</Unwritten.GetKey>
   <!-- EN: Create a key on that page and copy it. Then come back and click "Paste". -->
   <Unwritten.CreateKey>Crie uma chave nessa página e copie-a. Depois volte e clique em "Colar".</Unwritten.CreateKey>
+  <!-- EN: Free: 50 requests a day, about 20 days in the game. The best free model is nearly always overloaded, and a simpler one then takes its place. If that is not good enough, "Newest DeepSeek Flash" usually costs less than a cent for a plan, but needs credits on OpenRouter. -->
+  <Unwritten.FreeModels.Hint>Grátis: 50 pedidos por dia, cerca de 20 dias no jogo. O melhor modelo grátis está quase sempre sobrecarregado, e então um mais simples entra no lugar. Se isso não bastar, "DeepSeek Flash mais recente" costuma custar menos de um centavo de dólar por plano, mas exige créditos no OpenRouter.</Unwritten.FreeModels.Hint>
+  <!-- EN: You are not signed in to OpenRouter yet. -->
+  <Unwritten.NotConnected>Você ainda não entrou no OpenRouter.</Unwritten.NotConnected>
+  <!-- EN: The page suggests a spending limit of {0} for the key. Keep it: free models cost nothing, and with a limit no mistake can get expensive. -->
+  <Unwritten.SpendingLimit>A página sugere um limite de gastos de {0} para a chave. Mantenha: os modelos grátis não custam nada e, com um limite, nenhum engano sai caro.</Unwritten.SpendingLimit>
+  <!-- EN: Approve the sign-in in your browser, then come back. -->
+  <Unwritten.WaitingForBrowser>Aprove a entrada no navegador e depois volte aqui.</Unwritten.WaitingForBrowser>
+  <!-- EN: Or use a key you make yourself -->
+  <Unwritten.OrPasteKey>Ou use uma chave criada por você</Unwritten.OrPasteKey>
+  <!-- EN: The sign-in did not work. {0} -->
+  <Unwritten.SignInFailed>Não foi possível entrar. {0}</Unwritten.SignInFailed>
+  <!-- Shown in the browser after signing in -->
+  <!-- EN: It worked. You can close this page and go back to the game. -->
+  <Unwritten.SignInDone>Deu certo. Você pode fechar esta página e voltar ao jogo.</Unwritten.SignInDone>
+  <!-- EN: This sign-in did not work. Go back to the game. If it is still waiting there, click "{0}", then try again. -->
+  <Unwritten.SignInNotDone>Não foi possível entrar desta vez. Volte ao jogo. Se ele ainda estiver esperando, clique em "{0}" e tente de novo.</Unwritten.SignInNotDone>
   <!-- EN: API key (usually not needed) -->
   <Unwritten.KeyNotNeeded>Chave de API (em geral, dispensável)</Unwritten.KeyNotNeeded>
   <!-- EN: API key: saved -->
@@ -254,6 +295,18 @@
   <Unwritten.TalkDirectly>Escrever direto ao narrador</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>Acrescenta à aba História uma página onde você pode falar com a IA como você mesmo. Isso quebra um pouco a imersão: dentro da história, o seu povo pode orar ao narrador. Cada mensagem é um pedido à parte, com o relatório inteiro da sua colônia.</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Short remarks from the storyteller -->
+  <Unwritten.Remarks>Comentários curtos do narrador</Unwritten.Remarks>
+  <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
+  <Unwritten.Remarks.Tip>De vez em quando, o seu narrador comenta a colônia em uma linha no canto superior esquerdo, no máximo a cada 8 horas de jogo. Você pode reler essas linhas na aba História. A IA as escreve junto com cada plano, então não custam nenhum pedido a mais, só alguns tokens.</Unwritten.Remarks.Tip>
+  <!-- EN: Your people talk about the story ({0}) -->
+  <Unwritten.Gossip>O seu povo fala sobre a história ({0})</Unwritten.Gossip>
+  <!-- EN: Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer. -->
+  <Unwritten.Gossip.Tip>Conta ao {0} o que você já viu da história, para que o seu povo possa falar sobre ela. O texto vai para o serviço de IA que você escolheu no {0} e deixa cada pedido dele um pouco mais longo.</Unwritten.Gossip.Tip>
+  <!-- EN: Check the facts in each chapter -->
+  <Unwritten.CheckChapters>Conferir os fatos de cada capítulo</Unwritten.CheckChapters>
+  <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
+  <Unwritten.CheckChapters.Tip>Depois que o capítulo é escrito, um segundo pedido o compara com o que realmente aconteceu e corrige erros, como um nome trocado. Cada capítulo custa então dois pedidos em vez de um. Com "Perguntar antes de cada pedido", a conferência espera por um clique próprio. Se ela não funcionar, o capítulo fica como estava.</Unwritten.CheckChapters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -279,6 +332,17 @@
   <Unwritten.TypeName>Digitar um nome...</Unwritten.TypeName>
   <!-- EN: That can't be a model name. -->
   <Unwritten.NoModelName>Isso não pode ser o nome de um modelo.</Unwritten.NoModelName>
+  <!-- A list of AIs. {0} = the service that is asked first. The backup storyteller is somebody else, so don't call these "backup" -->
+  <!-- EN: Other AIs to try -->
+  <Unwritten.OtherAis>Outras IAs para tentar</Unwritten.OtherAis>
+  <!-- EN: If your AI can't make a plan, for example because its service is overloaded, the next one on this list is asked. It gets the same report on your colony, and a request to it can cost money. Every request counts towards your request limit. A service that is not on this list is never asked.\n\nThis is not your backup storyteller, who only stands in when none of these AIs made a plan either. -->
+  <Unwritten.OtherAis.Tip>Se a sua IA não conseguir fazer um plano, por exemplo porque o serviço dela está sobrecarregado, a próxima desta lista é consultada. Ela recebe o mesmo relatório sobre a sua colônia, e um pedido a ela pode custar dinheiro. Cada pedido conta para o seu limite de pedidos. Um serviço que não está nesta lista nunca é consultado.\n\nIsto não é o seu narrador reserva, que só assume quando nenhuma destas IAs fez um plano.</Unwritten.OtherAis.Tip>
+  <!-- EN: If {0} makes no plan, these are asked from top to bottom, with the same report on your colony. The next plan starts with {0} again. -->
+  <Unwritten.OtherAis.Hint>Se {0} não fizer um plano, estas são consultadas de cima para baixo, com o mesmo relatório sobre a sua colônia. O próximo plano começa de novo com {0}.</Unwritten.OtherAis.Hint>
+  <!-- EN: Add an AI -->
+  <Unwritten.AddAi>Adicionar uma IA</Unwritten.AddAi>
+  <!-- EN: Ask this one earlier -->
+  <Unwritten.AskEarlier>Consultar esta antes</Unwritten.AskEarlier>
   <!-- Reasoning levels, on small buttons -->
   <!-- EN: Low -->
   <Unwritten.Effort.low>Baixo</Unwritten.Effort.low>
@@ -297,8 +361,8 @@
   <Unwritten.ProgramLocation.Tip>Deixe vazio para o mod procurar sozinho.</Unwritten.ProgramLocation.Tip>
   <!-- EN: Ask me before each request -->
   <Unwritten.AskFirst>Perguntar antes de cada pedido</Unwritten.AskFirst>
-  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
-  <Unwritten.AskFirst.Tip>Já vem ligado se você usa uma assinatura. Nada é enviado à IA sem você: o mod espera até você clicar em "Enviar", na carta que aparece ou na aba História, ou no alerta à direita da tela. Um plano costuma exigir um ou dois cliques. Um capítulo não precisa de um segundo clique. Se você não clicar, o seu narrador reserva assume quando o último plano acabar.</Unwritten.AskFirst.Tip>
+  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
+  <Unwritten.AskFirst.Tip>Já vem ligado se você usa uma assinatura. Nada é enviado à IA sem você: o mod espera até você clicar em "Enviar", na carta que aparece ou na aba História, ou no alerta à direita da tela. Um plano costuma exigir um ou dois cliques. Um capítulo não precisa de um segundo clique, mas a conferência dos fatos precisa. Se você não clicar, o seu narrador reserva assume quando o último plano acabar.</Unwritten.AskFirst.Tip>
   <!-- EN: Look for unusual events -->
   <Unwritten.UnusualEvents>Procurar eventos incomuns</Unwritten.UnusualEvents>
   <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
@@ -347,8 +411,10 @@
   <Unwritten.LookingForAi>Procurando uma IA neste computador...</Unwritten.LookingForAi>
   <!-- EN: The test found a problem. The settings show what to do. -->
   <Unwritten.TestFailed>O teste encontrou um problema. As opções mostram o que fazer.</Unwritten.TestFailed>
-  <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
-  <Unwritten.WaysToConnect>Com uma assinatura do Claude, do ChatGPT ou do Google AI,\num modelo grátis no seu computador ou uma chave de API.</Unwritten.WaysToConnect>
+  <!-- EN: Free with OpenRouter or a model on your own computer,\nor with a plan or API key you already have. -->
+  <Unwritten.WaysToConnect>Grátis com o OpenRouter ou um modelo no seu computador,\nou com uma assinatura ou chave de API que você já tem.</Unwritten.WaysToConnect>
+  <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
+  <Unwritten.FoundToChoose>Encontrado neste computador: {0}.\nVocê pode escolher nas configurações.</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
   <Unwritten.ChosenNotTested>Sua escolha: {0}. Falta testar.</Unwritten.ChosenNotTested>
   <!-- EN: {0} was found, but not tested yet. -->
@@ -406,6 +472,14 @@
   <!-- EN: Start from... -->
   <Unwritten.StartFrom>Basear em...</Unwritten.StartFrom>
 
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <!-- EN: What the storyteller should know -->
+  <Unwritten.ToKnow>O que o narrador deve saber</Unwritten.ToKnow>
+  <!-- EN: Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits. -->
+  <Unwritten.ToKnow.Help>Diga à IA o que sempre vale para esta colônia, em qualquer idioma: quem é o seu povo, como é o mundo dele ou o que deve ficar fora da história.\n\nPedimos à IA que siga isto, mas ela pode deixar algo passar. Seu narrador reserva não lê este texto, nem as missões, outros mods ou o próprio jogo. Ele não muda as regras e os limites do mod.</Unwritten.ToKnow.Help>
+  <!-- EN: For example: We are exiled nobles. No insect attacks. -->
+  <Unwritten.ToKnow.Example>Por exemplo: Somos nobres exilados. Nada de ataques de insetos.</Unwritten.ToKnow.Example>
+
   <!-- The Story tab: its title, which says what the AI is doing -->
   <!-- EN: The AI is off -->
   <Unwritten.State.Off>A IA está desligada</Unwritten.State.Off>
@@ -455,8 +529,12 @@
   <Unwritten.CopyReport>Copiar relatório de erro</Unwritten.CopyReport>
   <!-- EN: Something went wrong, or the AI did something odd? This copies its last request and answer, to paste into a bug report. Nothing is sent.\n\nIt contains your colony and what the AI has planned for it, so there are spoilers in it. API keys and the user name of your computer are left out. Read it before you post it in public. -->
   <Unwritten.CopyReport.Tip>Algo deu errado, ou a IA fez algo estranho? Isto copia o último pedido e a última resposta dela, para você colar ao relatar um bug. Nada é enviado.\n\nO relatório contém a sua colônia e o que a IA planejou para ela, ou seja, tem spoilers. As chaves de API e o nome de usuário do seu computador ficam de fora. Leia antes de publicar.</Unwritten.CopyReport.Tip>
-  <!-- EN: Problem report copied. It contains your colony and spoilers, but no API keys. Read it before you post it. -->
-  <Unwritten.ReportCopied>Relatório de erro copiado. Ele contém a sua colônia e spoilers, mas nenhuma chave de API. Leia antes de publicar.</Unwritten.ReportCopied>
+  <!-- EN: Problem report copied -->
+  <Unwritten.ReportCopied>Relatório de erro copiado</Unwritten.ReportCopied>
+  <!-- EN: Report it on GitHub -->
+  <Unwritten.ReportOnGitHub>Relatar no GitHub</Unwritten.ReportOnGitHub>
+  <!-- EN: Paste it into a new issue on our page on GitHub. Everyone can read what you post there.\n\nAPI keys, your user name and the paths of your folders are left out. Your colony and spoilers are in it, so read it first.\n\nThese problems don't come from the mod:\n- A limit or your credit is used up (often error 402 or 429): wait, or top up at your AI service.\n- The service is overloaded (often 500, 503 or 529): try again later, or choose another model.\n- The key is wrong (often 401 or 403): copy it again from the service's page, and paste it in the mod's settings.\n- No connection: check your internet, or for a local model, whether its program is running. -->
+  <Unwritten.WhereToReport>Cole-o em uma nova issue na nossa página no GitHub. Todo mundo pode ler o que você publica lá.\n\nAs chaves de API, o seu nome de usuário e os caminhos das suas pastas ficam de fora. A sua colônia e spoilers estão nele, então leia antes.\n\nEstes problemas não vêm do mod:\n- Um limite ou o seu crédito acabou (muitas vezes erro 402 ou 429): espere, ou adicione crédito no seu serviço de IA.\n- O serviço está sobrecarregado (muitas vezes 500, 503 ou 529): tente mais tarde ou escolha outro modelo.\n- A chave está errada (muitas vezes 401 ou 403): copie-a de novo na página do serviço e cole nas opções do mod.\n- Sem conexão: verifique a sua internet ou, com um modelo local, se o programa dele está aberto.</Unwritten.WhereToReport>
   <!-- EN: How often the AI was asked, and how often it may be. Change it in the settings. -->
   <Unwritten.Usage.Tip>Quantas vezes a IA foi consultada, e quantas vezes pode ser. Mude isso nas opções.</Unwritten.Usage.Tip>
   <!-- Its pages -->
@@ -509,11 +587,19 @@
   <Unwritten.WriteChapter>Escrever capítulo</Unwritten.WriteChapter>
   <!-- EN: Writing... -->
   <Unwritten.Writing>Escrevendo...</Unwritten.Writing>
+  <!-- EN: Checking... -->
+  <Unwritten.Checking>Conferindo...</Unwritten.Checking>
   <!-- {0} = the storyteller, {1} = the AI service -->
   <!-- EN: Let {0} write a short chapter about what happened since the last one. This sends one request to {1}. -->
   <Unwritten.WriteChapter.Tip>Peça a {0} um breve capítulo sobre o que aconteceu desde o último. Isto envia um pedido a {1}.</Unwritten.WriteChapter.Tip>
+  <!-- EN: Checking the facts afterwards takes one more request. -->
+  <Unwritten.CheckCosts>Conferir os fatos depois exige mais um pedido.</Unwritten.CheckCosts>
   <!-- EN: The chapter is being written. -->
   <Unwritten.ChapterInWork>O capítulo está sendo escrito.</Unwritten.ChapterInWork>
+  <!-- EN: The facts in the last chapter are being checked. -->
+  <Unwritten.ChapterInCheck>Os fatos do último capítulo estão sendo conferidos.</Unwritten.ChapterInCheck>
+  <!-- EN: The fact check of the last chapter waits until you click "Send". -->
+  <Unwritten.ChapterAwaitsCheck>A conferência do último capítulo espera até você clicar em "Enviar".</Unwritten.ChapterAwaitsCheck>
   <!-- EN: There is nothing new to tell yet. -->
   <Unwritten.NothingNew>Ainda não há nada de novo para contar.</Unwritten.NothingNew>
   <!-- EN: No chapter was written. {0} -->
@@ -523,6 +609,12 @@
   <!-- {0} = the title of the chapter -->
   <!-- EN: A new chapter is ready: "{0}". Read it in the Story tab, under Colony history. -->
   <Unwritten.ChapterReady>Um novo capítulo está pronto: "{0}". Leia na aba História, em Crônica da colônia.</Unwritten.ChapterReady>
+  <!-- After the sentence that the chapter is ready. {0} = a number -->
+  <!-- EN: Its facts were checked. Corrected sentences: {0} -->
+  <Unwritten.ChapterChecked>Os fatos foram conferidos. Frases corrigidas: {0}</Unwritten.ChapterChecked>
+  <!-- After the sentence that the chapter is ready. {0} = the reason -->
+  <!-- EN: Its facts could not be checked, so it stays as it was. {0} -->
+  <Unwritten.ChapterNotChecked>Não foi possível conferir os fatos, então ele fica como estava. {0}</Unwritten.ChapterNotChecked>
   <!-- {0} = a number, {1} = the title -->
   <!-- EN: Chapter {0}: {1} -->
   <Unwritten.Chapter>Capítulo {0}: {1}</Unwritten.Chapter>
@@ -534,6 +626,16 @@
   <Unwritten.CopyHistory>Copiar crônica</Unwritten.CopyHistory>
   <!-- EN: Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it. -->
   <Unwritten.CopyHistory.Tip>Copie a crônica como texto, desde o primeiro dia, para guardar ou compartilhar. Para copiar um capítulo, abra-o.</Unwritten.CopyHistory.Tip>
+  <!-- EN: Save as book -->
+  <Unwritten.SaveBook>Salvar como livro</Unwritten.SaveBook>
+  <!-- EN: Save all chapters together as a text file, to keep, print or share. -->
+  <Unwritten.SaveBook.Tip>Salve todos os capítulos juntos em um arquivo de texto, para guardar, imprimir ou compartilhar.</Unwritten.SaveBook.Tip>
+  <!-- {0} = where the file is -->
+  <!-- EN: All chapters are in this file:\n\n{0} -->
+  <Unwritten.BookSaved>Todos os capítulos estão neste arquivo:\n\n{0}</Unwritten.BookSaved>
+  <!-- {0} = the reason -->
+  <!-- EN: The chapters could not be saved. {0} -->
+  <Unwritten.BookNotSaved>Não foi possível salvar os capítulos. {0}</Unwritten.BookNotSaved>
   <!-- {0} = the name of the colony -->
   <!-- EN: {0}: colony history -->
   <Unwritten.HistoryOf>{0}: crônica da colônia</Unwritten.HistoryOf>
@@ -651,6 +753,9 @@
   <!-- {0} = one of the reasons here, as a whole sentence -->
   <!-- EN: No new plan. {0} -->
   <Unwritten.NoNewPlan>Nenhum plano novo. {0}</Unwritten.NoNewPlan>
+  <!-- {0} = an AI service and its model, {1} = why the ones before it made none -->
+  <!-- EN: Another AI made this plan: {0}.\n{1} -->
+  <Unwritten.ByOtherAi>Outra IA fez este plano: {0}.\n{1}</Unwritten.ByOtherAi>
   <!-- {1} = an error message -->
   <!-- EN: Could not run {0}: {1} -->
   <Unwritten.CouldNotRun>Não foi possível executar {0}: {1}</Unwritten.CouldNotRun>

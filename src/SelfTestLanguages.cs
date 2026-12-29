@@ -83,9 +83,11 @@ public partial class SelfTest
 
             ShowSettings();
             foreach (var service in Service.All)
-                foreach (string state in new[] { "", "nothing", "signed out", "works" })
+                foreach (string state in new[] { "", "nothing", "signed out", "works", "KoboldCpp" })
                 {
-                    if (state == "nothing" && service.Program == null) continue;
+                    if (state == "nothing" && service.Program == null || state == "KoboldCpp" && !service.Local) continue;
+                    OurMod.here = service.Local ? [new Found(Service.KoboldAddress, "", "KoboldCpp"), new Found("http://localhost:1235/v1", "", "LM Studio Bionic")] : null;
+                    Set.address = state == "KoboldCpp" ? Service.KoboldAddress : Service.LocalAddress;
                     (Set.service, Set.model, Set.program) = (service.Id, service.DefaultModel, state == "nothing" ? @"C:\nowhere\x.exe" : before.program);
                     if (state is "works" or "signed out")
                     {
@@ -95,7 +97,24 @@ public partial class SelfTest
                     yield return Frames(3);
                     if (OurMod.height > 528) tall.Add($"AI settings {service.Id} {state} {OurMod.height:0}");
                 }
-            (Set.service, Set.model, Set.program, OurMod.test) = ("claude", "sonnet", before.program, null);
+            (Set.service, Set.model, OurMod.test, OurMod.signIn) = ("openrouter", Service.FreeModels, null, new TaskCompletionSource<(string, Phrase)>().Task);
+            yield return See(folder, "sign-in");
+            if (OurMod.height > 528) tall.Add($"signing in {OurMod.height:0}");
+            OurMod.signIn = null;
+            NewPlayer();
+            yield return See(folder, "choices");
+            if (OurMod.height > 528) tall.Add($"first choice {OurMod.height:0}");
+            Set.address = Service.LocalAddress;
+            OurMod.here = [new Found(Service.KoboldAddress, "", "KoboldCpp"), new Found("http://localhost:1235/v1", "", "LM Studio Bionic")];
+            yield return See(folder, "settings-found");
+            if (OurMod.height > 528) tall.Add($"AI settings with nothing chosen {OurMod.height:0}");
+            var untouched = new Dialog_Welcome();
+            Find.WindowStack.Add(untouched);
+            yield return See(folder, "welcome-found");
+            if (untouched.height > untouched.Room) tall.Add($"welcome with nothing chosen {untouched.height:0} of {untouched.Room:0}");
+            untouched.Close(false);
+            Set.serviceChosen = true;
+            Set.program = before.program;
             foreach (var page in Enum.GetValues<UnwrittenMod.Page>())
             {
                 OurMod.page = page;
@@ -113,6 +132,13 @@ public partial class SelfTest
             CloseWindow<Dialog_MessageBox>();
             CloseSettings();
 
+            var report = ProblemReport.WhereToReport();
+            Find.WindowStack.Add(report);
+            yield return See(folder, "report");
+            // What the game leaves for the text of such a window, next to its title, buttons and scroll bar.
+            if (Verse.Text.CalcHeight(report.text, 588) is > 342 and var needed) tall.Add($"problem report {needed:0}");
+            report.Close(false);
+
             FillStory();
             said.UnionWith(Master.Decisions.Select(line => MainTabWindow_Story.When(line.tick)));
             foreach (var page in Enum.GetValues<MainTabWindow_Story.Page>())
@@ -129,7 +155,7 @@ public partial class SelfTest
             Verse.Text.Font = GameFont.Small;
 
             int what = 0;
-            foreach (var dialog in new Window[] { new Dialog_Personality(Master), new Dialog_Plea(Map.mapPawns.FreeColonists.First()), new Dialog_Plea(null, new Letter_Listening { what = Phrase.Say("Unwritten.ListensNow", "Funeral", "good", Prayers.Name) }), new Page_SelectStorytellerInGame() })
+            foreach (var dialog in new Window[] { new Dialog_Personality(Master), new Dialog_ToKnow(Master), new Dialog_Plea(Map.mapPawns.FreeColonists.First()), new Dialog_Plea(null, new Letter_Listening { what = Phrase.Say("Unwritten.ListensNow", "Funeral", "good", Prayers.Name) }), new Page_SelectStorytellerInGame() })
             {
                 Find.WindowStack.Add(dialog);
                 yield return See(folder, $"{dialog.GetType().Name}{(dialog is Dialog_Plea && what++ % 2 == 1 ? "-ritual" : "")}");

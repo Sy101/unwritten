@@ -9,7 +9,7 @@ public sealed class EventWriter
 
     private readonly List<string> talk = [];
     private readonly CancellationTokenSource cancel = new();
-    private readonly string rules = EventProtocol.WriterRules.Replace("[TYPES]", EventReference.TypeList);
+    private readonly string rules = EventProtocol.WriterRules.Replace("[TYPES]", EventReference.TypeList) + Protocol.ToKnowRulesFor(GameMaster.Current.ToKnow);
     private readonly Draft draft;
     private Task<AiReply> asking;
     private Exchange asked;
@@ -39,7 +39,7 @@ public sealed class EventWriter
     public EventWriter(Draft draft, Map map)
     {
         this.draft = draft;
-        talk.Add($"=== IDEA ===\n{draft.title}: {draft.idea}\n\n=== WHO TELLS THE STORY (only for the voice of the letters) ===\n{GameMaster.Current.Personality}\n\n{Report(map)}\n=== YOUR TURN ===\nLook things up or send the code. {Briefing.Language}");
+        talk.Add($"=== IDEA ===\n{draft.title}: {draft.idea}\n\n=== WHO TELLS THE STORY (only for the voice of the letters) ===\n{GameMaster.Current.Personality}\n\n{Report(map)}{Briefing.ToKnow(GameMaster.Current)}\n=== YOUR TURN ===\nLook things up or send the code. {Briefing.Language}");
         (next, waitWhy) = (Begin, "about to start");
     }
 

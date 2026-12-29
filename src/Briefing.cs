@@ -36,6 +36,7 @@ public static class Briefing
         }
         Part(text, "RECENT DAYS", master.Log.Where(line => line.tick >= recentFrom).ToList(), line => $"{Day(line.tick)} {Hour(line.tick, map)}h: {line.text}", Math.Max(5000, 720 * settings.recentDays), newest: true);
         Part(text, "YOUR NOTES", [master.Notes], GameMaster.MaxNotes + 100); // Longer than the notes, because a line that does not fit is left out as a whole.
+        if (settings.remarks && master.Remarks.Said.Count > 0) Part(text, "YOUR LAST REMARKS", master.Remarks.Said, 600);
         Part(text, "ALREADY PLANNED (id: hours from now, title: the steps still to come)", Planned(master), 3600);
         var open = Lines("OPEN LETTERS", () => Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().Where(letter => letter.choices != "[]").Select(OpenLetter).Concat(master.AddOn.OpenLetters));
         if (open.Count > 0) Part(text, "LETTERS THE PLAYER HAS NOT ANSWERED YET", open, 1500);
@@ -76,9 +77,11 @@ public static class Briefing
             - Already planned, so don't plan it again: {(planned == "" ? "nothing" : planned)}{(room < 4 ? $". There is room for {room} more, unless you cancel some" : "")}
             - First decide the steps. Then write the texts from these steps alone. If no step sends an item, a visitor or a raid, no text may say that it comes. Nobody can promise that no one will die or that no danger comes; only a truce step keeps a faction from raiding.
             - A choice must do what its label says. items gives to the colony, take_items takes from it. A choice that takes something must also give something back.
-            - Use only people, places, factions and events from the report. Texts never speak of rules, steps, ids or numbers of hours.
+            - Use only people, places, factions and events from the report{(master.ToKnow == "" ? "" : ", or what the player wants you to know")}. Texts never speak of rules, steps, ids or numbers of hours.
             """;
     }) ?? "";
+
+    public static string ToKnow(GameMaster master) => master.ToKnow == "" ? "" : $"\n\n{Protocol.ToKnowTitle}\n«{master.ToKnow.Replace('«', '"').Replace('»', '"')}»";
 
     private static string YourTurn(GameMaster master, Map map)
     {
@@ -281,7 +284,7 @@ public static class Briefing
                 yield return $"{Name(one)} and {Name(other)}: {(kind == FactionRelationKind.Ally ? "allies" : "hostile")}";
     }
 
-    private static float LooseFood(Map map) => Colony.Stock(map, ThingRequestGroup.FoodSourceNotPlantOrTree)
+    internal static float LooseFood(Map map) => Colony.Stock(map, ThingRequestGroup.FoodSourceNotPlantOrTree)
         .Where(thing => thing.def is { category: ThingCategory.Item, IsCorpse: false, ingestible.HumanEdible: true } && !thing.IsInAnyStorage())
         .Sum(thing => thing.GetStatValue(StatDefOf.Nutrition) * thing.stackCount);
 

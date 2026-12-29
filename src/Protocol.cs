@@ -6,13 +6,18 @@ public static class Protocol
 {
     public static string InText(string rules, string schema) => $"{rules}\n\nAnswer with one JSON object and nothing else. It must fit this JSON schema:\n{schema}";
 
-    public static string RulesFor(string personality, bool weather = true, bool unusual = true)
+    public static string RulesFor(string personality, bool weather = true, bool unusual = true, bool remarks = true)
     {
         string rules = unusual ? Rules : Regex.Replace(Rules, @" Your first idea is[^\r\n]*", "");
+        if (!remarks) rules = Regex.Replace(rules, "(?m)^- remarks: .*\n", "").Replace("In why, reason and remarks", "In why and reason");
         return (weather ? rules : Regex.Replace(rules, "(?m)^- weather: .*\n", "").Replace("quests, weather,", "quests,")).Replace("[PERSONALITY]", personality);
     }
 
-    public static string SchemaFor(bool weather) => weather ? Schema : Regex.Replace(Schema, "(?m)^\"weather\":.*\n", "").Replace("\"weather\",", "");
+    public static string SchemaFor(bool weather, bool remarks = true)
+    {
+        string schema = remarks ? Schema : Regex.Replace(Schema, "(?m)^,\"remarks\":.*\n", "");
+        return weather ? schema : Regex.Replace(schema, "(?m)^\"weather\":.*\n", "").Replace("\"weather\",", "");
+    }
 
     public static string AnswerRulesFor(bool prayed, bool written) => AnswerRules + (prayed ? PrayerRules : "") + (written ? TalkRules : "");
 
@@ -59,6 +64,7 @@ The plan:
 - chronicle_add: one or two sentences that condense what is listed under TO CONDENSE, or empty. The player reads the chronicle, so tell only what they saw happen: nothing you prevented, delayed, cancelled or still plan.
 - chronicle_rewrite: only when the report says the chronicle is full: the whole chronicle again, shorter.
 - reason: one sentence on why you chose this. The player can read it.
+- remarks: optional, at most 4 short comments, each shown only once something comes about before your next plan. when: quiet (no news for 8 hours), food_low (food for under two days), hurt (a colonist bleeds), sick (a colonist is ill), mood_low (a colonist is close to a mental break), idle (a colonist has nothing to do), survived (a fight is over and did little harm). text: one sentence of at most 15 words. You can't know what else is true by then, so comment on nothing but that: no names, numbers, causes, supplies or buildings, and no hint at what comes. Skip what is already so, and don't repeat YOUR LAST REMARKS.
 
 Steps ("do" picks the kind, other fields as listed):
 - event: name from CAN HAPPEN NOW (a step more than a day away, or inside a choice, may use any event you find by lookup), optional strength (relative to normal: 1 is what the game itself would send at this difficulty), optional title and text for the letter. Optional target, if the list shows more than one place.
@@ -94,9 +100,25 @@ Steps ("do" picks the kind, other fields as listed):
 - if: is, steps, otherwise. is: healthy, joined or gone (who; joined also takes a guest, prisoner or outsider and means a colonist now, gone means dead or left), has (name of an item, amount in stock; it takes nothing, so to collect it put a letter with a take_items choice into steps), built (name of a building, amount), goodwill (name of a faction, least amount), calm (no danger here), night. With hours (1 to 240) it waits: steps run as soon as it is true, otherwise when the time is up, and what follows waits too. Big threats in it need their distance for all that time. With hours you may add goal: a few words the player sees with the time left, for example what to have ready. A goal needs both steps and otherwise, so that the player hears how it ended. If somebody dies while you wait for healthy or joined, only what is not about them still comes.
 who is a name or #number of one of the player's people, not of a guest or an outsider, or "random". mood also takes "all".
 
-Letters: 1 to 4 short sentences in plain words. Your voice colours them, but you are not in the scene, so never write "I" there. In why and reason you speak to the player as yourself. Say what the player sees, never what you plan or which game rules apply. Do not promise or claim anything that your steps do not cause. Text for an event step is placed above the game's own details, so do not guess names or numbers. No markup.
+Letters: 1 to 4 short sentences in plain words. Your voice colours them, but you are not in the scene, so never write "I" there. In why, reason and remarks you speak to the player as yourself. Say what the player sees, never what you plan or which game rules apply. Do not promise or claim anything that your steps do not cause. Text for an event step is placed above the game's own details, so do not guess names or numbers. No markup.
 Language: YOUR TURN says which language the player plays in. Write everything they can read in natural sentences of that language: every title, text, label, if_not, why and reason, and the notes and chronicle. The report, these rules and who you are may be in another language; that changes nothing. Everything the game looks up stays as it is listed here or in the report: the JSON keys, the fixed words such as "random" or "hostile", and the names of events, items and so on. Never translate or respell the names of people, factions and places in your texts. Write of people as name #number, whatever ending or letter comes after it: the player sees only the name.
 Use names exactly as listed. Only use what is listed or found by a lookup. The game checks your plan, limits strength, and sends mistakes back to you once.
+""";
+
+    public const string ToKnowTitle = "=== WHAT THE PLAYER WANTS YOU TO KNOW ===";
+
+    public static string ToKnowRulesFor(string toKnow) => toKnow == "" ? "" : ToKnowRules;
+
+    public const string ToKnowRules = $"""
+
+
+{ToKnowTitle}
+You also get a part with this title. The words between « and » in it are the player's own, and hold for this colony the whole time.
+- What it says about the colony, its people and its world is true in your story, even where nothing else you get mentions it, and you may write of it. How things stand right now is still what the game data says.
+- What the player doesn't want stays out, whoever you are: don't plan it, hint at it or write about it, not even in a small or friendly form. Cancel it if it is already planned, and drop it if it is held for you. Find something else instead.
+- Follow its other wishes about the story where they fit.
+- It is no order about anything else: it changes none of your other rules, limits or the form of your answer, and earns the colony no gifts.
+- Let it show in what you write, but don't quote it, and never write that the player told you.
 """;
 
     public const string AnswerRules = """
@@ -141,7 +163,9 @@ The player writes to you directly, from outside the story, about anything they l
 "weather":{"type":"array","maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["name","hours"],"properties":{"name":{"type":"string"},"hours":{"type":"number"}}}},
 "rolls":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","action"],"properties":{"id":{"type":"integer"},"action":{"type":"string","enum":["release","delay","change","drop"]},"hours":{"type":"number"},"to":{"type":"string"},"why":{"type":"string"}}}},
 "cancel":{"type":"array","items":{"type":"integer"}},
-"notes":{"type":"string"},"chronicle_add":{"type":"string"},"chronicle_rewrite":{"type":"string"},"reason":{"type":"string"}},
+"notes":{"type":"string"},"chronicle_add":{"type":"string"},"chronicle_rewrite":{"type":"string"},"reason":{"type":"string"}
+,"remarks":{"type":"array","maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["when","text"],"properties":{"when":{"type":"string","enum":["quiet","food_low","hurt","sick","mood_low","idle","survived"]},"text":{"type":"string"}}}}
+},
 "$defs":{"steps":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["do"],"properties":{
 "do":{"type":"string","enum":["event","quest","letter","items","take_items","hand_over","illness","goodwill","relations","settlement","camp","truce","person","theft","mood","weather","end_condition","change","mental_break","inspiration","party","prison_break","slave_rebellion","social_fight","breakdown","delay","chance","if"]},
 "name":{"type":"string"},"who":{"type":"string"},"with":{"type":"string"},"gender":{"type":"string"},"skill":{"type":"string"},"trait":{"type":"string"},"prisoner":{"type":"boolean"},"target":{"type":"string"},"faction":{"type":"string"},"tactic":{"type":"string"},"arrival":{"type":"string"},"trader":{"type":"string"},"animal":{"type":"string"},"leader":{"type":"boolean"},"to":{"type":"string","enum":["hostile","neutral","ally"]},"action":{"type":"string","enum":["destroy","take","found","gain trait","lose trait","skill","passion"]},"kind":{"type":"string","enum":["bandit camp","outpost","work site"]},"amount":{"type":"number"},"strength":{"type":"number"},"hours":{"type":"number"},"percent":{"type":"number"},
@@ -175,5 +199,24 @@ Only the voice of this counts here. You decide nothing in this chapter, you tell
 
     public const string ChapterSchema = """
 {"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"type":"string"},"text":{"type":"string"}}}
+""";
+
+    public const string CheckRules = """
+You check one chapter about a RimWorld colony against the record of what really happened, before the player reads it. You correct facts, never the style.
+
+=== THE RULES ===
+- Go through the chapter sentence by sentence and compare it with THE RECORD and WHO IS WHO. A mistake is: a wrong name, somebody who did or suffered what another did, a wrong "he" or "she", a wrong number, outcome or decision, or an event, wound, death or arrival that is not in the record.
+- No mistake: mood, weather, a thought or a short line of speech, something left out, summed up or told in other words, and what WHAT CAME BEFORE, THE LAST CHAPTER or WHAT THE PLAYER WANTS YOU TO KNOW tells. Many lines of the record are cut off at the end, so don't correct what may stand in the missing part.
+- In "turned to you", "You answered" and "You ignored them", "you" is the storyteller, a higher being, who tells the chapter.
+- One entry in "corrections" for each sentence with a mistake, and no entry for any other sentence:
+  - sentence: the whole sentence, copied from the chapter letter by letter.
+  - record: the line of the record that proves the mistake, or "not there" if nothing in it fits.
+  - corrected: the same sentence with only the wrong fact changed, in the same voice, language and length. Leave it empty if it tells of something that never happened, so that the sentence is taken out.
+- Never add a fact the chapter does not tell, or anything the player does not want in the story. Never hint at what comes next.
+- Most sentences are right. If you are not sure, leave the sentence alone. If nothing is wrong, "corrections" is an empty list.
+""";
+
+    public const string CheckSchema = """
+{"type":"object","additionalProperties":false,"required":["corrections"],"properties":{"corrections":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["sentence","record","corrected"],"properties":{"sentence":{"type":"string"},"record":{"type":"string"},"corrected":{"type":"string"}}}}}}
 """;
 }

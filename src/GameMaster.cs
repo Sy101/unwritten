@@ -74,6 +74,7 @@ public class LogLine : IExposable
     public bool lasting;
     public bool problem;
     public bool told; // The player saw it happen, so a chapter may tell it. The rest is only for the AI.
+    public bool common; // RimTalk finds it in the game itself: the game's own letters, and moods.
 
     // Kept, because a long list of these is drawn many times a second.
     public string Shown => shown ??= phrase?.Shown ?? Text.ForPlayer(text);
@@ -88,6 +89,7 @@ public class LogLine : IExposable
         Scribe_Values.Look(ref lasting, "lasting");
         Scribe_Values.Look(ref problem, "problem");
         Scribe_Values.Look(ref told, "told");
+        Scribe_Values.Look(ref common, "common");
     }
 }
 
@@ -126,12 +128,14 @@ public class GameMaster : GameComponent
     public readonly AddOn AddOn = AddOn.Make();
     public Fights Fights = new();
     public Prayers Prayers = new();
+    public Remarks Remarks = new();
     public int lastSettlementTick = -1;
     public Dictionary<int, int> changed = [];
     public int hideout = -1;
     private string backup = Settings.Current.backup;
     private string personality = Settings.Current.personality;
     private string portrait = Settings.Current.portrait;
+    private string toKnow = "";
     private List<PastThreat> threats = [];
     private int threatsInAll = -1;
 
@@ -201,13 +205,25 @@ public class GameMaster : GameComponent
         }
     }
 
+    public const int MaxToKnow = 1000;
+
+    public string ToKnow
+    {
+        get => toKnow;
+        set => toKnow = Text.Clean(value, MaxToKnow, lines: true);
+    }
+
     public string Personality => Catalog.PersonalityOf(game.storyteller.def) is { Length: > 0 } own ? own : personality != "" ? personality : Protocol.Balanced;
 
     public Rhythm Rhythm => rhythm?.Of == Backup ? rhythm : rhythm = new Rhythm(Backup);
 
     public bool Thinking => talk != null || scan != null;
-    public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || AddOn.AwaitsClick);
+    public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || writer?.AwaitsClick == true || AddOn.AwaitsClick);
     public Phrase Problem => problem;
+    public Phrase WhyBackupAi => talk?.WhyBackupAi;
+    private Conversation NextClick => talk?.AwaitsClick == true && writer?.AwaitsClick != true ? talk : null;
+    private Service Asks => NextClick?.Service ?? Settings.Current.Service;
+    public Phrase Question => NextClick is { WhyBackupAi: { } why } next ? new("Unwritten.NextLine", why, new Phrase("Unwritten.WantsToAsk", next.Asks)) : new("Unwritten.WantsToAsk", Asks.Label);
     public int NextPlanTick => nextPlanTick;
     public IReadOnlyList<Planned> Plans => plans;
     public IReadOnlyList<HeldRoll> Held => held;
@@ -216,6 +232,8 @@ public class GameMaster : GameComponent
     public IReadOnlyList<LogLine> History => history;
     public IReadOnlyList<LogLine> Chapters => chapters;
     public bool WritesChapter => writer != null;
+    public bool ChecksChapter => writer?.Result != null;
+    public bool ChapterAwaitsClick => AwaitsClick && writer?.AwaitsClick == true;
     public IReadOnlyList<LogLine> Decisions => decisions;
     public int NextId() => nextId++;
     public int CondensedUntil => condensedUntil;
@@ -234,6 +252,7 @@ public class GameMaster : GameComponent
         if (now % 250 == 11) { TendHeldRolls(); TendSky(); }
         if (now % 250 == 13) WatchFight();
         if (now % 250 == 17) StartPlanning();
+        if (now % 250 == 21) Remarks.Tend(this);
         if (now % Storyteller.CheckInterval == 23 && !AiInCharge) StandIn.Run(this);
     }
 
@@ -244,7 +263,7 @@ public class GameMaster : GameComponent
         if (!Settings.Current.welcomed && !Find.WindowStack.WindowsForcePause) Find.WindowStack.Add(new Dialog_Welcome());
         if (!Active && Find.WindowStack.IsOpen<Page_SelectStorytellerInGame>()) return; // There, a click to read about a storyteller already chooses it.
         Work();
-        object asks = AwaitsClick ? Settings.Current.Service : null;
+        object asks = AwaitsClick ? Asks : null;
         if (told == asks) return;
         TakeLetter();
         if (asks != null)
@@ -284,15 +303,20 @@ public class GameMaster : GameComponent
     {
         if (teller != game.storyteller.def)
         {
-            if (teller != null) PlanSoon();
+            if (teller != null)
+            {
+                Remarks.Drop();
+                PlanSoon();
+            }
             teller = game.storyteller.def;
         }
         if (Thinking || !Settings.Current.aiOn || Now < nextPlanTick) return;
         readyToPlan = false;
-        if (Settings.Current.Missing is { } missing) { PlanningFailed(new("Unwritten.SeeSettings", missing), unsent: true); return; }
+        var missing = Settings.Current.Missing;
+        if (missing != null && Settings.Current.BackupAis.All(each => each.Missing != null)) { PlanningFailed(new("Unwritten.SeeSettings", missing), unsent: true); return; }
         if (Settings.Current.AtLimit) { PlanningFailed(LimitText, limit: true); return; }
         if (Colony.Home == null) { nextPlanTick = Now + GenDate.TicksPerHour; return; }
-        if (Settings.Current.AskFirst && !Clicked) { readyToPlan = true; return; }
+        if (missing == null && Settings.Current.AskFirst && !Clicked) { readyToPlan = true; return; }
         Clicked = false;
         try { scan = new Scan(); }
         catch (Exception e) { ReportFailed(e); }
@@ -307,6 +331,7 @@ public class GameMaster : GameComponent
             scan = null;
             // Ticks run before GameComponentUpdate, so aiOn may be off already.
             if (done.Map == null || done.Map != Colony.Home || done.Service != Settings.Current.Service || !Settings.Current.aiOn) return;
+            if (done.Missing && Settings.Current.Missing == null) return; // Nobody was asked for the click it needs now.
             goneMeanwhile.Clear();
             planAgainSoon = Clicked = false;
             talk = new Conversation(this, done, done.Map);
@@ -332,7 +357,8 @@ public class GameMaster : GameComponent
     {
         if (!AwaitsClick || JustClicked) return;
         clickedAt = UnityEngine.Time.realtimeSinceStartup;
-        if (talk?.AwaitsClick == true) talk.Click();
+        if (writer?.AwaitsClick == true) writer.Click();
+        else if (talk?.AwaitsClick == true) talk.Click();
         else if (readyToPlan) (Clicked, readyToPlan) = (true, false);
         else AddOn.Click();
         TakeLetter();
@@ -370,9 +396,20 @@ public class GameMaster : GameComponent
     {
         var done = writer;
         writer = null;
-        if (done.Result == null) { Messages.Message(Say("Unwritten.NoChapterWritten", done.Problem), MessageTypeDefOf.NegativeEvent, historical: false); return; }
-        chapters.Add(done.Result);
-        Messages.Message(Say("Unwritten.ChapterReady", ChapterWriter.TitleOf(done.Result)), MessageTypeDefOf.PositiveEvent, historical: false);
+        if (done.Result == null) Messages.Message(Say("Unwritten.NoChapterWritten", done.Problem), MessageTypeDefOf.NegativeEvent, historical: false);
+        else TellReady(done.Result, done.Problem != null ? new("Unwritten.ChapterNotChecked", done.Problem) : done.Corrected is { } count ? new("Unwritten.ChapterChecked", $"{count}") : null);
+    }
+
+    public void Add(LogLine chapter)
+    {
+        chapters.Add(chapter);
+        if (Settings.Current is { checkChapters: true, AskFirst: true }) TellReady(chapter);
+    }
+
+    private static void TellReady(LogLine chapter, Phrase check = null)
+    {
+        Phrase ready = new("Unwritten.ChapterReady", ChapterWriter.TitleOf(chapter));
+        Messages.Message((check == null ? ready : new("Unwritten.NextSentence", ready, check)).Shown, MessageTypeDefOf.PositiveEvent, historical: false);
     }
 
     private void Accept(Plan plan)
@@ -384,6 +421,7 @@ public class GameMaster : GameComponent
         coveredUntil = nextPlanTick + GraceTicks;
 
         if (plan.Reason != "") Decide(plan.Reason);
+        if (plan.ByBackupAi != null) Decide(plan.ByBackupAi, problem: true);
         foreach (var title in plans.Where(item => plan.Cancel.Contains(item.id)).Select(item => item.title).ToList())
             Record($"You cancelled \"{title}\"");
         plans.RemoveAll(item => plan.Cancel.Contains(item.id));
@@ -413,6 +451,7 @@ public class GameMaster : GameComponent
         condensedUntil = Math.Max(condensedUntil, plan.CondensedUntil);
         ShortenChronicle(lasting: false, 2 * FullChronicle);
         ShortenChronicle(lasting: true, MaxLastingChronicle);
+        Remarks.Take(this, planAgainSoon ? [] : plan.Remarks); // Too much has happened since they were written.
         if (Prefs.DevMode) Verse.Log.Message($"[Unwritten] New plan with {plan.Events.Count} events.");
     }
 
@@ -581,6 +620,7 @@ public class GameMaster : GameComponent
         foreach (var roll in held) Record("Back to the game's dice, because another storyteller took over: " + roll.what);
         held.Clear();
         breakHeldSince.Clear();
+        Remarks.Drop();
     }
 
     private void TendSky() => Sky.RemoveAll(entry => Settings.Current.leftToGame.Contains("weather") || !Find.Maps.Any(map => map.uniqueID == entry.mapId));
@@ -599,9 +639,9 @@ public class GameMaster : GameComponent
         return default;
     }
 
-    public void Record(string text, bool told = false)
+    public void Record(string text, bool told = false, bool common = false)
     {
-        log.Add(new LogLine { tick = Now, text = Text.Clean(text, 260), told = told });
+        log.Add(new LogLine { tick = Now, text = Text.Clean(text, 260), told = told, common = common });
         if (log.Count > MaxLogLines) log.RemoveRange(0, log.Count - MaxLogLines);
     }
 
@@ -718,12 +758,14 @@ public class GameMaster : GameComponent
         AddOn.ExposeData();
         Scribe_Deep.Look(ref Fights, "fights");
         Scribe_Deep.Look(ref Prayers, "prayers");
+        Scribe_Deep.Look(ref Remarks, "remarks");
         Scribe_Values.Look(ref lastSettlementTick, "lastSettlementTick", -1);
         Scribe_Collections.Look(ref changed, "changed", LookMode.Value, LookMode.Value);
         Scribe_Values.Look(ref hideout, "hideout", -1);
         Scribe_Values.Look(ref backup, "backup", Settings.Current.backup, forceSave: true); // forceSave, because the default is a setting that can change later.
         Scribe_Values.Look(ref personality, "personality", "");
         Scribe_Values.Look(ref portrait, "portrait", "");
+        Scribe_Values.Look(ref toKnow, "toKnow", "");
         Look(ref threats, "threats");
         Scribe_Values.Look(ref threatsInAll, "threatsInAll", -1);
         if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
@@ -733,6 +775,7 @@ public class GameMaster : GameComponent
         if (problem?.English == "") problem = null;
         Fights ??= new Fights();
         Prayers ??= new Prayers();
+        Remarks ??= new Remarks();
     }
 
     public override void LoadedGame()

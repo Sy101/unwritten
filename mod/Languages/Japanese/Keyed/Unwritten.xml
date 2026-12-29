@@ -8,6 +8,8 @@
   <!-- Put together from the texts below: two sentences, a statement with its reason, an event with what it is for, a list -->
   <!-- EN: {0} {1} -->
   <Unwritten.NextSentence>{0}{1}</Unwritten.NextSentence>
+  <!-- EN: {0}\n{1} -->
+  <Unwritten.NextLine>{0}\n{1}</Unwritten.NextLine>
   <!-- EN: {0}. {1} -->
   <Unwritten.WithReason>{0}。{1}</Unwritten.WithReason>
   <!-- EN: {0}: {1} -->
@@ -28,19 +30,21 @@
   <Unwritten.Uses.ChatGptPlan>ChatGPTプラン</Unwritten.Uses.ChatGptPlan>
   <!-- EN: Google AI plan -->
   <Unwritten.Uses.GooglePlan>Google AIプラン</Unwritten.Uses.GooglePlan>
-  <!-- EN: Ollama or LM Studio, free -->
-  <Unwritten.Uses.Local>Ollama/LM Studio、無料</Unwritten.Uses.Local>
+  <!-- EN: free -->
+  <Unwritten.Uses.Local>無料</Unwritten.Uses.Local>
   <!-- EN: paid API key or cloud service -->
   <Unwritten.Uses.PaidKey>有料APIキー/クラウド</Unwritten.Uses.PaidKey>
   <!-- EN: API key -->
   <Unwritten.Uses.Key>APIキー</Unwritten.Uses.Key>
   <!-- EN: API key, Singapore region -->
   <Unwritten.Uses.KeySingapore>APIキー、シンガポール</Unwritten.Uses.KeySingapore>
-  <!-- EN: API key, most models -->
-  <Unwritten.Uses.KeyMostModels>APIキー、モデル最多</Unwritten.Uses.KeyMostModels>
+  <!-- EN: free models or API key -->
+  <Unwritten.Uses.FreeOrKey>無料モデルまたはAPIキー</Unwritten.Uses.FreeOrKey>
   <!-- {0} = the name of an AI model, for example "Newest Sonnet" -->
   <!-- EN: Newest {0} -->
   <Unwritten.NewestModel>最新の{0}</Unwritten.NewestModel>
+  <!-- EN: Free models -->
+  <Unwritten.FreeModels>無料モデル</Unwritten.FreeModels>
   <!-- EN: The mod starts your own Claude Code and never sees your login. Anthropic has not approved it, and asks developers to use API keys instead. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
   <Unwritten.Risk.claude>このModはあなた自身のClaude Codeを起動するだけで、ログイン情報には触れません。AnthropicはこのModを承認しておらず、開発者にはAPIキーを使うよう求めています。このようなプラン利用でアカウントが停止された確かな例は把握していませんが、可能性は否定できません。</Unwritten.Risk.claude>
   <!-- EN: The mod starts your own Codex and never sees your login. OpenAI lets local and open-source apps use a plan, but says so clearly only for existing ones. We know of no confirmed ban for using a plan like this, but can't rule it out. -->
@@ -65,10 +69,24 @@
   <Unwritten.AiService.Tip>プランを使う場合、このModは提供元の公式プログラムをあなたのPC上で、あなたのログイン状態のまま起動します。ローカルモデルは無料で、データがPCの外に出ることはありません。APIキーを使う場合は、リクエストごとにサービスへの料金がかかります。</Unwritten.AiService.Tip>
   <!-- EN: Choose -->
   <Unwritten.Choose>選択</Unwritten.Choose>
-  <!-- EN: A local model is free and the safest choice: no company's account is involved. If Ollama or LM Studio is already running with a model, it is chosen for you. -->
-  <Unwritten.LocalIsSafest>ローカルモデルは無料で、どの会社のアカウントも使わない最も安全な選択です。OllamaかLM Studioでモデルがすでに動いていれば、自動で選ばれます。</Unwritten.LocalIsSafest>
-  <!-- EN: You can also use your Claude, ChatGPT or Google AI plan. No company has approved this mod, so you first read what that means. With an API key you pay for each request. -->
-  <Unwritten.PlanOrKey>お持ちのClaude、ChatGPT、Google AIのプランも使えます。このModを承認している会社はないため、先に注意事項をお読みいただきます。APIキーの場合は、リクエストごとに料金がかかります。</Unwritten.PlanOrKey>
+  <!-- EN: An AI has to tell the story, and you choose which. These two ways are free: -->
+  <Unwritten.TwoFreeWays>物語を語るAIが必要です。どのAIにするかはあなたが選べます。次の2つは無料です。</Unwritten.TwoFreeWays>
+  <!-- EN: Free models from OpenRouter -->
+  <Unwritten.FreeChoice.Title>OpenRouterの無料モデル</Unwritten.FreeChoice.Title>
+  <!-- EN: Free, without a card. You only sign in with your browser.\n\nLimits: 50 requests a day, enough for about 20 days in the game. The free models are often overloaded, and your backup storyteller then takes over.\n\nYou need: a free OpenRouter account, for people aged 18 or over.\n\nThe report on your colony goes to OpenRouter and the company that runs the model. The mod only asks companies that say they don't train their AI with it. Some keep it for up to 30 days. -->
+  <Unwritten.FreeChoice>無料で、カードも不要です。ブラウザでサインインするだけです。\n\n制限：1日50リクエスト、ゲーム内で約20日分です。無料モデルはよく混雑し、そのときは代理ストーリーテラーが引き継ぎます。\n\n必要なもの：OpenRouterの無料アカウント（18歳以上）。\n\nコロニーのレポートは、OpenRouterとモデルの運営会社に送られます。このModは、AIの学習に使わないと表明している会社だけを利用します。最長30日間保存する会社もあります。</Unwritten.FreeChoice>
+  <!-- EN: Sign in with your browser -->
+  <Unwritten.SignInBrowser>ブラウザでサインイン</Unwritten.SignInBrowser>
+  <!-- EN: A model on your own computer -->
+  <Unwritten.OwnComputerChoice.Title>自分のPCで動かすモデル</Unwritten.OwnComputerChoice.Title>
+  <!-- EN: Free, without an account, and nothing leaves your computer.\n\nLimits: no daily limit. Small models make more mistakes than those of the big companies.\n\nYou need: a graphics card with at least 12 GB of memory, better 16 GB. Also Ollama or LM Studio, both free, and a model to download, about 12 GB.\n\nIf one of them is already running with a model, it is chosen for you. -->
+  <Unwritten.OwnComputerChoice>無料でアカウントも不要、データがPCの外に出ることはありません。\n\n制限：1日の上限はありません。小さなモデルは、大手企業のモデルより間違いが多くなります。\n\n必要なもの：メモリ12GB以上（できれば16GB）のグラフィックボード。さらに、無料のOllamaかLM Studioと、ダウンロードするモデル（約12GB）。\n\nどちらかでモデルがすでに動いていれば、自動で選ばれます。</Unwritten.OwnComputerChoice>
+  <!-- EN: Set it up -->
+  <Unwritten.SetUp>設定する</Unwritten.SetUp>
+  <!-- EN: Do you already have a Claude, ChatGPT or Google AI plan, or an API key? -->
+  <Unwritten.HavePlanOrKey>Claude、ChatGPT、Google AIのプランやAPIキーをすでにお持ちですか？</Unwritten.HavePlanOrKey>
+  <!-- EN: Other ways -->
+  <Unwritten.OtherWays>その他の方法</Unwritten.OtherWays>
   <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
   <Unwritten.SendsOnClick>AIに何かが勝手に送信されることはありません。あなたが「送信」をクリックするまで待ちます（画面右側の、イベントが表示される場所に通知が出ます）。これは「詳細設定」で変更できます。</Unwritten.SendsOnClick>
   <!-- EN: Requests are sent by themselves, because "Ask me before each request" is off under Advanced. -->
@@ -79,6 +97,10 @@
   <Unwritten.UseMyPlan>プランを使う</Unwritten.UseMyPlan>
   <!-- EN: Address -->
   <Unwritten.Address>アドレス</Unwritten.Address>
+  <!-- EN: Found on this computer: {0} -->
+  <Unwritten.FoundHere>このPCで見つかったもの：{0}</Unwritten.FoundHere>
+  <!-- EN: AI programs that are running on this computer now. Choosing one fills in its address. -->
+  <Unwritten.FoundHere.Tip>今このPCで動いているAIプログラムです。選ぶとアドレスが入力されます。</Unwritten.FoundHere.Tip>
   <!-- EN: Model -->
   <Unwritten.Model>モデル</Unwritten.Model>
   <!-- EN: Bigger models tell better stories, small ones make more mistakes. -->
@@ -94,10 +116,12 @@
   <Unwritten.Get>{0}を入手</Unwritten.Get>
   <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
   <Unwritten.InstallLocal>どちらかをインストールし、その中でモデルをダウンロードしてください。LM Studioの場合は、Developerページでサーバーも起動してください。</Unwritten.InstallLocal>
-  <!-- EN: In Ollama or LM Studio, set the context length to 32,000 tokens or more, or the AI misses part of the report. -->
-  <Unwritten.ContextLength>OllamaまたはLM Studioで、コンテキスト長を32,000トークン以上に設定してください。短いと、AIがレポートの一部を読み落とします。</Unwritten.ContextLength>
-  <!-- EN: No models were found at this address. Start Ollama or LM Studio and download a model there first. If it needs an API key, enter that under Advanced. -->
-  <Unwritten.NoModelsFound>このアドレスにモデルが見つかりません。先にOllamaかLM Studioを起動し、モデルをダウンロードしてください。APIキーが必要な場合は「詳細設定」で入力できます。</Unwritten.NoModelsFound>
+  <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
+  <Unwritten.ContextLength>お使いのAIプログラムで、コンテキスト長を32,000トークン以上に設定してください。短いと、AIがレポートの一部を読み落とします。</Unwritten.ContextLength>
+  <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
+  <Unwritten.KoboldLimits>KoboldCppで「Context Size」を32768以上、「Default Gen Amt」を8192に設定してください。そうしないと、AIがレポートの一部を読み落とし、回答も途中で切れます。</Unwritten.KoboldLimits>
+  <!-- EN: No models were found at this address. Start your AI program and load a model there first. If it needs an API key, enter that under Advanced. -->
+  <Unwritten.NoModelsFound>このアドレスにモデルが見つかりません。先にAIプログラムを起動し、モデルを読み込んでください。APIキーが必要な場合は「詳細設定」で入力できます。</Unwritten.NoModelsFound>
   <!-- EN: Request limit -->
   <Unwritten.RequestLimit>リクエスト上限</Unwritten.RequestLimit>
   <!-- EN: A plan usually takes one or two requests. When the limit is reached, your backup storyteller takes over until requests are free again. -->
@@ -203,6 +227,23 @@
   <Unwritten.GetKey>キーを取得</Unwritten.GetKey>
   <!-- EN: Create a key on that page and copy it. Then come back and click "Paste". -->
   <Unwritten.CreateKey>開いたページでキーを作成してコピーし、ここに戻って「ペースト」をクリックしてください。</Unwritten.CreateKey>
+  <!-- EN: Free: 50 requests a day, about 20 days in the game. The best free model is nearly always overloaded, and a simpler one then takes its place. If that is not good enough, "Newest DeepSeek Flash" usually costs less than a cent for a plan, but needs credits on OpenRouter. -->
+  <Unwritten.FreeModels.Hint>無料：1日50リクエスト、ゲーム内で約20日分です。最も優れた無料モデルはほぼ常に混雑しており、その場合はより簡易なモデルが代わりに答えます。物足りない場合は「最新のDeepSeek Flash」が使えます。1回の計画は通常1セント未満ですが、OpenRouterのクレジットが必要です。</Unwritten.FreeModels.Hint>
+  <!-- EN: You are not signed in to OpenRouter yet. -->
+  <Unwritten.NotConnected>まだOpenRouterにサインインしていません。</Unwritten.NotConnected>
+  <!-- EN: The page suggests a spending limit of {0} for the key. Keep it: free models cost nothing, and with a limit no mistake can get expensive. -->
+  <Unwritten.SpendingLimit>開いたページで、キーの利用上限として{0}が提案されます。そのままにしてください。無料モデルに料金はかからず、上限があれば間違えても高額にはなりません。</Unwritten.SpendingLimit>
+  <!-- EN: Approve the sign-in in your browser, then come back. -->
+  <Unwritten.WaitingForBrowser>ブラウザでサインインを承認し、ここに戻ってください。</Unwritten.WaitingForBrowser>
+  <!-- EN: Or use a key you make yourself -->
+  <Unwritten.OrPasteKey>または自分で作成したキーを使う</Unwritten.OrPasteKey>
+  <!-- EN: The sign-in did not work. {0} -->
+  <Unwritten.SignInFailed>サインインできませんでした。{0}</Unwritten.SignInFailed>
+  <!-- Shown in the browser after signing in -->
+  <!-- EN: It worked. You can close this page and go back to the game. -->
+  <Unwritten.SignInDone>完了しました。このページを閉じて、ゲームに戻ってください。</Unwritten.SignInDone>
+  <!-- EN: This sign-in did not work. Go back to the game. If it is still waiting there, click "{0}", then try again. -->
+  <Unwritten.SignInNotDone>サインインできませんでした。ゲームに戻ってください。まだ待機中の場合は「{0}」をクリックしてから、もう一度お試しください。</Unwritten.SignInNotDone>
   <!-- EN: API key (usually not needed) -->
   <Unwritten.KeyNotNeeded>APIキー（通常は不要）</Unwritten.KeyNotNeeded>
   <!-- EN: API key: saved -->
@@ -254,6 +295,18 @@
   <Unwritten.TalkDirectly>ストーリーテラーと直接話す</Unwritten.TalkDirectly>
   <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
   <Unwritten.TalkDirectly.Tip>「ストーリー」タブに、あなた自身としてAIと話せるページを追加します。没入感は少し損なわれます。物語の中では、代わりに入植者たちがストーリーテラーに祈ることができます。メッセージは1通ごとに1回のリクエストになり、コロニーの全レポートも一緒に送られます。</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Short remarks from the storyteller -->
+  <Unwritten.Remarks>ストーリーテラーの短いひとこと</Unwritten.Remarks>
+  <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
+  <Unwritten.Remarks.Tip>ときどき、ストーリーテラーが画面左上に1行でコロニーについてコメントします。多くてもゲーム内の8時間に1回です。「ストーリー」タブで読み返せます。AIが計画と一緒に書くため、リクエストは増えず、トークンが少し増えるだけです。</Unwritten.Remarks.Tip>
+  <!-- EN: Your people talk about the story ({0}) -->
+  <Unwritten.Gossip>入植者がストーリーについて話す（{0}）</Unwritten.Gossip>
+  <!-- EN: Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer. -->
+  <Unwritten.Gossip.Tip>あなたがすでに見たストーリーの内容を{0}に伝え、入植者たちが話題にできるようにします。このテキストは{0}で選んだAIサービスに送られ、リクエストが毎回少し長くなります。</Unwritten.Gossip.Tip>
+  <!-- EN: Check the facts in each chapter -->
+  <Unwritten.CheckChapters>各章の事実を確認する</Unwritten.CheckChapters>
+  <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
+  <Unwritten.CheckChapters.Tip>章を書いた後、2回目のリクエストで実際の出来事と照らし合わせ、名前の間違いなどを直します。その場合、1つの章にかかるリクエストは1回ではなく2回になります。「送信前に毎回確認する」がオンの場合、この確認にも別のクリックが必要です。確認できなかった場合、章は元のまま残ります。</Unwritten.CheckChapters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -279,6 +332,17 @@
   <Unwritten.TypeName>名前を入力...</Unwritten.TypeName>
   <!-- EN: That can't be a model name. -->
   <Unwritten.NoModelName>モデル名として使えません。</Unwritten.NoModelName>
+  <!-- A list of AIs. {0} = the service that is asked first. The backup storyteller is somebody else, so don't call these "backup" -->
+  <!-- EN: Other AIs to try -->
+  <Unwritten.OtherAis>ほかに試すAI</Unwritten.OtherAis>
+  <!-- EN: If your AI can't make a plan, for example because its service is overloaded, the next one on this list is asked. It gets the same report on your colony, and a request to it can cost money. Every request counts towards your request limit. A service that is not on this list is never asked.\n\nThis is not your backup storyteller, who only stands in when none of these AIs made a plan either. -->
+  <Unwritten.OtherAis.Tip>サービスの混雑などでAIが計画を立てられないとき、このリストの次のAIにリクエストを送ります。コロニーについての同じ報告が送られ、費用がかかる場合があります。どのリクエストもリクエスト上限に数えられます。このリストにないサービスには決して送りません。\n\n代理ストーリーテラーとは別のものです。代理ストーリーテラーは、これらのAIも計画を立てられなかったときにだけ引き継ぎます。</Unwritten.OtherAis.Tip>
+  <!-- EN: If {0} makes no plan, these are asked from top to bottom, with the same report on your colony. The next plan starts with {0} again. -->
+  <Unwritten.OtherAis.Hint>{0}が計画を立てられないとき、上から順に、コロニーについての同じ報告を送ります。次の計画は、また{0}から始まります。</Unwritten.OtherAis.Hint>
+  <!-- EN: Add an AI -->
+  <Unwritten.AddAi>AIを追加</Unwritten.AddAi>
+  <!-- EN: Ask this one earlier -->
+  <Unwritten.AskEarlier>先に試す</Unwritten.AskEarlier>
   <!-- Reasoning levels, on small buttons -->
   <!-- EN: Low -->
   <Unwritten.Effort.low>低</Unwritten.Effort.low>
@@ -297,8 +361,8 @@
   <Unwritten.ProgramLocation.Tip>空欄にすると、Modが自動で探します。</Unwritten.ProgramLocation.Tip>
   <!-- EN: Ask me before each request -->
   <Unwritten.AskFirst>送信前に毎回確認する</Unwritten.AskFirst>
-  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click. If you don't click, your backup storyteller takes over once the last plan has run out. -->
-  <Unwritten.AskFirst.Tip>プランを使う場合は最初からオンです。AIに何かが勝手に送信されることはありません。届いたレターか「ストーリー」タブの「送信」、または画面右側のアラートをクリックするまで待ちます。1回の計画には、通常1〜2回のクリックが必要です。章を書くときに再度クリックする必要はありません。クリックしない場合は、前回の計画が終わった時点で代理ストーリーテラーが引き継ぎます。</Unwritten.AskFirst.Tip>
+  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
+  <Unwritten.AskFirst.Tip>プランを使う場合は最初からオンです。AIに何かが勝手に送信されることはありません。届いたレターか「ストーリー」タブの「送信」、または画面右側のアラートをクリックするまで待ちます。1回の計画には、通常1〜2回のクリックが必要です。章を書くときに再度クリックする必要はありませんが、事実の確認には必要です。クリックしない場合は、前回の計画が終わった時点で代理ストーリーテラーが引き継ぎます。</Unwritten.AskFirst.Tip>
   <!-- EN: Look for unusual events -->
   <Unwritten.UnusualEvents>珍しいイベントを探す</Unwritten.UnusualEvents>
   <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
@@ -347,8 +411,10 @@
   <Unwritten.LookingForAi>このPCでAIを探しています...</Unwritten.LookingForAi>
   <!-- EN: The test found a problem. The settings show what to do. -->
   <Unwritten.TestFailed>テストで問題が見つかりました。対処方法は設定に表示されています。</Unwritten.TestFailed>
-  <!-- EN: With a Claude, ChatGPT or Google AI plan,\na free model on your own computer, or an API key. -->
-  <Unwritten.WaysToConnect>Claude、ChatGPT、Google AIのプラン、\n自分のPCの無料モデル、またはAPIキーが使えます。</Unwritten.WaysToConnect>
+  <!-- EN: Free with OpenRouter or a model on your own computer,\nor with a plan or API key you already have. -->
+  <Unwritten.WaysToConnect>OpenRouterか自分のPCのモデルなら無料です。\nお持ちのプランやAPIキーも使えます。</Unwritten.WaysToConnect>
+  <!-- EN: Found on this computer: {0}.\nYou can choose it in the settings. -->
+  <Unwritten.FoundToChoose>このPCで見つかりました：{0}。\n設定で選択できます。</Unwritten.FoundToChoose>
   <!-- EN: {0} is chosen, but not tested yet. -->
   <Unwritten.ChosenNotTested>{0}を選択しました（未テスト）。</Unwritten.ChosenNotTested>
   <!-- EN: {0} was found, but not tested yet. -->
@@ -406,6 +472,14 @@
   <!-- EN: Start from... -->
   <Unwritten.StartFrom>元にする性格...</Unwritten.StartFrom>
 
+  <!-- A window that opens from the Story tab. The first text is its title and the button -->
+  <!-- EN: What the storyteller should know -->
+  <Unwritten.ToKnow>ストーリーテラーに伝えておくこと</Unwritten.ToKnow>
+  <!-- EN: Tell the AI what always holds for this colony, in any language: who your people are, what their world is like, or what should stay out of the story.\n\nThe AI is asked to follow this, but it can overlook something. Your backup storyteller doesn't read it, and neither do quests, other mods and the game itself. It can't change the mod's rules and limits. -->
+  <Unwritten.ToKnow.Help>このコロニーでいつも変わらないことをAIに伝えましょう。言語は問いません。入植者が何者なのか、どんな世界なのか、物語に出してほしくないものは何か。\n\nAIにはこれに従うよう頼みますが、見落とすこともあります。代理ストーリーテラーはこれを読みません。クエスト、ほかのMod、ゲーム本体も同じです。Modのルールや制限は変わりません。</Unwritten.ToKnow.Help>
+  <!-- EN: For example: We are exiled nobles. No insect attacks. -->
+  <Unwritten.ToKnow.Example>例：私たちは追放された貴族。虫の襲撃はなし。</Unwritten.ToKnow.Example>
+
   <!-- The Story tab: its title, which says what the AI is doing -->
   <!-- EN: The AI is off -->
   <Unwritten.State.Off>AIはオフ</Unwritten.State.Off>
@@ -455,8 +529,12 @@
   <Unwritten.CopyReport>問題レポートをコピー</Unwritten.CopyReport>
   <!-- EN: Something went wrong, or the AI did something odd? This copies its last request and answer, to paste into a bug report. Nothing is sent.\n\nIt contains your colony and what the AI has planned for it, so there are spoilers in it. API keys and the user name of your computer are left out. Read it before you post it in public. -->
   <Unwritten.CopyReport.Tip>何か問題が起きたり、AIがおかしなことをしたりしましたか？AIへの直近のリクエストと回答をコピーして、バグ報告に貼り付けられるようにします。何も送信されません。\n\nコロニーの情報とAIの今後の計画が含まれるため、ネタバレがあります。APIキーとPCのユーザー名は含まれません。公開の場に投稿する前に、内容を確認してください。</Unwritten.CopyReport.Tip>
-  <!-- EN: Problem report copied. It contains your colony and spoilers, but no API keys. Read it before you post it. -->
-  <Unwritten.ReportCopied>問題レポートをコピーしました。コロニーの情報とネタバレが含まれますが、APIキーは含まれません。投稿する前に内容を確認してください。</Unwritten.ReportCopied>
+  <!-- EN: Problem report copied -->
+  <Unwritten.ReportCopied>問題レポートをコピーしました</Unwritten.ReportCopied>
+  <!-- EN: Report it on GitHub -->
+  <Unwritten.ReportOnGitHub>GitHubで報告</Unwritten.ReportOnGitHub>
+  <!-- EN: Paste it into a new issue on our page on GitHub. Everyone can read what you post there.\n\nAPI keys, your user name and the paths of your folders are left out. Your colony and spoilers are in it, so read it first.\n\nThese problems don't come from the mod:\n- A limit or your credit is used up (often error 402 or 429): wait, or top up at your AI service.\n- The service is overloaded (often 500, 503 or 529): try again later, or choose another model.\n- The key is wrong (often 401 or 403): copy it again from the service's page, and paste it in the mod's settings.\n- No connection: check your internet, or for a local model, whether its program is running. -->
+  <Unwritten.WhereToReport>GitHubにある私たちのページで、新しいIssueに貼り付けてください。そこに投稿した内容は誰でも読めます。\n\nAPIキー、ユーザー名、フォルダーのパスは含まれません。コロニーの情報とネタバレは含まれるので、先に内容を確認してください。\n\n次の問題はModが原因ではありません：\n・上限に達した、または残高がない（多くはエラー402か429）：しばらく待つか、AIサービスで残高を追加してください。\n・サービスが混雑している（多くは500、503、529）：後でもう一度試すか、別のモデルを選んでください。\n・キーが正しくない（多くは401か403）：サービスのページでもう一度コピーし、Modの設定に貼り付けてください。\n・接続できない：インターネット接続を確認してください。ローカルモデルの場合は、そのプログラムが起動しているか確認してください。</Unwritten.WhereToReport>
   <!-- EN: How often the AI was asked, and how often it may be. Change it in the settings. -->
   <Unwritten.Usage.Tip>AIにリクエストした回数と、その上限です。設定で変更できます。</Unwritten.Usage.Tip>
   <!-- Its pages -->
@@ -509,11 +587,19 @@
   <Unwritten.WriteChapter>章を書く</Unwritten.WriteChapter>
   <!-- EN: Writing... -->
   <Unwritten.Writing>執筆中...</Unwritten.Writing>
+  <!-- EN: Checking... -->
+  <Unwritten.Checking>確認中...</Unwritten.Checking>
   <!-- {0} = the storyteller, {1} = the AI service -->
   <!-- EN: Let {0} write a short chapter about what happened since the last one. This sends one request to {1}. -->
   <Unwritten.WriteChapter.Tip>前の章から今までの出来事を、{0}に短い章としてまとめてもらいます。{1}にリクエストを1回送信します。</Unwritten.WriteChapter.Tip>
+  <!-- EN: Checking the facts afterwards takes one more request. -->
+  <Unwritten.CheckCosts>その後の事実確認で、リクエストをもう1回送信します。</Unwritten.CheckCosts>
   <!-- EN: The chapter is being written. -->
   <Unwritten.ChapterInWork>章を執筆中です。</Unwritten.ChapterInWork>
+  <!-- EN: The facts in the last chapter are being checked. -->
+  <Unwritten.ChapterInCheck>最新の章の事実を確認しています。</Unwritten.ChapterInCheck>
+  <!-- EN: The fact check of the last chapter waits until you click "Send". -->
+  <Unwritten.ChapterAwaitsCheck>最新の章の事実確認は、「送信」をクリックするまで待機しています。</Unwritten.ChapterAwaitsCheck>
   <!-- EN: There is nothing new to tell yet. -->
   <Unwritten.NothingNew>まだ新しく語ることはありません。</Unwritten.NothingNew>
   <!-- EN: No chapter was written. {0} -->
@@ -523,6 +609,12 @@
   <!-- {0} = the title of the chapter -->
   <!-- EN: A new chapter is ready: "{0}". Read it in the Story tab, under Colony history. -->
   <Unwritten.ChapterReady>新しい章「{0}」ができました。「ストーリー」タブの「コロニーの歴史」で読めます。</Unwritten.ChapterReady>
+  <!-- After the sentence that the chapter is ready. {0} = a number -->
+  <!-- EN: Its facts were checked. Corrected sentences: {0} -->
+  <Unwritten.ChapterChecked>事実を確認しました。修正した文の数: {0}</Unwritten.ChapterChecked>
+  <!-- After the sentence that the chapter is ready. {0} = the reason -->
+  <!-- EN: Its facts could not be checked, so it stays as it was. {0} -->
+  <Unwritten.ChapterNotChecked>事実を確認できなかったため、章は元のままです。{0}</Unwritten.ChapterNotChecked>
   <!-- {0} = a number, {1} = the title -->
   <!-- EN: Chapter {0}: {1} -->
   <Unwritten.Chapter>第{0}章：{1}</Unwritten.Chapter>
@@ -534,6 +626,16 @@
   <Unwritten.CopyHistory>歴史をコピー</Unwritten.CopyHistory>
   <!-- EN: Copy the history as text, from the first day on, to keep or share it. To copy a chapter, open it. -->
   <Unwritten.CopyHistory.Tip>初日からの歴史をテキストとしてコピーし、保存や共有ができるようにします。章をコピーするには、その章を開いてください。</Unwritten.CopyHistory.Tip>
+  <!-- EN: Save as book -->
+  <Unwritten.SaveBook>本として保存</Unwritten.SaveBook>
+  <!-- EN: Save all chapters together as a text file, to keep, print or share. -->
+  <Unwritten.SaveBook.Tip>すべての章を1つのテキストファイルにまとめて保存します。保管、印刷、共有に使えます。</Unwritten.SaveBook.Tip>
+  <!-- {0} = where the file is -->
+  <!-- EN: All chapters are in this file:\n\n{0} -->
+  <Unwritten.BookSaved>すべての章はこのファイルにあります:\n\n{0}</Unwritten.BookSaved>
+  <!-- {0} = the reason -->
+  <!-- EN: The chapters could not be saved. {0} -->
+  <Unwritten.BookNotSaved>章を保存できませんでした。{0}</Unwritten.BookNotSaved>
   <!-- {0} = the name of the colony -->
   <!-- EN: {0}: colony history -->
   <Unwritten.HistoryOf>{0}：コロニーの歴史</Unwritten.HistoryOf>
@@ -651,6 +753,9 @@
   <!-- {0} = one of the reasons here, as a whole sentence -->
   <!-- EN: No new plan. {0} -->
   <Unwritten.NoNewPlan>新しい計画はなし。{0}</Unwritten.NoNewPlan>
+  <!-- {0} = an AI service and its model, {1} = why the ones before it made none -->
+  <!-- EN: Another AI made this plan: {0}.\n{1} -->
+  <Unwritten.ByOtherAi>この計画は別のAIが立てました：{0}。\n{1}</Unwritten.ByOtherAi>
   <!-- {1} = an error message -->
   <!-- EN: Could not run {0}: {1} -->
   <Unwritten.CouldNotRun>{0}を実行できませんでした：{1}</Unwritten.CouldNotRun>

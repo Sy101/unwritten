@@ -174,6 +174,7 @@ public sealed class Scan
 
     public readonly Map Map = Colony.Home;
     public readonly Service Service = Settings.Current.Service;
+    public readonly bool Missing = Settings.Current.Missing != null;
     public readonly List<(string place, IncidentDef def)> Events = [];
     public readonly List<QuestScriptDef> Quests = [];
     private readonly Queue<(string place, IIncidentTarget target, Def def)> left = new();
