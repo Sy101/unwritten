@@ -1605,8 +1605,12 @@ public partial class SelfTest(Game game) : GameComponent
         var patient = PlanTitled("Two waits");
         Check(patient != null && Json.Array(patient.steps).Count == 1 && patient.giveUpTick > NowTick + GenDate.TicksPerHour && Told("Two waits") == 0, "the step after it gets its own time to wait: " + patient?.steps);
         Unplan("Two waits");
+        (IncidentWorker_Picky.Needs, IncidentWorker_Picky.Then) = (0, () => IncidentWorker_Picky.Needs = float.MaxValue);
+        RunSteps("One wait", $"{Comes},{Comes}");
+        IncidentWorker_Picky.Then = null;
+        Check(Unplan("One wait") == 1, "also when the step before it worked at the last moment");
         string Goodwill(int amount) => $$"""{"do":"goodwill","name":"{{friend.Name}}","amount":{{amount}},"if_not":"They shrugged."}""";
-        RunSteps("Kind words", $"{Goodwill(1)},{Comes}");
+        RunSteps("Kind words", $"{Goodwill(1)},{Breaks}");
         RunSteps("Kind words after", $"{Comes},{Goodwill(-1)}");
         friend.RelationWith(Faction.OfPlayer).baseGoodwill = 100;
         RunSteps("Best friends", $"{Goodwill(5)},{Goodwill(5)}");

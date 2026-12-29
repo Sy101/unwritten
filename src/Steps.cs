@@ -204,9 +204,9 @@ public static partial class Steps
                 }
                 string what = Label(kind) ?? $"{kind.Replace('_', ' ')} {step.Str("name")}".Trim();
                 outcome = scene.Fail(scene.WaitsFor == null ? new("Unwritten.MomentNeverCame", what) : new("Unwritten.MomentNeverCameBecause", what, scene.WaitsFor));
-                scene.Item.giveUpTick = Now + GenDate.TicksPerDay / 2;
                 if (left.Count == 0) scene.Item.why = "";
             }
+            scene.Item.giveUpTick = Now + GenDate.TicksPerDay / 2;
             string whyNot = step.Str("if_not");
             if (outcome == Outcome.Failed) Excuse(scene.Item.title, whyNot, left);
             else if (whyNot != "" && !IsExtra(kind)) ForgetWhyNot(left);
