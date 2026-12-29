@@ -265,7 +265,7 @@ public sealed class Conversation
         {
             var found = Colony.Match(entry.Str("name"), Unwritten.Rolls.PossibleWeather(map), out string hint);
             if (found != null) plan.Weather.Add(new WeatherChoice(found.defName, Math.Clamp(entry.Num("hours") ?? 12, 1, 72)));
-            else errors.Add($"weather: \"{entry.Said("name", 40)}\" does not fit this place and season.{hint}");
+            else if (map.weatherDecider.ForcedWeather is not { } forced || Colony.Match(entry.Str("name"), [forced], out _) == null) errors.Add($"weather: \"{entry.Said("name", 40)}\" does not fit this place and season.{hint}");
         }
 
         plan.Extra = master.AddOn.Read(answer, map.uniqueID);

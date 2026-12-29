@@ -73,8 +73,16 @@ public partial class SelfTest
         DefDatabase<GameConditionDef>.Add(storm);
         Start(storm, here);
         Map.weatherManager.TransitionTo(rare);
-        var possible = Rolls.PossibleWeather(Map);
-        Check(possible.Count > 0 && !possible.Contains(rare), $"while something forces the weather, only other weather can be planned: {Commas(possible.Select(def => def.defName))}");
+        string later = Rolls.PossibleWeather(Map)[0].defName;
+        string Sky(string name) => $$"""{"do":"weather","name":"{{name}}","hours":5}""";
+        Checked(Sky(later), out string tooSoon);
+        Checked("""{"do":"delay","hours":30},""" + Sky(later), out string inTime);
+        Check(tooSoon.Contains("something forces the weather") && inTime == "", $"no step can promise other weather while something forces it, only later: {tooSoon} / {inTime}");
+        Master.Sky.Clear();
+        int asked = Asked;
+        Say(Answer("[]", $$""","weather":[{"name":"{{rare.defName}}","hours":60},{"name":"{{later}}","hours":5}]"""));
+        yield return PlanRound();
+        Check(Asked == asked + 1 && Master.Sky.Count == 1 && Master.Sky[0].weather == later, $"a plan made meanwhile can't make the forced weather last, and other weather waits: {Commas(Master.Sky.Select(entry => entry.weather))} {Master.Problem}");
         Run("Clear sky", storm.defName);
         Check(Map.weatherManager.curWeather != rare && here.ActiveConditions.Count == 0, $"its weather goes with it: {rare.defName}, then {Map.weatherManager.curWeather.defName}");
         yield return 0;
