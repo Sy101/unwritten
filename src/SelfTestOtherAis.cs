@@ -115,6 +115,23 @@ public partial class SelfTest
 
         Set.askFirst = true;
         PlanList.Clear();
+        Say(null, "hang");
+        local.Enqueue(Planned("From the newly chosen AI"));
+        (asked, before) = (Asked, got.Count);
+        Master.PlanNow(byPlayer: true);
+        yield return WaitForTalk();
+        while (Asked == asked) yield return 0;
+        UseAi("local", "qwen3:8b");
+        OurMod.WriteSettings();
+        yield return Ticks(300);
+        Check(got.Count == before && Master.AwaitsClick && !Master.Thinking && Master.Problem == null, $"choosing another AI while the old one hangs drops that request, and the new one needs its own click: {Master.Problem}");
+        Master.PlanNow(byPlayer: true);
+        yield return WaitForTalk();
+        yield return WhileThinking();
+        Check(got.Count == before + 1 && InPlans("From the newly chosen AI") && Failures() == 0, $"then the new one makes the plan: {got.Count - before}, {Master.Problem}");
+        UseAi("claude", "sonnet");
+
+        PlanList.Clear();
         asked = Asked;
         Set.program = @"C:\nowhere\x.exe";
         Master.PlanNow();
