@@ -166,6 +166,17 @@ public static class Catalog
     private static string QuestText(QuestScriptDef quest) => quest?.questDescriptionRules?.Rules.FirstOrDefault(rule => rule.keyword == "questDescription")?.Generate() is { } text && Text.Plain(text) != "placeholder" ? text : null;
 
     public static bool FromTheGame(Def def) => def.modContentPack == null || def.modContentPack.IsOfficialMod;
+
+    // Choosing another language in the main menu loads every def again, as a new object.
+    [HarmonyPatch(typeof(PlayDataLoader), nameof(PlayDataLoader.ClearAllPlayData))]
+    private static class DefsReloaded
+    {
+        private static void Postfix()
+        {
+            (known, events, started, quests, illnessGivers, illnesses) = (null, null, null, null, null, null);
+            Portrait.Forget();
+        }
+    }
 }
 
 public sealed class Scan
