@@ -2,7 +2,7 @@
 # Your normal saves, settings and mod list are not used.
 # Several can run at once, also from different checkouts: just start them. Results are in %TEMP%\unwritten-test\<checkout>\<test, only-..., custom, live, bench or languages>.
 #   ./test.ps1          Unwritten alone, without the add-on for custom events. Uses a fake Claude with fixed answers
-#   ./test.ps1 -Only Theft,Truces    only these parts of it, see README.md
+#   ./test.ps1 -Only Theft,Truces    only these parts of it, see CONTRIBUTING.md
 #   ./test.ps1 -Live    plays a few days with the real Claude Code (uses your plan)
 #   ./test.ps1 -Custom  only the add-on: writing a custom event, rehearsal in a second hidden copy of the game, and the event itself.
 #                       Then loads that colony without the add-on, and once more with it (a few minutes)
