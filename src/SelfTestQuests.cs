@@ -88,7 +88,9 @@ public partial class SelfTest
         geese.root = DefDatabase<QuestScriptDef>.GetNamed("TradeRequest");
         geese.hidden = true;
         Check(!Section().Contains("Goose Chase") && !Asked("goose").Contains("Goose Chase"), "a hidden quest is in neither");
-        geese.hidden = false;
+        (geese.hidden, geese.dismissed) = (false, true);
+        Check(!Section().Contains("Goose Chase"), "nor is one the player dismissed");
+        geese.dismissed = false;
 
         var broken = Made("Broken Bridge", new QuestPart_Counter { done = "Stones 1 / 2" }, new QuestPart_Broken { done = "never read" });
         Check(HasAll(LineOf(broken), "Stones 1 / 2", "About: A farmer") && LineOf(geese) == line, $"a broken quest loses only what is broken, and the others nothing: {LineOf(broken)}");

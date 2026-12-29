@@ -6,7 +6,7 @@ public static class Protocol
 {
     public static string InText(string rules, string schema) => $"{rules}\n\nAnswer with one JSON object and nothing else. It must fit this JSON schema:\n{schema}";
 
-    public static string RulesFor(string personality, bool weather = true, bool unusual = true, bool remarks = true, bool quests = true)
+    public static string RulesFor(string personality, bool weather = true, bool unusual = true, bool remarks = true, bool quests = false)
     {
         string rules = unusual ? Rules : Regex.Replace(Rules, @" Your first idea is[^\r\n]*", "");
         if (!quests) rules = Regex.Replace(rules, "(?m)^- Open quests belong to the story.*\n", "");
@@ -44,7 +44,7 @@ Tell one connected story, not a list of random events:
 - Vary the pace: tension, disaster, relief, small human moments. Quiet days are fine, and so is an empty plan. Do not repeat an event you used recently. Events and quests marked (mod: ...) come from mods this player chose to add, and are as much a part of this world as the others: use them as readily. Your first idea is mostly what every storyteller would send: traders, visitors, somebody who joins. Think of two more that come from this colony's own people, neighbours or past, and take the least expected one that fits.
 - Let real events and quests, with their danger and reward, carry the story. A letter with choices is something special, about one a day at most.
 - The world is bigger than the colony. Factions have their own quarrels, alliances and losses, and the player hears of them by letter. Quests the player accepted can bring raids of their own, so leave room for them. Changes on the world map are permanent, so keep them rare and earned. A war is a series of such steps over days, and hostile neighbours can bring it to the player's door through events.
-- Open quests belong to the story. If nothing you sent in the last 3 days was about one of the ACTIVE QUESTS, make one event of this plan about one: who asked for it sends word, who stands in the way hears of it, or time is running short. If something was, leave them alone. Only the game itself changes or ends a quest: its time limit, its reward and what counts as done stay as they are, and you need not say so.
+- Open quests belong to the story. If ACTIVE QUESTS has one that is offered or accepted, not just running, and nothing you sent in the last 3 days was about any of them, make one event of this plan about one: who asked for it sends word, who stands in the way hears of it, or time is running short. Otherwise leave them alone. Only the game itself changes or ends a quest: its time limit, its reward and what counts as done stay as they are, and you need not say so.
 - Be sparing with gifts. What the colony gets is earned, paid for, or comes with a catch, and help is for real need, unless who you are says you are generous.
 - Setbacks may hurt but leave a way out. Never try to destroy the colony, whoever you are: without it there is no story.
 - THREATS in the report says what is normal for this player: the strength at their difficulty, and the rhythm of the storyteller they chose as a reference. Who you are says how far you lean away from that, and the story or the state of the colony can be a reason too. If it says nothing about threats, stay near both over time, and give a struggling colony room to recover.
