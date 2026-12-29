@@ -257,7 +257,7 @@ You can add or remove it in a running colony. Without it, custom events that wer
 
 ### Privacy
 
-The AI service gets what you write for the storyteller and a report on your colony, and so does each of the [other AIs](#other-ais-to-try-first) you list, when it is asked: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, your colonies and caravans, and recent events. With a local model, nothing leaves your computer, unless your AI program itself passes requests on to an online service.
+The AI service gets what you write for the storyteller and a report on your colony, and so does each of the [other AIs](#other-ais-to-try-first) you list, when it is asked: people with their past, health, moods and relationships, their personality from RimTalk if you use that mod, weapons, fights, factions, quests, your colonies and caravans, and recent events. With a local model, nothing leaves your computer, unless your AI program itself passes requests on to an online service.
 
 If you use RimTalk or EchoColony, what you have already seen of the story also goes to the AI service you chose **in that mod**, with its requests. That can be another company than the one you chose here. Switch it off under **Story** in the settings.
 
@@ -354,6 +354,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 | `Chapter.cs` | One chapter about the colony, when the player asks for it, its fact check, and the book of all chapters |
 | `Gossip.cs` | Tells RimTalk and EchoColony what the player has seen of the story, for their conversations |
 | `Briefing.cs` | Writes the report and answers lookups |
+| `ActiveQuests.cs` | What the report and the lookups say about the quests that are offered or going on |
 | `Defences.cs`, `Fights.cs` | How strong the colony is, and a record of each fight |
 | `Character.cs` | One line about everybody for the report, and the whole file of one person for a lookup |
 | `Protocol.cs` | The rules the AI gets, and the JSON schema of its answer |
@@ -461,7 +462,7 @@ Several `./test.ps1` can run at once, up to three games at a time. Just start th
 | Short remarks between plans | `ShortRemarks` |
 | Links in letters | `LetterLinks` |
 | What RimTalk and EchoColony hear of the story | `StoryForRimTalk`, also with `-WorkshopMods 2009463077,3551203752` |
-| What the AI is told about people, fights | `WhatTheAiKnows`, `FightRecords` |
+| What the AI is told about people, fights, quests | `WhatTheAiKnows`, `FightRecords`, `QuestsInTheReport` |
 | Plans, notes and history, more than one colony | `PlansAndMemory`, `TwoColonies` |
 | Prayers and rituals | `PrayersTest` |
 | The fact check of a chapter, saving the book | `CheckedChapters` |

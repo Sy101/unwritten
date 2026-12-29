@@ -1038,6 +1038,7 @@ public partial class SelfTest(Game game) : GameComponent
         yield return ShortRemarks();
         three = SameOne(three);
         yield return Theft();
+        yield return QuestsInTheReport();
         yield return StoryForRimTalk();
 
         yield return TwoColonies();
