@@ -280,6 +280,7 @@ public static class Rehearsal
         if (built.Broken != null) Problems.Add(built.Broken);
         if (Problems.Count > 0) yield break;
         Workshop.Clear();
+        GameMaster.Current.Truces.Clear(); // One that is over when the event comes would hide its attack from the rehearsal.
         Pace.Restart();
         yield return Ticks(WarmUpTicks);
         double normalSpeed = Pace.Elapsed.TotalMilliseconds / WarmUpTicks;

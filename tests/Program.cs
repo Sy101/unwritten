@@ -569,6 +569,7 @@ static void CustomEvents()
         var steel = Map.listerThings.ThingsOfDef(ThingDefOf.Steel).ToList(); steel.RemoveAll(t => t.stackCount < 5); steel.Clear(); var few = Map.listerThings.AllThings.TakeRandomDistinct(3); few.RemoveAt(0); Map.listerThings.AllThings[0].HitPoints = 5;
         var own = Colonists; own.RemoveAll(p => p.Downed); var parms = new IncidentParms(); parms.gifts = new List<Thing>(); parms.gifts.Add(Colonists[0]); Colonists[0].inventory.innerContainer.RemoveAll(t => t.def.IsMeat); Colonists[0].equipment.Remove(null);
         var things = new List<Thing>(); Map.listerThings.AllThings.CopyToList(things); GenCollection.CopyToList(Map.listerThings.AllThings, things); Map.listerThings.AllThings.InRandomOrder(things).First(); Array.Copy(GenAdj.CardinalDirections, new IntVec3[4], 4);
+        var hurt = Colonists[0].health.hediffSet.GetNotMissingParts().First(p => p.coverage > 0); hurt = hurt.parent ?? hurt; Colonists[0].TakeDamage(new DamageInfo(DamageDefOf.Cut, 5, hitPart: hurt)); Colonists[0].health.RestorePart(hurt); var wound = HediffMaker.MakeHediff(HediffDefOf.Cut, Colonists[0], hurt); wound.Part = hurt; wound.Severity = 2;
         string shout = ThingDefOf.Steel.LabelCap.Replace("S", "s"); Map.mapPawns.FreeColonistsSpawned[0].health.hediffSet.hediffs.Clear(); Memory["n"] = Convert.ToInt32("3").ToString(CultureInfo.InvariantCulture) + (1.5f).ToString(System.Globalization.CultureInfo.InvariantCulture);
         """));
 
@@ -589,7 +590,7 @@ static void CustomEvents()
         ("moving time", "Find.TickManager.DoSingleTick();"),
         ("changing a definition in a tuple", "(ThingDefOf.Steel.stackLimit, _) = (1, 2);"), ("changing a definition by reference", "var r = __makeref(ThingDefOf.Steel.stackLimit); __refvalue(r, int) = 5;"),
         ("changing a definition's list", "ThingDefOf.Steel.statBases.Clear();"), ("changing a definition's list, carefully", "ThingDefOf.Steel.statBases?.Clear();"), ("a new definition of another kind", "var d = new IncidentDef();"),
-        ("changing a definition's list in a variable", "var stats = ThingDefOf.Steel.statBases; stats.Clear();"),
+        ("changing a definition's list in a variable", "var stats = ThingDefOf.Steel.statBases; stats.Clear();"), ("a body part all people share", "var part = Colonists[0].health.hediffSet.GetNotMissingParts().First(); part.coverage = 9f;"),
         ("shuffling the game's own list", "GenAdj.CardinalDirections.Shuffle();"), ("changing the game's own array", "GenRadial.RadialPattern[0] = IntVec3.Zero;"), ("one part of a value in it", "GenRadial.RadialPattern[0].x++;"), ("a switch of the game", "Thing.allowDestroyNonDestroyable = true;"),
         ("a definition through a method of the game", "ThingDefOf.Steel.SetStatBaseValue(StatDefOf.MarketValue, 100);"), ("a definition's shortcut", "ThingDefOf.Steel = ThingDefOf.WoodLog;"), ("the game's own array by ref", "ref var cell = ref GenAdj.CardinalDirections[0]; cell = IntVec3.Zero;"),
         ("sorting it with Array", "Array.Sort(GenRadial.RadialPatternRadii);"), ("turning it around with Array", "System.Array.Reverse(GenAdj.CardinalDirections);"), ("filling it", "Array.Fill(GenAdj.CardinalDirections, IntVec3.Zero);"),

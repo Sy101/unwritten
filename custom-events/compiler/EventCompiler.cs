@@ -165,7 +165,7 @@ public static class EventCompiler
                 bool Shared(ITypeSymbol type)
                 {
                     for (; type != null; type = type.BaseType)
-                        if (type.ToDisplayString() is "Verse.Def" or "Verse.CompProperties" || type.Name.EndsWith("Properties")) return true;
+                        if (type.ToDisplayString() is "Verse.Def" or "Verse.CompProperties" or "Verse.BodyPartRecord" || type.Name.EndsWith("Properties")) return true;
                     return false;
                 }
                 var symbol = model.GetSymbolInfo(part).Symbol;

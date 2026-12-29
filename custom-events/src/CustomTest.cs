@@ -266,12 +266,20 @@ public static class CustomTest
         Check(Letter("They came") != null && Map.mapPawns.AllPawnsSpawned.Any(pawn => pawn.HostileTo(Faction.OfPlayer)), "the answer has its consequence: enemies are here");
         yield return Shot("custom-attack");
 
-        string plain = Code("var who = Colonists[0]; string name = who.LabelShort + \" #\" + who.thingIDNumber; Letter(\"Told \" + name, name); Ask(\"Asked \" + name, name, \"Thank \" + name, \"No\");", "public override void Answered(string option) { Memory[\"said\"] = option; }");
+        string plain = Code("var who = Colonists[0]; string name = who.LabelShort + \" #\" + who.thingIDNumber; Letter(\"Told \" + name, name); Ask(\"Asked \" + name, name, \"\ud83d\udcb0 Thank \" + name, \"No\");", "public override void Answered(string option) { Memory[\"said\"] = option; }");
         var talked = Begin(plain, "Numbers");
         var thanks = Letter("Asked ") as ChoiceLetter_Custom;
         string words = string.Join(" / ", new[] { Letter("Told "), thanks }.OfType<ChoiceLetter>().Select(letter => $"{letter.Label.Resolve()} / {letter.title} / {letter.Text.Resolve()}")) + " / " + OptionText(thanks?.Choices.First());
         thanks?.Choices.First().action();
-        Check(words.Contains("Told ") && words.Contains("Thank ") && !words.Contains('#') && talked.memory["said"].Contains('#'), "people's numbers are not shown, but the event still gets the option as it wrote it: " + words);
+        Check(words.Contains("Told ") && words.Contains("Thank ") && !words.Contains('#') && talked.memory["said"].StartsWith("\ud83d\udcb0 Thank ") && talked.memory["said"].Contains('#'), "people's numbers are not shown, but the event still gets the option as it wrote it, emoji included: " + words);
+        Check(RunningEvent.Savable("\ud83d\udcb0a\ud83d\0b\udcb0") == "\ud83d\udcb0ab", "half an emoji can't be saved and is dropped, a whole one stays");
+
+        var enemy = Find.FactionManager.AllFactionsVisible.First(faction => !faction.defeated && faction.def.humanlikeFaction && faction.HostileTo(Faction.OfPlayer));
+        bool MayAttack() => Begin(Code("Memory[\"foes\"] = string.Join(\"|\", Enemies.Select(foe => foe.Name)); End();"), "Foes").memory["foes"].Split('|').Contains(enemy.Name);
+        bool free = MayAttack();
+        Master.StartTruce(enemy, NowTick + 3 * GenDate.TicksPerDay);
+        Check(free && !MayAttack(), "an event is not offered an enemy that has a truce");
+        Master.Truces.Clear();
 
         var blank = (ChoiceLetter_Custom)LetterMaker.MakeLetter("Nothing to choose", "x", DefDatabase<LetterDef>.GetNamed("Unwritten_CustomChoice"));
         CloseEmpty(blank, () =>
@@ -372,8 +380,10 @@ public static class CustomTest
         }
         string Found() => $"broken \"{run.Broken}\", threat {run.Threat}, problems: {string.Join(" | ", run.Problems)}";
 
-        yield return Rehearse(Code("""
-            Faction foes = Find.FactionManager.AllFactionsVisible.First(faction => faction.HostileTo(Faction.OfPlayer) && faction.def.humanlikeFaction);
+        var enemy = Find.FactionManager.AllFactionsVisible.First(faction => !faction.defeated && faction.def.humanlikeFaction && faction.HostileTo(Faction.OfPlayer));
+        Master.StartTruce(enemy, NowTick + 3 * GenDate.TicksPerDay);
+        yield return Rehearse(Code($$"""
+            Faction foes = Enemies.First(faction => faction.Name == "{{enemy.Name}}");
             Pawn foe = PawnGenerator.GeneratePawn(new PawnGenerationRequest(Def<PawnKindDef>("Drifter"), foes));
             Thing gold = ThingMaker.MakeThing(ThingDefOf.Gold);
             gold.stackCount = 300;
@@ -389,7 +399,8 @@ public static class CustomTest
             }
             """), "others");
         Check(run.Broken == null && run.Problems.Count == 0, "a good event is not blamed for what its enemies drop, what the colony makes, enemies and errors that come without it, or another event's question: " + Found());
-        Check(run.Threat, "a raid that is beaten within its first hour is still a threat");
+        Check(run.Threat, "a raid that is beaten within its first hour is still a threat, also by an enemy whose truce may be over by then");
+        Master.Truces.Clear();
         Check(Log.Messages.LastOrDefault(line => line.text.Contains("Rehearsal of \"Rehearsed\""))?.text.Contains("They came to map " + away.uniqueID) == true, "it is rehearsed in the colony it was thought of for");
 
         yield return Rehearse(Code("""
