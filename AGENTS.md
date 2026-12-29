@@ -1,6 +1,6 @@
 # Rules for AI agents
 
-These hold for every agent and every change in this repository. README.md says how the code is [laid out](README.md#how-it-works), and how to [build and test](README.md#for-modders) it. Why it is that way is in [HANDOFF.md](HANDOFF.md).
+These hold for every agent and every change in this repository. CONTRIBUTING.md says how the code is [laid out](CONTRIBUTING.md#how-it-works), and how to [build](CONTRIBUTING.md#build) and [test](CONTRIBUTING.md#test) it.
 
 ## Comments
 
@@ -30,7 +30,7 @@ Test only what your change can realistically affect. Think about what could brea
 |---|---|
 | Documents, comments, pictures, scripts the mod doesn't use | nothing |
 | Any code or text of the mod | `dotnet build custom-events/compiler -c Release` and `dotnet build custom-events/src -c Release`, which build both mods, then `dotnet run --project tests` (seconds) |
-| What happens in the game | also `./test.ps1 -Only <parts>` with the [parts](README.md#parts-of-the-test-in-the-game) that cover it, usually one or two |
+| What happens in the game | also `./test.ps1 -Only <parts>` with the [parts](CONTRIBUTING.md#parts-of-the-test-in-the-game) that cover it, usually one or two |
 | The add-on, `AddOn.cs`, or what is saved | also `./test.ps1 -Custom` |
 | Something nearly everything depends on, such as `GameMaster.cs`, or the shared code that runs every step, or something no part covers | the full `./test.ps1`, once, at the end |
 
