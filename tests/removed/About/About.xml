@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Unwritten: test without the mod</name>
+  <author>Sy101</author>
+  <packageId>Sy101.Unwritten.Removed</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>Only for test.ps1. Loads a colony that had Unwritten, in a game without it.</description>
+</ModMetaData>

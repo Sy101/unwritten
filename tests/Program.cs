@@ -22,7 +22,7 @@ static async Task<int> AskReal(string id, string model, string effort, string re
     string address = service.Local ? Environment.GetEnvironmentVariable("UNWRITTEN_ADDRESS") ?? Service.LocalAddress : service.Url;
     string text = File.ReadAllText(report);
     bool written = text.Contains("\nThe player writes to you: «"), prayed = !written && text.Contains("\n=== SPOKEN TO YOU ===\n");
-    string rules = Protocol.RulesFor(Environment.GetEnvironmentVariable("UNWRITTEN_PERSONALITY") is { Length: > 0 } name ? Personalities()[name] : Protocol.Balanced) + (custom ? EventProtocol.CustomRules : "") + (prayed || written ? Protocol.AnswerRulesFor(prayed, written) : "");
+    string rules = Protocol.RulesFor(Environment.GetEnvironmentVariable("UNWRITTEN_PERSONALITY") is { Length: > 0 } name ? Personalities()[name] : Protocol.Balanced) + (custom ? EventProtocol.CustomRules : "") + (text.Contains(Protocol.ToKnowTitle) ? Protocol.ToKnowRules : "") + (prayed || written ? Protocol.AnswerRulesFor(prayed, written) : "");
     string schema = custom ? EventProtocol.WithCustom(Protocol.Schema) : Protocol.Schema;
     if (prayed || written) schema = Protocol.WithAnswer(schema);
     string[] talk = Regex.Split(text, @"(?=\n\n=== (?:YOU ASKED|YOUR PLAN))");
@@ -77,10 +77,10 @@ static int FakeProgram(string[] args)
         Console.Write("""{"type":"system","subtype":"init","tools":["StructuredOutput"]}""" + "\n");
     }
     int number = Directory.GetFiles(folder, "prompt-*.txt").Length + 1;
-    File.WriteAllText(Path.Combine(folder, $"prompt-{number:00}.txt"), prompt);
-    File.WriteAllText(Path.Combine(folder, $"parts-{number:00}.txt"), parts.Count.ToString());
-    File.WriteAllLines(Path.Combine(folder, $"args-{number:00}.txt"), args);
-    File.WriteAllLines(Path.Combine(folder, $"env-{number:00}.txt"), Environment.GetEnvironmentVariables().Keys.Cast<string>().Append("TTL=" + Environment.GetEnvironmentVariable("CLAUDE_CODE_PROMPT_CACHE_TTL")));
+    File.WriteAllText(Path.Combine(folder, $"prompt-{number:000}.txt"), prompt);
+    File.WriteAllText(Path.Combine(folder, $"parts-{number:000}.txt"), parts.Count.ToString());
+    File.WriteAllLines(Path.Combine(folder, $"args-{number:000}.txt"), args);
+    File.WriteAllLines(Path.Combine(folder, $"env-{number:000}.txt"), Environment.GetEnvironmentVariables().Keys.Cast<string>().Append("TTL=" + Environment.GetEnvironmentVariable("CLAUDE_CODE_PROMPT_CACHE_TTL")));
 
     string next = Directory.GetFiles(folder, "answer-*.json").Order().FirstOrDefault();
     var script = next == null ? [] : Object(File.ReadAllText(next));
@@ -158,26 +158,31 @@ static async Task<int> Checks()
         "five storytellers have a personality, and it is in the rules");
     string whole = Protocol.WithAnswer(EventProtocol.WithCustom(Protocol.Schema));
     // Windows allows 32,767. Each quote gets a backslash there, and the program and its other arguments need room too.
-    string longest = Protocol.RulesFor(new string('x', 1500)) + EventProtocol.CustomRules + Protocol.AnswerRulesFor(true, true) + whole;
+    string longest = Protocol.RulesFor(new string('x', 1500)) + EventProtocol.CustomRules + Protocol.ToKnowRules + Protocol.AnswerRulesFor(true, true) + whole;
     int length = longest.Length + longest.Count(c => c == '"');
-    Check(JsonNode.Parse(Protocol.Schema) is JsonObject && JsonNode.Parse(Protocol.ChapterSchema) is JsonObject && Protocol.ChapterRules.Contains("[PERSONALITY]") && JsonNode.Parse(whole)["properties"] is JsonObject parts && parts["answer"] != null && parts["custom"] != null && length < 31_000 && EventProtocol.WriterRules.Length + string.Join(" ", Allowed.GameTypes).Length < 25_000, $"the schema is valid and fits on a Windows command line: {length}");
+    Check(JsonNode.Parse(Protocol.Schema) is JsonObject && JsonNode.Parse(Protocol.ChapterSchema) is JsonObject && JsonNode.Parse(Protocol.CheckSchema) is JsonObject && Protocol.ChapterRules.Contains("[PERSONALITY]") && JsonNode.Parse(whole)["properties"] is JsonObject parts && parts["answer"] != null && parts["custom"] != null && length < 31_000 && EventProtocol.WriterRules.Length + Protocol.ToKnowRules.Length + string.Join(" ", Allowed.GameTypes).Length < 28_000, $"the schema is valid and fits on a Windows command line: {length}, {longest.Length}");
 
     Check(Protocol.RulesFor("") is var unusual && Protocol.RulesFor("", unusual: false) is var ordinary && unusual.Contains(" Your first idea is") && !ordinary.Contains("first idea") && ordinary.Contains("Do not repeat an event you used recently.") && ordinary.Contains("- Let real events"), "the player can switch off the search for unusual events");
     string[] skyless = [Protocol.RulesFor("I like the weather.", weather: false), EventProtocol.WithCustom(Protocol.WithAnswer(Protocol.SchemaFor(false)))];
     Check(skyless[0].Split('\n').Where(line => line.Contains("weather", StringComparison.OrdinalIgnoreCase)).Select(line => line.Trim()).SequenceEqual(["I like the weather."]) && !skyless[1].Contains("weather") && JsonNode.Parse(skyless[1])["properties"]["rolls"] != null, "weather that is left to the game is in no rule and not in the schema");
 
+    string[] slips = ["{\"when\":\"hurt\",\"when\":\"sick\"}}", "[{\"when\":\"hurt\",\"text\":\"So \"brave\".\"}]}", "[{\"when\":\"hu"];
+    Check(slips.All(slip => Json.Inside("Here: {\"events\":[{\"title\":\"A\"}],\"reason\":\"x\",\n \"remarks\": " + slip) is { Count: 2 } kept && kept.Str("reason") == "x") && Json.Inside("{\"remarks\":[{],\"reason\":\"x\"}") == null, "a slip in the remarks doesn't cost the plan");
+    string silent = Protocol.RulesFor("", remarks: false) + Protocol.SchemaFor(weather: true, remarks: false);
+    Check(!silent.Contains("remark", StringComparison.OrdinalIgnoreCase) && silent.Contains("In why and reason you speak") && JsonNode.Parse(Protocol.SchemaFor(weather: false, remarks: false))["properties"]["reason"] != null && Protocol.SchemaFor(weather: true) == Protocol.Schema, "nor are remarks that are switched off");
+
     const string Private = "sk-live-abcdef123456", Plain = "Zq8/x+Yw=0pLm";
     string Hide(string text) => Text.WithoutPrivate(text, [Private, Plain, "", "x", null], ["Jörg O'Neil", "jo", "", null]);
     foreach (string leak in (string[])[
         @"Could not find C:\Users\Jörg O'Neil\AppData\x.exe", @"{""path"":""C:\\Users\\Jörg O'Neil\\x""}", new JsonObject { ["path"] = @"C:\Users\Jörg O'Neil\x", ["who"] = "'Jörg O'Neil'" }.ToJsonString(), "file:///C:/Users/J%C3%B6rg%20O%27Neil/x",
-        @"D:\profiles\JÖRG O'NEIL\x", "/home/Jörg O'Neil", "hi Jörg O'Neil!", @"projects\C--Users-Jörg-O-Neil-x", @"a\nJörg O'Neil\n", @"C:\Users\JRGO'N~1\Temp", @"C:\Users\someone else", "/Users/someone/else", "mail someone.else@example.com now", "someone@почта.рф", "someone@xn--p1ai.xn--p1ai",
+        @"D:\profiles\JÖRG O'NEIL\x", "/home/Jörg O'Neil", "hi Jörg O'Neil!", @"projects\C--Users-Jörg-O-Neil-x", @"Program: D:\Acme GmbH\new tools\codex.exe", @"{""note"":""a\nD:\\Acme GmbH\\x""}", "D:/Acme GmbH/x", @"文件D:\Acme GmbH\x", @"\u0027D:\\Acme GmbH\\x", @"C:\Users\Jörg O'Neil\OneDrive - Acme GmbH\x", "/mnt/Acme GmbH/x", @"a\nJörg O'Neil\n", @"C:\Users\JRGO'N~1\Temp", @"C:\Users\someone else", "/Users/someone/else", "mail someone.else@example.com now", "someone@почта.рф", "someone@xn--p1ai.xn--p1ai",
         "key " + Private, "KEY:" + Plain, new JsonObject { ["k"] = Plain }.ToJsonString(), "?key=" + Uri.EscapeDataString(Plain), "wrong key sk-old-***wxyz", "Authorization: Bearer 0a1b2c3d4e5f", @"token\neyJhbGciOi.eyJzdWIi.abc", "http://me:hunter2@localhost:11434/v1"])
-        Check(Hide(leak) is var hidden && !Regex.IsMatch(hidden, @"rg\W*(O|%20O|\\)|neil|JRGO'N~1|someone|sk-|abcdef|Zq8|0pLm|wxyz|0a1b2c|eyJ|hunter2", RegexOptions.IgnoreCase) && (hidden.Contains("(user)") || hidden.Contains("(key)") || hidden.Contains("(mail)")), $"private: {leak} -> {hidden}");
+        Check(Hide(leak) is var hidden && !Regex.IsMatch(hidden, @"rg\W*(O|%20O|\\)|neil|JRGO'N~1|someone|sk-|abcdef|Zq8|0pLm|wxyz|0a1b2c|eyJ|hunter2|Acme|new tools", RegexOptions.IgnoreCase) && (hidden.Contains("(user)") || hidden.Contains("(folder)") || hidden.Contains("(key)") || hidden.Contains("(mail)")), $"private: {leak} -> {hidden}");
     const string Harmless = "- #12 Jo, 34, at home: task-oriented, Bearer authentication required. x https://example.com/a?b=1 {\"do\":\"event\",\"target\":\"home\"}";
     Check(Hide(Harmless) == Harmless, "the rest of a report stays as it is: " + Hide(Harmless));
     Check(Text.WithoutPrivate("昨晚小明死了, 昨晚Rose死了, Rosemary", [], ["小明", "Rose"]) == "昨晚(user)死了, 昨晚(user)死了, Rosemary", "private: a user name in a language without spaces");
     Check(Text.WithoutPrivate("пират Ира", [], ["Ира"]) == "пират (user)", "private: a user name is not looked for inside other words");
-    Check(Text.WithoutPrivate(@"C:\Users\Felix Smith\a C:\Users\felix.ACME\b C:\Users\Felix Old\c, no C:\Users\Felix here, Felix Smith", [], ["Felix", "Felix Smith"]) == @"C:\Users\(user)\a C:\Users\(user)\b C:\Users\(user)\c, no C:\Users\(user) here, (user)", "private: a folder that is called more than the user");
+    Check(Text.WithoutPrivate(@"C:\Users\Felix Smith\a C:\Users\felix.ACME\b C:\Users\Felix Old\c, no C:\Users\Felix here, Felix Smith", [], ["Felix", "Felix Smith"]) == @"(folder)\a (folder)\b (folder)\c, no (folder)\(user) here, (user)", "private: a folder that is called more than the user");
     string tokens = Text.WithoutPrivate("abcdef-123456 AIzaSyA1b2C3 ya29.a0Ab12 AQ.Ab8RN6 org-ZyXwVuTs12345678 user_2xyzDEFghiJKLmnoPQRstuVWX \\norg_2xyzDEFghiJKLmnoPQRstuVWX user_id claude-code@2.1.0", ["abcdef", "abcdef-123456"], []);
     Check(tokens == "(key) (key) (key) (key) (key) (key) \\n(key) user_id claude-code@2.1.0", "private: the longest key first, Google's keys and accounts, but no version numbers: " + tokens);
     var quick = Stopwatch.StartNew();
@@ -357,8 +362,8 @@ static async Task<int> Checks()
     Check((string)web.sent[0]["model"] == "some/model:1" && (string)web.sent[0]["reasoning_effort"] == "low" && (string)web.sent[0]["response_format"]["type"] == "json_object"
         && (string)web.sent[0]["messages"][0]["content"] is { } system && system.StartsWith("RULES") && system.Contains("""{"type":"object"}""") && (string)web.sent[0]["messages"][1]["content"] == "Héllo", "model, reasoning level, rules, schema and report are sent");
     const string Refusal = """{"error":{"message":"unsupported"}}""";
-    web = await Web("max", "", 20, (400, Refusal), (422, Refusal), (400, Refusal), (200, Says("<think>{hm}</think>Sure:\n```json\n{\"reason\":\"ok\"}\n```")));
-    Check((string)web.reply.Answer?["reason"] == "ok" && web.sent.Select(each => (string)each["reasoning_effort"]).SequenceEqual(["max", "high", null, null]) && web.sent[2]["response_format"] != null && web.sent[3]["response_format"] == null && web.auth.EndsWith("completions "), "settings the model refuses are left out, step by step, and no key means none is sent");
+    web = await Web("max", "", 20, (400, Refusal), (422, Refusal), (400, Refusal), (400, Refusal), (200, Says("<think>{hm}</think>Sure:\n```json\n{\"reason\":\"ok\"}\n```")));
+    Check((string)web.reply.Answer?["reason"] == "ok" && web.sent.Select(each => (string)each["reasoning_effort"]).SequenceEqual(["max", "high", null, "max", null]) && web.sent[2]["response_format"] != null && web.sent[3]["response_format"] == null && web.sent[4]["response_format"] == null && web.auth.EndsWith("completions "), "settings the model refuses are left out, step by step, and no key means none is sent");
     reply = await WebReply(200, Says(JsonNode.Parse("""[{"type":"thinking","thinking":[{"type":"text","text":"{no}"}]},{"type":"text","text":"{\"reason\":\"parts\"}"}]""")));
     Check((string)reply.Answer?["reason"] == "parts", "an answer in parts is put together, without the thoughts");
     reply = await WebReply(401, """{"error":{"message":"Wrong \"key\" KEY","code":1}}""".Replace("KEY", Key));
@@ -392,25 +397,40 @@ static async Task<int> Checks()
     Check((string)(await SentTo("mistral", "mistral-large-4-0"))["prompt_cache_key"] == "unwritten", "Mistral reuses more with a key");
     Check(await SentTo("openrouter", "~anthropic/claude-sonnet-latest") is { } claude && (string)claude["session_id"] == "unwritten" && Shape(claude) == """system:cache_control{"type":"ephemeral","ttl":"1h"} user user:cache_control{"type":"ephemeral"}""", "Claude is told what to keep");
     Check(Shape(await SentTo("openrouter", "~google/gemini-helium-latest")) == "system user", "but not other models");
+    async Task<(JsonObject sent, string asked)> FreeWith(string listed)
+    {
+        var asking = WebAi.Ask(Service.Get("openrouter"), address, Key, Service.FreeModels, "low", "RULES", "{}", ["Hi"], TimeSpan.FromSeconds(20), default);
+        var list = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        string about = list.Request.Url.PathAndQuery + " " + list.Request.Headers["Authorization"];
+        if (listed == null) list.Response.StatusCode = 500;
+        list.Response.Close(Encoding.UTF8.GetBytes(listed ?? ""), false);
+        var context = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        var sent = Object(await new StreamReader(context.Request.InputStream).ReadToEndAsync());
+        context.Response.Close(Encoding.UTF8.GetBytes(Says("{}")), false);
+        await asking;
+        return (sent, about);
+    }
+    static string Tried(JsonObject sent) => string.Join(" ", [(string)sent["model"], .. (sent["models"] as JsonArray ?? []).Select(each => (string)each)]);
+    var free = await FreeWith("""{"data":[{"id":"nvidia/x:free"},{"id":"~recursive/flint-latest:free"},{"id":"~z-ai/glm-latest:free"}]}""");
+    Check(Tried(free.sent) == "~z-ai/glm-latest:free ~recursive/flint-latest:free" && (string)free.sent["provider"]?["data_collection"] == "deny" && free.asked == "/v1/models?max_price=0 ", "free models: the best first, then the next, only from hosts that don't train on it: " + Tried(free.sent));
+    free = await FreeWith("""{"data":[{"id":"~recursive/flint-latest:free"},{"id":"new/one:free"}]}""");
+    Check(Tried(free.sent) == "~recursive/flint-latest:free", "free models: one that is gone is left out");
+    free = await FreeWith("""{"data":[{"id":"new/one:free"}]}""");
+    Check(Tried(free.sent) == "openrouter/free" && (string)free.sent["provider"]?["data_collection"] == "deny", "free models: if all we know are gone, OpenRouter picks one");
+    Check(Tried((await FreeWith(null)).sent) == "~z-ai/glm-latest:free ~recursive/flint-latest:free", "free models: without the list all are tried");
+    Check(await SentTo("openrouter", "~google/gemini-helium-latest") is { } paid && paid["models"] == null && paid["provider"] == null, "a model the player chose is never replaced by another");
     var listing = WebAi.Models(address, "");
     var asked = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
     asked.Response.Close(Encoding.UTF8.GetBytes("""{"data":[{"id":"qwen3:8b"},{"id":5},{"id":"mistral"}]}"""), false);
     Check(asked.Request.Url.AbsolutePath == "/v1/models" && (await listing).SequenceEqual(["mistral", "qwen3:8b"]), "the models of a local server are listed");
-    async Task<Found> Look(string models, params string[] first)
-    {
-        var looking = Service.OnThisComputer([.. first, address]);
-        (await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10))).Response.Close(Encoding.UTF8.GetBytes(models), false);
-        return await looking;
-    }
-    const string One = """{"data":[{"id":"nomic-embed-text"},{"id":"gpt-oss:120b-cloud"},{"id":"glm-4.6:cloud"},{"id":"qwen3:8b"}]}""", Two = """{"data":[{"id":"qwen3:8b"},{"id":"mistral"}]}""", None = """{"data":[]}""";
-    Check(await Look(One) == new Found(address, "qwen3:8b") && await Look(Two, "http://127.0.0.1:47833/v1") == new Found(address, ""), "a local model is found at the second address too, and only chosen if there is just one");
-    Check(await Look(None) == null, "without a local model there is nothing");
-    Check(await Look("""{"data":[{"id":"glm-4.6:cloud"}]}""") == null, "a model on Ollama's own servers is never taken for a local one");
+    await FindsPrograms(server, address);
     server.Stop();
     Check((await WebAi.Models(address, "")).Count == 0, "no server, no models");
     Check(Service.All.All(each => Uri.TryCreate(each.Page, UriKind.Absolute, out var page) && page.Scheme == "https"), "every service has a page to get it from");
     Check((await Web("low", Key, 20)).reply.Error.English.StartsWith("Could not reach Testco"), "a service that is not there is reported");
     Check(Service.All.All(each => each.Models.Length == 0 || each.Models.Any(model => model.id == each.DefaultModel)) && Service.All.Select(each => each.Id).Distinct().Count() == Service.All.Length, "every default model is in its list");
+
+    await SignsIn();
 
     string Licence(string file) => File.ReadAllText(Path.Combine(Root, file)).ReplaceLineEndings("\n");
     Check(Licence("mod/LICENSE.txt") == Licence("LICENSE") && Licence("custom-events/mod/LICENSE.txt") == Licence("LICENSE"), "both mods come with the licence");
@@ -421,6 +441,45 @@ static async Task<int> Checks()
     NoPrivatePaths();
     Console.WriteLine(failed == 0 ? "PASS" : $"FAIL {failed}");
     return failed;
+}
+
+// Answers as in each program's documentation or code.
+static async Task FindsPrograms(HttpListener server, string address)
+{
+    async Task<Found> Look(string answer, string usual = "Usual", int code = 200, params (string, string)[] others)
+    {
+        var looking = Service.OnThisComputer([.. others, (address, usual)]);
+        var asked = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        asked.Response.StatusCode = code;
+        asked.Response.Close(Encoding.UTF8.GetBytes(answer), false);
+        return (await looking).SingleOrDefault();
+    }
+    static string Listed(params (string id, string owner)[] models) => new JsonObject { ["object"] = "list", ["data"] = new JsonArray([.. models.Select(each => new JsonObject { ["id"] = each.id, ["object"] = "model", ["owned_by"] = each.owner })]) }.ToJsonString();
+
+    foreach (var (id, owner, usual, program) in new[]
+    {
+        ("qwen3:8b", "library", "Ollama", "Ollama"), ("qwen/qwen3-8b", "organization_owner", "LM Studio", "LM Studio"), (@"..\models\new model (Q4).gguf", "llamacpp", "llama.cpp", "llama.cpp"),
+        ("qwen3-8b", "llamacpp", "LocalAI", "llama.cpp"), ("qwen3-8b", null, "LocalAI", "LocalAI"), ("/home/me/models/qwen3", "vllm", "vLLM", "vLLM"), ("Qwen3 8B.gguf", "user", "TextGen", "TextGen"),
+        ("Qwen3-8B-exl3", "tabbyAPI", "TextGen", "TabbyAPI"), ("koboldcpp/Qwen3-8B", "koboldcpp", "KoboldCpp", "KoboldCpp"), ("qwen3-8b", "llama.cpp", "Jan", "Jan"),
+    })
+        Check(await Look(Listed((id, owner)), usual) is var found && found == new Found(address, id, program), $"{program} is found with its model: {found}");
+
+    Check(await Look(Listed(("nomic-embed-text", "library"), ("gpt-oss:120b-cloud", "library"), ("glm-4.6:cloud", "library"), ("qwen3:8b", "library"))) is { Model: "qwen3:8b" }, "what can't write or isn't on this computer doesn't count");
+    Check(await Look(Listed(("qwen3:8b", "library"), ("mistral", "library"))) is { Model: "" }, "with several models the player picks one");
+    Check(await Look(Listed(("mistral", "library")), others: ("http://127.0.0.1:47833/v1", "Closed")) is { Model: "mistral" }, "a port where nothing answers doesn't stop the others");
+    Check(await Look(Listed(("glm-4.6:cloud", "library"))) == null, "a model on Ollama's own servers is never taken for a local one");
+    Check(await Look(Listed(("gpt-6.2-sol", "remote"))) == null, "nor is an online service behind Jan");
+    Check(await Look(Listed(("inactive", "koboldcpp"))) == null, "KoboldCpp without a model has nothing to offer");
+    foreach (string other in (string[])[Listed(), "<html><title>My app</title></html>", "", "[]", """{"data":"x"}""", """{"data":[{"id":7,"name":"Golf"}]}""", """{"data":[{"id":"golf","name":"Golf"}]}""", """{"data":[{"id":"golf","id":"polo"}]}"""])
+        Check(await Look(other) == null, "another program at the same port is not taken for an AI: " + other);
+    Check(await Look("""{"error":{"message":"Invalid API key"}}""", code: 401) == null, "a program that wants a key is not listed");
+
+    var clock = Stopwatch.StartNew();
+    var silent = Service.OnThisComputer([(address, "Silent")]);
+    var kept = await server.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
+    Check((await silent).Count == 0 && clock.Elapsed.TotalSeconds < 8, $"a program that never answers is given up on: {clock.Elapsed.TotalSeconds:0.0} s");
+    kept.Response.Abort();
+    Check(Service.Places.All(each => new Uri(each.address) is { IsLoopback: true, AbsolutePath: "/v1" }) && Service.Places.Distinct().Count() == 9, "only this computer is searched");
 }
 
 // Answers as in the services' documentation, amounts by hand from their price lists.
@@ -597,7 +656,7 @@ static void NothingInTheBase()
     var found = uses.Where(name => name.StartsWith("Assembly.Load") || name is "AssemblyLoadContext" or "AssemblyBuilder" or "DynamicMethod" or "CSharpCompilation" or "AppDomain.Load" or "Environment.get_ProcessPath").Distinct()
         .Concat(new[] { "-headless", "custom event", "customEvents", "CodeAnalysis" }.Where(word => new[] { Encoding.UTF8, Encoding.Unicode }.Any(encoding => image.AsSpan().IndexOf(encoding.GetBytes(word)) >= 0))).ToList();
     Check(found.Count == 0, "and it can't load code or start the game, and has no custom events: " + string.Join(", ", found));
-    Check(!(Protocol.Rules + Protocol.AnswerRulesFor(true, true) + Protocol.WithAnswer(Protocol.Schema) + Protocol.ChapterRules + Protocol.ChapterSchema).Contains("custom", StringComparison.OrdinalIgnoreCase), "the AI hears nothing of them");
+    Check(!(Protocol.Rules + Protocol.AnswerRulesFor(true, true) + Protocol.ToKnowRules + Protocol.WithAnswer(Protocol.Schema) + Protocol.ChapterRules + Protocol.ChapterSchema + Protocol.CheckRules + Protocol.CheckSchema).Contains("custom", StringComparison.OrdinalIgnoreCase), "the AI hears nothing of them");
     Check(File.Exists(Path.Combine(compiler, "Roslyn-ThirdPartyNotices.rtf")) && File.ReadAllText(Path.Combine(compiler, "Roslyn-LICENSE.txt")).Contains("Permission is hereby granted"), "the compiler comes with its licence texts");
 }
 
@@ -638,6 +697,88 @@ static void Translations(Dictionary<string, string> english)
             .. translated.Where(entry => english.TryGetValue(entry.Key, out string from) && (entry.Value.text.Trim() == "" || !Places(from).SequenceEqual(Places(entry.Value.text)))).Select(entry => entry.Key + " has other placeholders or line breaks than the English text"),
             .. translated.Where(entry => english.TryGetValue(entry.Key, out string from) && entry.Value.comment != "EN: " + from.Trim()).Select(entry => entry.Key + " was translated from another English text than the present one")];
     }
+}
+
+// Against a stand-in for OpenRouter on this computer.
+static async Task SignsIn()
+{
+    using var any = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+    any.Start();
+    string site = $"http://localhost:{((IPEndPoint)any.LocalEndpoint).Port}";
+    any.Stop();
+    using var stand = new HttpListener();
+    stand.Prefixes.Add(site + "/");
+    stand.Start();
+    using var browser = new HttpClient();
+    const string Key = "sk-or-v1-0123456789abcdef";
+
+    (Task<(string key, Phrase problem)> result, Dictionary<string, string> asked) Begin(double seconds = 20, CancellationToken cancel = default)
+    {
+        string opened = null;
+        var result = SignIn.Start(site, url => opened = url, "It <worked>", "Not done", TimeSpan.FromSeconds(seconds), cancel);
+        Check(opened?.StartsWith(site + "/auth?") == true, "sign-in: the browser is opened at once");
+        return (result, new Uri(opened).Query[1..].Split('&').Select(part => part.Split('=')).ToDictionary(part => part[0], part => Uri.UnescapeDataString(part[1])));
+    }
+    async Task<string> Visit(string address)
+    {
+        using var response = await browser.GetAsync(address.Replace("//localhost", "//127.0.0.1")); // Windows takes two seconds to notice that nobody listens at ::1.
+        return $"{(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}";
+    }
+    async Task<(JsonObject sent, string page)> Approve(Dictionary<string, string> asked, int status, string answer)
+    {
+        var page = Visit($"{asked["callback_url"]}?code=the%2Bcode&state={asked["state"]}");
+        var context = await stand.GetContextAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        var sent = Object(await new StreamReader(context.Request.InputStream).ReadToEndAsync());
+        sent["to"] = $"{context.Request.HttpMethod} {context.Request.Url.AbsolutePath}";
+        context.Response.StatusCode = status;
+        context.Response.Close(Encoding.UTF8.GetBytes(answer), false);
+        return (sent, await page);
+    }
+    static List<IPEndPoint> Listening(string address) => [.. System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Where(each => each.Port == new Uri(address).Port)];
+
+    var (result, asked) = Begin();
+    string callback = asked["callback_url"];
+    Check(new Uri(callback) is { Scheme: "http", Host: "localhost" } && asked["code_challenge_method"] == "S256" && asked["limit"] == "5" && asked["state"].Length >= 32 && !asked.ContainsKey("code_verifier"), "sign-in: it asks for an answer to this computer, with a spending limit, and keeps its secret");
+    var listening = Listening(callback);
+    Check(listening.Count > 0 && listening.All(each => IPAddress.IsLoopback(each.Address)), "sign-in: other computers can't reach it: " + string.Join(", ", listening));
+    string[] wrong = [await Visit(callback), await Visit(callback + "?code=evil"), await Visit(callback + "?code=evil&state=" + new string('0', 64)), await Visit($"{callback}?error=access_denied&state={asked["state"]}")];
+    Check(wrong.All(page => page.StartsWith("400") && page.Contains("Not done")) && !result.IsCompleted, "sign-in: an answer that doesn't belong to it changes nothing");
+    for (int i = 0; i < 40; i++)
+    {
+        using var broken = new System.Net.Sockets.TcpClient("127.0.0.1", new Uri(callback).Port) { LingerState = new(true, 0) };
+    }
+    await Task.Delay(200);
+    Check(!result.IsCompleted, "sign-in: nor do connections that are broken off");
+    var (sent, page) = await Approve(asked, 200, new JsonObject { ["key"] = Key, ["user_id"] = "user_1" }.ToJsonString());
+    string challenge = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(Encoding.ASCII.GetBytes((string)sent["code_verifier"]))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    Check((string)sent["to"] == "POST /api/v1/auth/keys" && (string)sent["code"] == "the+code" && challenge == asked["code_challenge"] && (string)sent["code_challenge_method"] == "S256", "sign-in: the code is exchanged with the secret that fits");
+    Check(await result == (Key, null) && page.StartsWith("200") && page.Contains("It &lt;worked&gt;") && !page.Contains(Key), "sign-in: the key arrives, and the browser says so without showing it");
+    Check(Listening(callback).Count == 0, "sign-in: then nothing listens any more");
+    var (idle, meanwhile) = Begin();
+    using (var silent = new System.Net.Sockets.TcpClient("127.0.0.1", new Uri(meanwhile["callback_url"]).Port))
+    {
+        await Approve(meanwhile, 200, new JsonObject { ["key"] = Key }.ToJsonString());
+        Check((await idle).key == Key, "sign-in: a connection the browser opens and never uses holds nothing up");
+    }
+
+    var (again, other) = Begin();
+    Check(other["state"] != asked["state"] && other["code_challenge"] != asked["code_challenge"], "sign-in: every one has its own secrets");
+    page = (await Approve(other, 403, """{"error":{"code":403,"message":"Invalid code or code_verifier"}}""")).page;
+    Check((await again) is { key: null, problem.English: "OpenRouter said (403): Invalid code or code_verifier" } && page.Contains("Not done"), "sign-in: a refusal is passed on: " + (await again).problem);
+    foreach (string bad in (string[])["{}", "<html>", """{"key":""}""", """{"key":"a b"}""", """{"key":5}""", """{"key":"a","key":"b"}"""])
+    {
+        (again, other) = Begin();
+        await Approve(other, 200, bad);
+        Check((await again) is { key: null, problem: not null }, "sign-in: no key in " + bad);
+    }
+    (again, other) = Begin(1);
+    Check((await again) is { key: null, problem.English: "OpenRouter did not answer within 1 seconds." } && Listening(other["callback_url"]).Count == 0, "sign-in: it gives up in time");
+    using var stop = new CancellationTokenSource();
+    (again, other) = Begin(cancel: stop.Token);
+    stop.Cancel();
+    Check((await again) is { key: null, problem.English: "Cancelled." } && Listening(other["callback_url"]).Count == 0, "sign-in: it can be cancelled: " + (await again).problem);
+    again = SignIn.Start(site, _ => throw new InvalidOperationException("no browser"), "", "", TimeSpan.FromSeconds(9), default);
+    Check((await again).problem?.English == "The sign-in did not work. no browser", "sign-in: a browser that can't be opened is reported: " + (await again).problem);
 }
 
 static void NoPrivatePaths()

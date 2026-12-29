@@ -226,6 +226,7 @@ public class Letter_Listening : LetterWithTimeout
         base.ExposeData();
         Scribe_Values.Look(ref with, "with", "");
         Scribe_Values.Look(ref what, "what", "");
+        if (Scribe.mode == LoadSaveMode.Saving) Scribe_Values.Look(ref what, "text"); // Without the mod it is an ordinary letter, which shows this.
     }
 }
 

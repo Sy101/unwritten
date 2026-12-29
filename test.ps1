@@ -6,6 +6,7 @@
 #   ./test.ps1 -Live    plays a few days with the real Claude Code (uses your plan)
 #   ./test.ps1 -Custom  only the add-on: writing a custom event, rehearsal in a second hidden copy of the game, and the event itself.
 #                       Then loads that colony without the add-on, and once more with it (a few minutes)
+#                       At last loads one without Unwritten itself, plays a day, and loads it with Unwritten again
 #   ./test.ps1 -Languages  opens every window in every language the mod has, with screenshots, and lists what is cut off. Also a part of the first one, without the screenshots
 #   ./test.ps1 -Bench   measures how long each part of the mod keeps the game waiting, with a fake Claude
 #   ./test.ps1 -Mods -WorkshopMods 2009463077,<id>,...   tries every event, item and storyteller of these mods. Harmony first, then in load order. Details in mods.txt and report.txt
@@ -36,8 +37,8 @@ if ($Service -ne 'claude' -and ($Idea -or -not $PSBoundParameters.ContainsKey('M
 $addOn = [bool]($Custom -or $Idea)
 if ($Only) {
     if ($addOn -or $Live -or $Long -or $Bench -or $Mods -or $Languages) { throw '-Only is for the normal test.' }
-    $parts = 'BrokenReports', 'EveryBlock', 'Feelings', 'LetterLinks', 'WhatTheAiKnows', 'RicherChoices', 'WhoComes', 'Truces', 'EventFields', 'WhoStays', 'OddEvents', 'EndingConditions', 'LastingChanges', 'Theft',
-        'TwoColonies', 'PlansAndMemory', 'IfAndWait', 'WebService', 'SettingsTest', 'FightRecords', 'PrayersTest', 'Attitudes', 'RhythmAndBackup', 'EveryLanguage'
+    $parts = 'CheckedChapters', 'BrokenReports', 'EveryBlock', 'Feelings', 'LetterLinks', 'WhatTheAiKnows', 'RicherChoices', 'WhoComes', 'Truces', 'EventFields', 'WhoStays', 'OddEvents', 'EndingConditions', 'LastingChanges', 'ShortRemarks', 'Theft', 'StoryForRimTalk',
+        'TwoColonies', 'PlansAndMemory', 'IfAndWait', 'WebService', 'OtherAis', 'ReportWindow', 'SettingsTest', 'LocalPrograms', 'FightRecords', 'PrayersTest', 'Attitudes', 'WhatToKnow', 'RhythmAndBackup', 'EveryLanguage'
     $wanted = $Only -split ',' # With powershell -File they come as one text.
     $unknown = $wanted | Where-Object { $_ -notin $parts }
     if ($unknown) { throw "There is no part $($unknown -join ', '). The parts are: $($parts -join ', ')" }
@@ -138,6 +139,7 @@ function New-GameFolder {
     # Copies, so that the next build can start while this test still runs.
     Copy-Item "$PSScriptRoot\mod" "$gameFolder\Mods\Unwritten" -Recurse
     if ($addOn) { Copy-Item "$PSScriptRoot\custom-events\mod" "$gameFolder\Mods\UnwrittenCustomEvents" -Recurse }
+    if ($Custom) { Copy-Item "$PSScriptRoot\tests\removed" "$gameFolder\Mods\UnwrittenRemoved" -Recurse }
     Copy-Item "$PSScriptRoot\tests\bin\Debug\net10.0" "$gameFolder\FakeClaude" -Recurse
 }
 
@@ -163,6 +165,7 @@ try {
     Build custom-events\compiler Release
     Build tests Debug
     try {
+        if ($Custom) { Build tests\removed Debug }
         if ($addOn) { Build custom-events\src Debug }
         else { Build src Debug $Bench }
         New-GameFolder
@@ -208,10 +211,13 @@ try {
     }
     while (Get-CimInstance Win32_Process -Filter "Name='RimWorld.exe'" | Where-Object CommandLine -NotMatch '-unwritten') { Start-Sleep 5 }
     $withAddOn = $modList + 'sy101.unwritten.customevents'
+    if ($Custom) { Remove-Item "$data\Saves\unwritten-*.rws" -ErrorAction SilentlyContinue }
     $results = @(Play $(if ($addOn) { $withAddOn } else { $modList }) $(if ($Long) { '-unwrittenlong' } elseif ($Bench) { '-unwrittenbench' } elseif ($Live) { '-unwrittenlive' } elseif ($Custom) { '-unwrittentest -unwrittencustom' } elseif ($Mods) { '-unwrittentest -unwrittenmods' } else { '-unwrittentest' }))
-    if ($Custom -and -not $Live -and $results[0] -like 'PASS*') {
+    if ($Custom -and -not $Live -and (Test-Path "$data\Saves\unwritten-with.rws")) {
         $results += Play $modList '-unwrittentest' 'unwritten-with'
         $results += Play $withAddOn '-unwrittentest -unwrittencustom' 'unwritten-without'
+        $results += Play (@($modList | Where-Object { $_ -ne 'sy101.unwritten' }) + 'sy101.unwritten.removed') '-unwrittenremoved' 'unwritten-full'
+        $results += Play $modList '-unwrittentest' 'unwritten-plain'
     }
 }
 finally { foreach ($slot in $mine) { $slot.ReleaseMutex() } }

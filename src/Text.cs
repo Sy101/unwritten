@@ -48,7 +48,9 @@ public static class Text
         // One of one or two Latin letters would be found all over the text. Paths are safe without it.
         foreach (string name in names.Where(name => name?.Length >= 3 || name?.Length == 2 && !name.All(char.IsAscii)).Distinct().OrderByDescending(name => name.Length)) text = Regex.Replace(text, Start + Escaped(name) + $"(?!{LetterOrDigit})", "(user)", RegexOptions.IgnoreCase);
         // Windows also shortens long names, to FELIXH~1. After a name found above, only what still belongs to the folder.
-        return Regex.Replace(text, @"([\\/](?:Users|home|Documents and Settings)[\\/]+)(?!\(user\)(?![^\\/""<>|:*?\r\n]*[\\/]))[^\\/""<>|:*?\r\n]+", "$1(user)", RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, @"([\\/](?:Users|home|Documents and Settings)[\\/]+)(?!\(user\)(?![^\\/""<>|:*?\r\n]*[\\/]))[^\\/""<>|:*?\r\n]+", "$1(user)", RegexOptions.IgnoreCase);
+        // Other folders can be called after an employer or a client. Only the name of the file stays.
+        return Regex.Replace(text, Start + @"(?:[A-Za-z]:|(?=/(?:home|Users|mnt|media|Volumes)/))(?:[\\/]+[^\\/:*?""<>|\r\n]+)+(?=[\\/])", "(folder)");
 
         // Also as JSON or an address on the web writes it, or a folder name made from it.
         static string Escaped(string plain) => string.Concat(plain.Select(c => char.IsAsciiLetterOrDigit(c) ? c.ToString()
@@ -139,7 +141,11 @@ public static class Json
         if (thoughts >= 0) text = text[thoughts..];
         int from = text.IndexOf('{'), to = text.LastIndexOf('}');
         // A repeated field would otherwise only break when it is read.
-        return from < 0 || to < from ? null : Parse<JsonObject>(text[from..(to + 1)], new() { AllowDuplicateProperties = false });
+        var strict = new JsonDocumentOptions { AllowDuplicateProperties = false };
+        if (from < 0) return null;
+        if (to > from && Parse<JsonObject>(text[from..(to + 1)], strict) is { } whole) return whole;
+        // The remarks come last and are the least of it, so a slip in them must not cost the plan.
+        return Regex.Match(text[from..], @",\s*""remarks""\s*:", RegexOptions.RightToLeft) is { Success: true, Index: var end } && Parse<JsonObject>(text.Substring(from, end) + "}", strict) is { } rest && rest.ContainsKey("reason") ? rest : null;
     }
 
     // In a save, the game turns every \n inside a text into a real line break, which JSON does not allow. After the next save it is \r\n.

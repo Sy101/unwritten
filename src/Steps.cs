@@ -27,6 +27,7 @@ public sealed class Check(Scan scan, Map map)
     public bool WorldMoves;
     public bool Unsure; // Behind an "if": it may come later, or not at all.
     public HashSet<string> Swayed = [];
+    public bool Local = Settings.Current.Service.Local;
 
     // Later steps and choices meet a changed colony, so only what comes soon has to be possible now.
     public bool Soon => !InChoice && Today;
@@ -625,7 +626,7 @@ public static partial class Steps
             CheckNeeds(choice, check);
         }
         if (!IsFree((JsonObject)choices[^1])) check.Fail("the last choice must be free, without take_items, hand_over or needs");
-        if (!Settings.Current.Service.Local) return; // Bigger models mean it when a choice only costs something, such as a tribute.
+        if (!check.Local) return; // Bigger models mean it when a choice only costs something, such as a tribute.
         var idle = step.List("choices").Where(choice => DoNothing(choice.List("steps")) && (!Captives(choice).Any() || Costs(choice).Any(step => Kind(step) == "take_items"))).ToList();
         if (idle.Count > 1)
             check.Fail($"the choices {string.Join(" and ", idle.Select(choice => $"\"{choice.Str("label")}\""))} give the colony nothing. At most one choice may be without effect. Give the others steps that do what their label says, or leave the choices out");
@@ -845,7 +846,7 @@ public static partial class Steps
         var pawns = everyone ? PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists.ToList() : [Someone(step, pawn => pawn.IsColonist)];
         pawns.RemoveAll(pawn => pawn?.needs?.mood == null);
         string whose = everyone ? $"all {pawns.Count} colonists" : pawns.Count > 0 ? Colony.Tag(pawns[0]) : "nobody, because they are gone";
-        scene.Master.Record($"Mood {step.Num("amount") ?? 0:+0.#;-0.#} for {step.Num("hours") ?? 24:0} hours for {whose}: {step.Str("text")}", told: pawns.Count > 0);
+        scene.Master.Record($"Mood {step.Num("amount") ?? 0:+0.#;-0.#} for {step.Num("hours") ?? 24:0} hours for {whose}: {step.Str("text")}", told: pawns.Count > 0, common: true);
         foreach (var pawn in pawns)
         {
             var thought = (Thought_Story)ThoughtMaker.MakeThought(DefDatabase<ThoughtDef>.GetNamed("Unwritten_StoryMood"));

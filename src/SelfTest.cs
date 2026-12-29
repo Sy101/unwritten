@@ -31,6 +31,7 @@ public partial class SelfTest(Game game) : GameComponent
     {
         if (!On) return;
         Set.welcomed = true;
+        UnwrittenMod.LookAt = []; // Or the AI programs that really run on this computer are found and chosen.
         (Set.serviceChosen, Set.askFirst) = (true, false);
         game.storyteller.def = Catalog.Ours;
         game.storyteller.Notify_DefChanged();
@@ -46,6 +47,7 @@ public partial class SelfTest(Game game) : GameComponent
             : Long ? LongRun()
             : Bench ? Benchmark()
             : Live ? LiveScript()
+            : Saved == "unwritten-plain" ? BackAgain()
             : Saved != null ? WithoutAddOn()
             : Mods ? ModScript()
             : OnlyPrayers != "" ? PrayersAlone()
@@ -145,6 +147,7 @@ public partial class SelfTest(Game game) : GameComponent
 
     internal static IEnumerable StoryShot(string name)
     {
+        foreach (var window in Find.WindowStack.Windows.OfType<Dialog_GiveName>().ToList()) window.Close(false);
         ShowStory();
         yield return Shot(name);
         CloseStory();
@@ -584,7 +587,7 @@ public partial class SelfTest(Game game) : GameComponent
         Check(notes.Length == GameMaster.MaxNotes && LastReport.Contains(notes), "long notes are in the next report");
         Check(LastReport.Contains("The player's language is English."), "the report says which language to write in");
         Check(System.Text.RegularExpressions.Regex.IsMatch(LastReport, @"WEATHER \(now: \w+, for \d+ more hours\)"), "the report says how long the weather lasts, because the AI may have promised it to the player");
-        Check(File.ReadAllText(Path.Combine(Fake, $"parts-{Asked:00}.txt")) == "3", "each answer to a question is a part of its own, so that the report is read from the cache");
+        Check(File.ReadAllText(Path.Combine(Fake, $"parts-{Asked:000}.txt")) == "3", "each answer to a question is a part of its own, so that the report is read from the cache");
         Check(Asked == asks + 3 && ProblemSays("kept asking") && Master.Notes == notes, "a third question is a failed try and keeps the notes: " + Master.Problem);
         SayRaw("{}");
         yield return PlanRound();
@@ -766,6 +769,7 @@ public partial class SelfTest(Game game) : GameComponent
         yield return Shot("story-chapters");
         ChapterWriter.Read(Master.Chapters[^1]);
         yield return ShotThenClose<Dialog_MessageBox>("story-chapter-open");
+        yield return CheckedChapters();
         MainTabWindow_Story.page = MainTabWindow_Story.Page.Decisions;
         CloseStory();
 
@@ -848,15 +852,13 @@ public partial class SelfTest(Game game) : GameComponent
         {
             var player = new Settings();
             choose(player);
-            player.Take(new Found(Service.LmStudioAddress, "qwen3:8b"));
+            player.Take(new Found(Service.LmStudioAddress, "qwen3:8b", "LM Studio"));
             return player;
         }
         Check(new Settings { program = FakeProgram } is { Untouched: true, Missing.English: "No AI is chosen yet." }, "a plan is not used before the player chooses it, also when its program is there");
         Check(With(_ => { }) is { service: "local", model: "qwen3:8b", address: Service.LmStudioAddress, Untouched: false, AskFirst: false }, "a new player starts with the local model that is on their computer");
         Check(Service.All.All(each => new Settings { service = each.Id }.AskFirst == each.OnPlan && new Settings { service = each.Id, askFirst = !each.OnPlan }.AskFirst != each.OnPlan && each.OnPlan == (each.Risk != null)), "a plan asks before each request and says what the risk is, unless the player decides otherwise");
         (Set.serviceChosen, Set.askFirst) = (false, null);
-        SetField("looked", OurMod, null);
-        SetField("lookAgain", OurMod, float.MaxValue); // Or a local model on this computer is chosen meanwhile.
         ShowSettings();
         yield return Shot("settings-new");
         OurMod.PickService(Set, Service.Get("claude"));
@@ -1033,7 +1035,10 @@ public partial class SelfTest(Game game) : GameComponent
         yield return OddEvents();
         yield return EndingConditions();
         yield return LastingChanges();
+        yield return ShortRemarks();
+        three = SameOne(three);
         yield return Theft();
+        yield return StoryForRimTalk();
 
         yield return TwoColonies();
         yield return PlansAndMemory();
@@ -1041,7 +1046,10 @@ public partial class SelfTest(Game game) : GameComponent
         three = SameOne(three); // All three load a save, which makes new pawns.
 
         yield return WebService();
+        yield return OtherAis();
+        yield return ReportWindow();
         yield return SettingsTest();
+        yield return LocalPrograms();
 
         yield return FightRecords();
         three = SameOne(three) ?? OurPeople.First(pawn => pawn.DevelopmentalStage.Adult());
@@ -1071,6 +1079,7 @@ public partial class SelfTest(Game game) : GameComponent
         yield return Ticks(240);
         Check(!Rescue() && OurPeople.Any(pawn => pawn.kindDef.defName == "StrangerInBlack" && !pawn.Downed), "and he arrives");
 
+        yield return WhatToKnow();
         yield return RhythmAndBackup();
         yield return EveryLanguage();
     }
@@ -1161,7 +1170,6 @@ public partial class SelfTest(Game game) : GameComponent
         Check(Asked == asked + 3 && Set.Usage.English.EndsWith(" 38,400 tokens so far, about $0.10 (estimate).") && Set.UsageDetails.Contains(": 36,000 tokens sent and 2,400 written"), $"lookup, plan and correction all count: {Asked - asked} requests. {Set.Usage} {Set.UsageDetails}");
         Set.callLimit = new Settings().callLimit;
         times.RemoveRange(0, times.Count - 3);
-        foreach (var window in Find.WindowStack.Windows.OfType<Dialog_GiveName>().ToList()) window.Close(false);
         yield return StoryShot("story-cost");
         ShowSettings();
         yield return ShotFits("settings-cost", "with the cost, the settings still fit");
@@ -2336,7 +2344,7 @@ public partial class SelfTest(Game game) : GameComponent
             yield return PlanRound();
             Check(Master.AiInCharge && Master.Problem == null, $"plan {i}: {Set.CallsUsed - before} calls, {clock.Elapsed.TotalSeconds:0} s. {Master.Problem} {Master.Decisions.LastOrDefault()?.text}");
             before = Set.CallsUsed;
-            File.WriteAllText(Path.Combine(folder, $"plan-{i}.txt"), string.Join("\n", PlanList.Select(item => $"{item.tick - NowTick} {item.title} {item.steps}")) + "\nSKY " + Commas(Master.Sky.Select(entry => entry.weather + entry.ticks)) + "\nNOTES " + Master.Notes);
+            File.WriteAllText(Path.Combine(folder, $"plan-{i}.txt"), string.Join("\n", PlanList.Select(item => $"{item.tick - NowTick} {item.title} {item.steps}")) + "\nSKY " + Commas(Master.Sky.Select(entry => entry.weather + entry.ticks)) + "\nNOTES " + Master.Notes + "\nREMARKS " + Commas(Master.Remarks.Waiting));
             for (int part = 0; part < 6; part++)
             {
                 yield return Ticks(4 * GenDate.TicksPerHour);
