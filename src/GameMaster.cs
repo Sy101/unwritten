@@ -371,7 +371,13 @@ public class GameMaster : GameComponent
 
     public void TryAgain()
     {
-        if (problem != null) PlanNow();
+        bool drop = talk?.OtherChosen == true;
+        if (drop)
+        {
+            talk.Cancel();
+            (talk, Clicked) = (null, false);
+        }
+        if (drop || problem != null) PlanNow();
     }
 
     public void PlanSoon(int apart = MinTicksBetweenPlans)

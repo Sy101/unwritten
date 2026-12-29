@@ -158,7 +158,7 @@ static async Task<int> Checks()
         "five storytellers have a personality, and it is in the rules");
     string whole = Protocol.WithAnswer(EventProtocol.WithCustom(Protocol.Schema));
     // Windows allows 32,767. Each quote gets a backslash there, and the program and its other arguments need room too.
-    string longest = Protocol.RulesFor(new string('x', 1500)) + EventProtocol.CustomRules + Protocol.ToKnowRules + Protocol.AnswerRulesFor(true, true) + whole;
+    string longest = Protocol.RulesFor(new string('x', 1500), quests: true) + EventProtocol.CustomRules + Protocol.ToKnowRules + Protocol.AnswerRulesFor(true, true) + whole;
     int length = longest.Length + longest.Count(c => c == '"');
     Check(JsonNode.Parse(Protocol.Schema) is JsonObject && JsonNode.Parse(Protocol.ChapterSchema) is JsonObject && JsonNode.Parse(Protocol.CheckSchema) is JsonObject && Protocol.ChapterRules.Contains("[PERSONALITY]") && JsonNode.Parse(whole)["properties"] is JsonObject parts && parts["answer"] != null && parts["custom"] != null && length < 31_000 && EventProtocol.WriterRules.Length + Protocol.ToKnowRules.Length + string.Join(" ", Allowed.GameTypes).Length < 28_000, $"the schema is valid and fits on a Windows command line: {length}, {longest.Length}");
 
@@ -168,6 +168,7 @@ static async Task<int> Checks()
 
     string[] slips = ["{\"when\":\"hurt\",\"when\":\"sick\"}}", "[{\"when\":\"hurt\",\"text\":\"So \"brave\".\"}]}", "[{\"when\":\"hu"];
     Check(slips.All(slip => Json.Inside("Here: {\"events\":[{\"title\":\"A\"}],\"reason\":\"x\",\n \"remarks\": " + slip) is { Count: 2 } kept && kept.Str("reason") == "x") && Json.Inside("{\"remarks\":[{],\"reason\":\"x\"}") == null, "a slip in the remarks doesn't cost the plan");
+    Check(Protocol.RulesFor("", quests: true) is var reminds && Protocol.RulesFor("") is var quiet && reminds.Contains("ACTIVE QUESTS") && !quiet.Contains("ACTIVE QUESTS") && quiet.Contains("through events.") && quiet.Contains("- Be sparing with gifts."), "the reminders about quests can be switched off, and nothing else goes with them");
     string silent = Protocol.RulesFor("", remarks: false) + Protocol.SchemaFor(weather: true, remarks: false);
     Check(!silent.Contains("remark", StringComparison.OrdinalIgnoreCase) && silent.Contains("In why and reason you speak") && JsonNode.Parse(Protocol.SchemaFor(weather: false, remarks: false))["properties"]["reason"] != null && Protocol.SchemaFor(weather: true) == Protocol.Schema, "nor are remarks that are switched off");
 
@@ -570,6 +571,8 @@ static void CustomEvents()
         foreach (var pawn in Colonists) { var health = pawn.health; health.hediffSet.hediffs.RemoveAll(h => h.def.isBad); pawn.needs.mood.CurLevel = 1; } End();
         var steel = Map.listerThings.ThingsOfDef(ThingDefOf.Steel).ToList(); steel.RemoveAll(t => t.stackCount < 5); steel.Clear(); var few = Map.listerThings.AllThings.TakeRandomDistinct(3); few.RemoveAt(0); Map.listerThings.AllThings[0].HitPoints = 5;
         var own = Colonists; own.RemoveAll(p => p.Downed); var parms = new IncidentParms(); parms.gifts = new List<Thing>(); parms.gifts.Add(Colonists[0]); Colonists[0].inventory.innerContainer.RemoveAll(t => t.def.IsMeat); Colonists[0].equipment.Remove(null);
+        var things = new List<Thing>(); Map.listerThings.AllThings.CopyToList(things); GenCollection.CopyToList(Map.listerThings.AllThings, things); Map.listerThings.AllThings.InRandomOrder(things).First(); Array.Copy(GenAdj.CardinalDirections, new IntVec3[4], 4);
+        var hurt = Colonists[0].health.hediffSet.GetNotMissingParts().First(p => p.coverage > 0); hurt = hurt.parent ?? hurt; Colonists[0].TakeDamage(new DamageInfo(DamageDefOf.Cut, 5, hitPart: hurt)); Colonists[0].health.RestorePart(hurt); var wound = HediffMaker.MakeHediff(HediffDefOf.Cut, Colonists[0], hurt); wound.Part = hurt; wound.Severity = 2;
         string shout = ThingDefOf.Steel.LabelCap.Replace("S", "s"); Map.mapPawns.FreeColonistsSpawned[0].health.hediffSet.hediffs.Clear(); Memory["n"] = Convert.ToInt32("3").ToString(CultureInfo.InvariantCulture) + (1.5f).ToString(System.Globalization.CultureInfo.InvariantCulture);
         """));
 
@@ -590,7 +593,7 @@ static void CustomEvents()
         ("moving time", "Find.TickManager.DoSingleTick();"),
         ("changing a definition in a tuple", "(ThingDefOf.Steel.stackLimit, _) = (1, 2);"), ("changing a definition by reference", "var r = __makeref(ThingDefOf.Steel.stackLimit); __refvalue(r, int) = 5;"),
         ("changing a definition's list", "ThingDefOf.Steel.statBases.Clear();"), ("changing a definition's list, carefully", "ThingDefOf.Steel.statBases?.Clear();"), ("a new definition of another kind", "var d = new IncidentDef();"),
-        ("changing a definition's list in a variable", "var stats = ThingDefOf.Steel.statBases; stats.Clear();"),
+        ("changing a definition's list in a variable", "var stats = ThingDefOf.Steel.statBases; stats.Clear();"), ("a body part all people share", "var part = Colonists[0].health.hediffSet.GetNotMissingParts().First(); part.coverage = 9f;"),
         ("shuffling the game's own list", "GenAdj.CardinalDirections.Shuffle();"), ("changing the game's own array", "GenRadial.RadialPattern[0] = IntVec3.Zero;"), ("one part of a value in it", "GenRadial.RadialPattern[0].x++;"), ("a switch of the game", "Thing.allowDestroyNonDestroyable = true;"),
         ("a definition through a method of the game", "ThingDefOf.Steel.SetStatBaseValue(StatDefOf.MarketValue, 100);"), ("a definition's shortcut", "ThingDefOf.Steel = ThingDefOf.WoodLog;"), ("the game's own array by ref", "ref var cell = ref GenAdj.CardinalDirections[0]; cell = IntVec3.Zero;"),
         ("sorting it with Array", "Array.Sort(GenRadial.RadialPatternRadii);"), ("turning it around with Array", "System.Array.Reverse(GenAdj.CardinalDirections);"), ("filling it", "Array.Fill(GenAdj.CardinalDirections, IntVec3.Zero);"),
@@ -603,6 +606,9 @@ static void CustomEvents()
         ("what holds a thing", "Colonists[0].holdingOwner.Clear();"), ("the list in a bag", "Colonists[0].inventory.innerContainer.InnerListForReading.Clear();"), ("clothes", "Colonists[0].apparel.WornApparel.Clear();"), ("conditions", "Map.gameConditionManager.ActiveConditions.Clear();"),
         ("a game list in a variable", "var list = Map.listerThings.ThingsOfDef(ThingDefOf.Steel); if (list.Count > 0) list.Remove(list[0]);"), ("a game list over two variables", "var lister = Map.listerThings; var all = lister.AllThings; IList<Thing> same = all; same[0] = null;"), ("a game list, carefully", "Map?.listerThings?.AllThings?.Clear();"), ("a game list, surely", "Map.listerThings.AllThings!.Clear();"),
         ("a game list's method handed on", "Colonists.All(Map.mapPawns.FreeColonists.Remove);"), ("sorting a game list", "Map.listerThings.AllThings.SortBy(t => t.HitPoints);"), ("swapping in a game list", "Map.listerThings.AllThings.Replace(null, null);"), ("the lister itself", "Map.listerThings.Remove(Colonists[0]);"), ("the pawns' own register", "Map.mapPawns.DeRegisterPawn(Colonists[0]);"),
+        ("copying into a game list", "new List<Thing>().CopyToList(Map.listerThings.AllThings, true);"), ("copying into it in a variable, by name", "var all = Map.listerThings.AllThings; GenCollection.CopyToList(clear: true, target: all, source: new List<Thing>());"),
+        ("a game list as working list", "Colonists.InRandomOrder(Map.mapPawns.FreeColonistsSpawned).ToList();"), ("burning a game list", "Map.listerBuildings.allBuildingsColonist[0].TryGetComp<CompRefuelable>().Refuel(Map.listerThings.ThingsOfDef(ThingDefOf.WoodLog));"), ("collecting things in a game list", "Map.listerThings.GetAllThings(Map.listerThings.AllThings);"),
+        ("copying into the game's own array", "Array.Copy(new IntVec3[4], GenAdj.CardinalDirections, 4);"), ("the same with CopyTo", "new List<IntVec3>().CopyTo(GenAdj.CardinalDirections);"), ("shuffling it with Random", "new System.Random().Shuffle(GenAdj.CardinalDirections);"),
         ("an event of the game", "Colonists[0].inventory.innerContainer.OnContentsChanged += () => End();"), ("other cultures", "CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;"), ("a culture by name", """var c = new CultureInfo("de");"""), ("Convert to any type", """Convert.ChangeType("1", typeof(int));"""),
         ("throwing the map away", "((IDisposable)(object)Map).Dispose();"), ("goto case", "switch (HoursPassed) { case 0: goto case 1; case 1: goto case 0; }"), ("delegate { }", "Func<int> f = null; f = delegate { return f() + 1; };"),
         ("query syntax", "var n = (from a in Colonists from b in Colonists select a).Count();"),

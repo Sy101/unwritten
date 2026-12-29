@@ -106,10 +106,12 @@ public partial class SelfTest
         yield return QuietPlan();
         Check(Left() == "", "the next plan drops what did not fit: " + Left());
 
-        Set.remarks = false;
+        Check(!LastArguments.Contains("Open quests belong"), "the AI is not asked to remind of quests");
+        (Set.remarks, Set.remindOfQuests) = (false, true);
         yield return QuietPlan();
+        Check(LastArguments.Contains("Open quests belong"), "until the player switches it on");
         Check(!LastArguments.Contains("remarks") && !LastReport.Contains("REMARKS"), "switched off, the AI hears nothing of them");
-        Set.remarks = true;
+        (Set.remarks, Set.remindOfQuests) = (true, false);
         Healthy();
     }
 }

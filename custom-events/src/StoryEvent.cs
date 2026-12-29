@@ -14,6 +14,7 @@ public abstract class StoryEvent
     protected Dictionary<string, string> Memory => run.memory;
     protected float Points => run.Points;
     protected List<Pawn> Colonists => Map.mapPawns.FreeColonistsSpawned.ToList();
+    protected List<Faction> Enemies => Find.FactionManager.AllFactionsVisible.Where(faction => !faction.defeated && faction.HostileTo(Faction.OfPlayer) && !Truce.Protects(Map, faction)).ToList();
 
     public abstract void Start();
     public virtual void EveryHour() { }
@@ -121,7 +122,7 @@ public class RunningEvent : IExposable
     }
 
     // One character that XML can't hold would keep the player from saving at all.
-    internal static string Savable(string text) => string.Concat((text ?? "").Where(XmlConvert.IsXmlChar));
+    internal static string Savable(string text) => string.Concat((text ??= "").Where((c, i) => XmlConvert.IsXmlChar(c) || char.IsSurrogatePair(text, i) || i > 0 && char.IsSurrogatePair(text, i - 1)));
 
     public void ExposeData()
     {

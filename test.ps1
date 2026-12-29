@@ -37,7 +37,7 @@ if ($Service -ne 'claude' -and ($Idea -or -not $PSBoundParameters.ContainsKey('M
 $addOn = [bool]($Custom -or $Idea)
 if ($Only) {
     if ($addOn -or $Live -or $Long -or $Bench -or $Mods -or $Languages) { throw '-Only is for the normal test.' }
-    $parts = 'CheckedChapters', 'BrokenReports', 'EveryBlock', 'Feelings', 'LetterLinks', 'WhatTheAiKnows', 'RicherChoices', 'WhoComes', 'Truces', 'EventFields', 'WhoStays', 'OddEvents', 'EndingConditions', 'LastingChanges', 'ShortRemarks', 'Theft', 'StoryForRimTalk',
+    $parts = 'CheckedChapters', 'BrokenReports', 'EveryBlock', 'Feelings', 'LetterLinks', 'WhatTheAiKnows', 'RicherChoices', 'WhoComes', 'Truces', 'EventFields', 'WhoStays', 'OddEvents', 'EndingConditions', 'LastingChanges', 'ShortRemarks', 'Theft', 'QuestsInTheReport', 'StoryForRimTalk',
         'TwoColonies', 'PlansAndMemory', 'IfAndWait', 'WebService', 'OtherAis', 'ReportWindow', 'SettingsTest', 'LocalPrograms', 'FightRecords', 'PrayersTest', 'Attitudes', 'WhatToKnow', 'RhythmAndBackup', 'EveryLanguage'
     $wanted = $Only -split ',' # With powershell -File they come as one text.
     $unknown = $wanted | Where-Object { $_ -notin $parts }

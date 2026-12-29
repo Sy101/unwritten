@@ -299,6 +299,10 @@
   <Unwritten.Remarks>이야기꾼의 짧은 한마디</Unwritten.Remarks>
   <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
   <Unwritten.Remarks.Tip>가끔 이야기꾼이 화면 왼쪽 위에 한 줄로 정착지에 대해 한마디 합니다. 많아도 게임 시간으로 8시간에 한 번입니다. 이야기 탭에서 다시 읽을 수 있습니다. AI가 계획과 함께 쓰므로 요청은 늘지 않고 토큰만 조금 더 듭니다.</Unwritten.Remarks.Tip>
+  <!-- EN: Reminders about your open quests -->
+  <Unwritten.RemindOfQuests>진행 중인 임무 상기시키기</Unwritten.RemindOfQuests>
+  <!-- EN: Every few days, somebody brings up one of your open quests: whoever asked for it sends word, or you hear that time is running out. The quests themselves don't change. This costs no extra request, only about 100 tokens more in each. -->
+  <Unwritten.RemindOfQuests.Tip>며칠에 한 번 진행 중인 임무 하나가 이야기에 나옵니다. 임무를 부탁한 쪽에서 소식을 보내거나, 시간이 얼마 남지 않았다는 말을 듣게 됩니다. 임무 자체는 바뀌지 않습니다. 요청은 늘지 않고, 요청마다 토큰만 약 100개 더 듭니다.</Unwritten.RemindOfQuests.Tip>
   <!-- EN: Your people talk about the story ({0}) -->
   <Unwritten.Gossip>정착민이 이야기에 대해 대화 ({0})</Unwritten.Gossip>
   <!-- EN: Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer. -->

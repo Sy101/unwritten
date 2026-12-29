@@ -69,12 +69,13 @@ public sealed class Conversation
     public bool AwaitsClick { get; private set; }
     public Phrase WhyBackupAi { get; private set; } // Null while the first AI is asked.
     public Service Service => service;
+    public bool OtherChosen => tried[0] != Settings.Current.Ai;
     public Phrase Asks => new("Unwritten.List", service.Label, service.NameOf(tried[^1].model));
 
     public Conversation(GameMaster master, Scan scan, Map map)
     {
         bool weather = !Settings.Current.leftToGame.Contains("weather");
-        (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality, weather, Settings.Current.unusualEvents, Settings.Current.remarks), Protocol.SchemaFor(weather, Settings.Current.remarks));
+        (this.master, this.scan, this.map, rules, schema) = (master, scan, map, Protocol.RulesFor(master.Personality, weather, Settings.Current.unusualEvents, Settings.Current.remarks, Settings.Current.remindOfQuests), Protocol.SchemaFor(weather, Settings.Current.remarks));
         master.AddOn.Offer(ref rules, ref schema);
         rules += Protocol.ToKnowRulesFor(master.ToKnow);
         if (heard.Count > 0) (rules, schema) = (rules + Protocol.AnswerRulesFor(heard.Any(plea => !plea.Direct), heard.Any(plea => plea.Direct)), Protocol.WithAnswer(schema));
@@ -271,7 +272,7 @@ public sealed class Conversation
         {
             var found = Colony.Match(entry.Str("name"), Unwritten.Rolls.PossibleWeather(map), out string hint);
             if (found != null) plan.Weather.Add(new WeatherChoice(found.defName, Math.Clamp(entry.Num("hours") ?? 12, 1, 72)));
-            else errors.Add($"weather: \"{entry.Said("name", 40)}\" does not fit this place and season.{hint}");
+            else if (map.weatherDecider.ForcedWeather is not { } forced || Colony.Match(entry.Str("name"), [forced], out _) == null) errors.Add($"weather: \"{entry.Said("name", 40)}\" does not fit this place and season.{hint}");
         }
 
         plan.Extra = master.AddOn.Read(answer, map.uniqueID);

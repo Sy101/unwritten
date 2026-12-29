@@ -4,6 +4,7 @@ using System.Reflection.PortableExecutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace Unwritten;
 
@@ -103,11 +104,15 @@ public static class EventCompiler
         "AddUnique", "AddRangeUnique", "AddRangeFast", "PopFront", "SymmetricExceptWith", "Fill", "SetValue",
         "SortByColor", "AddRangeNoAlloc", "AddRangeWhereFast", "InsertIntoSortedList", "RemoveBatchUnordered", "ClearNullAndDestroyed", "Replace", "Increment", "TryPop", "TryDequeue"];
 
+    // The method and the parameter it writes into. Those that only take lists the game never keeps are left out.
+    private static readonly HashSet<string> Fills = ["CopyToList.target", "InRandomOrder.workingList", "CopyTo.array", "Copy.destinationArray", "ConstrainedCopy.destinationArray", "Sort.items", "Shuffle.values", "GetThingsOfType.list",
+        "GetAllThings.list", "GetDirectRelations.list", "GetAllGameConditionsAffectingMap.listToFill", "SpawnIrregularLump.area", "SpawnIrregularLump.spawned", "Refuel.fuelThings", "Arrive.pawns"];
+
     // These are not kept by the game, or like hediffs have no other record that would no longer fit.
     private static readonly HashSet<string> Changeable = ["HediffSet.hediffs", "IncidentParms", "LookTargets", "PawnGenerationRequest", "DamageResult", "GenCollection.TakeRandomDistinct"];
 
     // Changes to definitions and static fields are not undone by loading a save.
-    // shortcut: a variable is only followed to its declared value: a list that gets into it later, or through a method, a foreach, a lambda, ?: or ??, gets past this, and so do Array.Copy and CopyTo.
+    // shortcut: a variable is only followed to its declared value: a list that gets into it later, or through a method, a foreach, a lambda, ?: or ??, gets past this.
     private static void CheckWrites(SyntaxNode root, SemanticModel model, List<string> problems)
     {
         static IEnumerable<ExpressionSyntax> Parts(ExpressionSyntax target) => target is TupleExpressionSyntax tuple ? tuple.Arguments.SelectMany(argument => Parts(argument.Expression)) : [target];
@@ -140,12 +145,14 @@ public static class EventCompiler
         }
         foreach (var node in root.DescendantNodes())
         {
-            bool assigned = node is not (InvocationExpressionSyntax or MemberAccessExpressionSyntax);
+            bool filled = node is ArgumentSyntax && model.GetOperation(node) is IArgumentOperation { Parameter: { } parameter } && Fills.Contains(parameter.ContainingSymbol.Name + "." + parameter.Name);
+            bool assigned = !filled && node is not (InvocationExpressionSyntax or MemberAccessExpressionSyntax);
             var changed = node switch
             {
                 AssignmentExpressionSyntax assignment => assignment.Left,
                 PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression } prefix => prefix.Operand,
                 PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PostIncrementExpression or (int)SyntaxKind.PostDecrementExpression } postfix => postfix.Operand,
+                ArgumentSyntax argument when filled => argument.Expression,
                 ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.RefKeyword or (int)SyntaxKind.OutKeyword } argument => argument.Expression,
                 RefExpressionSyntax reference => reference.Expression,
                 InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax or MemberBindingExpressionSyntax } call when Changes.Contains(Called(call))
@@ -158,7 +165,7 @@ public static class EventCompiler
                 bool Shared(ITypeSymbol type)
                 {
                     for (; type != null; type = type.BaseType)
-                        if (type.ToDisplayString() is "Verse.Def" or "Verse.CompProperties" || type.Name.EndsWith("Properties")) return true;
+                        if (type.ToDisplayString() is "Verse.Def" or "Verse.CompProperties" or "Verse.BodyPartRecord" || type.Name.EndsWith("Properties")) return true;
                     return false;
                 }
                 var symbol = model.GetSymbolInfo(part).Symbol;

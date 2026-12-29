@@ -20,8 +20,7 @@ public static class Briefing
         Part(text, "CAMPS AND OTHER PLACES NEARBY", Late(() => Colony.Nearest(map, Find.WorldObjects.Sites)).Where(near => near.tiles <= Colony.NearTiles && near.place.parts.Count > 0).Select(near => Spot(near)
             + (near.place.Faction == null ? "" : ", " + Text.Clean(near.place.Faction.Name, 40)) + (HoursLeft(near.place) is int left ? $", gone in {left} hours" : "")), 1000);
         Part(text, "FACTIONS AMONG THEMSELVES (those not listed are neutral)", Late(Among), 2500);
-        Part(text, "ACTIVE QUESTS", Find.QuestManager.QuestsListForReading.Where(quest => !quest.hidden && quest.State is QuestState.NotYetAccepted or QuestState.Ongoing)
-            .Select(quest => $"{Text.Clean(quest.name, 60)} ({(quest.State == QuestState.Ongoing ? "accepted" : "offered")})"), 1000, 80, settings.activeQuestsListed);
+        Part(text, "ACTIVE QUESTS (only what the player knows. The lookup \"events\" with the name of one gives its whole text)", Late(ActiveQuests.Report), 3000, 130, settings.activeQuestsListed);
 
         Part(text, master.ChronicleFull ? "CHRONICLE (full: please send chronicle_rewrite, under 1500 characters)" : "CHRONICLE", master.Chronicle.Select(line => $"{Day(line.tick)}: {line.text}"), 6000, newest: true);
         int recentFrom = Now - settings.recentDays * GenDate.TicksPerDay;
@@ -50,7 +49,7 @@ public static class Briefing
         Part(text, "CAN HAPPEN NOW", Late(() => EventList(scan, places.Count > 1)), 9000, 150, settings.eventsListed);
         Part(text, "QUESTS", Late(() => InFairOrder(scan.Quests)).Select(Catalog.Describe), 3000, 150, settings.questsListed);
         if (!settings.leftToGame.Contains("weather"))
-            Part(text, $"WEATHER ({Safely("the weather", () => $"now: {map.weatherManager.curWeather.defName}, for {Rolls.WeatherHoursLeft(map)} more hours")})", Late(() => Rolls.PossibleWeather(map)).Select(def => def.defName), 1000);
+            Part(text, $"WEATHER ({Safely("the weather", () => $"now: {map.weatherManager.curWeather.defName}, {(map.weatherDecider.ForcedWeather == null ? $"for {Rolls.WeatherHoursLeft(map)} more hours" : "forced by something, so no other weather can start before that ends")}")})", Late(() => Rolls.PossibleWeather(map)).Select(def => def.defName), 1000);
         Part(text, "CONDITIONS YOU CAN END", Late(() => Steps.ConditionsToEnd(map)), 1000);
         Part(text, "ILLNESSES", Catalog.Illnesses.Keys.Select(def => def.defName), 3000);
 
@@ -132,7 +131,7 @@ public static class Briefing
         foreach (var each in find()) yield return each;
     }
 
-    private static readonly (IncidentDef def, string what)[] Visits =
+    private static (IncidentDef def, string what)[] Visits =>
         [(IncidentDefOf.RaidEnemy, "raid"), (IncidentDefOf.VisitorGroup, "visit"), (IncidentDefOf.TraderCaravanArrival, "trade"), (IncidentDefOf.RaidFriendly, "help in a fight")];
 
     internal static IEnumerable<string> Factions(Map map) => Colony.Factions
@@ -262,7 +261,7 @@ public static class Briefing
         yield return "Next big threat: " + (!allowed ? "none, they are switched off." : wait > 0 ? $"{Conversation.Hours(wait)} hours from now at the earliest." : "possible from now on.");
     }
 
-    private static string Days(int ticks) => $"{ticks / (float)GenDate.TicksPerDay:0.#}";
+    internal static string Days(int ticks) => $"{ticks / (float)GenDate.TicksPerDay:0.#}";
 
     private static string Spot<T>((T place, float tiles) near) where T : WorldObject => $"{Text.Clean(near.place.Label, 40)}: {near.tiles:0} tiles";
 
@@ -325,8 +324,8 @@ public static class Briefing
             {
                 "colonist" => Character.File(query),
                 "faction" => FactionInfo(query),
-                "events" => Lines(Search(Catalog.Events.Concat<Def>(Catalog.Quests), query, 12)
-                    .Select(def => (def is QuestScriptDef ? "quest: " : "event: ") + Catalog.Describe(def) + (scan.Has(def) ? "" : " [not possible now, only later or in a choice]") + (Catalog.FromTheGame(def) ? ". " + Text.Clean((def as IncidentDef)?.letterText ?? def.description, 200) : ""))),
+                "events" => Lines(ActiveQuests.Lookup(query).Concat(Search(Catalog.Events.Concat<Def>(Catalog.Quests), query, 12)
+                    .Select(def => (def is QuestScriptDef ? "quest: " : "event: ") + Catalog.Describe(def) + (scan.Has(def) ? "" : " [not possible now, only later or in a choice]") + (Catalog.FromTheGame(def) ? ". " + Text.Clean((def as IncidentDef)?.letterText ?? def.description, 200) : "")))),
                 "items" => Lines(Search(DefDatabase<ThingDef>.AllDefs.Where(Steps.IsItem), query, 12).Select(def => $"{def.defName} - {Text.Clean(def.label, 40)}, worth {Steps.Worth(def):0.#} silver each")),
                 "log" => Lines(master.Log.Where(line => Defences.Has(line.text, query)).TakeLast(15).Select(line => $"{Day(line.tick)}: {line.text}")),
                 "fights" => master.Fights.Lookup(query),

@@ -204,9 +204,9 @@ public static partial class Steps
                 }
                 string what = Label(kind) ?? $"{kind.Replace('_', ' ')} {step.Str("name")}".Trim();
                 outcome = scene.Fail(scene.WaitsFor == null ? new("Unwritten.MomentNeverCame", what) : new("Unwritten.MomentNeverCameBecause", what, scene.WaitsFor));
-                scene.Item.giveUpTick = Now + GenDate.TicksPerDay / 2;
                 if (left.Count == 0) scene.Item.why = "";
             }
+            scene.Item.giveUpTick = Now + GenDate.TicksPerDay / 2;
             string whyNot = step.Str("if_not");
             if (outcome == Outcome.Failed) Excuse(scene.Item.title, whyNot, left);
             else if (whyNot != "" && !IsExtra(kind)) ForgetWhyNot(left);
@@ -604,10 +604,16 @@ public static partial class Steps
     {
         var parms = StorytellerUtility.DefaultParmsNow(IncidentCategoryDefOf.GiveQuest, Find.World);
         if (parms.points <= 0) parms.points = StorytellerUtility.DefaultThreatPointsNow(Find.World);
-        parms.points = Points(parms.points, step);
+        float normal = parms.points;
+        parms.points = Points(normal, step);
         parms.questScriptDef = Def<QuestScriptDef>(step);
         var giver = IncidentDefOf.GiveQuest_Random;
-        if (!CanFire(giver.Worker, parms)) return Outcome.Later;
+        if (!CanFire(giver.Worker, parms))
+        {
+            // Some quests only exist within a range of points, so normal strength may still do.
+            parms.points = normal;
+            if (!CanFire(giver.Worker, parms)) return Outcome.Later;
+        }
         using (Recorder.Watch("AI"))
             return Recorder.Fire(new FiringIncident(giver, null, parms), out var broken) ? Outcome.Done
                 : scene.Fail(broken == null ? new("Unwritten.QuestNotOffered", parms.questScriptDef.defName) : new("Unwritten.QuestNotOfferedBecause", parms.questScriptDef.defName, broken));
@@ -861,6 +867,7 @@ public static partial class Steps
     private static void CheckWeather(JsonObject step, Check check)
     {
         if (Settings.Current.leftToGame.Contains("weather")) { check.Fail("the player leaves the weather to the game"); return; }
+        if (check.Today && check.Map.weatherDecider.ForcedWeather != null) { check.Fail("something forces the weather, so no other weather can start before that ends"); return; }
         Name(step, check, Rolls.PossibleWeather(check.Map), "not a weather that fits this place and season");
         Range(step, check, "hours", 1, 72, 12);
     }

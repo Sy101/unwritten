@@ -50,6 +50,7 @@ public class Settings : ModSettings
     public bool everyonePrays;
     public bool talk;
     public bool remarks = true;
+    public bool remindOfQuests;
     public bool gossip = true;
     public bool checkChapters;
     public string correctionModel = "", correctionEffort = "";
@@ -222,6 +223,7 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref everyonePrays, "everyonePrays");
         Scribe_Values.Look(ref talk, "talk");
         Scribe_Values.Look(ref remarks, "remarks", true);
+        Scribe_Values.Look(ref remindOfQuests, "remindOfQuests");
         Scribe_Values.Look(ref gossip, "gossip", true);
         Scribe_Values.Look(ref checkChapters, "checkChapters");
         Scribe_Values.Look(ref correctionModel, "correctionModel", "");
@@ -622,6 +624,7 @@ public class UnwrittenMod : Mod
         if (ModsConfig.IdeologyActive) list.CheckboxLabeled(Say("Unwritten.EveryonePrays"), ref settings.everyonePrays, Say("Unwritten.EveryonePrays.Tip"));
         list.CheckboxLabeled(Say("Unwritten.TalkDirectly"), ref settings.talk, Say("Unwritten.TalkDirectly.Tip"));
         list.CheckboxLabeled(Say("Unwritten.Remarks"), ref settings.remarks, Say("Unwritten.Remarks.Tip"));
+        list.CheckboxLabeled(Say("Unwritten.RemindOfQuests"), ref settings.remindOfQuests, Say("Unwritten.RemindOfQuests.Tip"));
         if (Gossip.Listeners != "") list.CheckboxLabeled(Say("Unwritten.Gossip", Gossip.Listeners), ref settings.gossip, Say("Unwritten.Gossip.Tip", Gossip.Listeners));
         list.CheckboxLabeled(Say("Unwritten.CheckChapters"), ref settings.checkChapters, Say("Unwritten.CheckChapters.Tip"));
     }

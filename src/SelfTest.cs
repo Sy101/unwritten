@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using HarmonyLib;
 using RimWorld.Planet;
+using RimWorld.QuestGen;
 using Verse.AI.Group;
 
 namespace Unwritten;
@@ -1038,6 +1039,7 @@ public partial class SelfTest(Game game) : GameComponent
         yield return ShortRemarks();
         three = SameOne(three);
         yield return Theft();
+        yield return QuestsInTheReport();
         yield return StoryForRimTalk();
 
         yield return TwoColonies();
@@ -1377,6 +1379,14 @@ public partial class SelfTest(Game game) : GameComponent
         Check(Map == home, "the test goes on at home");
     }
 
+    private sealed class QuestNode_OnlyNormal : QuestNode
+    {
+        public QuestNode inner;
+        public float points;
+        protected override void RunInt() => inner.Run();
+        protected override bool TestRunInt(Slate slate) => Math.Abs(slate.Get<float>("points") - points) < 1 && inner.TestRun(slate);
+    }
+
     private static IEnumerable EveryBlock()
     {
         foreach (var condition in Map.gameConditionManager.ActiveConditions.ToList()) condition.End();
@@ -1596,8 +1606,12 @@ public partial class SelfTest(Game game) : GameComponent
         var patient = PlanTitled("Two waits");
         Check(patient != null && Json.Array(patient.steps).Count == 1 && patient.giveUpTick > NowTick + GenDate.TicksPerHour && Told("Two waits") == 0, "the step after it gets its own time to wait: " + patient?.steps);
         Unplan("Two waits");
+        (IncidentWorker_Picky.Needs, IncidentWorker_Picky.Then) = (0, () => IncidentWorker_Picky.Needs = float.MaxValue);
+        RunSteps("One wait", $"{Comes},{Comes}");
+        IncidentWorker_Picky.Then = null;
+        Check(Unplan("One wait") == 1, "also when the step before it worked at the last moment");
         string Goodwill(int amount) => $$"""{"do":"goodwill","name":"{{friend.Name}}","amount":{{amount}},"if_not":"They shrugged."}""";
-        RunSteps("Kind words", $"{Goodwill(1)},{Comes}");
+        RunSteps("Kind words", $"{Goodwill(1)},{Breaks}");
         RunSteps("Kind words after", $"{Comes},{Goodwill(-1)}");
         friend.RelationWith(Faction.OfPlayer).baseGoodwill = 100;
         RunSteps("Best friends", $"{Goodwill(5)},{Goodwill(5)}");
@@ -1856,6 +1870,16 @@ public partial class SelfTest(Game game) : GameComponent
             Check(errors.Count == 0 && (worked == null ? !trouble.Contains("broke and") : trouble == "" && !waits && worked()), $"building block {kind}{(waits ? " (waits for a better moment)" : "")} {trouble}");
             yield return 0;
         }
+        var choosy = scan.Quests.First(Catalog.FromTheGame);
+        var root = choosy.root;
+        choosy.root = new QuestNode_OnlyNormal { inner = root, points = StorytellerUtility.DefaultThreatPointsNow(Find.World) };
+        foreach (string strength in (string[])["0.5", "1.5"])
+        {
+            int offers = Find.QuestManager.QuestsListForReading.Count;
+            RunSteps("Choosy quest", $$"""{"do":"quest","name":"{{choosy.defName}}","strength":{{strength}}}""", 60_000);
+            Check(Unplan("Choosy quest") == 0 && Find.QuestManager.QuestsListForReading.Count > offers, $"{choosy.defName}, not possible at strength {strength}, comes at normal strength");
+        }
+        choosy.root = root;
         int midnight = NowTick + (24 - GenLocalDate.HourInteger(Map)) * GenDate.TicksPerHour;
         Check(Briefing.Day(midnight) != Briefing.Day(midnight - GenDate.TicksPerHour) && Briefing.Day(midnight) == Briefing.Day(midnight + 23 * GenDate.TicksPerHour), "a new day begins at midnight");
         RunSteps("World", Camp("Southern League", "outpost"));
@@ -2024,6 +2048,7 @@ public partial class SelfTest(Game game) : GameComponent
         favour.SetInitiallyAccepted();
         Find.QuestManager.Add(favour);
         foreach (var (way, leaves, kind, action) in ((string, bool, GuestStatus?, Action<Pawn>)[])[
+            ("given away", true, GuestStatus.Prisoner, pawn => { (TradeSession.trader, TradeSession.giftMode) = (trader, true); pawn.PreTraded(TradeAction.PlayerSells, fresh[2], trader); TradeSession.Close(); }),
             ("sold", true, GuestStatus.Prisoner, pawn => pawn.PreTraded(TradeAction.PlayerSells, fresh[2], trader)),
             ("released", true, GuestStatus.Prisoner, GenGuest.PrisonerRelease),
             ("a released slave", true, GuestStatus.Slave, GenGuest.SlaveRelease),
@@ -2073,8 +2098,10 @@ public partial class SelfTest(Game game) : GameComponent
             AddPlan(-9, "About Violet", far, LetterStep("Violet", "Violet sings."));
             action(person);
             int kept = PlanList.RemoveAll(item => item.id == -9);
-            bool told = Master.Log.Any(line => line.text.StartsWith(Colony.Tag(person) + " "));
+            var lines = Master.Log.Where(line => line.text.StartsWith(Colony.Tag(person) + " ")).Select(line => line.text).ToList();
+            bool told = lines.Count > 0;
             Check(kept == (leaves ? 0 : 1) && told == leaves && Colony.People().Contains(person) == (!leaves && way != Lent), $"{way}: what was planned about them {(leaves ? "is withdrawn, and the AI is told" : "stays")}");
+            if (way is "given away" or "sold") Check(lines is [var single] && single.EndsWith(way == "sold" ? " was sold" : " was let go or sent away"), $"{way}: the history says so, once: {string.Join(" / ", lines)}");
             person.GetCaravan()?.Destroy();
             foreach (var flight in Find.WorldObjects.TravellingTransporters.ToList()) flight.Destroy();
             if (!person.Destroyed) person.Destroy();
