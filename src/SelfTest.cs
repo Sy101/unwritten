@@ -2024,6 +2024,7 @@ public partial class SelfTest(Game game) : GameComponent
         favour.SetInitiallyAccepted();
         Find.QuestManager.Add(favour);
         foreach (var (way, leaves, kind, action) in ((string, bool, GuestStatus?, Action<Pawn>)[])[
+            ("given away", true, GuestStatus.Prisoner, pawn => { (TradeSession.trader, TradeSession.giftMode) = (trader, true); pawn.PreTraded(TradeAction.PlayerSells, fresh[2], trader); TradeSession.Close(); }),
             ("sold", true, GuestStatus.Prisoner, pawn => pawn.PreTraded(TradeAction.PlayerSells, fresh[2], trader)),
             ("released", true, GuestStatus.Prisoner, GenGuest.PrisonerRelease),
             ("a released slave", true, GuestStatus.Slave, GenGuest.SlaveRelease),
@@ -2073,8 +2074,10 @@ public partial class SelfTest(Game game) : GameComponent
             AddPlan(-9, "About Violet", far, LetterStep("Violet", "Violet sings."));
             action(person);
             int kept = PlanList.RemoveAll(item => item.id == -9);
-            bool told = Master.Log.Any(line => line.text.StartsWith(Colony.Tag(person) + " "));
+            var lines = Master.Log.Where(line => line.text.StartsWith(Colony.Tag(person) + " ")).Select(line => line.text).ToList();
+            bool told = lines.Count > 0;
             Check(kept == (leaves ? 0 : 1) && told == leaves && Colony.People().Contains(person) == (!leaves && way != Lent), $"{way}: what was planned about them {(leaves ? "is withdrawn, and the AI is told" : "stays")}");
+            if (way is "given away" or "sold") Check(lines is [var single] && single.EndsWith(way == "sold" ? " was sold" : " was let go or sent away"), $"{way}: the history says so, once: {string.Join(" / ", lines)}");
             person.GetCaravan()?.Destroy();
             foreach (var flight in Find.WorldObjects.TravellingTransporters.ToList()) flight.Destroy();
             if (!person.Destroyed) person.Destroy();
