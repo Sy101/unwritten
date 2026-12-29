@@ -49,7 +49,7 @@ The Claude plan is the best tested. The ChatGPT and Gemini models in the list ha
 
 A local model is safest, because no company's account is involved. Next is an API key, which is what most companies want apps to use. There is no Gemini key here, because Google's API is not for consumer use, nor for apps that people under 18 are likely to use. Check your service's terms, also for your age: Claude, Google, OpenRouter and Ollama ask for 18 or older.
 
-The mod starts the company's own program on your computer and tells Claude Code and Codex that it is the one asking. It never reads your login. The Claude and ChatGPT plan services ignore any API key on your computer, because it would cost extra. Nothing is sent until you click **Send** in a letter on the right of the screen, unless you switch off **Ask me before each request** under **Advanced**.
+The mod starts the company's own program on your computer and tells Claude Code and Codex that it is the one asking. It never reads your login. The Claude and ChatGPT plan services ignore any API key on your computer, because it would cost extra. With a plan, nothing is sent until you click **Send** in a letter on the right of the screen, unless you switch off **Ask me before each request** under **Advanced**.
 
 ## Free models from OpenRouter
 
@@ -93,7 +93,7 @@ The game, your mods and the model have to fit on the graphics card together, or 
 
 ### Other local programs
 
-The mod also finds LM Studio Bionic, KoboldCpp, llama.cpp, Jan, TextGen, LocalAI and vLLM while they run with a model loaded at their default port. For another port, type the address under **Address**, for example `http://localhost:5000/v1`. If the program wants an API key, as TabbyAPI does, enter it under **Advanced**.
+The mod also finds LM Studio Bionic, KoboldCpp, llama.cpp, Jan, TextGen, LocalAI and vLLM while they run with a model loaded at their default port. If yours uses another port, or wants an API key as TabbyAPI does, type its address under **Address**, for example `http://localhost:5000/v1`. The key goes under **Advanced**.
 
 - **Any program:** set the context length to 32,000 tokens or more.
 - **KoboldCpp:** also raise **Default Gen Amt** to 8192, or longer answers are cut off.

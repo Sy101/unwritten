@@ -200,7 +200,7 @@ Keep `{0}`, `{1}` and `\n`: the mod fills in names and numbers there. It can't c
 
 ## Publish
 
-1. Raise `modVersion` in both `About.xml` files, to the same number.
+1. Raise `modVersion` in both `About.xml` files, to the same number, and merge that to main.
 2. Run the full `./test.ps1`. The release script doesn't.
 3. Run `./release.ps1 -Publish`. It builds both mods from the newest main, runs the offline tests, and puts a zip of each on GitHub. Without `-Publish` it uploads nothing. Do this for every version that goes to Steam, because Steam keeps no older ones.
 
