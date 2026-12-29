@@ -273,7 +273,7 @@ public static class CustomTest
         thanks?.Choices.First().action();
         Check(words.Contains("Told ") && words.Contains("Thank ") && !words.Contains('#') && talked.memory["said"].Contains('#'), "people's numbers are not shown, but the event still gets the option as it wrote it: " + words);
 
-        var enemy = Find.FactionManager.AllFactionsVisible.First(faction => faction.def.humanlikeFaction && faction.HostileTo(Faction.OfPlayer));
+        var enemy = Find.FactionManager.AllFactionsVisible.First(faction => !faction.defeated && faction.def.humanlikeFaction && faction.HostileTo(Faction.OfPlayer));
         bool MayAttack() => Begin(Code("Memory[\"foes\"] = string.Join(\"|\", Enemies.Select(foe => foe.Name)); End();"), "Foes").memory["foes"].Split('|').Contains(enemy.Name);
         bool free = MayAttack();
         Master.StartTruce(enemy, NowTick + 3 * GenDate.TicksPerDay);
@@ -379,8 +379,10 @@ public static class CustomTest
         }
         string Found() => $"broken \"{run.Broken}\", threat {run.Threat}, problems: {string.Join(" | ", run.Problems)}";
 
-        yield return Rehearse(Code("""
-            Faction foes = Find.FactionManager.AllFactionsVisible.First(faction => faction.HostileTo(Faction.OfPlayer) && faction.def.humanlikeFaction);
+        var enemy = Find.FactionManager.AllFactionsVisible.First(faction => !faction.defeated && faction.def.humanlikeFaction && faction.HostileTo(Faction.OfPlayer));
+        Master.StartTruce(enemy, NowTick + 3 * GenDate.TicksPerDay);
+        yield return Rehearse(Code($$"""
+            Faction foes = Enemies.First(faction => faction.Name == "{{enemy.Name}}");
             Pawn foe = PawnGenerator.GeneratePawn(new PawnGenerationRequest(Def<PawnKindDef>("Drifter"), foes));
             Thing gold = ThingMaker.MakeThing(ThingDefOf.Gold);
             gold.stackCount = 300;
@@ -396,7 +398,8 @@ public static class CustomTest
             }
             """), "others");
         Check(run.Broken == null && run.Problems.Count == 0, "a good event is not blamed for what its enemies drop, what the colony makes, enemies and errors that come without it, or another event's question: " + Found());
-        Check(run.Threat, "a raid that is beaten within its first hour is still a threat");
+        Check(run.Threat, "a raid that is beaten within its first hour is still a threat, also by an enemy whose truce may be over by then");
+        Master.Truces.Clear();
         Check(Log.Messages.LastOrDefault(line => line.text.Contains("Rehearsal of \"Rehearsed\""))?.text.Contains("They came to map " + away.uniqueID) == true, "it is rehearsed in the colony it was thought of for");
 
         yield return Rehearse(Code("""
