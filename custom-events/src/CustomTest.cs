@@ -273,6 +273,13 @@ public static class CustomTest
         thanks?.Choices.First().action();
         Check(words.Contains("Told ") && words.Contains("Thank ") && !words.Contains('#') && talked.memory["said"].Contains('#'), "people's numbers are not shown, but the event still gets the option as it wrote it: " + words);
 
+        var enemy = Find.FactionManager.AllFactionsVisible.First(faction => faction.def.humanlikeFaction && faction.HostileTo(Faction.OfPlayer));
+        bool MayAttack() => Begin(Code("Memory[\"foes\"] = string.Join(\"|\", Enemies.Select(foe => foe.Name)); End();"), "Foes").memory["foes"].Split('|').Contains(enemy.Name);
+        bool free = MayAttack();
+        Master.StartTruce(enemy, NowTick + 3 * GenDate.TicksPerDay);
+        Check(free && !MayAttack(), "an event is not offered an enemy that has a truce");
+        Master.Truces.Clear();
+
         var blank = (ChoiceLetter_Custom)LetterMaker.MakeLetter("Nothing to choose", "x", DefDatabase<LetterDef>.GetNamed("Unwritten_CustomChoice"));
         CloseEmpty(blank, () =>
         {

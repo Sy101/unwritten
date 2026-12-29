@@ -312,6 +312,7 @@ Recipes only combine what we built. As a last resort the AI may also invent an e
 - They may only use half of the request limit, the rest is for planning. After each one, made or given up, the next idea waits a week.
 - Nobody plays in the hidden copy, so what depends on the player (rescuing, capturing) is not rehearsed, only the answers to letters are.
 - In the hidden copy no storyteller sends anything, and the man in black stays away too. They would get in the event's way.
+- **Truces:** a truce can begin after the code was written, so the code asks for its attackers when they come (`Enemies` in `StoryEvent.cs`). That is only a rule for the AI: code that picks a faction itself, also from before this rule, can still break a truce.
 - **What counts as the event's:** gifts are what the colony owns more right after a call of the event than right before it. Enemies are those it made, brought in or turned in a call, and those that come out of things it placed (hives). What fallen enemies drop, what the colony makes, and raids, hives and quests that come by themselves don't count. A new error is checked by playing the same time once more without the event: if it shows up there too, it belongs to another mod.
 - So these slip through: valuables that a visitor the event sent only drops later, and enemies that come later through a quest or a condition on the map it started.
 - The hidden copy loads "autostart" by itself, which needs dev mode in its own Prefs. In a small colony it was ready after 10 s and used 1 GB instead of 2.
