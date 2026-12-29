@@ -73,6 +73,8 @@ public partial class SelfTest
         DefDatabase<GameConditionDef>.Add(storm);
         Start(storm, here);
         Map.weatherManager.TransitionTo(rare);
+        var possible = Rolls.PossibleWeather(Map);
+        Check(possible.Count > 0 && !possible.Contains(rare), $"while something forces the weather, only other weather can be planned: {Commas(possible.Select(def => def.defName))}");
         Run("Clear sky", storm.defName);
         Check(Map.weatherManager.curWeather != rare && here.ActiveConditions.Count == 0, $"its weather goes with it: {rare.defName}, then {Map.weatherManager.curWeather.defName}");
         yield return 0;
