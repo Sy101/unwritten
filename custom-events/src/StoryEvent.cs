@@ -121,7 +121,7 @@ public class RunningEvent : IExposable
     }
 
     // One character that XML can't hold would keep the player from saving at all.
-    internal static string Savable(string text) => string.Concat((text ?? "").Where(XmlConvert.IsXmlChar));
+    internal static string Savable(string text) => string.Concat((text ??= "").Where((c, i) => XmlConvert.IsXmlChar(c) || char.IsSurrogatePair(text, i) || i > 0 && char.IsSurrogatePair(text, i - 1)));
 
     public void ExposeData()
     {

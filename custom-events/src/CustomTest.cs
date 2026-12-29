@@ -266,12 +266,13 @@ public static class CustomTest
         Check(Letter("They came") != null && Map.mapPawns.AllPawnsSpawned.Any(pawn => pawn.HostileTo(Faction.OfPlayer)), "the answer has its consequence: enemies are here");
         yield return Shot("custom-attack");
 
-        string plain = Code("var who = Colonists[0]; string name = who.LabelShort + \" #\" + who.thingIDNumber; Letter(\"Told \" + name, name); Ask(\"Asked \" + name, name, \"Thank \" + name, \"No\");", "public override void Answered(string option) { Memory[\"said\"] = option; }");
+        string plain = Code("var who = Colonists[0]; string name = who.LabelShort + \" #\" + who.thingIDNumber; Letter(\"Told \" + name, name); Ask(\"Asked \" + name, name, \"\ud83d\udcb0 Thank \" + name, \"No\");", "public override void Answered(string option) { Memory[\"said\"] = option; }");
         var talked = Begin(plain, "Numbers");
         var thanks = Letter("Asked ") as ChoiceLetter_Custom;
         string words = string.Join(" / ", new[] { Letter("Told "), thanks }.OfType<ChoiceLetter>().Select(letter => $"{letter.Label.Resolve()} / {letter.title} / {letter.Text.Resolve()}")) + " / " + OptionText(thanks?.Choices.First());
         thanks?.Choices.First().action();
-        Check(words.Contains("Told ") && words.Contains("Thank ") && !words.Contains('#') && talked.memory["said"].Contains('#'), "people's numbers are not shown, but the event still gets the option as it wrote it: " + words);
+        Check(words.Contains("Told ") && words.Contains("Thank ") && !words.Contains('#') && talked.memory["said"].StartsWith("\ud83d\udcb0 Thank ") && talked.memory["said"].Contains('#'), "people's numbers are not shown, but the event still gets the option as it wrote it, emoji included: " + words);
+        Check(RunningEvent.Savable("\ud83d\udcb0a\ud83d\0b\udcb0") == "\ud83d\udcb0ab", "half an emoji can't be saved and is dropped, a whole one stays");
 
         var blank = (ChoiceLetter_Custom)LetterMaker.MakeLetter("Nothing to choose", "x", DefDatabase<LetterDef>.GetNamed("Unwritten_CustomChoice"));
         CloseEmpty(blank, () =>
