@@ -48,7 +48,7 @@ public static class Briefing
         Part(text, "CAN HAPPEN NOW", Late(() => EventList(scan, places.Count > 1)), 9000, 150, settings.eventsListed);
         Part(text, "QUESTS", Late(() => InFairOrder(scan.Quests)).Select(Catalog.Describe), 3000, 150, settings.questsListed);
         if (!settings.leftToGame.Contains("weather"))
-            Part(text, $"WEATHER ({Safely("the weather", () => $"now: {map.weatherManager.curWeather.defName}, for {Rolls.WeatherHoursLeft(map)} more hours")})", Late(() => Rolls.PossibleWeather(map)).Select(def => def.defName), 1000);
+            Part(text, $"WEATHER ({Safely("the weather", () => $"now: {map.weatherManager.curWeather.defName}, {(map.weatherDecider.ForcedWeather == null ? $"for {Rolls.WeatherHoursLeft(map)} more hours" : "forced by something, so no other weather can start before that ends")}")})", Late(() => Rolls.PossibleWeather(map)).Select(def => def.defName), 1000);
         Part(text, "CONDITIONS YOU CAN END", Late(() => Steps.ConditionsToEnd(map)), 1000);
         Part(text, "ILLNESSES", Catalog.Illnesses.Keys.Select(def => def.defName), 3000);
 
