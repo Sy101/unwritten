@@ -111,7 +111,7 @@ public class Prayers : IExposable
         }
         bool direct = heard.Any(plea => plea.Direct);
         var before = all.Where(plea => !plea.waiting && plea.Direct == direct).TakeLast(direct ? 8 : 4).ToList();
-        if (before.Count > 0) text.Append("Before that:\n");
+        if (before.Count > 0) text.Append("Before that, already judged:\n");
         foreach (var plea in before)
             text.Append($"{Briefing.Day(plea.tick)}, {(plea.Direct ? "the player" : $"{(plea.who == "" ? "the colony" : plea.who)} ({plea.tone}{(plea.with == "" ? "" : ", " + plea.with)})")}: «{Text.Clean(plea.words, 200)}» You: {(plea.answer == "" ? "silence" : Text.Clean(plea.answer, 300))}\n");
         return text.ToString();
