@@ -27,6 +27,7 @@ public sealed class Check(Scan scan, Map map)
     public bool WorldMoves;
     public bool Unsure; // Behind an "if": it may come later, or not at all.
     public HashSet<string> Swayed = [];
+    public HashSet<string> Claimed = [];
     public bool Local = Settings.Current.Service.Local;
 
     // Later steps and choices meet a changed colony, so only what comes soon has to be possible now.
@@ -102,6 +103,7 @@ public static partial class Steps
         if (depth > MaxDepth) { check.Fail("steps are nested too deeply"); return; }
         if (depth == 0 && Most("person", steps.OfType<JsonObject>()) > 1) check.Fail("only one person may come in one event");
         if (depth == 0 && Most("change", steps.OfType<JsonObject>()) > 1) check.Fail("only one change step can happen in one event");
+        if (depth == 0 && Most("theft", steps.OfType<JsonObject>()) > 1) check.Fail("only one theft can happen in one event");
         string at = check.At;
         for (int i = 0; i < steps.Count; i++)
         {

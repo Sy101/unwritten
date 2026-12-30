@@ -106,6 +106,13 @@ public partial class SelfTest
         Refused($$"""{{cook}},{"do":"if","is":"night","steps":[{{kind}}]}""", "only one change", "also if the second has a condition");
         Refused($"{cook},{Ask(kind, "")}", "only one change", "also if a choice brings the second");
         Check(Problems(Ask(cook, kind)) == "" && Problems($$"""{"do":"chance","percent":50,"steps":[{{cook}}],"otherwise":[{{kind}}]}""") == "", "but each choice may have its own: " + Problems(Ask(cook, kind)));
+        yield return OnlyOnePlanned(cook, Change("gain trait", "kind", who: ann.LabelShort), $"another planned event already changes {Colony.Tag(ann)}");
+        string other = OurPeople.Where(pawn => pawn != ann).SelectMany(pawn => DefDatabase<SkillDef>.AllDefs.Select(skill => Change("skill", skill.defName, ""","amount":1""", "#" + pawn.thingIDNumber))).First(step => Problems(step) == "");
+        SayPlan([PlanEvent("Ann", 1, cook), PlanEvent("Somebody else", 5, other)]);
+        int asked = Asked;
+        yield return PlanRound();
+        Check(Asked == asked + 1 && InPlans("Ann") && InPlans("Somebody else"), "changes of two people fit into one plan: " + Master.Problem);
+        PlanList.Clear();
         Refused(Change("gain trait", "kind", who: "random"), "by name", "it is about somebody the AI chose");
         var prisoner = Colony.People().Find(pawn => pawn.IsPrisonerOfColony);
         if (prisoner != null) Refused(Change("gain trait", "kind", who: "#" + prisoner.thingIDNumber), "own people", "and not about a prisoner");

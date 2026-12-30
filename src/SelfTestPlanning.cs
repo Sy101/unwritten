@@ -5,6 +5,32 @@ namespace Unwritten;
 
 public partial class SelfTest
 {
+    private static IEnumerable OnlyOnePlanned(string first, string second, string because)
+    {
+        PlanList.Clear();
+        string later = PlanEvent("Second", 5, second);
+        foreach (var (where, events, waiting, answer) in ((string, string[], string, string)[])[
+            ("in the same plan", [PlanEvent("First", 1, first), later], "", ""),
+            ("behind a choice of the same plan", [PlanEvent("First", 1, DealStep("Deal", first)), later], "", ""),
+            ("in the answer to the player", [later], "", $$""","answer":{"text":"So be it.","choices":[{{Choice("Yes", first)}},{{Choice("No")}}]}"""),
+            ("already waiting", [later], first, "")])
+        {
+            if (waiting != "") AddPlan(-7, "First", NowTick + GenDate.TicksPerDay, waiting);
+            if (answer != "") Master.Prayers.Say(new Plea { way = Way.Direct, words = "Well?" });
+            SayPlan(events, answer);
+            int asked = Asked;
+            yield return PlanRound();
+            Check(Asked == asked + 2 && LastReport.Contains(because) && !InPlans("Second"), $"a second one is sent back, with the first {where}: asked {Asked - asked} times, {Master.Problem}");
+            PlanList.Clear();
+        }
+        AddPlan(-7, "First", NowTick + GenDate.TicksPerDay, first);
+        SayPlan([later], ",\"cancel\":[-7]");
+        int before = Asked;
+        yield return PlanRound();
+        Check(Asked == before + 1 && InPlans("Second") && !InPlans("First"), $"but it may replace the first: asked {Asked - before} times, {Master.Problem}");
+        PlanList.Clear();
+    }
+
     private static IEnumerable PlansAndMemory()
     {
         PlanList.Clear();

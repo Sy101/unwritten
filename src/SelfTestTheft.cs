@@ -83,6 +83,12 @@ public partial class SelfTest
         var brief = Steal(knife, 1, hours: 5);
         Refused(brief, "hours must be", "the player gets time to come");
 
+        Put(ThingDefOf.Plasteel, 100);
+        string steal = Steal(knife, 1).ToJsonString(), stealMore = Steal(ThingDefOf.Plasteel, 5).ToJsonString();
+        yield return OnlyOnePlanned(steal, stealMore, "another planned event already is a theft");
+        Check(Mistakes(Json.Array($"[{steal},{stealMore}]"), new Check(scan, Map)).Any(problem => problem.Contains("only one theft")), "nor are there two in one event");
+        Check(Mistakes(Json.Array($"[{ChanceStep(50, steal, stealMore)}]"), new Check(scan, Map)).Count == 0, "but either of two may happen");
+
         int people = Colony.People().Count;
         Empty(def => def.IsMedicine);
         Put(ThingDefOf.MedicineHerbal, 2 * people + 3);
