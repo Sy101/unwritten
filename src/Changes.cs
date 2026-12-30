@@ -15,7 +15,11 @@ public static partial class Steps
         if (step.Str("who") == "random") check.Fail("needs one person by name, not \"random\"");
         if (pawn == null || !CanChange(pawn)) return;
         if (FindChange(step, pawn, check.Tick, out _, out _) is { } problem) check.Fail(problem);
+        if (check.Claimed.Contains(step.Str("who"))) check.Fail($"another planned event already changes {Colony.Tag(pawn)}, and nobody changes twice in 30 days. Choose somebody else, or keep only one of the two");
     }
+
+    // shortcut: the time between two doesn't count, change that if one far enough from the other is wrongly refused.
+    public static IEnumerable<string> Claims(IEnumerable<JsonObject> steps) => Everything(steps).Where(step => Kind(step) is "change" or "theft").Select(step => Kind(step) == "theft" ? "theft" : step.Str("who"));
 
     private static Outcome RunChange(JsonObject step, Scene scene)
     {

@@ -128,6 +128,8 @@ public static partial class Steps
         if (step[field] != null) Name(step, check, DefDatabase<T>.AllDefs, $"no {field} of a raid", field);
     }
 
-    public static IEnumerable<string> Swayed(IEnumerable<JsonObject> steps) => steps.SelectMany(step => Kind(step) == "goodwill" ? [step.Str("name")]
-        : Swayed(Branches(step).Concat(step.List("choices").SelectMany(choice => choice.List("steps")))));
+    public static IEnumerable<string> Swayed(IEnumerable<JsonObject> steps) => Everything(steps).Where(step => Kind(step) == "goodwill").Select(step => step.Str("name"));
+
+    private static IEnumerable<JsonObject> Everything(IEnumerable<JsonObject> steps) => steps.SelectMany(step =>
+        Everything(Branches(step).Concat(step.List("choices").SelectMany(choice => choice.List("steps")))).Prepend(step));
 }
