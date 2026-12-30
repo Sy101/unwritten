@@ -359,6 +359,9 @@ public static class CustomTest
         var harmony = new Harmony("Unwritten.CustomTest");
         void Patch() => harmony.Patch(AccessTools.Method(typeof(RehearsalRun), nameof(RehearsalRun.Poll)), new(PassAtOnce));
         Patch();
+        string own = Set.service;
+        Set.service = "claude-key";
+        Set.Key = "sk-older-save";
         SetField("nextPlanTick", Master, int.MaxValue);
         Own.customEvents = true;
         const string Title = "An old friend", Idea = "They come back.\nThey want \"silver\".";
@@ -422,6 +425,8 @@ public static class CustomTest
         }
         harmony.UnpatchAll(harmony.Id);
         PlanList.Clear();
+        (Set.Key, Set.service, Own.customEvents) = ("", own, false);
+        Set.Write(); // An answer above saved them with this service, and test.ps1 starts the game again.
     }
 
     private static bool PassAtOnce(RehearsalRun __instance, ref bool __result)
