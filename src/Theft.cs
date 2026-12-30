@@ -54,6 +54,7 @@ public static partial class Steps
         var item = Name(step, check, Items, "not an item");
         if (FindHideout(step, check.Map, check.Tick, out var thief, out _, out _) is { } problem) check.Fail(problem.English);
         else step["faction"] = thief.Name;
+        if (check.Claimed.Contains("theft")) check.Fail("another planned event already is a theft, and there can be only one hideout with stolen goods at a time. Keep only one of the two");
         if (!check.Soon) return;
         if (HideoutStands) check.Fail(new Phrase("Unwritten.OneHideout").English);
         if (item == null) return;
