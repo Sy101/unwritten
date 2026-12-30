@@ -15,6 +15,7 @@ public sealed class ChapterWriter
     private readonly Access access = Settings.Current.With(Settings.Current.Planning);
     private readonly string data;
     private readonly int tick = Now;
+    private readonly int alreadyTold;
     private Exchange asked;
     private bool clicked;
     private int giveUpTick;
@@ -33,15 +34,23 @@ public sealed class ChapterWriter
     }
 
     public static string WhyNot(GameMaster master) =>
-        Settings.Current.WhyNoRequest() ?? (master.Log.LastOrDefault(line => line.told)?.tick > Since(master) ? null : Say("Unwritten.NothingNew"));
+        Settings.Current.WhyNoRequest() ?? (News(master).Any() ? null : Say("Unwritten.NothingNew"));
 
-    private static int Since(GameMaster master) => master.Chapters.Count > 0 ? master.Chapters[^1].tick : -1;
+    // The player can answer letters while the game is paused, so lines from the tick of a chapter can be newer than it.
+    private static IEnumerable<LogLine> News(GameMaster master)
+    {
+        var told = master.Log.Where(line => line.told);
+        return master.Chapters.LastOrDefault() is { } last ? told.Where(line => line.tick == last.tick).Skip(last.alreadyTold).Concat(told.Where(line => line.tick > last.tick)) : told;
+    }
+
+    internal static int ToldAt(IEnumerable<LogLine> log, int tick) => log.Count(line => line.told && line.tick == tick);
 
     public ChapterWriter(GameMaster master)
     {
         this.master = master;
         if (Settings.Current.Missing is { } missing) { Problem = new("Unwritten.SeeSettings", missing); return; }
         data = Data(master);
+        alreadyTold = ToldAt(master.Log, tick);
         Send("Writing a chapter", Protocol.ChapterRules.Replace("[PERSONALITY]", master.Personality) + Protocol.ToKnowRulesFor(master.ToKnow), Protocol.ChapterSchema, "\n\n=== YOUR TURN ===\nWrite the chapter. ");
     }
 
@@ -70,7 +79,7 @@ public sealed class ChapterWriter
         }
         string title = Text.ForPlayer(reply.Answer.Said("title", 60)), text = Text.ForPlayer(reply.Answer.Said("text", 12_000, lines: true));
         if (title == "" || text == "") { Problem = new("Unwritten.NoChapterInAnswer"); return true; }
-        Result = new LogLine { tick = tick, text = title + "\n" + text };
+        Result = new LogLine { tick = tick, alreadyTold = alreadyTold, text = title + "\n" + text };
         master.Add(Result);
         if (!Settings.Current.checkChapters) return true;
         (asked, AwaitsClick, giveUpTick) = (null, true, Now + MaxTicksForClick);
@@ -116,8 +125,7 @@ public sealed class ChapterWriter
 
     internal static string Data(GameMaster master)
     {
-        int since = Since(master);
-        var lines = Newest(master.Log.Where(line => line.told && line.tick > since), MaxRecord);
+        var lines = Newest(News(master), MaxRecord);
         var before = Newest(master.Chronicle.Where(line => line.tick < lines[0].tick), MaxBefore);
 
         var here = Colony.People();

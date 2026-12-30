@@ -75,6 +75,7 @@ public class LogLine : IExposable
     public bool problem;
     public bool told; // The player saw it happen, so a chapter may tell it. The rest is only for the AI.
     public bool common; // RimTalk finds it in the game itself: the game's own letters, and moods.
+    public int alreadyTold = -1; // Only for a chapter: how many lines from its own tick it or an earlier one has.
 
     // Kept, because a long list of these is drawn many times a second.
     public string Shown => shown ??= phrase?.Shown ?? Text.ForPlayer(text);
@@ -90,6 +91,7 @@ public class LogLine : IExposable
         Scribe_Values.Look(ref problem, "problem");
         Scribe_Values.Look(ref told, "told");
         Scribe_Values.Look(ref common, "common");
+        Scribe_Values.Look(ref alreadyTold, "alreadyTold", -1);
     }
 }
 
@@ -797,6 +799,7 @@ public class GameMaster : GameComponent
         Truces.RemoveAll(truce => truce.faction == null);
         breakHeldSince ??= [];
         changed ??= [];
+        foreach (var chapter in chapters.Where(chapter => chapter.alreadyTold < 0)) chapter.alreadyTold = ChapterWriter.ToldAt(log, chapter.tick); // From an older save, which doesn't say.
         if (problem?.English == "") problem = null;
         Fights ??= new Fights();
         Prayers ??= new Prayers();
