@@ -29,7 +29,6 @@ public class Workshop : AddOn
     public const float MinDays = 3, MaxDays = 15;
     private const int MaxUpcoming = 2, DaysBetweenIdeas = 7;
     private const int MaxLateTicks = 5 * GenDate.TicksPerDay;
-    private const int MaxTries = 2;
 
     private List<Draft> drafts = [];
     private List<RunningEvent> running = [];
@@ -129,7 +128,6 @@ public class Workshop : AddOn
         if (writer == null)
         {
             if (Colony.Home == null) return;
-            if (draft.tries >= MaxTries) { GiveUp(draft, "it was interrupted too often"); return; }
             // An error here would come back every frame, and the AI's plans would never be read again.
             try { writer = new EventWriter(draft, Colony.HomeOf(draft.mapId)); }
             catch (Exception e)
@@ -168,7 +166,7 @@ public class Workshop : AddOn
             tick = Math.Max(tick, GameMaster.FirstBigThreatTick);
             foreach (int other in Master.RareTicks(map, []).Where(rare => rare.what == Rare.BigThreat).Select(rare => rare.tick).Order()) if (Math.Abs(other - tick) < gap) tick = other + gap;
         }
-        EventBuilder.Approve(done.Source);
+        EventBuilder.Finish(done.Key, done.Source, done.Threat);
         // The idea goes along so that the event is withdrawn if someone it is about dies. On one line: the game spoils line breaks in saved JSON.
         var step = new JsonObject { ["do"] = "custom", ["name"] = EventBuilder.Fingerprint(done.Source), ["text"] = Text.Clean(draft.idea, 1000), ["threat"] = done.Threat };
         Master.Schedule(draft.title, [step], tick, tick + 2 * GenDate.TicksPerDay, mapId: draft.mapId).why = draft.why;
@@ -262,6 +260,7 @@ public class Workshop : AddOn
             Master.Note($"\"{run.title}\" was stopped, because something in it went wrong.");
         }
         if (run.ended) running.Remove(run);
+        if (problem != null && !Rehearsal.On) EventBuilder.Unfinish(run.code);
     }
 
     // Compiles what will be needed, so that nothing has to wait later.
