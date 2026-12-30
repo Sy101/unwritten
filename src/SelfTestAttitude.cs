@@ -109,10 +109,11 @@ public partial class SelfTest
             foreach (var ideo in OurPeople.Select(each => each.Ideo).Distinct())
                 foreach (var precept in ideo.PreceptsListForReading.Where(precept => precept.def.issue == IssueDefOf.Charity).ToList()) ideo.RemovePrecept(precept);
             PlaceNear(ThingDefOf.Silver, 500, pawn.Position, Map).SetForbidden(false, false);
-            var beggars = QuestUtility.GenerateQuestAndMakeAvailable(DefDatabase<QuestScriptDef>.GetNamed("Beggars"), 500);
-            Find.SignalManager.SendSignal(new Signal(beggars.PartsListForReading.OfType<QuestPart_BegForItems>().Single().outSignalItemsReceived));
+            HelpBeggars();
             Check(Logged("beggars helped") == "The colony: beggars helped", "and so does who is helped, also if nobody's beliefs value charity: " + Master.Log[^1].text);
-            DestroyPawns(Map, each => each.kindDef == PawnKindDefOf.Beggar);
+            pawn.Ideo.AddPrecept(PreceptMaker.MakePrecept(DefDatabase<PreceptDef>.GetNamed("Charity_Worthwhile")));
+            HelpBeggars();
+            Check(Logged("beggars helped") == "The colony: beggars helped, The colony: beggars helped", "and only once if they do: " + Logged("beggars helped"));
         }
         GenGuest.PrisonerRelease(victim);
         Check(Logged("was set free") != "", "to set somebody free is not the same as to banish them: " + Master.Log[^1].text);
@@ -132,6 +133,13 @@ public partial class SelfTest
         yield return QuietPlan();
         Check(Master.Problem == null && Master.Attitude == null && Master.JudgedUntil > 0, "a save from before starts without any");
         Tell(before.defName);
+
+        void HelpBeggars()
+        {
+            var quest = QuestUtility.GenerateQuestAndMakeAvailable(DefDatabase<QuestScriptDef>.GetNamed("Beggars"), 500);
+            Find.SignalManager.SendSignal(new Signal(quest.PartsListForReading.OfType<QuestPart_BegForItems>().Single().outSignalItemsReceived));
+            DestroyPawns(Map, each => each.kindDef == PawnKindDefOf.Beggar);
+        }
 
         IEnumerable Asking(string feeling)
         {

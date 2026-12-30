@@ -168,7 +168,7 @@ static async Task<int> Checks()
 
     string[] slips = ["{\"when\":\"hurt\",\"when\":\"sick\"}}", "[{\"when\":\"hurt\",\"text\":\"So \"brave\".\"}]}", "[{\"when\":\"hu"];
     Check(slips.All(slip => Json.Inside("Here: {\"events\":[{\"title\":\"A\"}],\"reason\":\"x\",\n \"remarks\": " + slip) is { Count: 2 } kept && kept.Str("reason") == "x") && Json.Inside("{\"remarks\":[{],\"reason\":\"x\"}") == null, "a slip in the remarks doesn't cost the plan");
-    Check(Json.Inside("{\"feeling\":{\"change\": +12,\"because\":\"You \\\"gave\\\" +5.\"}}")?["feeling"] is JsonObject felt && felt.Num("change") == 12 && felt.Str("because") == "You \"gave\" +5.", "a number with a plus doesn't either");
+    Check(Json.Inside("{\"feeling\":{\"change\": +12,\"because\":\"You \\\"gave\\\" +5.\"}}")?["feeling"] is JsonObject felt && felt.Num("change") == 12 && felt.Str("because") == "You \"gave\" +5." && Json.Inside("{\"change\":10+5}") == null, "a number with a plus doesn't either");
     Check(Protocol.RulesFor("", quests: true) is var reminds && Protocol.RulesFor("") is var quiet && reminds.Contains("ACTIVE QUESTS") && !quiet.Contains("ACTIVE QUESTS") && quiet.Contains("through events.") && quiet.Contains("- Be sparing with gifts."), "the reminders about quests can be switched off, and nothing else goes with them");
     string silent = Protocol.RulesFor("", remarks: false) + Protocol.SchemaFor(weather: true, remarks: false);
     Check(!silent.Contains("remark", StringComparison.OrdinalIgnoreCase) && silent.Contains("In why and reason you speak") && JsonNode.Parse(Protocol.SchemaFor(weather: false, remarks: false))["properties"]["reason"] != null && Protocol.SchemaFor(weather: true) == Protocol.Schema, "nor are remarks that are switched off");

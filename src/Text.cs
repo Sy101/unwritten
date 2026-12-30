@@ -142,7 +142,7 @@ public static class Json
         int from = text.IndexOf('{');
         if (from < 0) return null;
         // Some models write +12 for 12, which is not JSON.
-        text = Regex.Replace(text[from..], @"(""(?:[^""\\]|\\.)*"")|\+(?=\d)", "$1");
+        text = Regex.Replace(text[from..], @"(""(?:[^""\\]|\\.)*""?)|(?<=[:,\[]\s*)\+(?=\d)", "$1");
         int to = text.LastIndexOf('}');
         // A repeated field would otherwise only break when it is read.
         var strict = new JsonDocumentOptions { AllowDuplicateProperties = false };
