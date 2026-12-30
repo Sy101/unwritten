@@ -1,4 +1,5 @@
 #if DEBUG
+using System.Diagnostics;
 using UnityEngine.InputSystem;
 
 namespace Unwritten;
@@ -105,13 +106,18 @@ public partial class SelfTest
         ShowSettings();
         Master.PlanNow();
         yield return WaitForTalk();
-        var reply = (Task)FieldOf("waiting", Talk(Master));
+        var talk = Talk(Master);
+        var reply = (Task)FieldOf("waiting", talk);
         while (!reply.IsCompleted) yield return 0;
         yield return Frames(20);
+        var untilThen = ((Stopwatch)FieldOf("clock", talk)).Elapsed;
+        SetField("longest", talk, untilThen);
+        var open = Stopwatch.StartNew();
+        while (open.Elapsed < 2 * untilThen) yield return 0;
         bool waited = got.Count == before && Master.Thinking;
         CloseSettings();
         yield return WhileThinking();
-        Check(waited && got.Count == before + 1 && Master.Problem == null, $"nobody on the list is asked while the player may still be changing it: {got.Count - before}, {Master.Problem}");
+        Check(waited && got.Count == before + 1 && Master.Problem == null, $"nobody on the list is asked while the player may still be changing it, and however long that takes, the next AI is asked after it: {got.Count - before}, {Master.Problem}");
 
         Set.askFirst = true;
         PlanList.Clear();
