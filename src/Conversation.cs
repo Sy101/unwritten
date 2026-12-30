@@ -102,7 +102,12 @@ public sealed class Conversation
     {
         if (Problem == null && !Hear()) return false;
         // The player may be in the middle of adding one or typing its model.
-        if (Problem != null && !over && Settings.Current.backupAis.Count > 0 && Find.WindowStack.IsOpen<Dialog_ModSettings>()) return false;
+        if (Problem != null && !over && Settings.Current.backupAis.Count > 0 && Find.WindowStack.IsOpen<Dialog_ModSettings>())
+        {
+            clock.Stop();
+            return false;
+        }
+        clock.Start();
         while (Problem != null && AskNext()) { }
         if (Problem != null && first.answer != null)
         {
