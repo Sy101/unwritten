@@ -357,7 +357,7 @@ public static class CustomTest
     private static IEnumerable OlderSave()
     {
         var harmony = new Harmony("Unwritten.CustomTest");
-        void Patch() => harmony.Patch(AccessTools.Method(typeof(RehearsalRun), nameof(RehearsalRun.Poll)), new(PassAtOnce)); // It asks no AI, so it doesn't matter here.
+        void Patch() => harmony.Patch(AccessTools.Method(typeof(RehearsalRun), nameof(RehearsalRun.Poll)), new(PassAtOnce));
         Patch();
         SetField("nextPlanTick", Master, int.MaxValue);
         Own.customEvents = true;
