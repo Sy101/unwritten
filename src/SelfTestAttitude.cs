@@ -43,9 +43,9 @@ public partial class SelfTest
         foreach (string broken in (string[])["""{"change":"much","because":"Hm."}""", """{"change":-20,"because":""}""", """{"change":-20}""", "7", "[]"]) yield return Judged(broken);
         Check(Asked == asked + 5 && Master.Problem == null && Master.Attitude.ForAi.StartsWith("+25."), $"a broken feeling is left out, and costs no second request: {Asked - asked}, {Master.Attitude.ForAi}");
 
-        Master.Attitude.tick -= 8 * GenDate.TicksPerDay;
+        Master.Attitude.tick -= 16 * GenDate.TicksPerDay;
         Check(Master.Attitude.ForAi.StartsWith("+9.") && Line() == null, $"it fades by itself, and the line goes first: {Master.Attitude.ForAi}");
-        Master.Attitude.tick -= 5 * GenDate.TicksPerDay;
+        Master.Attitude.tick -= 10 * GenDate.TicksPerDay;
         Check(Master.Attitude.ForAi == null, "until nothing is left of it");
 
         Tell("Unwritten_Drusilla");
@@ -106,6 +106,14 @@ public partial class SelfTest
         {
             Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.CharityRefused_Beggars));
             Check(Logged("beggars refused (or not helped in time)") == "The colony: beggars refused (or not helped in time)", "who is turned away counts too: " + Master.Log[^1].text);
+            foreach (var ideo in OurPeople.Select(each => each.Ideo).Distinct())
+                foreach (var precept in ideo.PreceptsListForReading.Where(precept => precept.def.issue == IssueDefOf.Charity).ToList()) ideo.RemovePrecept(precept);
+            PlaceNear(ThingDefOf.Silver, 500, pawn.Position, Map).SetForbidden(false, false);
+            HelpBeggars();
+            Check(Logged("beggars helped") == "The colony: beggars helped", "and so does who is helped, also if nobody's beliefs value charity: " + Master.Log[^1].text);
+            pawn.Ideo.AddPrecept(PreceptMaker.MakePrecept(DefDatabase<PreceptDef>.GetNamed("Charity_Worthwhile")));
+            HelpBeggars();
+            Check(Logged("beggars helped") == "The colony: beggars helped, The colony: beggars helped", "and only once if they do: " + Logged("beggars helped"));
         }
         GenGuest.PrisonerRelease(victim);
         Check(Logged("was set free") != "", "to set somebody free is not the same as to banish them: " + Master.Log[^1].text);
@@ -125,6 +133,13 @@ public partial class SelfTest
         yield return QuietPlan();
         Check(Master.Problem == null && Master.Attitude == null && Master.JudgedUntil > 0, "a save from before starts without any");
         Tell(before.defName);
+
+        void HelpBeggars()
+        {
+            var quest = QuestUtility.GenerateQuestAndMakeAvailable(DefDatabase<QuestScriptDef>.GetNamed("Beggars"), 500);
+            Find.SignalManager.SendSignal(new Signal(quest.PartsListForReading.OfType<QuestPart_BegForItems>().Single().outSignalItemsReceived));
+            DestroyPawns(Map, each => each.kindDef == PawnKindDefOf.Beggar);
+        }
 
         IEnumerable Asking(string feeling)
         {
