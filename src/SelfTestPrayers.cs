@@ -186,6 +186,7 @@ public partial class SelfTest
             SayRaw("""{"lookups":[],"events":[],"rolls":[],"notes":"","reason":"","answer":{"text":"","ignore":true}}""");
             int asked = Asked;
             yield return PlanRound();
+            Check(LastReport.Contains("\nBefore that, already judged:\n") && LastArguments.Contains("except under \"Before that\""), "earlier prayers are not to be judged again");
             var silent = LetterList.OfType<ChoiceLetter_Answer>().SingleOrDefault();
             Check(Asked == asked + 1 && Master.Problem == null && prayers.Waiting.Count == 0 && silent?.Label.ToString() == $"{Prayers.Name} ignored {one.LabelShort}", $"it can ignore them, and the player hears of it: {silent?.Label} {Master.Problem}");
             silent?.OpenLetter();

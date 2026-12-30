@@ -320,7 +320,9 @@ public static class Recorder
     [HarmonyPatch(typeof(HistoryEventsManager), nameof(HistoryEventsManager.RecordEvent))]
     private static class DeedHook
     {
-        private static void Postfix(HistoryEvent historyEvent) => Safely(master =>
+        private static void Postfix(HistoryEvent historyEvent) => Write(historyEvent);
+
+        internal static void Write(HistoryEvent historyEvent) => Safely(master =>
         {
             if (historyEvent.def is not { } def || !Deeds.Contains(def.defName) && !def.defName.StartsWith("Charity")) return;
             bool byOne = historyEvent.args.TryGetArg(HistoryEventArgsNames.Doer, out Pawn doer);
@@ -331,6 +333,18 @@ public static class Recorder
             if (def.defName is "AteHumanMeat" or "ButcheredHuman" && master.Log.Reverse().TakeWhile(line => Now - line.tick < GenDate.TicksPerDay).Any(line => line.text.EndsWith(what))) return;
             master.Record((byOne ? Colony.Tag(doer) : "The colony") + what, told: true);
         });
+    }
+
+    // The game always counts beggars who are turned away, but those who are helped only if a colonist's beliefs value charity.
+    [HarmonyPatch(typeof(QuestPart_Filter_AnyColonistWithCharityPrecept), "Pass")]
+    private static class UnvaluedCharityHook
+    {
+        private static void Postfix(QuestPart_Filter_AnyColonistWithCharityPrecept __instance, bool __result)
+        {
+            if (__result) return;
+            foreach (var part in __instance.quest.PartsListForReading.OfType<QuestPart_RecordHistoryEvent>())
+                if (part.inSignal == __instance.outSignal && part.historyEvent?.defName.StartsWith("CharityFulfilled") == true) DeedHook.Write(new HistoryEvent(part.historyEvent));
+        }
     }
 
     [HarmonyPatch]

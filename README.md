@@ -143,7 +143,7 @@ To your colony, the storyteller is a higher being. They can beg, offer a deal, g
 
 How you speak to your storyteller, and what your colony does, can win them over or start a grudge. Each has their own values: put a harmless prisoner to death, and Drusilla is delighted while Martha and Viktor hold it against you. The **Story** tab shows how they feel.
 
-It changes their tone, what they ask for a favour, whom they send, and the kind of trouble. It never brings more, earlier or stronger threats, or bigger gifts. To make up, apologise, give thanks, or do something they love. A fresh grudge is mostly gone after about a week, a bitter one can take a season or more. Each storyteller has their own memory of you.
+It changes their tone, what they ask for a favour, whom they send, and the kind of trouble. It never brings more, earlier or stronger threats, or bigger gifts. To make up, apologise, give thanks, or do something they love. A fresh grudge is mostly gone after about a season, a bitter one can take most of a year or more. Each storyteller has their own memory of you.
 
 ## Difficulty and backup storyteller
 

@@ -44,10 +44,13 @@ public partial class SelfTest
         while (Master.WritesChapter) yield return 0;
         Check(Told(Wish) && LastReport.Contains("--- THE RECORD"), "and with a chapter");
 
+        bool nothingNew = ChapterWriter.WhyNot(Master) != null;
+        Master.Record("Somebody watered it", told: true);
         GameDataSaveLoader.SaveGame("unwritten-toknow");
         Check(new GameMaster(Current.Game).ToKnow == "", "the next colony doesn't take it over");
         yield return Load("unwritten-toknow");
         Check(Master.ToKnow.ReplaceLineEndings("\n") == Wish, "but it is saved with this one: " + Master.ToKnow);
+        Check(nothingNew && Master.Log.Last(line => line.told).tick == Master.Chapters[^1].tick && ChapterWriter.WhyNot(Master) == null, "what came in the same moment as a chapter, but after it, is still to be told after loading");
         yield return StoryShot("toknow-story");
         Find.WindowStack.Add(new Dialog_ToKnow(Master));
         yield return ShotThenClose<Dialog_ToKnow>("toknow-window");

@@ -5,6 +5,32 @@ namespace Unwritten;
 
 public partial class SelfTest
 {
+    private static IEnumerable OnlyOnePlanned(string first, string second, string because)
+    {
+        PlanList.Clear();
+        string later = PlanEvent("Second", 5, second);
+        foreach (var (where, events, waiting, answer) in ((string, string[], string, string)[])[
+            ("in the same plan", [PlanEvent("First", 1, first), later], "", ""),
+            ("behind a choice of the same plan", [PlanEvent("First", 1, DealStep("Deal", first)), later], "", ""),
+            ("in the answer to the player", [later], "", $$""","answer":{"text":"So be it.","choices":[{{Choice("Yes", first)}},{{Choice("No")}}]}"""),
+            ("already waiting", [later], first, "")])
+        {
+            if (waiting != "") AddPlan(-7, "First", NowTick + GenDate.TicksPerDay, waiting);
+            if (answer != "") Master.Prayers.Say(new Plea { way = Way.Direct, words = "Well?" });
+            SayPlan(events, answer);
+            int asked = Asked;
+            yield return PlanRound();
+            Check(Asked == asked + 2 && LastReport.Contains(because) && !InPlans("Second"), $"a second one is sent back, with the first {where}: asked {Asked - asked} times, {Master.Problem}");
+            PlanList.Clear();
+        }
+        AddPlan(-7, "First", NowTick + GenDate.TicksPerDay, first);
+        SayPlan([later], ",\"cancel\":[-7]");
+        int before = Asked;
+        yield return PlanRound();
+        Check(Asked == before + 1 && InPlans("Second") && !InPlans("First"), $"but it may replace the first: asked {Asked - before} times, {Master.Problem}");
+        PlanList.Clear();
+    }
+
     private static IEnumerable PlansAndMemory()
     {
         PlanList.Clear();
@@ -108,13 +134,25 @@ public partial class SelfTest
         Check(!LastReport.Contains("CHRONICLE (full") && HasAll(LastReport, "The AI's own words.", "Plan 0.", "Settler299 ") && chronicle.All(line => line.text != "Shorter."), "many deaths alone don't make the chronicle full, and leave room for the AI's own words");
         Check(history.Count == 302 && history[0].text.StartsWith("Settler0 ") && history[^1].text == "Plan 1." && Text.ForPlayer(history[0].text) == "Settler0 died" && chronicle.Count < 100, $"the player's history keeps every line, while the AI reads only the latest: {history.Count} and {chronicle.Count}");
 
+        Master.Record("The well ran dry", told: true);
+        SayRaw("""{"title":"The Well","text":"There was no water."}""");
+        Master.WriteChapter();
+        while (Master.WritesChapter) yield return 0;
+
         GameDataSaveLoader.SaveGame("unwritten-old");
         string path = GenFilePaths.FilePathForSavedGame("unwritten-old");
         var save = XDocument.Load(path, LoadOptions.PreserveWhitespace);
         save.Descendants("li").Single(node => (string)node.Attribute("Class") == typeof(GameMaster).FullName).Element("history").Remove();
+        save.Descendants("alreadyTold").Remove();
         save.Save(path, SaveOptions.DisableFormatting);
         yield return Load("unwritten-old");
         Check(Master.History.Count == chronicle.Count && Master.History.Select(line => line.text).SequenceEqual(chronicle.Select(line => line.text)), $"a save from before keeps the history it still has: {Master.History.Count} of {chronicle.Count}");
+        bool nothingNew = ChapterWriter.WhyNot(Master) != null;
+        ((List<LogLine>)Master.Log).Add(new LogLine { tick = Master.Chapters[^1].tick, text = "The well is full again", told = true });
+        SayRaw("""{"title":"The Rain","text":"There was water."}""");
+        Master.WriteChapter();
+        while (Master.WritesChapter) yield return 0;
+        Check(nothingNew && LastReport.Contains("The well is full again") && !LastReport.Contains("The well ran dry"), "nor is anything told twice after a chapter from before, and what comes in the same moment is told");
         foreach (var (list, was) in new[] { (Master.Chronicle, chronicleBefore), (Master.History, historyBefore) })
         {
             ((List<LogLine>)list).Clear();

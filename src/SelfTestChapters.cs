@@ -107,7 +107,38 @@ public partial class SelfTest
             Check(Asked == asked + 1 && Last().text == First && !Master.AwaitsClick, $"{end}: the check that nobody sent is dropped, and the chapter stays");
         }
         (Set.askFirst, Set.checkChapters) = (false, false);
+        yield return AnsweredWhilePaused();
         yield return SavedBook();
+    }
+
+    private static IEnumerable AnsweredWhilePaused()
+    {
+        string[] deals = ["Bread deal", "Cloth deal", "Stone deal"];
+        List<string> told = [];
+        void Answer(string deal) => ((ChoiceLetter_Story)Letter(deal)).Choices.First().action();
+        IEnumerable Chapter(string answeredMeanwhile = null)
+        {
+            SayRaw("""{"title":"A Deal","text":"They said yes."}""");
+            Master.WriteChapter();
+            if (answeredMeanwhile != null) Answer(answeredMeanwhile);
+            while (Master.WritesChapter) yield return 0;
+            told.Add(Commas(deals.Where(deal => LastReport.Contains($"answered \"{deal}\""))));
+        }
+
+        yield return Ticks(1);
+        int tick = NowTick;
+        foreach (string deal in deals) RunSteps(deal, AskStep(deal, "Pay?", Choice("Yes"), Choice("No")));
+        Answer(deals[0]);
+        yield return Chapter(answeredMeanwhile: deals[1]);
+        yield return Chapter();
+        bool nothingNew = ChapterWriter.WhyNot(Master) != null;
+        Answer(deals[2]);
+        yield return Chapter();
+        bool paused = NowTick == tick;
+        yield return Ticks(1);
+        Master.Record("The well ran dry", told: true);
+        yield return Chapter();
+        Check(paused && nothingNew && told.SequenceEqual([.. deals, ""]), $"while the game is paused, each answer is in the next chapter and in no other: {string.Join(" | ", told)}");
     }
 
     private static IEnumerable SavedBook()
