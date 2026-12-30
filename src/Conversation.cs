@@ -238,7 +238,8 @@ public sealed class Conversation
         var rares = master.RareTicks(map, plan.Cancel);
         var kept = master.Plans.Where(item => !plan.Cancel.Contains(item.id)).ToList();
         bool worldMoves = kept.Any(item => Steps.MovesWorld(item.steps));
-        var swayed = Steps.Swayed(kept.SelectMany(item => Json.Array(item.steps).OfType<JsonObject>())).ToHashSet();
+        var keptSteps = kept.SelectMany(item => Json.Array(item.steps).OfType<JsonObject>()).ToList();
+        var (swayed, claimed) = (Steps.Swayed(keptSteps).ToHashSet(), Steps.Claims(keptSteps).ToHashSet());
         kept.RemoveAll(item => item.rollKey != "");
         int waiting = kept.Count;
         var planned = kept.SelectMany(item => Steps.Times(Json.Array(item.steps), item.tick)).ToList();
@@ -249,7 +250,7 @@ public sealed class Conversation
             var check = new Check(scan, map) { Local = service.Local, At = $"event {++number} \"{title}\"" };
             float hours = item.Num("in_hours") ?? 0;
             int tick = check.StartTick + Steps.Hours(hours), latest = tick;
-            (check.Tick, check.Latest, check.Rares, check.WorldMoves, check.Swayed) = (tick, latest, rares, worldMoves, swayed);
+            (check.Tick, check.Latest, check.Rares, check.WorldMoves, check.Swayed, check.Claimed) = (tick, latest, rares, worldMoves, swayed, claimed);
             if (waiting + plan.Events.Count >= MaxWaiting) check.Fail($"too many events are already waiting, at most {MaxWaiting}. Cancel some or leave this out");
             if (hours < 0 || hours > Horizon) check.Fail($"in_hours must be from 0 to {Horizon:0}");
             var steps = (item["steps"] as JsonArray)?.DeepClone() as JsonArray;
@@ -266,6 +267,7 @@ public sealed class Conversation
             {
                 plan.Events.Add(new PlannedEvent(title, hours, steps, item.Said("why", 200)));
                 rares.AddRange(Steps.RareTicks(steps, ref tick, ref latest));
+                claimed.UnionWith(Steps.Claims(steps.OfType<JsonObject>()));
                 continue;
             }
             errors.AddRange(check.Errors);
@@ -285,18 +287,18 @@ public sealed class Conversation
             (plan.Feeling, plan.Because) = (Math.Clamp(feeling.Num("change") ?? 0, -Attitude.MostAtOnce, Attitude.MostAtOnce), because);
 
         foreach (var entry in answer.List("rolls").Take(30)) ReadRoll(entry, plan, errors);
-        if (heard.Count > 0) ReadAnswer(answer["answer"] as JsonObject ?? [], plan, errors);
+        if (heard.Count > 0) ReadAnswer(answer["answer"] as JsonObject ?? [], plan, claimed, errors);
         return plan;
     }
 
-    private void ReadAnswer(JsonObject said, Plan plan, List<string> errors)
+    private void ReadAnswer(JsonObject said, Plan plan, HashSet<string> claimed, List<string> errors)
     {
         plan.Heard = heard;
         if (said.Bool("ignore")) { plan.Answer = []; return; }
         string text = said.Said("text", 900, lines: true);
         if (text == "") { errors.Add("answer: has no text, but somebody spoke to you. Set ignore to true if you mean to ignore them"); return; }
         plan.Answer = new JsonObject { ["do"] = "letter", ["title"] = "Answer", ["text"] = text, ["choices"] = said["choices"]?.DeepClone() };
-        var check = new Check(scan, map) { Local = service.Local, At = "answer" };
+        var check = new Check(scan, map) { Local = service.Local, At = "answer", Claimed = claimed };
         Steps.CheckList([plan.Answer], check);
         if (check.Errors.Count == 0) return;
         errors.AddRange(check.Errors);
