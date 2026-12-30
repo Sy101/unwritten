@@ -5,7 +5,7 @@ namespace Unwritten;
 
 public sealed class EventWriter
 {
-    private const int MaxLookups = 5, MaxFixes = 6;
+    private const int MaxLookups = 5, MaxFixes = 6, MaxTries = 2;
 
     private readonly List<string> talk = [];
     private readonly CancellationTokenSource cancel = new();
@@ -13,6 +13,7 @@ public sealed class EventWriter
     private readonly Draft draft;
     private Task<AiReply> asking;
     private Exchange asked;
+    private Task<Built> finished;
     private Task<Built> building;
     private RehearsalRun rehearsal;
     private int lookups, fixes, failures;
@@ -22,6 +23,7 @@ public sealed class EventWriter
     private int waitUntil;
     private string waitWhy;
 
+    public string Key { get; }
     public string Source { get; private set; } = "";
     public bool Threat { get; private set; }
     public string Problem
@@ -41,6 +43,10 @@ public sealed class EventWriter
         this.draft = draft;
         talk.Add($"=== IDEA ===\n{draft.title}: {draft.idea}\n\n=== WHO TELLS THE STORY (only for the voice of the letters) ===\n{GameMaster.Current.Personality}\n\n{Report(map)}{Briefing.ToKnow(GameMaster.Current)}\n=== YOUR TURN ===\nLook things up or send the code. {Briefing.Language}");
         (next, waitWhy) = (Begin, "about to start");
+        Key = EventBuilder.KeyOf(draft);
+        if (EventBuilder.Finished(Key) is not var (source, threat)) return;
+        (Source, Threat) = (source, threat);
+        finished = EventBuilder.Build(source);
     }
 
     private static string Report(Map map)
@@ -55,7 +61,8 @@ public sealed class EventWriter
 
     private void Begin()
     {
-        if (RehearsalRun.Refusal(Path.GetTempPath()) is { } never) Problem = never;
+        if (draft.tries >= MaxTries) Problem = "it was interrupted too often";
+        else if (RehearsalRun.Refusal(Path.GetTempPath()) is { } never) Problem = never;
         else if (RehearsalRun.EnoughMemory(out string memory)) Send();
         else Wait(memory, Begin);
     }
@@ -98,6 +105,13 @@ public sealed class EventWriter
 
     private bool Step()
     {
+        if (finished != null)
+        {
+            if (!finished.IsCompleted) return false;
+            var built = finished.Result;
+            finished = null;
+            return built.Type != null && EventBuilder.Missing(built).Count == 0;
+        }
         if (AwaitsClick)
         {
             if (clicked || !Settings.Current.AskFirst) Send();

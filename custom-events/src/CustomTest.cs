@@ -350,8 +350,88 @@ public static class CustomTest
         Own.customEvents = false;
         harmony.UnpatchAll(harmony.Id);
         Check(Workshop.Drafts.Count == 0 && LastDecision.Contains("Never begun"), "a custom event that breaks before it is written is given up: " + LastDecision);
+        yield return OlderSave();
         yield return Rehearsals();
     }
+
+    private static IEnumerable OlderSave()
+    {
+        var harmony = new Harmony("Unwritten.CustomTest");
+        void Patch() => harmony.Patch(AccessTools.Method(typeof(RehearsalRun), nameof(RehearsalRun.Poll)), new(PassAtOnce)); // It asks no AI, so it doesn't matter here.
+        Patch();
+        SetField("nextPlanTick", Master, int.MaxValue);
+        Own.customEvents = true;
+        const string Title = "An old friend", Idea = "They come back.\nThey want \"silver\".";
+        string code = Code("Letter(\"Hello\", \"x\"); End();"), bad = Code("Letter(Kept<Pawn>(\"x\").LabelShort, \"\");");
+        string Ready() => Master.Plans.FirstOrDefault(item => item.title.English == Title && Workshop.IsCustom(item))?.steps;
+        IEnumerable Finish()
+        {
+            Write(code);
+            Set.askFirst = false;
+            var clock = Stopwatch.StartNew();
+            while (Workshop.Drafts.Count > 0 && clock.Elapsed.TotalSeconds < 60) yield return 0;
+            foreach (string unused in Directory.GetFiles(Fake, "answer-*.json")) File.Delete(unused);
+        }
+
+        GiveUpDrafts();
+        PlanList.Clear();
+        Propose(Title, Idea);
+        GameDataSaveLoader.SaveGame("unwritten-older");
+        Workshop.Drafts[0].tries = 2;
+        GameDataSaveLoader.SaveGame("unwritten-interrupted");
+        Workshop.Drafts[0].tries = 0;
+        int asked = Asked;
+        yield return Finish();
+        string steps = Ready();
+        Check(steps?.Contains("\"threat\":true") == true && Asked == asked + 1, $"an event is written and planned with one request: {steps}, {Asked - asked} requests");
+        foreach (string save in (string[])["unwritten-older", "unwritten-interrupted"])
+        {
+            asked = Asked;
+            Set.askFirst = true;
+            yield return Load(save);
+            yield return Finish();
+            Check(steps != null && Ready() == steps && Asked == asked, $"after loading {save}, the finished event is used and not paid for again: {Ready()}, {Asked - asked} requests. {LastDecision}");
+        }
+
+        string file = Path.Combine(GenFilePaths.ConfigFolderPath, "Unwritten", "Events", EventBuilder.Fingerprint(code) + ".cs");
+        var (world, id, due) = (Find.World.info.persistentRandomValue, Master.NextId(), NowTick + 9 * GenDate.TicksPerDay);
+        foreach (var (what, change) in new (string, Action<Draft>)[]
+        {
+            ("no change", null),
+            ("another idea", draft => draft.idea = "They stay away."),
+            ("another colony", _ => Find.World.info.persistentRandomValue++),
+            ("other wishes of the player", _ => Master.ToKnow = "No old friends."),
+            ("another version of the game", _ => harmony.Patch(AccessTools.PropertyGetter(typeof(VersionControl), nameof(VersionControl.CurrentVersionStringWithRev)), postfix: new(OtherVersion))),
+            ("code that is not allowed", draft => EventBuilder.Finish(EventBuilder.KeyOf(draft), Code("System.IO.File.Delete(\"x\");"), false)),
+            ("a name the game does not have", draft => EventBuilder.Finish(EventBuilder.KeyOf(draft), Code("Def<ThingDef>(\"Steeel\"); End();"), false)),
+            ("a changed code file", _ => File.AppendAllText(file, " ")),
+            ("a damaged note about it", draft => File.WriteAllText(Path.ChangeExtension(file.Replace(EventBuilder.Fingerprint(code), EventBuilder.KeyOf(draft)), "txt"), "True")),
+            ("a run that went wrong", draft => { EventBuilder.Finish(EventBuilder.KeyOf(draft), bad, false); Begin(bad, "Broken"); }),
+        })
+        {
+            PlanList.Clear();
+            Workshop.Add(new Draft { id = id, title = Title, idea = Idea, due = due });
+            EventBuilder.Finish(EventBuilder.KeyOf(Workshop.Drafts[0]), code, true);
+            change?.Invoke(Workshop.Drafts[0]);
+            asked = Asked;
+            yield return Finish();
+            Check(Ready() != null && Asked - asked == (change == null ? 0 : 1), $"{what}: a finished event is {(change == null ? "used" : "written anew")}: {Asked - asked} requests. {LastDecision}");
+            (Find.World.info.persistentRandomValue, Master.ToKnow) = (world, "");
+            harmony.UnpatchAll(harmony.Id);
+            Patch();
+        }
+        harmony.UnpatchAll(harmony.Id);
+        PlanList.Clear();
+    }
+
+    private static bool PassAtOnce(RehearsalRun __instance, ref bool __result)
+    {
+        AccessTools.Property(typeof(RehearsalRun), nameof(RehearsalRun.Threat)).SetValue(__instance, true);
+        __result = true;
+        return false;
+    }
+
+    private static void OtherVersion(ref string __result) => __result += " other";
 
     private static IEnumerable Rehearsals()
     {

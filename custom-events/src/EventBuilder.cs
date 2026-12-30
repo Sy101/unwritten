@@ -66,11 +66,37 @@ public static class EventBuilder
 
     public static Task<Built> Approved(string fingerprint)
     {
+        if (Rehearsal.On && fingerprint != null && Known.TryGetValue(fingerprint, out var trying)) return trying; // What is being rehearsed is not approved yet.
+        return ApprovedSource(fingerprint) is { } source ? Build(source) : null;
+    }
+
+    private static string ApprovedSource(string fingerprint)
+    {
         if (fingerprint?.Length != 64 || !fingerprint.All(char.IsAsciiHexDigit)) return null; // It comes from a save, and becomes part of a path.
-        if (Rehearsal.On && Known.TryGetValue(fingerprint, out var trying)) return trying; // What is being rehearsed is not approved yet.
         string file = Path.Combine(Folder, fingerprint + ".cs");
         if (!File.Exists(file)) return null;
         string source = File.ReadAllText(file);
-        return Fingerprint(source) == fingerprint ? Build(source) : null;
+        return Fingerprint(source) == fingerprint ? source : null;
+    }
+
+    // Without the report on the colony, which is different every hour.
+    public static string KeyOf(Draft draft) => Fingerprint(string.Join('\n', typeof(StoryEvent).Module.ModuleVersionId, typeof(GameMaster).Module.ModuleVersionId, VersionControl.CurrentVersionStringWithRev,
+        Find.World.ConstantRandSeed, draft.mapId, draft.id, draft.due, draft.title, draft.idea, GameMaster.Current.Personality, GameMaster.Current.ToKnow, Briefing.Language).Replace("\r", "")); // A line break comes back from a save as \r\n.
+
+    public static void Finish(string key, string source, bool threat)
+    {
+        Approve(source);
+        File.WriteAllText(Path.Combine(Folder, key + ".txt"), $"{threat} {Fingerprint(source)}");
+    }
+
+    public static (string source, bool threat)? Finished(string key)
+    {
+        string file = Path.Combine(Folder, key + ".txt");
+        return File.Exists(file) && File.ReadAllText(file).Split(' ') is [var threat, var code] && ApprovedSource(code) is { } source ? (source, threat == bool.TrueString) : null;
+    }
+
+    public static void Unfinish(string code)
+    {
+        foreach (string file in Directory.GetFiles(Folder, "*.txt")) if (File.ReadAllText(file).EndsWith(code)) File.Delete(file);
     }
 }
