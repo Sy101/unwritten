@@ -3,7 +3,7 @@ namespace Unwritten;
 public class Attitude : IExposable
 {
     public const int MostAtOnce = 25;
-    private const int Most = 100, FadesPerDay = 2, Noticed = 10, Strong = 50;
+    private const int Most = 100, FadesPerDay = 1, Noticed = 10, Strong = 50;
 
     public string teller = ""; // A name, because the mod that brought the storyteller may be gone.
     internal float value;
