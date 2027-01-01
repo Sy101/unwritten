@@ -346,11 +346,11 @@ public partial class SelfTest
         var ill = Master.Schedule("Ill", Json.Array($$"""[{"do":"event","name":"{{disease.defName}}"}]"""), NowTick + 60_000);
         bool whilePlanned = Missing().Contains("illness (");
         PlanList.Remove(ill);
-        var difficulty = Find.Storyteller.difficulty;
-        float interval = difficulty.diseaseIntervalFactor;
-        difficulty.diseaseIntervalFactor = 100;
+        var chosen = Find.Storyteller.difficulty;
+        float interval = chosen.diseaseIntervalFactor;
+        chosen.diseaseIntervalFactor = 100;
         bool healthy = Missing().Contains("illness (");
-        difficulty.diseaseIntervalFactor = interval;
+        chosen.diseaseIntervalFactor = interval;
         Check(other && !titled && !bracketed && !whilePlanned && !healthy, $"illness is not missing after an event whose letter has another title ({titled}), after a letter in another language ({bracketed}), while one is planned ({whilePlanned}), or if the difficulty has none ({healthy}), but after any other letter ({other})");
         var soon = Master.Schedule("Soon", Json.Array($$"""[{"do":"quest","name":"{{scan.Quests[0].defName}}"}]"""), NowTick + 60_000);
         string planning = Missing();
