@@ -310,7 +310,7 @@ public partial class SelfTest
         log.RemoveRange(lines, log.Count - lines);
         Check(!others && off && drawn.Where(line => line.StartsWith("event ")).SequenceEqual(["event " + free.defName]) && drawn.Count(line => line.StartsWith("step ")) == 2 && drawn.Any(line => line.StartsWith("somebody: ")), "only a local model gets dice, unless the player switched them off, and they leave out big threats and what came lately: " + string.Join(" | ", drawn));
 
-        string Missing() => Report().Split("in the same choice. ")[1].Split("The player's language")[0];
+        string Missing() => Report().Split("in the same choice. ")[1].Split("ALREADY TOLD is")[0].Split("The player's language")[0];
         int today = NowTick;
         var (pastThreats, oldLog, offered) = ((List<PastThreat>)Master.Threats, log.ToList(), Find.QuestManager.QuestsListForReading.Where(quest => !quest.hidden).ToList());
         var oldThreats = pastThreats.ToList();
@@ -322,12 +322,12 @@ public partial class SelfTest
         log.Add(new LogLine { tick = today, text = "The first day" });
         for (int i = 0; i < 4; i++)
         {
-            Sent("TraderCaravanArrival by Somebody", 15 - i);
+            Sent("TraderCaravanArrival by Somebody", 5 - i);
             pastThreats.Add(new PastThreat { tick = NowTick - (40 - i * 8) * GenDate.TicksPerDay, what = "RaidEnemy by Somebody " + i, by = PastThreat.ByAi });
         }
         string nudge = Missing();
         bool otherThreats = scan.Events.Any(option => Catalog.IsBigThreat(option.def) && option.def != IncidentDefOf.RaidEnemy);
-        Check(HasAll(nudge, "quests (none offered for ", "illness (nobody fell ill for ", "Sent often: 4 of your 4 events in the last 20 days were TraderCaravanArrival.") && nudge.Contains("big threats other than RaidEnemy (the last 4 were all that)") == otherThreats, $"the AI hears what has been missing for long (other threats possible: {otherThreats}): {nudge}");
+        Check(HasAll(nudge, "quests (none offered for ", "illness (nobody fell ill for ", "Sent often: TraderCaravanArrival, 4 times in the last 20 days, the last 2 days ago.") && nudge.Contains("big threats other than RaidEnemy (the last 4 were all that)") == otherThreats, $"the AI hears what has been missing for long (other threats possible: {otherThreats}): {nudge}");
         Set.service = "local";
         string toLocal = Missing();
         (Set.service, Set.unusualEvents) = (service, false);
@@ -358,8 +358,13 @@ public partial class SelfTest
         log.Add(new LogLine { tick = NowTick - GenDate.TicksPerDay, text = $"Somebody: {Catalog.Illnesses.Keys.First().LabelCap}: Somebody is ill." });
         pastThreats.Add(new PastThreat { tick = NowTick - 8 * GenDate.TicksPerDay, what = "ManhunterPack", by = PastThreat.ByAi });
         for (int i = 0; i < 9; i++) Sent("Event" + i, 1);
+        string stillOften = Missing();
+        Find.TickManager.DebugSetTicksGame(NowTick + 5 * GenDate.TicksPerDay);
+        string rested = Missing();
+        Find.TickManager.DebugSetTicksGame(NowTick - 5 * GenDate.TicksPerDay);
+        log.RemoveAll(line => line.text.StartsWith("[TraderCaravanArrival"));
         string rest = Missing();
-        Check(!planning.Contains("quests (") && HasAll(planning, "illness (") && rest.StartsWith("Missing for long: quests (") && !rest.Contains("illness") && !rest.Contains("threats") && !rest.Contains("often:"), $"each part goes once it is planned or has come: {planning} | {rest}");
+        Check(!planning.Contains("quests (") && HasAll(planning, "illness (") && rest.StartsWith("Missing for long: quests (") && !rest.Contains("illness") && !rest.Contains("threats") && !rest.Contains("often:") && stillOften.Contains("often:") && !rested.Contains("often:"), $"each part goes once it is planned or has come: {planning} | {stillOften} | {rested} | {rest}");
         var fresh = Quest.MakeRaw();
         (fresh.name, fresh.root, fresh.appearanceTick) = ("Fresh", scan.Quests[0], NowTick - 5 * GenDate.TicksPerDay);
         Find.QuestManager.Add(fresh);
@@ -374,6 +379,20 @@ public partial class SelfTest
         log.AddRange(oldLog);
         pastThreats.Clear();
         pastThreats.AddRange(oldThreats);
+
+        int decided = Master.Decisions.Count;
+        Master.Decide(new("Unwritten.TitleAndWhy", "The knot", "She came back."));
+        Master.Decide(new("Unwritten.TitleAndWhy", (string)Find.Storyteller.def.LabelCap, "A quiet day."));
+        Master.Decide(new("Unwritten.TitleAndWhy", "Sonnet", "No answer."), problem: true);
+        Master.Decide(new("Unwritten.TitleAndWhy", "The letter", "It is still on its way."));
+        var delayed = Master.Schedule("The letter", Json.Array("""[{"do":"party"}]"""), NowTick + 60_000);
+        string retold = PartOf(Report(), "ALREADY TOLD");
+        PlanList.Remove(delayed);
+        Set.service = "local";
+        bool localTold = Report().Contains("ALREADY TOLD");
+        Set.service = service;
+        ((List<LogLine>)Master.Decisions).RemoveRange(decided, 4);
+        Check(retold.Contains(": The knot: She came back.") && !retold.Contains("A quiet day.") && !retold.Contains("No answer.") && !retold.Contains("still on its way") && !localTold, $"the AI sees the events it already told, without remarks, problems and what is still to come, and a local model doesn't: {retold}");
 
         const string Deal = """[{"do":"delay","hours":5},{"do":"letter","title":"A deal","text":"They want silver.","choices":[{"label":"Pay","if_not":"No.","steps":[{"do":"take_items","name":"Silver","amount":50},{"do":"chance","percent":60,"steps":[{"do":"event","name":"TraderCaravanArrival","strength":1}],"otherwise":[{"do":"goodwill","name":"Them","amount":-5}]}]},{"label":"Refuse","if_not":"","steps":[]}]}]""";
         var planned = Master.Schedule("The deal", Json.Array(Deal), NowTick + 60_000);

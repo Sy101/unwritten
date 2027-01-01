@@ -35,6 +35,7 @@ public static class Briefing
             if (shown < old.Count) condensedUntil = Math.Max(from + 1, old[shown].tick);
         }
         Part(text, "RECENT DAYS", master.Log.Where(line => line.tick >= recentFrom).ToList(), line => $"{Day(line.tick)} {Hour(line.tick, map)}h: {line.text}", Math.Max(5000, 720 * settings.recentDays), newest: true);
+        if (Told(master).Any()) Part(text, "ALREADY TOLD (your latest events, oldest first)", Told(master).ToList(), line => $"{Day(line.tick)}: {Text.Clean(line.text, 130)}", 3000, newest: true);
         Part(text, "YOUR NOTES", [master.Notes], GameMaster.MaxNotes + 100); // Longer than the notes, because a line that does not fit is left out as a whole.
         Part(text, "YOUR SECRET MAIN PLOT", Late(() => Plot.Lines(master.Plot)), 3000);
         Part(text, "HOW YOU FEEL ABOUT THEM (from -100 to 100)", Late<string>(() => [(master.Attitude?.ForAi ?? "Nothing in particular.") + (master.JudgedUntil > 0 ? $" You have judged what happened until {Day(master.JudgedUntil)}, {Hour(master.JudgedUntil, map)}h." : "")]), 400);
@@ -97,11 +98,18 @@ public static class Briefing
             + Plot.Turn(master.Plot)
             + Steps.WorldTurn(master)
             + (Steps.MayGrow ? "Somebody new may join. " : "Nobody new may join for now. ")
-            + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver, plus what is paid for them in the same choice. {Safely("what is missing", () => Missing(master, scan, map))}{Language}";
+            + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver, plus what is paid for them in the same choice. {Safely("what is missing", () => Missing(master, scan, map))}"
+            + (Told(master).Any() ? "ALREADY TOLD is for looking back: whoever or whatever comes back from there brings a real change or an ending, not the same visit, request or kind gesture again. " : "") + Language;
     }
+
+    // Remarks and problems are written in the same form. An event that starts with a delay has its line before anything happened.
+    private static IEnumerable<LogLine> Told(GameMaster master) => Settings.Current.Service.Local ? []
+        : master.Decisions.Where(line => !line.problem && line.phrase?.Is("Unwritten.TitleAndWhy") == true && !line.text.StartsWith($"{Find.Storyteller.def.LabelCap}: ")
+            && !master.Plans.Any(item => line.text.StartsWith($"{Text.ForPlayer(item.title.English)}: ")));
 
     private const int QuestDays = 12; // The game's own storytellers offer one or two quests in that time.
     private const int OftenDays = 20, Often = 4;
+    private const int RestDays = 6; // The game's own storytellers leave as much between two caravans.
 
     // Only kinds: single events picked for a big model fit the story worse.
     private static string Missing(GameMaster master, Scan scan, Map map)
@@ -124,12 +132,13 @@ public static class Briefing
             missing.Add($"big threats other than {threats[0]} (the last {threats.Count} were all that)");
 
         const string ByYou = ", started by you]";
-        var sent = master.Log.Where(line => line.tick >= Now - OftenDays * GenDate.TicksPerDay && line.text.StartsWith('[') && line.text.EndsWith(ByYou)).Select(line => Name(line.text[1..^ByYou.Length])).ToList();
-        var most = sent.Where(name => master.Threats.All(threat => Name(threat.what) != name)).GroupBy(name => name).MaxBy(group => group.Count());
-        string often = most?.Count() is int count && count >= Often && count * 3 >= sent.Count ? $"Sent often: {count} of your {sent.Count} events in the last {OftenDays} days were {most.Key}. " : "";
+        var sent = master.Log.Where(line => line.tick >= Now - OftenDays * GenDate.TicksPerDay && line.text.StartsWith('[') && line.text.EndsWith(ByYou)).Select(line => (name: Name(line.text[1..^ByYou.Length]), line.tick)).ToList();
+        var most = sent.Where(each => master.Threats.All(threat => Name(threat.what) != each.name)).GroupBy(each => each.name).MaxBy(group => group.Count());
 
-        return missing.Count == 0 && often == "" ? ""
-            : (missing.Count > 0 ? $"Missing for long: {string.Join(", ", missing)}. " : "") + often + "First go on with your open threads as you would anyway. Then add something missing or rare beside them, where it grows out of these people or their neighbours, in place of what came often. Never send it only because it is missing: if nothing fits, leave it for another day. ";
+        int since = most == null ? 0 : Now - most.Max(each => each.tick);
+
+        return (missing.Count == 0 ? "" : $"Missing for long: {string.Join(", ", missing)}. First go on with your open threads as you would anyway. Then add something missing or rare beside them, where it grows out of these people or their neighbours, in place of what came often. Never send it only because it is missing: if nothing fits, leave it for another day. ")
+            + (most == null || most.Count() < Often || since >= RestDays * GenDate.TicksPerDay ? "" : $"Sent often: {most.Key}, {most.Count()} times in the last {OftenDays} days, the last {since / (float)GenDate.TicksPerDay:0.#} days ago. Leave it out now unless you promised it: the same need as last time is no reason to send it again. ");
     }
 
     // A sickly colonist's illness is no event, only a letter: "Disease: Flu", or "Disease (Flu)" in some languages.
