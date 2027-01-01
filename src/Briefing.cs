@@ -60,7 +60,7 @@ public static class Briefing
         Part(text, "ILLNESSES", Catalog.Illnesses.Keys.Select(def => def.defName), 3000);
 
         if (settings.unusualEvents && settings.Service.Local) Part(text, "DICE (picked at random. Build your plan around the one that fits this story best, instead of the usual traders and visitors. If none fits, forget them)", Late(() => Dice(master, scan)), 600);
-        text.Append(Safely("YOUR TURN", () => YourTurn(master, map)) ?? "\n=== YOUR TURN ===\nPlan the next hours.");
+        text.Append(Safely("YOUR TURN", () => YourTurn(master, scan, map)) ?? "\n=== YOUR TURN ===\nPlan the next hours.");
         return text.ToString();
     }
 
@@ -94,15 +94,51 @@ public static class Briefing
 
     public static string ToKnow(GameMaster master) => master.ToKnow == "" ? "" : $"\n\n{Protocol.ToKnowTitle}\n«{master.ToKnow.Replace('«', '"').Replace('»', '"')}»";
 
-    private static string YourTurn(GameMaster master, Map map)
+    private static string YourTurn(GameMaster master, Scan scan, Map map)
     {
         int bigThreat = master.AllowedTick(map, Rare.BigThreat) - Now, settlement = master.AllowedTick(map, Rare.Settlement) - Now;
         return $"\n=== YOUR TURN ===\nPlan the next {Settings.Current.planDays * 24:0} hours; in_hours may be at most {Conversation.Horizon:0}. The player chose the difficulty \"{Difficulty}\" and {master.Backup.LabelCap}'s rhythm, see THREATS. "
             + (!Find.Storyteller.difficulty.allowBigThreats ? "Big threats are switched off. " : bigThreat > 0 ? $"The next big threat may come {Conversation.Hours(bigThreat)} hours from now at the earliest. " : "A big threat is allowed, but not required. ")
             + (settlement > 0 ? $"The next settlement change may come {Conversation.Hours(settlement)} hours from now at the earliest. " : "A settlement change is allowed, but not required. ")
             + (Steps.MayGrow ? "Somebody new may join. " : "Nobody new may join for now. ")
-            + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver, plus what is paid for them in the same choice. {Language}";
+            + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver, plus what is paid for them in the same choice. {Safely("what is missing", () => Missing(master, scan, map))}{Language}";
     }
+
+    private const int QuestDays = 12; // The game's own storytellers offer one or two quests in that time.
+    private const int OftenDays = 20, Often = 4;
+
+    // Only kinds: single events picked for a big model fit the story worse.
+    private static string Missing(GameMaster master, Scan scan, Map map)
+    {
+        if (!Settings.Current.unusualEvents || Settings.Current.Service.Local) return "";
+        string coming = string.Concat(master.Plans.Select(item => item.steps).Concat(Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().Select(letter => letter.choices)));
+        static string Name(string what) => what.Split(" by ")[0];
+        bool Coming(string step) => coming.Contains($"\"do\":\"{step}\"");
+        var missing = new List<string>();
+
+        int quest = Find.QuestManager.QuestsListForReading.Where(quest => !quest.hidden).Select(quest => quest.appearanceTick).Append(Find.TickManager.SettleTick).Max();
+        if (scan.Quests.Count > 0 && Now - quest >= QuestDays * GenDate.TicksPerDay && !Coming("quest")) missing.Add($"quests (none offered for {(Now - quest) / GenDate.TicksPerDay} days; a quest carries no words of yours, so put a short letter before it that ties it to the story)");
+
+        float illDays = map.Biome.diseaseMtbDays * Find.Storyteller.difficulty.diseaseIntervalFactor;
+        if (scan.Events.Any(option => option.def.category == IncidentCategoryDefOf.DiseaseHuman) && !Settings.Current.leftToGame.Contains("illness") && !Coming("illness") && !Catalog.HumanDiseases.Any(def => coming.Contains($"\"name\":\"{def.defName}\"")) && NobodyIll(master.Log, Now - (int)(illDays * GenDate.TicksPerDay)))
+            missing.Add($"illness (nobody fell ill for {illDays:0} days)");
+
+        var threats = master.Threats.TakeLast(5).Select(threat => Name(threat.what)).ToList();
+        if (threats.Count >= Often && threats.Distinct().Count() == 1 && scan.Events.Any(option => Catalog.IsBigThreat(option.def) && option.def.defName != threats[0]) && Conversation.Hours(master.AllowedTick(map, Rare.BigThreat) - Now) <= Conversation.Horizon)
+            missing.Add($"big threats other than {threats[0]} (the last {threats.Count} were all that)");
+
+        const string ByYou = ", started by you]";
+        var sent = master.Log.Where(line => line.tick >= Now - OftenDays * GenDate.TicksPerDay && line.text.StartsWith('[') && line.text.EndsWith(ByYou)).Select(line => Name(line.text[1..^ByYou.Length])).ToList();
+        var most = sent.Where(name => master.Threats.All(threat => Name(threat.what) != name)).GroupBy(name => name).MaxBy(group => group.Count());
+        string often = most?.Count() is int count && count >= Often && count * 3 >= sent.Count ? $"Sent often: {count} of your {sent.Count} events in the last {OftenDays} days were {most.Key}. " : "";
+
+        return missing.Count == 0 && often == "" ? ""
+            : (missing.Count > 0 ? $"Missing for long: {string.Join(", ", missing)}. " : "") + often + "First go on with your open threads as you would anyway. Then add something missing or rare beside them, where it grows out of these people or their neighbours, in place of what came often. Never send it only because it is missing: if nothing fits, leave it for another day. ";
+    }
+
+    // A sickly colonist's illness is no event, only a letter: "Disease: Flu", or "Disease (Flu)" in some languages.
+    private static bool NobodyIll(IReadOnlyList<LogLine> log, int since) => log.Count > 0 && log[0].tick <= since
+        && Catalog.Illnesses.Keys.SelectMany(def => new[] { def.label + ": ", def.label + "): " }).Concat(Catalog.HumanDiseases.Select(def => $"[{def.defName}, ")).ToList() is var signs && !log.Any(line => line.tick >= since && signs.Any(sign => line.text.Contains(sign, StringComparison.OrdinalIgnoreCase)));
 
     internal static string Language => $"The player's language is {Text.Clean(LanguageDatabase.activeLanguage.FriendlyNameEnglish, 40)}.";
 
