@@ -380,9 +380,22 @@ public partial class SelfTest
         pastThreats.Clear();
         pastThreats.AddRange(oldThreats);
 
+        static void Due(string title, string why, params string[] steps) => Master.Schedule(title, Json.Array($"[{string.Join(",", steps)}]"), NowTick).why = why;
+        Due("Salt and silk", "They bring medicine.", EventStep("TraderCaravanArrival", $",\"target\":\"home\",\"faction\":\"{PermanentEnemy().Name}\""));
+        Due("The pale rider", "He returns the ring.", DelayStep(10), LetterStep("The pale rider", "He is here."));
+        Due("Old friends", "They keep their word.", DelayStep(10), LetterStep("Old friends", "They are back."));
+        yield return Ticks(120);
+        Check(!InPlans("Salt and silk") && InPlans("The pale rider") && InPlans("Old friends"), "one event has failed, and two wait: " + LastDecision);
+        PlanList.Remove(PlanTitled("The pale rider"));
+        PlanTitled("Old friends").tick = NowTick;
+        yield return Ticks(120);
+        string came = PartOf(Report(), "ALREADY TOLD");
+        Check(came.Contains(": Old friends: They keep their word.") && !came.Contains("Salt and silk") && !came.Contains("The pale rider"), $"an event is told once something of it came, not when it failed or was cancelled while it waited: {came}");
+
         int decided = Master.Decisions.Count;
         Master.Decide(new("Unwritten.TitleAndWhy", "The knot", "She came back."));
         Master.Decide(new("Unwritten.TitleAndWhy", (string)Find.Storyteller.def.LabelCap, "A quiet day."));
+        Master.Decide(new("Unwritten.TitleAndWhy", (string)DefDatabase<StorytellerDef>.AllDefs.First(def => Catalog.IsOurs(def) && def != Find.Storyteller.def).LabelCap, "A loud day."));
         Master.Decide(new("Unwritten.TitleAndWhy", "Sonnet", "No answer."), problem: true);
         Master.Decide(new("Unwritten.TitleAndWhy", "The letter", "It is still on its way."));
         var delayed = Master.Schedule("The letter", Json.Array("""[{"do":"party"}]"""), NowTick + 60_000);
@@ -391,8 +404,8 @@ public partial class SelfTest
         Set.service = "local";
         bool localTold = Report().Contains("ALREADY TOLD");
         Set.service = service;
-        ((List<LogLine>)Master.Decisions).RemoveRange(decided, 4);
-        Check(retold.Contains(": The knot: She came back.") && !retold.Contains("A quiet day.") && !retold.Contains("No answer.") && !retold.Contains("still on its way") && !localTold, $"the AI sees the events it already told, without remarks, problems and what is still to come, and a local model doesn't: {retold}");
+        ((List<LogLine>)Master.Decisions).RemoveRange(decided, 5);
+        Check(retold.Contains(": The knot: She came back.") && !retold.Contains("A quiet day.") && !retold.Contains("A loud day.") && !retold.Contains("No answer.") && !retold.Contains("still on its way") && !localTold, $"the AI sees the events it already told, without remarks, problems and what is still to come, and a local model doesn't: {retold}");
 
         const string Deal = """[{"do":"delay","hours":5},{"do":"letter","title":"A deal","text":"They want silver.","choices":[{"label":"Pay","if_not":"No.","steps":[{"do":"take_items","name":"Silver","amount":50},{"do":"chance","percent":60,"steps":[{"do":"event","name":"TraderCaravanArrival","strength":1}],"otherwise":[{"do":"goodwill","name":"Them","amount":-5}]}]},{"label":"Refuse","if_not":"","steps":[]}]}]""";
         var planned = Master.Schedule("The deal", Json.Array(Deal), NowTick + 60_000);
