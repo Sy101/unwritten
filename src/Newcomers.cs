@@ -46,7 +46,7 @@ public static partial class Steps
         return found;
     }
 
-    private static string ProperName(string name) => Text.Clean(Regex.Replace(Text.Clean(name, 40), @"[^\p{L}\p{M} .'â€™-]", ""), 40);
+    private static string ProperName(string name) => Text.Clean(Regex.Replace(Text.Clean(name, 40), @"[^\p{L}\p{M} .'’-]", ""), 40);
 
     private static void CheckNewcomer(JsonObject step, Check check)
     {
@@ -97,6 +97,7 @@ public static partial class Steps
         if (step["trait"] == null) return;
         var trait = FindTrait(step.Str("trait"), CommonTraits, out string hint);
         if (trait.def == null) check.Fail($"\"{Text.Clean(step.Str("trait"), 40)}\" is no trait. {hint}");
+        else if (step.Num("age") < 13 && Innate(trait.def)) check.Fail($"nobody can be {NameOf(trait.data)} before the age of 13");
         else if (skill?.IsDisabled(trait.def.disabledWorkTags, trait.def.disabledWorkTypes ?? []) == true) check.Fail($"nobody who is {NameOf(trait.data)} can have the skill {skill.defName}");
         else step["trait"] = NameOf(trait.data);
     }
@@ -150,7 +151,7 @@ public static partial class Steps
         var kind = KindFrom(home);
         var skill = DefDatabase<SkillDef>.GetNamedSilentFail(skillName);
         var trait = FindTrait(traitName, CommonTraits, out _);
-        if (kind == null || (skill == null && skillName != "") || (trait.def == null && traitName != "")) return null;
+        if (kind == null || step.Num("age") < MinAge || (skill == null && skillName != "") || (trait.def == null && traitName != "")) return null;
         var rivals = trait.def == null ? null : DefDatabase<TraitDef>.AllDefs.Where(other => other == trait.def || other.ConflictsWith(trait.def)).ToList();
         float? age = step.Num("age") + Rand.Value; // Or everybody would have their birthday on the day they come.
         var stage = age is { } years ? StageAt(years) : DevelopmentalStage.Adult;

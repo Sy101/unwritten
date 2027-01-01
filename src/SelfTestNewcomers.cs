@@ -53,6 +53,9 @@ public partial class SelfTest
         Check(letter != null && letter.lookTargets.PrimaryTarget.Thing == surgeon && letter.relatedFaction == home && letter.Text.Resolve().Contains("Mara Quill"), $"the letter shows who came and says the name if the AI didn't: {letter?.Text.Resolve()}");
         Check(Told(surgeon, "joined the colony") == 1 && Master.Log.Count(line => line.text.Contains(Colony.Tag(surgeon))) == 1, "and it is recorded once");
 
+        var curly = Comes(""","name":"Ka’ra D’Arcy" """, "A curly name");
+        Check(curly?.Name is NameTriple { First: "Ka’ra", Last: "D’Arcy" }, $"every apostrophe stays in a name: {curly?.Name.ToStringFull}");
+
         var captive = Comes(""","prisoner":true,"trait":"abrasive","name":"Bram" """, "A captive");
         Check(captive != null && captive.IsPrisonerOfColony && captive.Downed && captive.guest.Recruitable && captive.equipment.Primary == null && captive.LabelShort == "Bram" && captive.story.traits.HasTrait(TraitDef.Named("Abrasive")) && Told(captive, "became the colony's prisoner") == 1,
             $"somebody is handed over as a prisoner, asleep and unarmed: {captive?.Name.ToStringFull}, {captive?.guest.GuestStatus}");
@@ -78,7 +81,12 @@ public partial class SelfTest
         }
         if (ModsConfig.BiotechActive) Refused(Person(""","age":8,"skill":"Intellectual" """), "a skill must be possible at that age", "at the age of 8");
         Refused(Person(""","age":-1"""), "nor can an age be below zero", "age must be from");
+        if (ModsConfig.BiotechActive) Refused(Person(""","age":8,"trait":"gay" """), "nor is a child given an orientation", "before the age of 13");
+        var late8 = Checked(Person(""","age":8"""), inChoice: true).steps;
         difficulty.noBabiesOrChildren = true;
+        var nobody = Here();
+        Run(late8);
+        Check(!Here().Except(nobody).Any(pawn => pawn.RaceProps.Humanlike), "nor do they if the player decides so while they are on their way");
         Refused(Person(""","age":9"""), "children can't come where the player wants none", "age must be from 13 to 100");
         Check(Briefing.Write(Master, scan, Map, out _).Contains("Somebody new may join, aged 13 or more."), "and the report says so");
         difficulty.noBabiesOrChildren = none;
