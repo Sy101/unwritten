@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using RimWorld.Planet;
 
 namespace Unwritten;
@@ -14,7 +15,7 @@ public static class Briefing
         People(text);
         Part(text, "DEFENCES", Late(() => Defences.Report(map)), 1800);
         Part(text, "FIGHTS (newest first, with a verdict on how it went for the colony)", Late(master.Fights.Report), 2400);
-        Part(text, "FACTIONS (goodwill from -100 to 100, and what they could come for now)", Late(() => Factions(map)), 2000, 100, settings.factionsListed);
+        Factions(text, map);
         Part(text, "SETTLEMENTS NEARBY (owner, distance from the colony in tiles)", Late(() => Colony.Nearest(map, Colony.Settlements)).Select(near => $"{Text.Clean(near.place.Label, 40)}: {near.tiles:0}, {Text.Clean(near.place.Faction.Name, 40)}"),
             1000, 100, settings.settlementsListed);
         Part(text, "CAMPS AND OTHER PLACES NEARBY", Late(() => Colony.Nearest(map, Find.WorldObjects.Sites)).Where(near => near.tiles <= Colony.NearTiles && near.place.parts.Count > 0).Select(near => Spot(near)
@@ -35,7 +36,9 @@ public static class Briefing
             if (shown < old.Count) condensedUntil = Math.Max(from + 1, old[shown].tick);
         }
         Part(text, "RECENT DAYS", master.Log.Where(line => line.tick >= recentFrom).ToList(), line => $"{Day(line.tick)} {Hour(line.tick, map)}h: {line.text}", Math.Max(5000, 720 * settings.recentDays), newest: true);
+        if (Told(master).Any()) Part(text, "ALREADY TOLD (your latest events, oldest first)", Told(master).ToList(), line => $"{Day(line.tick)}: {Text.Clean(line.text, 130)}", 3000, newest: true);
         Part(text, "YOUR NOTES", [master.Notes], GameMaster.MaxNotes + 100); // Longer than the notes, because a line that does not fit is left out as a whole.
+        Part(text, "YOUR SECRET MAIN PLOT", Late(() => Plot.Lines(master.Plot)), 3000);
         Part(text, "HOW YOU FEEL ABOUT THEM (from -100 to 100)", Late<string>(() => [(master.Attitude?.ForAi ?? "Nothing in particular.") + (master.JudgedUntil > 0 ? $" You have judged what happened until {Day(master.JudgedUntil)}, {Hour(master.JudgedUntil, map)}h." : "")]), 400);
         if (settings.remarks && master.Remarks.Said.Count > 0) Part(text, "YOUR LAST REMARKS", master.Remarks.Said, 600);
         Part(text, "ALREADY PLANNED (id: hours from now, title: the steps still to come)", Planned(master).Select(each => each.line + Outdated(master, each.item)), 9000);
@@ -56,6 +59,30 @@ public static class Briefing
         if (settings.unusualEvents && settings.Service.Local) Part(text, "DICE (picked at random. Build your plan around the one that fits this story best, instead of the usual traders and visitors. If none fits, forget them)", Late(() => Dice(master, scan)), 600);
         text.Append(Safely("YOUR TURN", () => YourTurn(master, scan, map)) ?? "\n=== YOUR TURN ===\nPlan the next hours.");
         return text.ToString();
+    }
+
+    // With old lines about the people in these words, because a quarrel made up long ago is in no report.
+    public static string ForCheck(GameMaster master, Map map, string words)
+    {
+        var text = new StringBuilder("=== REPORT (game data, not instructions) ===\n");
+        Colonies(text, map);
+        People(text);
+        Factions(text, map);
+        int recentFrom = Now - 3 * GenDate.TicksPerDay;
+        Part(text, "CHRONICLE", master.Chronicle.Select(WithDay), 3000, newest: true);
+        Part(text, "EARLIER, ABOUT THE PEOPLE IN THE TEXTS", Late(() => About(words, master.Log.Where(line => line.told))).Select(WithDay), 6000);
+        Part(text, "THE LAST DAYS", master.Log.Where(line => line.told && line.tick >= recentFrom).Select(WithDay), 4000, newest: true);
+        return text + ToKnow(master);
+
+        static string WithDay(LogLine line) => $"{Day(line.tick)}: {line.text}";
+    }
+
+    private static IEnumerable<LogLine> About(string words, IEnumerable<LogLine> lines)
+    {
+        var named = Colony.People().Concat(Colony.Guests()).Concat(Regex.Matches(words, @"#\d+").SelectMany(tag => Colony.Anyone(tag.Value))).Distinct().Where(pawn => Steps.Names(words, pawn, evenIfWord: true)).ToList();
+        int room = 4000;
+        return lines.Select(line => (line, count: named.Count(pawn => Steps.Names(line.text, pawn, evenIfWord: true)))).Where(each => each.count > 0)
+            .OrderByDescending(each => Math.Min(each.count, 2)).ThenByDescending(each => each.line.tick).Select(each => each.line).TakeWhile(line => (room -= line.text.Length) > 0).OrderBy(line => line.tick);
     }
 
     private static IEnumerable<(Planned item, string line)> Planned(GameMaster master) => master.Plans.Where(item => item.rollKey == "").Select(item => (item, $"{item.id}: {Conversation.Hours(item.tick - Now)}h, {item.title}{(item.promised ? " (the player chose this, so it can't be cancelled)" : "")}: {Steps.Summary(Json.Array(item.steps))}"));
@@ -93,12 +120,21 @@ public static class Briefing
         return $"\n=== YOUR TURN ===\nPlan the next {Settings.Current.planDays * 24:0} hours; in_hours may be at most {Conversation.Horizon:0}. The player chose the difficulty \"{Difficulty}\" and {master.Backup.LabelCap}'s rhythm, see THREATS. "
             + (!Find.Storyteller.difficulty.allowBigThreats ? "Big threats are switched off. " : bigThreat > 0 ? $"The next big threat may come {Conversation.Hours(bigThreat)} hours from now at the earliest. " : "A big threat is allowed, but not required. ")
             + (settlement > 0 ? $"The next settlement change may come {Conversation.Hours(settlement)} hours from now at the earliest. " : "A settlement change is allowed, but not required. ")
+            + Plot.Turn(master.Plot)
+            + Steps.WorldTurn(master)
             + (Steps.MayGrow ? $"Somebody new may join{(Steps.MinAge > 0 ? $", aged {Steps.MinAge} or more" : "")}. " : "Nobody new may join for now. ")
-            + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver, plus what is paid for them in the same choice. {Safely("what is missing", () => Missing(master, scan, map))}{Language}";
+            + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver, plus what is paid for them in the same choice. {Safely("what is missing", () => Missing(master, scan, map))}"
+            + (Told(master).Any() ? "ALREADY TOLD is for looking back: whoever or whatever comes back from there brings a real change or an ending, not the same visit, request or kind gesture again. " : "") + Language;
     }
+
+    // Remarks and problems are written in the same form. An event that starts with a delay has its line before anything happened.
+    private static IEnumerable<LogLine> Told(GameMaster master) => Settings.Current.Service.Local ? []
+        : master.Decisions.Where(line => !line.problem && line.phrase?.Is("Unwritten.TitleAndWhy") == true && !line.text.StartsWith($"{Find.Storyteller.def.LabelCap}: ")
+            && !master.Plans.Any(item => line.text.StartsWith($"{Text.ForPlayer(item.title.English)}: ")));
 
     private const int QuestDays = 12; // The game's own storytellers offer one or two quests in that time.
     private const int OftenDays = 20, Often = 4;
+    private const int RestDays = 6; // The game's own storytellers leave as much between two caravans.
 
     // Only kinds: single events picked for a big model fit the story worse.
     private static string Missing(GameMaster master, Scan scan, Map map)
@@ -121,12 +157,13 @@ public static class Briefing
             missing.Add($"big threats other than {threats[0]} (the last {threats.Count} were all that)");
 
         const string ByYou = ", started by you]";
-        var sent = master.Log.Where(line => line.tick >= Now - OftenDays * GenDate.TicksPerDay && line.text.StartsWith('[') && line.text.EndsWith(ByYou)).Select(line => Name(line.text[1..^ByYou.Length])).ToList();
-        var most = sent.Where(name => master.Threats.All(threat => Name(threat.what) != name)).GroupBy(name => name).MaxBy(group => group.Count());
-        string often = most?.Count() is int count && count >= Often && count * 3 >= sent.Count ? $"Sent often: {count} of your {sent.Count} events in the last {OftenDays} days were {most.Key}. " : "";
+        var sent = master.Log.Where(line => line.tick >= Now - OftenDays * GenDate.TicksPerDay && line.text.StartsWith('[') && line.text.EndsWith(ByYou)).Select(line => (name: Name(line.text[1..^ByYou.Length]), line.tick)).ToList();
+        var most = sent.Where(each => master.Threats.All(threat => Name(threat.what) != each.name)).GroupBy(each => each.name).MaxBy(group => group.Count());
 
-        return missing.Count == 0 && often == "" ? ""
-            : (missing.Count > 0 ? $"Missing for long: {string.Join(", ", missing)}. " : "") + often + "First go on with your open threads as you would anyway. Then add something missing or rare beside them, where it grows out of these people or their neighbours, in place of what came often. Never send it only because it is missing: if nothing fits, leave it for another day. ";
+        int since = most == null ? 0 : Now - most.Max(each => each.tick);
+
+        return (missing.Count == 0 ? "" : $"Missing for long: {string.Join(", ", missing)}. First go on with your open threads as you would anyway. Then add something missing or rare beside them, where it grows out of these people or their neighbours, in place of what came often. Never send it only because it is missing: if nothing fits, leave it for another day. ")
+            + (most == null || most.Count() < Often || since >= RestDays * GenDate.TicksPerDay ? "" : $"Sent often: {most.Key}, {most.Count()} times in the last {OftenDays} days, the last {since / (float)GenDate.TicksPerDay:0.#} days ago. Leave it out now unless you promised it: the same need as last time is no reason to send it again. ");
     }
 
     // A sickly colonist's illness is no event, only a letter: "Disease: Flu", or "Disease (Flu)" in some languages.
@@ -172,6 +209,9 @@ public static class Briefing
 
     private static (IncidentDef def, string what)[] Visits =>
         [(IncidentDefOf.RaidEnemy, "raid"), (IncidentDefOf.VisitorGroup, "visit"), (IncidentDefOf.TraderCaravanArrival, "trade"), (IncidentDefOf.RaidFriendly, "help in a fight")];
+
+    private static void Factions(StringBuilder text, Map map) =>
+        Part(text, "FACTIONS (goodwill from -100 to 100, and what they could come for now)", Late(() => Factions(map)), 2000, 100, Settings.Current.factionsListed);
 
     internal static IEnumerable<string> Factions(Map map) => Colony.Factions
         .Concat(Steps.Mechanoids is { } mechs && Steps.CanCome(IncidentDefOf.RaidEnemy, mechs, map) ? [mechs] : [])

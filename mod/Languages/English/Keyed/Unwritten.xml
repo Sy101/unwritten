@@ -170,6 +170,8 @@
   <Unwritten.Gossip.Tip>Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer.</Unwritten.Gossip.Tip>
   <Unwritten.CheckChapters>Check the facts in each chapter</Unwritten.CheckChapters>
   <Unwritten.CheckChapters.Tip>After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was.</Unwritten.CheckChapters.Tip>
+  <Unwritten.CheckLetters>Check the facts in each event before it comes</Unwritten.CheckLetters>
+  <Unwritten.CheckLetters.Tip>The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before each request", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written.</Unwritten.CheckLetters.Tip>
 
   <!-- Settings: the Advanced page -->
   <Unwritten.WhichModel>Which model does what</Unwritten.WhichModel>
@@ -501,6 +503,9 @@
   <Unwritten.TruceLeft>Truce with {0}. Time left: {1}.</Unwritten.TruceLeft>
   <!-- {0} = the title of a planned event, {1} = the faction -->
   <Unwritten.CancelledByTruce>"{0}" was cancelled, because there is a truce with {1}.</Unwritten.CancelledByTruce>
+  <!-- {0} = the title of a planned event, also in the next one -->
+  <Unwritten.TextsCorrected>"{0}" was corrected before it came.</Unwritten.TextsCorrected>
+  <Unwritten.CancelledAsUntrue>"{0}" was left out, because it no longer fits what has happened.</Unwritten.CancelledAsUntrue>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <Unwritten.EventProblem>"{0}": {1}</Unwritten.EventProblem>
   <!-- {0} = the internal name of a step, for example "event RaidEnemy", also in the next two. {1} = an error message -->

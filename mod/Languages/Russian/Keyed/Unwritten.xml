@@ -311,6 +311,10 @@
   <Unwritten.CheckChapters>Проверять факты в каждой главе</Unwritten.CheckChapters>
   <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
   <Unwritten.CheckChapters.Tip>Когда глава написана, второй запрос сравнивает её с тем, что произошло на самом деле, и исправляет ошибки, например неверное имя. Тогда каждая глава стоит двух запросов вместо одного. Если включено «Спрашивать перед каждым запросом», проверка ждёт отдельного нажатия. Если она не удастся, глава останется прежней.</Unwritten.CheckChapters.Tip>
+  <!-- EN: Check the facts in each event before it comes -->
+  <Unwritten.CheckLetters>Проверять факты в каждом событии перед его началом</Unwritten.CheckLetters>
+  <!-- EN: The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before each request", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written. -->
+  <Unwritten.CheckLetters.Tip>ИИ пишет события за часы или дни вперёд и иногда забывает, что произошло. С этой настройкой ещё один запрос сравнивает тексты каждого события с состоянием колонии прямо перед его началом. Ошибки исправляются, а событие, которое потеряло смысл, отменяется. Это стоит примерно на два-три запроса больше за игровой день, то есть около вдвое больше, чем раньше, но каждый примерно втрое короче запроса плана. Используется модель из пункта «Исправлять план» на странице «Расширенные», а когда израсходована половина лимита запросов, проверки прекращаются. Если включено «Спрашивать перед каждым запросом», каждая проверка ждёт отдельного нажатия. Событие, которое не удалось проверить за 6 игровых часов, приходит в том виде, в каком было написано.</Unwritten.CheckLetters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -898,6 +902,10 @@
   <!-- {0} = the title of a planned event, {1} = the faction -->
   <!-- EN: "{0}" was cancelled, because there is a truce with {1}. -->
   <Unwritten.CancelledByTruce>Событие «{0}» отменено: с фракцией {1} действует перемирие.</Unwritten.CancelledByTruce>
+  <!-- EN: "{0}" was corrected before it came. -->
+  <Unwritten.TextsCorrected>Событие «{0}» исправлено перед началом.</Unwritten.TextsCorrected>
+  <!-- EN: "{0}" was left out, because it no longer fits what has happened. -->
+  <Unwritten.CancelledAsUntrue>Событие «{0}» отменено: оно больше не соответствует тому, что произошло.</Unwritten.CancelledAsUntrue>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <!-- EN: "{0}": {1} -->
   <Unwritten.EventProblem>«{0}»: {1}</Unwritten.EventProblem>

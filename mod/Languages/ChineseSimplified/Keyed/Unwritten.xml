@@ -311,6 +311,10 @@
   <Unwritten.CheckChapters>核对每个章节的事实</Unwritten.CheckChapters>
   <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
   <Unwritten.CheckChapters.Tip>章节写好后，第二次请求会将其与实际发生的事进行比对，并改正错误，例如写错的名字。这样每个章节需要两次请求，而不是一次。如果开启了「每次请求前先询问我」，核对也需要单独点击一次。如果核对失败，章节保持原样。</Unwritten.CheckChapters.Tip>
+  <!-- EN: Check the facts in each event before it comes -->
+  <Unwritten.CheckLetters>在每个事件发生前核对事实</Unwritten.CheckLetters>
+  <!-- EN: The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before each request", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written. -->
+  <Unwritten.CheckLetters.Tip>AI会提前数小时或数天写好事件，有时会忘记已经发生的事。开启后，每个事件发生前会再发送一次请求，将其文字与殖民地的现状进行比对。错误会被改正，已经说不通的事件会被取消。这样每个游戏日大约多出两到三次请求，总数约为原来的两倍，但每次的长度只有计划请求的三分之一左右。核对使用「高级」中「修正计划」的模型，并在用掉一半请求上限后停止。如果开启了「每次请求前先询问我」，每次核对都需要单独点击一次。如果在6个游戏小时内未能核对，事件会按原文发生。</Unwritten.CheckLetters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -898,6 +902,10 @@
   <!-- {0} = the title of a planned event, {1} = the faction -->
   <!-- EN: "{0}" was cancelled, because there is a truce with {1}. -->
   <Unwritten.CancelledByTruce>“{0}”已取消，因为目前与{1}处于停战中。</Unwritten.CancelledByTruce>
+  <!-- EN: "{0}" was corrected before it came. -->
+  <Unwritten.TextsCorrected>“{0}”在发生前已改正。</Unwritten.TextsCorrected>
+  <!-- EN: "{0}" was left out, because it no longer fits what has happened. -->
+  <Unwritten.CancelledAsUntrue>“{0}”已取消，因为它与已经发生的事不再相符。</Unwritten.CancelledAsUntrue>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <!-- EN: "{0}": {1} -->
   <Unwritten.EventProblem>“{0}”：{1}</Unwritten.EventProblem>
