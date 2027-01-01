@@ -2,7 +2,7 @@ namespace Unwritten;
 
 public class Plot : IExposable
 {
-    private const int MaxText = 250, MaxStages = 5;
+    private const int MaxText = 400, MaxStages = 5;
     private const float RestDays = 5;
 
     internal string goal = "", driver = "";
@@ -13,14 +13,14 @@ public class Plot : IExposable
 
     public static Plot Read(JsonObject answer, Plot old)
     {
-        if (answer["plot"] is not JsonObject said) return null;
+        if (answer["plot"] is not JsonObject said || said.Num("now") is not { } stage) return null;
         var plot = new Plot
         {
             goal = said.Said("goal", MaxText), driver = said.Said("driver", MaxText), since = Now,
-            stages = (said["stages"] as JsonArray ?? []).Take(MaxStages).Select(node => node is JsonValue value && value.TryGetValue(out string text) ? Text.Clean(text, MaxText) : "").ToList(),
+            stages = (said["stages"] as JsonArray ?? []).Select(node => node is JsonValue value && value.TryGetValue(out string text) ? Text.Clean(text, MaxText) : "").ToList(),
         };
-        if (plot.goal == "" || plot.driver == "" || plot.stages.Count < 2 || plot.stages.Contains("")) return null;
-        plot.now = (int)Math.Clamp(said.Num("now") ?? 1, 1, plot.stages.Count + 1);
+        if (plot.goal == "" || plot.driver == "" || plot.stages.Count is < 2 or > MaxStages || plot.stages.Contains("")) return null;
+        plot.now = (int)Math.Clamp(stage, 1, plot.stages.Count + 1);
         if (old?.now == plot.now && old.Over == plot.Over) plot.since = old.since;
         return plot;
     }

@@ -36,7 +36,7 @@ public static class Briefing
         }
         Part(text, "RECENT DAYS", master.Log.Where(line => line.tick >= recentFrom).ToList(), line => $"{Day(line.tick)} {Hour(line.tick, map)}h: {line.text}", Math.Max(5000, 720 * settings.recentDays), newest: true);
         Part(text, "YOUR NOTES", [master.Notes], GameMaster.MaxNotes + 100); // Longer than the notes, because a line that does not fit is left out as a whole.
-        Part(text, "YOUR SECRET MAIN PLOT", Late(() => Plot.Lines(master.Plot)), 2200);
+        Part(text, "YOUR SECRET MAIN PLOT", Late(() => Plot.Lines(master.Plot)), 3000);
         Part(text, "HOW YOU FEEL ABOUT THEM (from -100 to 100)", Late<string>(() => [(master.Attitude?.ForAi ?? "Nothing in particular.") + (master.JudgedUntil > 0 ? $" You have judged what happened until {Day(master.JudgedUntil)}, {Hour(master.JudgedUntil, map)}h." : "")]), 400);
         if (settings.remarks && master.Remarks.Said.Count > 0) Part(text, "YOUR LAST REMARKS", master.Remarks.Said, 600);
         Part(text, "ALREADY PLANNED (id: hours from now, title: the steps still to come)", Planned(master).Select(each => each.line + Outdated(master, each.item)), 9000);

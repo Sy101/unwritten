@@ -43,12 +43,12 @@ public partial class SelfTest
         Say(Answer("[]"));
         yield return PlanRound();
         Check(LastReport.Contains("stage 1 (NOW): Gorblat asks\nstage 2: Gorblat steals") && LastReport.Contains("Stage 1 of 3 of your main plot began 2"), "the next report has it, with the stage under way");
-        foreach (string broken in (string[])["[]", "7", """["Gorblat asks",{},"Gorblat attacks"]"""])
+        foreach (string broken in (string[])[Told("[]", 2), Told("7", 2), Told("""["Gorblat asks",{},"Gorblat attacks"]""", 2), Told("""["a","b","c","d","e","f"]""", 6), Told(Three, 2).Replace(":2}", ":\"stage 2\"}")])
         {
-            Say(Answer("[]", Told(broken, 2)));
+            Say(Answer("[]", broken));
             yield return PlanRound();
         }
-        Check(Asked == asked + 4 && Master.Plot is { now: 1, stages.Count: 3 }, $"it stays when it is left out or broken, without another request: {Asked - asked}");
+        Check(Asked == asked + 6 && Master.Plot is { now: 1, stages.Count: 3 }, $"it stays when it is left out or broken, without another request: {Asked - asked}");
         Say(Answer("[]", Told("""["They paid Gorblat","Gorblat wants more","Gorblat attacks"]""", 1)));
         yield return PlanRound();
         Check(Master.Plot.since == began && Master.Plot.stages[0] == "They paid Gorblat", "a stage that is only rewritten goes on");
