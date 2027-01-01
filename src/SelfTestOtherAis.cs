@@ -71,7 +71,7 @@ public partial class SelfTest
         Say(null, "crash");
         before = got.Count;
         yield return Round();
-        Check(got.Count == before + 1 && InPlans("Good part") && Master.Problem == null && !LastDecision.StartsWith("Another AI"), $"if nobody can correct a plan, its good parts still happen: {Master.Problem} {LastDecision}");
+        Check(got.Count == before + 2 && InPlans("Good part") && Master.Problem == null && !LastDecision.StartsWith("Another AI"), $"if nobody can correct a plan, its good parts still happen, and a local model that breaks is asked once more without the schema: {got.Count - before} {Master.Problem} {LastDecision}");
 
         Say(null, "limit");
         int failed = Failures();
