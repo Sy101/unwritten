@@ -191,7 +191,7 @@ public class Workshop : AddOn
             if (!Find.GameInfo.permadeathMode) GameDataSaveLoader.SaveGame("Before a custom event");
             // Not in that save, where the event never comes.
             if (step.Bool("threat")) Master.RecordThreat($"custom event \"{title}\"", PastThreat.ByAi, Colony.HomeOf(mapId));
-            if (why != "") Master.Decide($"{title}: {why}");
+            if (why != "") Master.Decide(new("Unwritten.TitleAndWhy", title, why));
             Start(code, title, Colony.HomeOf(mapId));
         };
         return Outcome.Done;
