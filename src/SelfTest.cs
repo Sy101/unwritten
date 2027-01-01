@@ -491,10 +491,10 @@ public partial class SelfTest(Game game) : GameComponent
         var special = DefDatabase<ThingDef>.AllDefs.Where(def => Steps.IsItem(def) && (typeof(Book).IsAssignableFrom(def.thingClass) || def.HasComp<CompUniqueWeapon>())).ToList();
         foreach (var def in special) RunSteps("Special gifts", GiveStep(def.defName, 1));
         string Snapshot() => string.Join("|", PlanList.Select(item => $"{item.id},{item.tick},{item.title},{item.steps}")) + "#" + string.Join("|", Master.Held.Select(roll => $"{roll.id},{roll.what},{roll.step}"))
-            + "#" + string.Join("|", Master.Sky.Select(entry => entry.weather)) + "#" + Master.Notes + string.Join("|", Plot.Lines(Master.Plot)) + "#" + Master.Log.Count + "#" + string.Join("|", Master.Chronicle.Concat(HistoryList).Select(line => line.text)) + "#" + Master.NextPlanTick + "#" + Master.lastSettlementTick + "#" + Master.worldStoryEnd
+            + "#" + string.Join("|", Master.Sky.Select(entry => entry.weather)) + "#" + Master.Notes + string.Join("|", Plot.Lines(Master.Plot)) + "#" + Master.Log.Count + "#" + string.Join("|", Master.Chronicle.Concat(HistoryList).Select(line => line.text)) + "#" + Master.NextPlanTick + "#" + Master.lastSettlementTick + "#" + Master.worldStory + "#" + Master.worldStoryEnd
             + "#" + Master.Log.Count(line => line.told) + "#" + string.Join("|", Master.Chapters.Select(line => line.text.Replace("\r", "")));
         Master.lastSettlementTick = 123;
-        Master.worldStoryEnd = 456;
+        (Master.worldStory, Master.worldStoryEnd) = (7, 456);
         Master.Plot = new Plot { goal = "Who owns Ytt", driver = "The clan", stages = ["A demand", "A theft", "A war"], now = 2, since = NowTick };
         ((List<LogLine>)Master.Chapters).Add(new LogLine { tick = NowTick, text = "The Landing\nThey fell.\n\nThey got up." });
         string before = Snapshot();

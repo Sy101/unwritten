@@ -76,7 +76,7 @@ public partial class SelfTest
         int end = NowTick + 133 * GenDate.TicksPerHour;
         Check(LastReport.Contains(Nudge) && InPlans("Toll") && Math.Abs(Master.worldStoryEnd - end) < GenDate.TicksPerHour, $"then the AI is asked for a story among them, and its end is known: {Master.Problem}, {Master.worldStoryEnd - end}");
         yield return QuietPlan();
-        Check(!LastReport.Contains(Nudge), "but for no second one while it goes on");
+        Check(!LastReport.Contains(Nudge) && LastReport.Contains($"factions, {Master.worldStory} under ALREADY PLANNED"), "but for no second one while it goes on");
         foreach (string stage in (string[])["Shouting", "War", "Refugees"])
         {
             foreach (var item in PlanList) (item.tick, item.giveUpTick) = (NowTick, NowTick + GenDate.TicksPerDay);
@@ -87,8 +87,15 @@ public partial class SelfTest
         Master.worldStoryEnd = NowTick - 6 * GenDate.TicksPerDay;
         yield return QuietPlan();
         Check(LastReport.Contains(Nudge), "some days after its end comes the next one");
+        Say(Answer($$"""[{"title":"War","in_hours":1,"steps":[{{DelayStep(200)}},{"do":"relations","name":"{{north.Name}}","faction":"{{south.Name}}","to":"neutral","title":"Peace","text":"They made peace."}]}]"""));
+        yield return PlanRound();
+        int began = Master.worldStory;
+        bool runs = Master.worldStoryEnd > NowTick && PlanList.Any(item => item.id == began);
+        Say(Answer("[]", $$""","cancel":[{{began}}]"""));
+        yield return PlanRound();
+        Check(runs && Master.worldStoryEnd <= NowTick && PlanList.Count == 0, $"one that is cancelled is over at once: {Master.Problem}");
         north.TryAffectGoodwillWith(south, -north.GoodwillWith(south), canSendMessage: false, canSendHostilityLetter: false);
-        (Master.Plot, Master.worldStoryEnd) = (null, -1);
+        (Master.Plot, Master.worldStory, Master.worldStoryEnd) = (null, 0, -1);
     }
 
     private static IEnumerable PlansAndMemory()

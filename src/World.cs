@@ -57,9 +57,13 @@ public static partial class Steps
         MovesWorld(steps.ToJsonString()) && Times(steps, start).Last().tick is var end && end - start >= 2 * GenDate.TicksPerDay ? end : null;
 
     // Only once there is a main plot, so that a plan doesn't have to begin both.
-    public static string WorldTurn(GameMaster master) =>
-        master.Plot == null || master.worldStoryEnd >= 0 && Now < master.worldStoryEnd + WorldRests || Colony.Factions.Count(faction => !faction.defeated && !faction.def.permanentEnemy) < 2 ? ""
-        : "Nothing is going on between the other factions: use one event of this plan to set a story among them in motion, which goes on whether the player acts or not. It is one long event of 3 to 5 stages, with a delay step of 48 to 120 hours before each but the first: news by letter, at least one relations or settlement step, a camp, and at last something that reaches the colony, such as refugees, traders or a raid. Later, when the player steps in, cancel it by its id and plan how it goes on instead. ";
+    public static string WorldTurn(GameMaster master)
+    {
+        if (master.Plans.Any(item => item.id == master.worldStory)) return $"The story among the other factions, {master.worldStory} under ALREADY PLANNED, goes on by itself. If the player has stepped in or a stage of it failed, cancel it and plan how it goes on instead. ";
+        bool rests = master.worldStoryEnd >= 0 && Now < master.worldStoryEnd + WorldRests;
+        if (master.Plot == null || rests || Colony.Factions.Count(faction => !faction.defeated && !faction.def.permanentEnemy) < 2) return "";
+        return "Nothing is going on between the other factions: use one event of this plan to set a story among them in motion, which goes on whether the player acts or not. It is one long event of 3 to 5 stages, with a delay step of 48 to 120 hours before each but the first: news by letter, at least one relations or settlement step, a camp if there is room, and at last something that reaches the colony, such as refugees, traders or a raid. ";
+    }
 
     private static Phrase FindSettlement(JsonObject step, bool asItIs, Map map, out Settlement place, out Faction owner, out PlanetTile tile)
     {
