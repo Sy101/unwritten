@@ -62,6 +62,7 @@ public sealed class Conversation
     private bool sent;
 
     private readonly List<Plea> heard = GameMaster.Current.Prayers.Next;
+    private readonly List<LogLine> untold = GameMaster.Current.AwaitingLetter([.. GameMaster.Current.Plans.Select(item => item.id)]);
     private readonly string rules, schema, report;
 
     public Plan Result { get; private set; }
@@ -247,7 +248,7 @@ public sealed class Conversation
         int waiting = kept.Count;
         var planned = kept.SelectMany(item => Steps.Times(Json.Array(item.steps), item.tick)).ToList();
         int number = 0;
-        var moments = master.AwaitingLetter(plan.Cancel).Where(moment => moment.tick <= askedAt).ToList();
+        var moments = master.AwaitingLetter(plan.Cancel).Intersect(untold).ToList();
         var soon = new HashSet<LogLine>();
         foreach (var item in answer.List("events").Take(4))
         {
