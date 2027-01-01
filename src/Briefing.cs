@@ -112,8 +112,8 @@ public static class Briefing
         int quest = Find.QuestManager.QuestsListForReading.Where(quest => !quest.hidden).Select(quest => quest.appearanceTick).Append(Find.TickManager.SettleTick).Max();
         if (scan.Quests.Count > 0 && Now - quest >= QuestDays * GenDate.TicksPerDay && !Coming("quest")) missing.Add($"quests (none offered for {(Now - quest) / GenDate.TicksPerDay} days; a quest carries no words of yours, so put a short letter before it that ties it to the story)");
 
-        float illDays = map.Biome.diseaseMtbDays;
-        if (scan.Events.Any(option => option.def.category == IncidentCategoryDefOf.DiseaseHuman) && !Settings.Current.leftToGame.Contains("illness") && !Coming("illness") && NobodyIll(master.Log, Now - (int)(illDays * GenDate.TicksPerDay)))
+        float illDays = map.Biome.diseaseMtbDays * Find.Storyteller.difficulty.diseaseIntervalFactor;
+        if (scan.Events.Any(option => option.def.category == IncidentCategoryDefOf.DiseaseHuman) && !Settings.Current.leftToGame.Contains("illness") && !Coming("illness") && !Catalog.HumanDiseases.Any(def => coming.Contains($"\"name\":\"{def.defName}\"")) && NobodyIll(master.Log, Now - (int)(illDays * GenDate.TicksPerDay)))
             missing.Add($"illness (nobody fell ill for {illDays:0} days)");
 
         var threats = master.Threats.TakeLast(5).Select(threat => Name(threat.what)).ToList();
@@ -129,9 +129,9 @@ public static class Briefing
             : (missing.Count > 0 ? $"Missing for long: {string.Join(", ", missing)}. " : "") + often + "First go on with your open threads as you would anyway. Then add something missing or rare beside them, where it grows out of these people or their neighbours, in place of what came often. Never send it only because it is missing: if nothing fits, leave it for another day. ";
     }
 
-    // The letter about an illness has its name at the end of the title, whoever or whatever sent it.
+    // A sickly colonist's illness is no event, only a letter: "Disease: Flu", or "Disease (Flu)" in some languages.
     private static bool NobodyIll(IReadOnlyList<LogLine> log, int since) => log.Count > 0 && log[0].tick <= since
-        && Catalog.Illnesses.Keys.Select(def => def.label + ": ").ToList() is var titles && !log.Any(line => line.tick >= since && titles.Any(title => line.text.Contains(title, StringComparison.OrdinalIgnoreCase)));
+        && Catalog.Illnesses.Keys.SelectMany(def => new[] { def.label + ": ", def.label + "): " }).Concat(Catalog.HumanDiseases.Select(def => $"[{def.defName}, ")).ToList() is var signs && !log.Any(line => line.tick >= since && signs.Any(sign => line.text.Contains(sign, StringComparison.OrdinalIgnoreCase)));
 
     internal static string Language => $"The player's language is {Text.Clean(LanguageDatabase.activeLanguage.FriendlyNameEnglish, 40)}.";
 

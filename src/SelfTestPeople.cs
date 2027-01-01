@@ -334,6 +334,24 @@ public partial class SelfTest
         string unasked = Missing();
         Set.unusualEvents = true;
         Check(toLocal + unasked == "", "but not a local model, which gets dice, nor if the player switched it off: " + toLocal + unasked);
+        var disease = Catalog.HumanDiseases.First();
+        bool IllAfter(string line)
+        {
+            log.Add(new LogLine { tick = NowTick - GenDate.TicksPerDay, text = line });
+            bool named = Missing().Contains("illness (");
+            log.RemoveAt(log.Count - 1);
+            return named;
+        }
+        bool titled = IllAfter($"[{disease.defName}, started by you]"), bracketed = IllAfter($"Disease ({disease.diseaseIncident.label}): Somebody is ill."), other = IllAfter("A song: Nobody is ill.");
+        var ill = Master.Schedule("Ill", Json.Array($$"""[{"do":"event","name":"{{disease.defName}}"}]"""), NowTick + 60_000);
+        bool whilePlanned = Missing().Contains("illness (");
+        PlanList.Remove(ill);
+        var difficulty = Find.Storyteller.difficulty;
+        float interval = difficulty.diseaseIntervalFactor;
+        difficulty.diseaseIntervalFactor = 100;
+        bool healthy = Missing().Contains("illness (");
+        difficulty.diseaseIntervalFactor = interval;
+        Check(other && !titled && !bracketed && !whilePlanned && !healthy, $"illness is not missing after an event whose letter has another title ({titled}), after a letter in another language ({bracketed}), while one is planned ({whilePlanned}), or if the difficulty has none ({healthy}), but after any other letter ({other})");
         var soon = Master.Schedule("Soon", Json.Array($$"""[{"do":"quest","name":"{{scan.Quests[0].defName}}"}]"""), NowTick + 60_000);
         string planning = Missing();
         PlanList.Remove(soon);
@@ -349,6 +367,8 @@ public partial class SelfTest
         Find.QuestManager.Remove(fresh);
         Check(nothing == "", "and nothing is left to say after a new quest: " + nothing);
         Find.TickManager.DebugSetTicksGame(today);
+        AccessTools.Field(typeof(DangerWatcher), "lastUpdateTick").SetValue(Map.dangerWatcher, -10000);
+        Map.wealthWatcher.ForceRecount();
         foreach (var quest in offered) quest.hidden = false;
         log.Clear();
         log.AddRange(oldLog);
