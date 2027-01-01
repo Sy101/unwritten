@@ -52,7 +52,7 @@ public class Settings : ModSettings
     public bool remarks = true;
     public bool remindOfQuests;
     public bool gossip = true;
-    public bool checkChapters;
+    public bool checkChapters, checkLetters;
     public string correctionModel = "", correctionEffort = "";
     public List<BackupAi> backupAis = []; // Not to be confused with "backup", the storyteller of the game.
     public int peopleListed = 24, factionsListed = 20, activeQuestsListed = 12, recentDays = 7, eventsListed = 150, questsListed = 60, settlementsListed = 10;
@@ -226,6 +226,7 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref remindOfQuests, "remindOfQuests");
         Scribe_Values.Look(ref gossip, "gossip", true);
         Scribe_Values.Look(ref checkChapters, "checkChapters");
+        Scribe_Values.Look(ref checkLetters, "checkLetters");
         Scribe_Values.Look(ref correctionModel, "correctionModel", "");
         Scribe_Values.Look(ref correctionEffort, "correctionEffort", "");
         Scribe_Collections.Look(ref backupAis, "backupAis", LookMode.Deep);
@@ -627,6 +628,7 @@ public class UnwrittenMod : Mod
         list.CheckboxLabeled(Say("Unwritten.RemindOfQuests"), ref settings.remindOfQuests, Say("Unwritten.RemindOfQuests.Tip"));
         if (Gossip.Listeners != "") list.CheckboxLabeled(Say("Unwritten.Gossip", Gossip.Listeners), ref settings.gossip, Say("Unwritten.Gossip.Tip", Gossip.Listeners));
         list.CheckboxLabeled(Say("Unwritten.CheckChapters"), ref settings.checkChapters, Say("Unwritten.CheckChapters.Tip"));
+        list.CheckboxLabeled(Say("Unwritten.CheckLetters"), ref settings.checkLetters, Say("Unwritten.CheckLetters.Tip"));
     }
 
     private void AdvancedPage(Listing_Standard list, Settings settings)

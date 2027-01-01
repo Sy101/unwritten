@@ -311,6 +311,10 @@
   <Unwritten.CheckChapters>Sprawdzaj fakty w każdym rozdziale</Unwritten.CheckChapters>
   <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
   <Unwritten.CheckChapters.Tip>Po napisaniu rozdziału drugie zapytanie porównuje go z tym, co naprawdę się wydarzyło, i poprawia błędy, na przykład niewłaściwe imię. Każdy rozdział kosztuje wtedy dwa zapytania zamiast jednego. Przy opcji „Pytaj przed każdym wysłaniem” sprawdzenie czeka na osobne kliknięcie. Jeśli się nie uda, rozdział zostaje bez zmian.</Unwritten.CheckChapters.Tip>
+  <!-- EN: Check the facts in each event before it comes -->
+  <Unwritten.CheckLetters>Sprawdzaj fakty w każdym wydarzeniu, zanim nadejdzie</Unwritten.CheckLetters>
+  <!-- EN: The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before each request", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written. -->
+  <Unwritten.CheckLetters.Tip>SI pisze wydarzenia z wyprzedzeniem godzin lub dni i czasem zapomina, co się stało. Po włączeniu tej opcji jeszcze jedno zapytanie porównuje teksty każdego wydarzenia ze stanem kolonii tuż przed jego nadejściem. Błędy są poprawiane, a wydarzenie, które nie ma już sensu, zostaje pominięte. Kosztuje to około dwóch lub trzech zapytań więcej na dzień gry, czyli mniej więcej dwa razy tyle co wcześniej, ale każde ma tylko około jednej trzeciej długości zapytania o plan. Używany jest model z pozycji „Poprawianie planu” na stronie „Zaawansowane”, a sprawdzanie ustaje po zużyciu połowy limitu zapytań. Przy opcji „Pytaj przed każdym wysłaniem” każde sprawdzenie czeka na osobne kliknięcie. Wydarzenie, którego nie udało się sprawdzić w ciągu 6 godzin gry, przychodzi tak, jak zostało napisane.</Unwritten.CheckLetters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -898,6 +902,10 @@
   <!-- {0} = the title of a planned event, {1} = the faction -->
   <!-- EN: "{0}" was cancelled, because there is a truce with {1}. -->
   <Unwritten.CancelledByTruce>Wydarzenie „{0}” odwołano, bo trwa rozejm z frakcją {1}.</Unwritten.CancelledByTruce>
+  <!-- EN: "{0}" was corrected before it came. -->
+  <Unwritten.TextsCorrected>Wydarzenie „{0}” poprawiono, zanim nadeszło.</Unwritten.TextsCorrected>
+  <!-- EN: "{0}" was left out, because it no longer fits what has happened. -->
+  <Unwritten.CancelledAsUntrue>Wydarzenie „{0}” pominięto, bo nie pasuje już do tego, co się stało.</Unwritten.CancelledAsUntrue>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <!-- EN: "{0}": {1} -->
   <Unwritten.EventProblem>„{0}”: {1}</Unwritten.EventProblem>

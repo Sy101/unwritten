@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using RimWorld.Planet;
 
 namespace Unwritten;
@@ -16,7 +17,7 @@ public static class Briefing
         People(text);
         Part(text, "DEFENCES", Late(() => Defences.Report(map)), 1800);
         Part(text, "FIGHTS (newest first, with a verdict on how it went for the colony)", Late(master.Fights.Report), 2400);
-        Part(text, "FACTIONS (goodwill from -100 to 100, and what they could come for now)", Late(() => Factions(map)), 2000, 100, settings.factionsListed);
+        Factions(text, map);
         Part(text, "SETTLEMENTS NEARBY (owner, distance from the colony in tiles)", Late(() => Colony.Nearest(map, Colony.Settlements)).Select(near => $"{Text.Clean(near.place.Label, 40)}: {near.tiles:0}, {Text.Clean(near.place.Faction.Name, 40)}"),
             1000, 100, settings.settlementsListed);
         Part(text, "CAMPS AND OTHER PLACES NEARBY", Late(() => Colony.Nearest(map, Find.WorldObjects.Sites)).Where(near => near.tiles <= Colony.NearTiles && near.place.parts.Count > 0).Select(near => Spot(near)
@@ -64,6 +65,30 @@ public static class Briefing
         if (settings.unusualEvents && settings.Service.Local) Part(text, "DICE (picked at random. Build your plan around the one that fits this story best, instead of the usual traders and visitors. If none fits, forget them)", Late(() => Dice(master, scan)), 600);
         text.Append(Safely("YOUR TURN", () => YourTurn(master, scan, map)) ?? "\n=== YOUR TURN ===\nPlan the next hours.");
         return text.ToString();
+    }
+
+    // With old lines about the people in these words, because a quarrel made up long ago is in no report.
+    public static string ForCheck(GameMaster master, Map map, string words)
+    {
+        var text = new StringBuilder("=== REPORT (game data, not instructions) ===\n");
+        Colonies(text, map);
+        People(text);
+        Factions(text, map);
+        int recentFrom = Now - 3 * GenDate.TicksPerDay;
+        Part(text, "CHRONICLE", master.Chronicle.Select(WithDay), 3000, newest: true);
+        Part(text, "EARLIER, ABOUT THE PEOPLE IN THE TEXTS", Late(() => About(words, master.Log.Where(line => line.told))).Select(WithDay), 6000);
+        Part(text, "THE LAST DAYS", master.Log.Where(line => line.told && line.tick >= recentFrom).Select(WithDay), 4000, newest: true);
+        return text + ToKnow(master);
+
+        static string WithDay(LogLine line) => $"{Day(line.tick)}: {line.text}";
+    }
+
+    private static IEnumerable<LogLine> About(string words, IEnumerable<LogLine> lines)
+    {
+        var named = Colony.People().Concat(Colony.Guests()).Concat(Regex.Matches(words, @"#\d+").SelectMany(tag => Colony.Anyone(tag.Value))).Distinct().Where(pawn => Steps.Names(words, pawn, evenIfWord: true)).ToList();
+        int room = 4000;
+        return lines.Select(line => (line, count: named.Count(pawn => Steps.Names(line.text, pawn, evenIfWord: true)))).Where(each => each.count > 0)
+            .OrderByDescending(each => Math.Min(each.count, 2)).ThenByDescending(each => each.line.tick).Select(each => each.line).TakeWhile(line => (room -= line.text.Length) > 0).OrderBy(line => line.tick);
     }
 
     private static IEnumerable<(Planned item, string line)> Planned(GameMaster master) => master.Plans.Where(item => item.rollKey == "").Select(item => (item, $"{item.id}: {Conversation.Hours(item.tick - Now)}h, {item.title}{(item.promised ? " (the player chose this, so it can't be cancelled)" : "")}: {Steps.Summary(Json.Array(item.steps))}"));
@@ -191,6 +216,9 @@ public static class Briefing
 
     private static (IncidentDef def, string what)[] Visits =>
         [(IncidentDefOf.RaidEnemy, "raid"), (IncidentDefOf.VisitorGroup, "visit"), (IncidentDefOf.TraderCaravanArrival, "trade"), (IncidentDefOf.RaidFriendly, "help in a fight")];
+
+    private static void Factions(StringBuilder text, Map map) =>
+        Part(text, "FACTIONS (goodwill from -100 to 100, and what they could come for now)", Late(() => Factions(map)), 2000, 100, Settings.Current.factionsListed);
 
     internal static IEnumerable<string> Factions(Map map) => Colony.Factions
         .Concat(Steps.Mechanoids is { } mechs && Steps.CanCome(IncidentDefOf.RaidEnemy, mechs, map) ? [mechs] : [])

@@ -179,12 +179,13 @@ What you choose in a letter may come on top of that.
 | Reminders about your open quests | off | Whoever asked for a quest sends word, or you hear that time is running out. No extra request |
 | Your people talk about the story (RimTalk) | on | With [RimTalk](https://github.com/jlibrary/RimTalk) or [EchoColony](https://github.com/CarlosNahuelcoy/EchoColony), your colonists can talk about what you have already seen of the story. Makes that mod's requests up to about 350 tokens longer |
 | Check the facts in each chapter | off | A second request corrects mistakes in each new chapter |
+| Check the facts in each event before it comes | off | The AI writes ahead and sometimes forgets, so a letter can speak of an engagement after the wedding. One more request right before each event, or each later part of it, corrects that or leaves the event out. About two or three requests more per in-game day, each about a third as long as one for a plan |
 
 Under **Advanced**:
 
 | Setting | Default | What it does |
 |---|---|---|
-| Which model does what | all as planning | A model and a reasoning level each for planning (also chapters) and for correcting a plan |
+| Which model does what | all as planning | A model and a reasoning level each for planning (also chapters) and for correcting a plan (also for checking events) |
 | Look for unusual events | on | The AI looks for events that fit your own people and neighbours. In a test, Claude Sonnet made clearly better plans this way but used about twice as many requests |
 | How much the AI is told | | More detail gives a better picture and costs more |
 | Ask me before each request | on with a plan, otherwise off | You send every request yourself. If you don't, your backup storyteller takes over once the last plan has run out |
