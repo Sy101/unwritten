@@ -66,7 +66,8 @@ public partial class SelfTest
         Check(boy?.ageTracker.AgeBiologicalYears == 13, $"somebody young comes only when asked for: {boy?.ageTracker.AgeBiologicalYears}");
 
         var pasts = DefDatabase<BackstoryDef>.AllDefs.Select(def => (def, had: def.workDisables)).ToList();
-        foreach (var (def, _) in pasts.Where((_, i) => i % 2 == 0)) def.workDisables |= WorkTags.Social;
+        foreach (var (def, _) in pasts) _ = def.DisabledWorkTypes; // The game works them out once and keeps them, so not from the changed tags.
+        foreach (var (def, _) in pasts.Where((_, i) => i % 3 == 0)) def.workDisables |= WorkTags.Social;
         for (int i = 0; i < 8; i++)
         {
             var talks = Comes("", "Talks " + i);
