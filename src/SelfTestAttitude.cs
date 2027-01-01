@@ -63,6 +63,7 @@ public partial class SelfTest
         Check(limits == Limits(), $"but it moves no limit: {limits} and {Limits()}");
         Feel(-55, "You called me a hag, twice.");
         int told = Master.Decisions.Count;
+        NoLetterDue();
         yield return Judged("""{"change":20,"because":"You said something like sorry."}""");
         Check(Line() == "Drusilla Dread holds a grudge against you: \"You called me a hag, twice.\"" && Master.Decisions.Count == told + 1, $"an apology that is not enough doesn't become the reason for the grudge, and is no news: {Line()}, {Master.Decisions.Count - told}");
         Feel(-20, "You called me a hag, twice.");

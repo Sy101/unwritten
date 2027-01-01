@@ -104,7 +104,7 @@ We have only tried Ollama with real models. The others are built from their docu
 ## Play
 
 1. Pick an [AI storyteller](#storytellers), a **difficulty** and a [backup storyteller](#difficulty-and-backup-storyteller), for a new colony or on the storyteller screen of a running game. You can change all three at any time.
-2. Play as usual. The AI makes a plan about once per in-game day, and sooner after big moments such as a death or the end of a fight.
+2. Play as usual. The AI makes a plan about once per in-game day, and sooner after big moments such as a wedding, a birth, a death or the end of a fight. Weddings, births (except from growth vats) and losses in your colony get a letter of their own.
 3. Some letters let you choose. The price is on the choice, and the last one is always free. If the story waits for you, an alert on the right shows the time left.
 
 The **Story** tab at the bottom of the screen shows what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Write a chapter** there lets your storyteller tell what happened since the last one, in about 500 words. That sends one request, or two with the [fact check](#settings-worth-knowing).

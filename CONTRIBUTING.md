@@ -129,7 +129,7 @@ A new part also goes into the list in `test.ps1`.
 | Links in letters | `LetterLinks` |
 | What RimTalk and EchoColony hear of the story | `StoryForRimTalk`, also with `-WorkshopMods 2009463077,3551203752` |
 | What the AI is told about people, fights, quests | `WhatTheAiKnows`, `FightRecords`, `QuestsInTheReport` |
-| Plans, notes and history, more than one colony | `PlansAndMemory`, `TwoColonies` |
+| Plans, notes and history, letters about weddings, births and losses, more than one colony | `PlansAndMemory`, `TwoColonies` |
 | Prayers and rituals | `PrayersTest` |
 | What the storyteller remembers of how the colony treats it | `Attitudes` |
 | The fact check of a chapter, saving the book | `CheckedChapters` |

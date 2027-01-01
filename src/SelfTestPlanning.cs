@@ -31,8 +31,61 @@ public partial class SelfTest
         PlanList.Clear();
     }
 
+    private static void NoLetterDue()
+    {
+        foreach (var line in Master.History) line.awaitsLetter = false;
+    }
+
+    private static IEnumerable BigMoments()
+    {
+        PlanList.Clear();
+        NoLetterDue();
+        yield return QuietPlan();
+        static Pawn Settler() => SpawnNear(PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, forceGenerateNewPawn: true, fixedBiologicalAge: 30, canGeneratePawnRelations: false)), OurPeople.First().Position, 8);
+        Pawn bride = OurPeople[0], groom = OurPeople[1], lost = Settler(), other = Settler();
+        string pair = $"{Colony.Tag(bride)} and {Colony.Tag(groom)}", dead = $"{Colony.Tag(lost)} and {Colony.Tag(other)}";
+        string Listed() => LastReport.Split("\n--- " + Briefing.MomentsTitle).ElementAtOrDefault(1)?.Split("\n--- ")[0] ?? "";
+        int asked = Asked;
+        int Requests() => -asked + (asked = Asked);
+
+        int planned = Master.NextPlanTick;
+        TaleRecorder.RecordTale(TaleDefOf.Marriage, bride, groom);
+        Check(Master.NextPlanTick < planned && Master.NextPlanTick <= NowTick + GenDate.TicksPerDay / 4, $"a wedding brings the next plan forward: from {planned - NowTick} to {Master.NextPlanTick - NowTick} ticks");
+        SayPlan([PlanEvent("Supper", 1, LetterStep("Supper", $"{Colony.Tag(bride)} cooks.")), PlanEvent("The wedding", 10, LetterStep("The wedding", pair + " said yes."))]);
+        yield return PlanRound();
+        Check(Requests() == 2 && Listed().Contains(pair + " got married") && LastReport.Contains($"no event starts with a letter about \"{pair} got married\""), "a plan is sent back if its letter about a wedding names only one of them or comes too late: " + Listed());
+        PlanList.Clear();
+        yield return QuietPlan();
+        Check(Requests() == 1 && Listed().Contains(pair + " got married"), "but only once, though the AI still reads that the letter is missing");
+
+        for (int i = 0; i < Conversation.MaxWaiting; i++) AddPlan(-20 - i, "Waiting", NowTick + GenDate.TicksPerDay, LetterStep("Waiting", "It waits."));
+        SayPlan([PlanEvent("Wed at last", 0, LetterStep("Wed at last", pair + " said yes."))]);
+        yield return PlanRound();
+        Check(Requests() == 1 && Master.AwaitingLetter.Count == 0 && InPlans("Wed at last"), $"with six events waiting there is still room for it: {Master.Problem}");
+        PlanList.Clear();
+
+        lost.Kill(null);
+        other.Kill(null);
+        for (int i = 0; i < 2; i++) SayPlan([PlanEvent("Two graves", 0, LetterStep("Two graves", dead + " are gone."), PawnStep("illness", "nobody", "nothing"))]);
+        yield return PlanRound();
+        Check(Requests() == 2 && Listed().Contains(Colony.Tag(lost) + " died") && Listed().Contains(Colony.Tag(other) + " died") && !Listed().Contains("married") && !LastReport.Contains("no event starts with a letter") && Master.AwaitingLetter.Count == 0
+            && PlanTitled("Two graves") is { } graves && !graves.steps.Contains("illness"), $"one letter is enough for two who died, and it stays when what follows it is wrong: {Listed()} {Commas(PlanList.Select(item => item.title + item.steps))}");
+        yield return Ticks(120);
+        Check(Letter("Two graves") != null, "and it comes at once");
+        yield return QuietPlan();
+        Check(Requests() == 1 && Listed() == "", "then the AI is not told of it again");
+
+        Master.Milestone(new("Unwritten.HadChild", Colony.Tag(bride)), ownLetter: true);
+        Master.History[^1].tick -= 4 * GenDate.TicksPerDay;
+        Master.Milestone(new("Unwritten.CameHome", Colony.Tag(groom)));
+        Check(Master.AwaitingLetter.Count == 0, "what is long ago gets no letter any more, and who came with one needs no other");
+        foreach (var pawn in (Pawn[])[lost, other]) pawn.Corpse?.Destroy();
+        PlanList.Clear();
+    }
+
     private static IEnumerable PlansAndMemory()
     {
+        yield return BigMoments();
         PlanList.Clear();
         static string Tale(string title) => LetterStep(title, "It happened.");
         string later = DelayStep(1);
@@ -64,6 +117,7 @@ public partial class SelfTest
         Master.Milestone(new("Unwritten.CameHome", Colony.Tag(OurPeople[2])));
         Soon("Home again", LetterStep("Home again", $"{Colony.Tag(OurPeople[2])} tells of it."));
         Check(Master.NewsFor(new Planned { steps = $$"""[{"do":"custom","name":"x","text":"{{Colony.Tag(bride)}} gets ready for her wedding."}]""" }) == null, "a custom event that was paid for is never called outdated");
+        NoLetterDue();
         int plansAsked = Asked;
         yield return Ticks(180);
         Check(Letter("Nobody's wedding") != null && Letter("Paid for the wedding") != null && Letter("Home again") != null && Letter("One wedding supper") == null && InPlans("One wedding supper") && InPlans("Too early to tell") && Asked == plansAsked,
@@ -75,6 +129,7 @@ public partial class SelfTest
         Check(Letter("One wedding supper") != null && Letter("Too early to tell") == null && PlanList.Count == 0, $"then it comes, unless the AI cancels it: {Commas(PlanList.Select(item => item.title))}");
         Soon("Without the AI", Engaged("Without the AI"));
         TaleRecorder.RecordTale(TaleDefOf.Marriage, bride, groom);
+        NoLetterDue();
         int covered = (int)FieldOf("coveredUntil", Master);
         SetField("coveredUntil", Master, 0);
         yield return Ticks(180);

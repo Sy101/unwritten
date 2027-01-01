@@ -292,8 +292,8 @@ public static class Recorder
         {
             var pawns = (args ?? []).OfType<Pawn>().ToList();
             if (def == TaleDefOf.SoldPrisoner && args is [_, Pawn sold, ..]) Gone(master, sold, TradeSession.Active && TradeSession.giftMode ? "was given away" : "was sold");
-            else if (def == TaleDefOf.GaveBirth && pawns is [{ RaceProps.Humanlike: true, Faction.IsPlayer: true } mother, ..] && !Unheard(mother)) master.Milestone(new("Unwritten.HadChild", Colony.Tag(mother)));
-            else if (def == TaleDefOf.Marriage && pawns is [var one, var other, ..]) master.Milestone(new("Unwritten.Married", Colony.Tag(one), Colony.Tag(other)));
+            else if (def == TaleDefOf.GaveBirth && pawns is [{ RaceProps.Humanlike: true, Faction.IsPlayer: true } mother, ..] && !Unheard(mother)) master.Milestone(new("Unwritten.HadChild", Colony.Tag(mother)), ownLetter: true);
+            else if (def == TaleDefOf.Marriage && pawns is [var one, var other, ..]) master.Milestone(new("Unwritten.Married", Colony.Tag(one), Colony.Tag(other)), ownLetter: true);
         });
     }
 
@@ -442,10 +442,9 @@ public static class Recorder
             if (Colony.WhyDown(pawn) == Colony.Downed) master.Record(Colony.Tag(pawn) + " went down", told: true);
             return;
         }
-        master.Milestone(new(what == AdaptationEvent.Died ? "Unwritten.Died" : what == AdaptationEvent.Kidnapped ? "Unwritten.Kidnapped" : "Unwritten.LeftBehind", Colony.Tag(pawn)));
+        master.Milestone(new(what == AdaptationEvent.Died ? "Unwritten.Died" : what == AdaptationEvent.Kidnapped ? "Unwritten.Kidnapped" : "Unwritten.LeftBehind", Colony.Tag(pawn)), ownLetter: true);
         master.Forget(pawn);
         master.Remarks.Drop(); // Such as a joke about somebody idle, right after a death.
-        master.PlanSoon();
     });
 }
 
