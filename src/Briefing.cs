@@ -50,7 +50,7 @@ public static class Briefing
         Part(text, "HELD (id: what is waiting for your decision)", master.Held.Select(roll => $"{roll.id}: {roll.what}"
             + (roll.kind == "mental_break" ? $". Can wait {Conversation.Hours(roll.since + GameMaster.MaxHoldTicks - Now)} more hours" : "")), 2000);
 
-        var moments = Lines("BIG MOMENTS", () => master.AwaitingLetter.Select(line => $"{Day(line.tick)} {Hour(line.tick, map)}h: {line.text}"));
+        var moments = Lines("BIG MOMENTS", () => master.AwaitingLetter([]).Select(line => $"{Day(line.tick)} {Hour(line.tick, map)}h: {line.text}"));
         if (moments.Count > 0)
             Part(text, $"{MomentsTitle} (give them one now: an event with in_hours from 0 to {Conversation.MomentHours}, whose first step is a letter about that moment alone and names everybody in its line. What belongs together, such as the dead of one fight, goes into one letter. Build on what led up to it, and say what it means to those close to them. If something under ALREADY PLANNED tells of the same, cancel it. Leave it out only if the player doesn't want it in the story)", moments, 2000);
 
@@ -105,7 +105,7 @@ public static class Briefing
         int medicine = Colony.Medicine(map);
         string planned = string.Join("; ", Planned(master).Take(6).Select(each => each.line));
         int room = Math.Max(0, Conversation.MaxWaiting - Planned(master).Count());
-        string moments = master.AwaitingLetter.Select(line => line.text).Listed();
+        string moments = master.AwaitingLetter([]).Select(line => line.text).Listed();
         return $"""
 
 

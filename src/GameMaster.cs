@@ -245,7 +245,6 @@ public class GameMaster : GameComponent
     public IReadOnlyList<LogLine> Log => log;
     public IReadOnlyList<LogLine> Chronicle => chronicle;
     public IReadOnlyList<LogLine> History => history;
-    public List<LogLine> AwaitingLetter => History.Reverse().TakeWhile(line => Now - line.tick < 3 * GenDate.TicksPerDay).Where(line => line.awaitsLetter).Take(12).Reverse().ToList();
     public IReadOnlyList<LogLine> Chapters => chapters;
     public bool WritesChapter => writer != null;
     public bool ChecksChapter => writer?.Result != null;
@@ -451,7 +450,6 @@ public class GameMaster : GameComponent
         if (Now < worldStoryEnd && plan.Cancel.Contains(worldStory)) worldStoryEnd = Now;
         AddOn.Cancel(plan.Cancel);
         plan.Extra?.Invoke();
-        var letters = new List<(Planned letter, LogLine moment)>();
         // From now, not from the report: a long think at full speed can take a day, and everything would come at once.
         foreach (var item in plan.Events)
         {
@@ -459,7 +457,6 @@ public class GameMaster : GameComponent
             var planned = Schedule(item.Title, item.Steps, start, mapId: plan.MapId);
             planned.why = item.Why;
             if (Steps.EndOfWorldStory(item.Steps, start) is { } end) (worldStory, worldStoryEnd) = (planned.id, end);
-            letters.AddRange(item.TellsOf.Select(moment => (planned, moment)));
         }
         if (plan.Weather.Count > 0 && Colony.HomeOf(plan.MapId) is { } map)
         {
@@ -470,7 +467,6 @@ public class GameMaster : GameComponent
         foreach (var choice in plan.Rolls) DecideRoll(choice);
         Prayers.Answer(this, plan); // Before the next line, because its answer can be a letter about them.
         foreach (var pawn in goneMeanwhile) Forget(pawn, inNewPlan: true);
-        foreach (var (letter, moment) in letters.Where(each => plans.Contains(each.letter))) moment.awaitsLetter = false;
         if (planAgainSoon) PlanSoon();
         judgedUntil = plan.Asked;
         if (plan.Feeling != 0 && plan.Teller == game.storyteller.def) Feel(plan.Feeling, plan.Because);
@@ -749,6 +745,18 @@ public class GameMaster : GameComponent
         Record(phrase.English, told: true);
         Chronicled(new LogLine { tick = Now, text = Text.Clean(phrase.English, 120), phrase = phrase, lasting = true, awaitsLetter = ownLetter });
         if (ownLetter) PlanSoon();
+    }
+
+    public List<LogLine> AwaitingLetter(HashSet<int> cancelled)
+    {
+        var coming = plans.Where(item => !cancelled.Contains(item.id)).SelectMany(item => Json.Array(item.steps).OfType<JsonObject>()).SelectMany(Steps.MomentsIn).ToHashSet();
+        return History.Reverse().TakeWhile(line => Now - line.tick < 3 * GenDate.TicksPerDay).Where(line => line.awaitsLetter && !coming.Contains(line.text)).Take(12).Reverse().ToList();
+    }
+
+    public void LetterCame(JsonObject letter)
+    {
+        var moments = Steps.MomentsIn(letter).ToHashSet();
+        foreach (var line in history.Where(line => line.awaitsLetter && moments.Contains(line.text))) line.awaitsLetter = false;
     }
 
     public void Decide(Phrase phrase, bool problem = false)
