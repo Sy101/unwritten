@@ -444,19 +444,24 @@ public class GameMaster : GameComponent
         plans.RemoveAll(item => plan.Cancel.Contains(item.id));
         AddOn.Cancel(plan.Cancel);
         plan.Extra?.Invoke();
+        var letters = new List<(Planned letter, LogLine moment)>();
         // From now, not from the report: a long think at full speed can take a day, and everything would come at once.
         foreach (var item in plan.Events)
-            Schedule(item.Title, item.Steps, Now + Steps.Hours(item.InHours), mapId: plan.MapId).why = item.Why;
+        {
+            var planned = Schedule(item.Title, item.Steps, Now + Steps.Hours(item.InHours), mapId: plan.MapId);
+            planned.why = item.Why;
+            letters.AddRange(item.TellsOf.Select(moment => (planned, moment)));
+        }
         if (plan.Weather.Count > 0 && Colony.HomeOf(plan.MapId) is { } map)
         {
             Sky.RemoveAll(entry => entry.mapId == map.uniqueID);
             Sky.AddRange(plan.Weather.Select(entry => new SkyPlan { mapId = map.uniqueID, weather = entry.Name, ticks = Steps.Hours(entry.Hours) }));
             Rolls.StartPlannedWeather(map);
         }
-        foreach (var moment in plan.ToldOf) moment.awaitsLetter = false;
         foreach (var choice in plan.Rolls) DecideRoll(choice);
         Prayers.Answer(this, plan); // Before the next line, because its answer can be a letter about them.
         foreach (var pawn in goneMeanwhile) Forget(pawn, inNewPlan: true);
+        foreach (var (letter, moment) in letters.Where(each => plans.Contains(each.letter))) moment.awaitsLetter = false;
         if (planAgainSoon) PlanSoon();
         judgedUntil = plan.Asked;
         if (plan.Feeling != 0 && plan.Teller == game.storyteller.def) Feel(plan.Feeling, plan.Because);

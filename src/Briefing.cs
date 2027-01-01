@@ -49,7 +49,7 @@ public static class Briefing
 
         var moments = Lines("BIG MOMENTS", () => master.AwaitingLetter.Select(line => $"{Day(line.tick)} {Hour(line.tick, map)}h: {line.text}"));
         if (moments.Count > 0)
-            Part(text, $"{MomentsTitle} (give them one now: an event with in_hours from 0 to {Conversation.MomentHours}, whose first step is a letter about that moment alone and names everybody listed here. What belongs together, such as the dead of one fight, goes into one letter. Build on what led up to it, and say what it means to those close to them. If something under ALREADY PLANNED tells of the same, cancel it. Leave it out only if the player doesn't want it in the story)", moments, 2000);
+            Part(text, $"{MomentsTitle} (give them one now: an event with in_hours from 0 to {Conversation.MomentHours}, whose first step is a letter about that moment alone and names everybody in its line. What belongs together, such as the dead of one fight, goes into one letter. Build on what led up to it, and say what it means to those close to them. If something under ALREADY PLANNED tells of the same, cancel it. Leave it out only if the player doesn't want it in the story)", moments, 2000);
 
         var places = scan.Events.Select(option => option.place).Distinct().ToList();
         Part(text, "CAN HAPPEN NOW", Late(() => EventList(scan, places.Count > 1)), 9000, 150, settings.eventsListed);
@@ -78,13 +78,14 @@ public static class Briefing
         int medicine = Colony.Medicine(map);
         string planned = string.Join("; ", Planned(master).Take(6).Select(each => each.line));
         int room = Math.Max(0, Conversation.MaxWaiting - Planned(master).Count());
+        string moments = master.AwaitingLetter.Select(line => line.text).Listed();
         return $"""
 
 
             === THE FACTS AGAIN, BEFORE YOU ANSWER ===
             - The player's people: {Names(false)}. Prisoners: {Names(true)}. Everybody else is an outsider or gone.
             - In store: {medicine} medicine ({(medicine >= Steps.PlentyOfMedicine * people.Count ? "more than enough" : medicine >= 2 * people.Count ? "enough for now" : "too little")}), {Silver(map)} silver, food for {food:0.#} days ({(food >= 4 ? "enough" : "too little")}). Don't send what they have enough of, and don't write that it is missing.
-            - Already planned, so don't plan it again: {(planned == "" ? "nothing" : planned)}{(room < 4 ? $". There is room for {room} more, unless you cancel some" : "")}
+            - Already planned, so don't plan it again: {(planned == "" ? "nothing" : planned)}{(room < 4 ? $". There is room for {room} more, unless you cancel some" : "")}{(moments == "" ? "" : $"\n- These need an event that starts with a letter about them, within {Conversation.MomentHours} hours: {moments}")}
             - First decide the steps. Then write the texts from these steps alone. If no step sends an item, a visitor or a raid, no text may say that it comes. Nobody can promise that no one will die or that no danger comes; only a truce step keeps a faction from raiding.
             - A choice must do what its label says. items gives to the colony, take_items takes from it. A choice that takes something must also give something back.
             - Use only people, places, factions and events from the report{(master.ToKnow == "" ? "" : ", or what the player wants you to know")}. Texts never speak of rules, steps, ids or numbers of hours.

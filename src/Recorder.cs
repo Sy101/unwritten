@@ -442,7 +442,7 @@ public static class Recorder
             if (Colony.WhyDown(pawn) == Colony.Downed) master.Record(Colony.Tag(pawn) + " went down", told: true);
             return;
         }
-        master.Milestone(new(what == AdaptationEvent.Died ? "Unwritten.Died" : what == AdaptationEvent.Kidnapped ? "Unwritten.Kidnapped" : "Unwritten.LeftBehind", Colony.Tag(pawn)), ownLetter: true);
+        master.Milestone(new(what == AdaptationEvent.Died ? "Unwritten.Died" : what == AdaptationEvent.Kidnapped ? "Unwritten.Kidnapped" : "Unwritten.LeftBehind", Colony.Tag(pawn)), ownLetter: !pawn.IsShambler);
         master.Forget(pawn);
         master.Remarks.Drop(); // Such as a joke about somebody idle, right after a death.
     });

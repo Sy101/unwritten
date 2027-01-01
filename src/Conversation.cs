@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace Unwritten;
 
-public sealed record PlannedEvent(Phrase Title, float InHours, JsonArray Steps, string Why);
+public sealed record PlannedEvent(Phrase Title, float InHours, JsonArray Steps, string Why, List<LogLine> TellsOf);
 public sealed record WeatherChoice(string Name, float Hours);
 public sealed record RollChoice(int Id, string Action, float Hours, JsonObject Step, string Why);
 
@@ -13,7 +13,6 @@ public sealed class Plan
     public readonly List<PlannedEvent> Events = [];
     public readonly List<WeatherChoice> Weather = [];
     public readonly List<RollChoice> Rolls = [];
-    public readonly List<LogLine> ToldOf = [];
     public HashSet<int> Cancel = [];
     public string Reason = "", Notes = "", ChronicleAdd = "", ChronicleRewrite = "";
     public int CondensedUntil, Asked;
@@ -247,7 +246,7 @@ public sealed class Conversation
         int waiting = kept.Count;
         var planned = kept.SelectMany(item => Steps.Times(Json.Array(item.steps), item.tick)).ToList();
         int number = 0;
-        var tried = new HashSet<LogLine>();
+        var soon = new HashSet<LogLine>();
         foreach (var item in answer.List("events").Take(4))
         {
             Phrase title = item.Said("title", 60) is { Length: > 0 } named ? named : new Phrase("Unwritten.Event");
@@ -256,8 +255,8 @@ public sealed class Conversation
             int tick = check.StartTick + Steps.Hours(hours), latest = tick;
             (check.Tick, check.Latest, check.Rares, check.WorldMoves, check.Swayed, check.Claimed) = (tick, latest, rares, worldMoves, swayed, claimed);
             var steps = (item["steps"] as JsonArray)?.DeepClone() as JsonArray;
-            var about = hours is >= 0 and <= MomentHours ? moments.Where(moment => Briefing.Safely("whom a letter is about", () => Steps.TellsOf(moment, title.English, steps))).ToList() : [];
-            tried.UnionWith(about);
+            var about = moments.Where(moment => Steps.TellsOf(moment, steps)).ToList();
+            if (hours <= MomentHours) soon.UnionWith(about);
             if (about.Count == 0 && waiting + plan.Events.Count >= MaxWaiting) check.Fail($"too many events are already waiting, at most {MaxWaiting}. Cancel some or leave this out");
             if (hours < 0 || hours > Horizon) check.Fail($"in_hours must be from 0 to {Horizon:0}");
             if (steps != null && Steps.Repeats(steps, tick, planned) is { Count: > 0 } repeats)
@@ -278,19 +277,18 @@ public sealed class Conversation
             worldMoves = check.WorldMoves;
             if (check.Errors.Count == 0)
             {
-                plan.Events.Add(new PlannedEvent(title, hours, steps, item.Said("why", 200)));
-                plan.ToldOf.AddRange(about);
+                plan.Events.Add(new PlannedEvent(title, hours, steps, item.Said("why", 200), about));
                 rares.AddRange(Steps.RareTicks(steps, ref tick, ref latest));
                 claimed.UnionWith(Steps.Claims(steps.OfType<JsonObject>()));
                 continue;
             }
             errors.AddRange(check.Errors);
             if (replaceBroken && waiting + plan.Events.Count < MaxWaiting && scan.NormalEvent() is { } normal)
-                plan.Events.Add(new PlannedEvent((string)normal.LabelCap, Math.Clamp(hours, 0, Horizon), [new JsonObject { ["do"] = "event", ["name"] = normal.defName, ["target"] = "home", ["strength"] = 1 }], ""));
+                plan.Events.Add(new PlannedEvent((string)normal.LabelCap, Math.Clamp(hours, 0, Horizon), [new JsonObject { ["do"] = "event", ["name"] = normal.defName, ["target"] = "home", ["strength"] = 1 }], "", []));
         }
 
         // Only the first plan since then is sent back for it: the player may not want such letters, and each time costs a request.
-        foreach (var moment in moments.Where(moment => moment.tick >= master.JudgedUntil && !tried.Contains(moment)))
+        foreach (var moment in moments.Where(moment => moment.tick >= master.JudgedUntil && !soon.Contains(moment)))
             errors.Add($"no event starts with a letter about \"{moment.text}\" that names everybody in it and comes within {MomentHours} hours. See {Briefing.MomentsTitle}");
 
         foreach (var entry in Settings.Current.leftToGame.Contains("weather") ? [] : answer.List("weather").Take(5))

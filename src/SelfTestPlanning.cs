@@ -81,6 +81,16 @@ public partial class SelfTest
         Check(Master.AwaitingLetter.Count == 0, "what is long ago gets no letter any more, and who came with one needs no other");
         foreach (var pawn in (Pawn[])[lost, other]) pawn.Corpse?.Destroy();
         PlanList.Clear();
+
+        Master.Milestone(new("Unwritten.Died", "Greta #987654321"), ownLetter: true);
+        SayPlan([PlanEvent("A trader", 0, LetterStep("A trader", "He greets you."))]);
+        yield return PlanRound();
+        Check(Requests() == 2 && Master.AwaitingLetter.Count == 1, "nor does a letter about something else count for somebody the game no longer finds");
+        PlanList.Clear();
+        SayPlan([PlanEvent("Greta", 10, LetterStep("Greta", "Greta is gone."))]);
+        yield return PlanRound();
+        Check(Requests() == 1 && InPlans("Greta") && Master.AwaitingLetter.Count == 0, "a late letter that is taken anyway is not asked for again");
+        PlanList.Clear();
     }
 
     private static IEnumerable PlansAndMemory()
