@@ -7,7 +7,16 @@ namespace Unwritten;
 
 public static class WebAi
 {
-    internal static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 16 << 20 };
+    // Two handlers, because with an IWebProxy of our own .NET no longer tries the next proxy when Windows lists several and one is down.
+    private sealed class NoProxyToThisComputer() : DelegatingHandler(new HttpClientHandler())
+    {
+        private readonly HttpMessageInvoker direct = new(new HttpClientHandler { UseProxy = false });
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel) =>
+            request.RequestUri.IsLoopback ? direct.SendAsync(request, cancel) : base.SendAsync(request, cancel);
+    }
+
+    internal static readonly HttpClient Http = new(new NoProxyToThisComputer()) { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 16 << 20 };
 
     // Best first. The names stay when a newer model of the family comes. Both hosts say that they don't train on what is sent (28 December 2026).
     private static readonly string[] FreeModels = ["~z-ai/glm-latest:free", "~recursive/flint-latest:free"];
