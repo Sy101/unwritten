@@ -35,7 +35,7 @@ public static class Catalog
 
     public static List<QuestScriptDef> Quests => (quests ??= DefDatabase<QuestScriptDef>.AllDefs.Where(quest => quest.IsRootRandomSelected || quest.IsEpic).ToList()).FindAll(quest => !Broken.Contains(quest));
 
-    private static IEnumerable<IncidentDef> HumanDiseases => DefDatabase<IncidentDef>.AllDefs.Where(def => def.diseaseIncident != null && def.category == IncidentCategoryDefOf.DiseaseHuman);
+    public static IEnumerable<IncidentDef> HumanDiseases => DefDatabase<IncidentDef>.AllDefs.Where(def => def.diseaseIncident != null && def.category == IncidentCategoryDefOf.DiseaseHuman);
     public static IEnumerable<IncidentDef> DiseasesWith(HediffDef illness) => HumanDiseases.Where(def => def.diseaseIncident == illness);
 
     public static Dictionary<HediffDef, List<BodyPartDef>> Illnesses
