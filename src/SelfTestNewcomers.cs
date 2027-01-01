@@ -86,7 +86,8 @@ public partial class SelfTest
         difficulty.noBabiesOrChildren = true;
         var nobody = Here();
         Run(late8);
-        Check(!Here().Except(nobody).Any(pawn => pawn.RaceProps.Humanlike), "nor do they if the player decides so while they are on their way");
+        Check(!Here().Except(nobody).Any(pawn => pawn.RaceProps.Humanlike) && Letter("Who stays") != null, "nor do they if the player decides so while they are on their way, and the player hears it");
+        if (Letter("Who stays") is { } told) Find.LetterStack.RemoveLetter(told);
         Refused(Person(""","age":9"""), "children can't come where the player wants none", "age must be from 13 to 100");
         Check(Briefing.Write(Master, scan, Map, out _).Contains("Somebody new may join, aged 13 or more."), "and the report says so");
         difficulty.noBabiesOrChildren = none;
