@@ -116,6 +116,7 @@ public static partial class Steps
             check.At += $" ({kind})";
             block.Check(step, check);
             step.Remove("if_not");
+            step.Remove("tells_of"); // Only the mod may write it.
             if (check.WhyNot != "" && kind is "event" or "quest" or "goodwill" or "relations" or "settlement" or "camp" or "truce" or "person" or "end_condition" or "change" or "theft") step["if_not"] = check.WhyNot;
             if (i < steps.Count - 1 && CanAsk(step))
                 check.Fail($"a{(kind == "chance" ? " chance that can end in a" : kind == "if" ? "n if that can end in a" : "")} letter with choices must be the last step in its list. Move the later steps into the choices");
@@ -212,6 +213,7 @@ public static partial class Steps
                 scene.Master.Decide(new("Unwritten.TitleAndWhy", scene.Item.title, scene.Item.why));
                 scene.Item.why = "";
             }
+            if (outcome == Outcome.Done) scene.Master.LetterCame(step);
             scene.Item.giveUpTick = Now + GenDate.TicksPerDay / 2;
             string whyNot = step.Str("if_not");
             if (outcome == Outcome.Failed) Excuse(scene.Item.title, whyNot, left);
@@ -419,6 +421,8 @@ public static partial class Steps
     // By the words of the line, because nobody finds the pawn of somebody who is buried.
     public static bool TellsOf(LogLine moment, JsonArray steps) => steps is [JsonObject first, ..] && Kind(first) == "letter" && first.Str("title") + "\n" + first.Str("text") is var words
         && Regex.Matches(moment.text, @"(\S+) (#\d+)").All(who => Text.Mentions(words, who.Groups[2].Value) || Text.Mentions(words, who.Groups[1].Value));
+
+    public static IEnumerable<string> MomentsIn(JsonObject step) => (step["tells_of"] as JsonArray ?? []).Select(moment => $"{moment}");
 
     private static LoadedLanguage language;
     private static HashSet<string> words;

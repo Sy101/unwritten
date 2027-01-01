@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace Unwritten;
 
-public sealed record PlannedEvent(Phrase Title, float InHours, JsonArray Steps, string Why, List<LogLine> TellsOf);
+public sealed record PlannedEvent(Phrase Title, float InHours, JsonArray Steps, string Why);
 public sealed record WeatherChoice(string Name, float Hours);
 public sealed record RollChoice(int Id, string Action, float Hours, JsonObject Step, string Why);
 
@@ -62,7 +62,7 @@ public sealed class Conversation
     private bool sent;
 
     private readonly List<Plea> heard = GameMaster.Current.Prayers.Next;
-    private readonly List<LogLine> moments = GameMaster.Current.AwaitingLetter;
+    private readonly List<LogLine> untold = GameMaster.Current.AwaitingLetter([.. GameMaster.Current.Plans.Select(item => item.id)]);
     private readonly string rules, schema, report;
 
     public Plan Result { get; private set; }
@@ -248,6 +248,7 @@ public sealed class Conversation
         int waiting = kept.Count;
         var planned = kept.SelectMany(item => Steps.Times(Json.Array(item.steps), item.tick)).ToList();
         int number = 0;
+        var moments = master.AwaitingLetter(plan.Cancel).Intersect(untold).ToList();
         var soon = new HashSet<LogLine>();
         foreach (var item in answer.List("events").Take(4))
         {
@@ -279,14 +280,15 @@ public sealed class Conversation
             worldMoves = check.WorldMoves;
             if (check.Errors.Count == 0)
             {
-                plan.Events.Add(new PlannedEvent(title, hours, steps, item.Said("why", 200), about));
+                if (about.Count > 0) steps[0]["tells_of"] = new JsonArray([.. about.Select(moment => (JsonNode)moment.text)]);
+                plan.Events.Add(new PlannedEvent(title, hours, steps, item.Said("why", 200)));
                 rares.AddRange(Steps.RareTicks(steps, ref tick, ref latest));
                 claimed.UnionWith(Steps.Claims(steps.OfType<JsonObject>()));
                 continue;
             }
             errors.AddRange(check.Errors);
             if (replaceBroken && waiting + plan.Events.Count < MaxWaiting && scan.NormalEvent() is { } normal)
-                plan.Events.Add(new PlannedEvent((string)normal.LabelCap, Math.Clamp(hours, 0, Horizon), [new JsonObject { ["do"] = "event", ["name"] = normal.defName, ["target"] = "home", ["strength"] = 1 }], "", []));
+                plan.Events.Add(new PlannedEvent((string)normal.LabelCap, Math.Clamp(hours, 0, Horizon), [new JsonObject { ["do"] = "event", ["name"] = normal.defName, ["target"] = "home", ["strength"] = 1 }], ""));
         }
 
         // Only the first plan since then is sent back for it: the player may not want such letters, and each time costs a request.

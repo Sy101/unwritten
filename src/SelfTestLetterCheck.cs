@@ -54,6 +54,16 @@ public partial class SelfTest
         Due("Pointless", LetterStep("Pointless", wrong));
         yield return Answered();
         Check(Letter("Pointless") == null && !InPlans("Pointless") && Master.Log[^1].text.StartsWith("\"Pointless\" was left out"), "an event that makes no sense any more is left out, and the AI hears of it: " + Master.Log[^1].text);
+
+        asked = Asked;
+        ((List<LogLine>)Master.History).Add(new LogLine { tick = NowTick, text = "Greta #987654321 died", awaitsLetter = true });
+        Reply(drop: true);
+        Due("Greta", LetterStep("Greta", wrong, ",\"tells_of\":[\"Greta #987654321 died\"]"));
+        bool onItsWay = Master.AwaitingLetter([]).Count == 0;
+        int next = Master.NextPlanTick;
+        yield return Answered();
+        Check(onItsWay && !InPlans("Greta") && Master.AwaitingLetter([]).Count == 1 && Asked == asked + 1 && Master.NextPlanTick == next, "a big moment whose letter is left out waits for the next plan, which comes no sooner for it");
+        NoLetterDue();
         Reply(Better(2, right), drop: true);
         Due("Promised", LetterStep("Promised", wrong)).promised = true;
         yield return Answered();

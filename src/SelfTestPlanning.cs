@@ -60,14 +60,16 @@ public partial class SelfTest
         for (int i = 0; i < Conversation.MaxWaiting; i++) AddPlan(-20 - i, "Waiting", NowTick + GenDate.TicksPerDay, LetterStep("Waiting", "It waits."));
         SayPlan([PlanEvent("Wed at last", 0, LetterStep("Wed at last", pair + " said yes."))]);
         yield return PlanRound(letterDue: true);
-        Check(Requests() == 1 && Master.AwaitingLetter.Count == 0 && InPlans("Wed at last"), $"with six events waiting there is still room for it: {Master.Problem}");
+        Check(Requests() == 1 && Master.AwaitingLetter([]).Count == 0 && InPlans("Wed at last"), $"with six events waiting there is still room for it: {Master.Problem}");
+        yield return Ticks(120);
         PlanList.Clear();
+        Check(Letter("Wed at last") != null && Master.AwaitingLetter([]).Count == 0, "once it has come, the moment has its letter");
 
         lost.Kill(null);
         other.Kill(null);
         for (int i = 0; i < 2; i++) SayPlan([PlanEvent("Two graves", 0, LetterStep("Two graves", dead + " are gone."), PawnStep("illness", "nobody", "nothing"))]);
         yield return PlanRound(letterDue: true);
-        Check(Requests() == 2 && Listed().Contains(Colony.Tag(lost) + " died") && Listed().Contains(Colony.Tag(other) + " died") && !Listed().Contains("married") && !LastReport.Contains("no event starts with a letter") && Master.AwaitingLetter.Count == 0
+        Check(Requests() == 2 && Listed().Contains(Colony.Tag(lost) + " died") && Listed().Contains(Colony.Tag(other) + " died") && !Listed().Contains("married") && !LastReport.Contains("no event starts with a letter") && Master.AwaitingLetter([]).Count == 0
             && PlanTitled("Two graves") is { } graves && !graves.steps.Contains("illness"), $"one letter is enough for two who died, and it stays when what follows it is wrong: {Listed()} {Commas(PlanList.Select(item => item.title + item.steps))}");
         yield return Ticks(120);
         Check(Letter("Two graves") != null, "and it comes at once");
@@ -77,18 +79,49 @@ public partial class SelfTest
         Master.Milestone(new("Unwritten.HadChild", Colony.Tag(bride)), ownLetter: true);
         Master.History[^1].tick -= 4 * GenDate.TicksPerDay;
         Master.Milestone(new("Unwritten.CameHome", Colony.Tag(groom)));
-        Check(Master.AwaitingLetter.Count == 0, "what is long ago gets no letter any more, and who came with one needs no other");
+        Check(Master.AwaitingLetter([]).Count == 0, "what is long ago gets no letter any more, and who came with one needs no other");
         foreach (var pawn in (Pawn[])[lost, other]) pawn.Corpse?.Destroy();
         PlanList.Clear();
 
+        const string TellsOfGreta = ",\"tells_of\":[\"Greta #987654321 died\"]";
         Master.Milestone(new("Unwritten.Died", "Greta #987654321"), ownLetter: true);
-        SayPlan([PlanEvent("A trader", 0, LetterStep("A trader", "He greets you."))]);
+        SayPlan([PlanEvent("A trader", 0, LetterStep("A trader", "He greets you.", TellsOfGreta))]);
         yield return PlanRound(letterDue: true);
-        Check(Requests() == 2 && Master.AwaitingLetter.Count == 1, "nor does a letter about something else count for somebody the game no longer finds");
+        Check(Requests() == 2 && Master.AwaitingLetter([]).Count == 1, "nor does a letter about something else count for somebody the game no longer finds");
         PlanList.Clear();
         SayPlan([PlanEvent("Greta", 10, LetterStep("Greta", "Greta is gone."))]);
         yield return PlanRound(letterDue: true);
-        Check(Requests() == 1 && InPlans("Greta") && Master.AwaitingLetter.Count == 0, "a late letter that is taken anyway is not asked for again");
+        Check(Requests() == 1 && InPlans("Greta") && Master.AwaitingLetter([]).Count == 0, "a late letter that is taken anyway is not asked for again");
+        SayPlan([PlanEvent("Greta's grave", 10, LetterStep("Greta's grave", "Greta rests."))], $",\"cancel\":[{PlanTitled("Greta").id}]");
+        yield return PlanRound(letterDue: true);
+        Check(Requests() == 1 && PlanList is [{ title.English: "Greta's grave" }] && Master.AwaitingLetter([]).Count == 0, $"nor when the AI replaces it with another: {Commas(PlanList.Select(item => item.title))}");
+        SayPlan([], $",\"cancel\":[{PlanList[0].id}]");
+        yield return PlanRound(letterDue: true);
+        Check(Requests() == 1 && Listed() == "" && PlanList.Count == 0 && Master.AwaitingLetter([]).Count == 1, "when the AI cancels it without another, the moment waits again");
+        yield return QuietPlan(letterDue: true);
+        Check(Requests() == 1 && Listed().Contains("Greta"), "and the AI is reminded, but no plan is sent back for it");
+        Master.Schedule("Too late", Json.Array($"[{LetterStep("Too late", "Greta is gone.", TellsOfGreta)}]"), NowTick - 1, NowTick - 1);
+        bool onItsWay = Master.AwaitingLetter([]).Count == 0;
+        yield return Ticks(120);
+        Check(onItsWay && PlanList.Count == 0 && Letter("Too late") == null && Master.AwaitingLetter([]).Count == 1, "it waits again too when its letter could not come in time");
+
+        NoLetterDue();
+        Pawn ann = Settler(), bob = Settler(), cleo = Settler();
+        string mourner = Colony.Tag(cleo), buried = $"{Colony.Tag(ann)} and {Colony.Tag(bob)}";
+        ann.Kill(null);
+        bob.Kill(null);
+        SayPlan([PlanEvent("Cleo mourns", 3, LetterStep("Cleo mourns", $"{mourner} mourns {buried}."), """{"do":"mood","who":"all","amount":-3,"hours":60,"text":"two graves"}""")]);
+        yield return PlanRound(letterDue: true);
+        GameDataSaveLoader.SaveGame("unwritten-moments");
+        yield return Load("unwritten-moments");
+        Check(Requests() == 1 && InPlans("Cleo mourns") && Master.AwaitingLetter([]).Count == 0, $"two moments are not asked for while the letter they share is on the way, also after loading: {Master.Problem}");
+        Colony.Anyone(mourner).Single().Kill(null);
+        Check(InPlans("Cleo mourns") && Master.AwaitingLetter([]).Count == 3, $"but both are again once the letter is lost, though the rest of the event stays: {Commas(Master.AwaitingLetter([]).Select(line => line.text))}");
+        PlanList.Clear();
+        SayPlan([PlanEvent("Three graves", 0, LetterStep("Three graves", $"{buried} and {mourner} are gone."))]);
+        yield return PlanRound(letterDue: true);
+        yield return Ticks(120);
+        Check(Requests() == 1 && Letter("Three graves") != null && Master.AwaitingLetter([]).Count == 0, "and then another letter tells of them");
         PlanList.Clear();
     }
 
