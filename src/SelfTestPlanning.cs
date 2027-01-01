@@ -39,7 +39,6 @@ public partial class SelfTest
     private static IEnumerable BigMoments()
     {
         PlanList.Clear();
-        NoLetterDue();
         yield return QuietPlan();
         static Pawn Settler() => SpawnNear(PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, forceGenerateNewPawn: true, fixedBiologicalAge: 30, canGeneratePawnRelations: false)), OurPeople.First().Position, 8);
         Pawn bride = OurPeople[0], groom = OurPeople[1], lost = Settler(), other = Settler();
@@ -52,27 +51,27 @@ public partial class SelfTest
         TaleRecorder.RecordTale(TaleDefOf.Marriage, bride, groom);
         Check(Master.NextPlanTick < planned && Master.NextPlanTick <= NowTick + GenDate.TicksPerDay / 4, $"a wedding brings the next plan forward: from {planned - NowTick} to {Master.NextPlanTick - NowTick} ticks");
         SayPlan([PlanEvent("Supper", 1, LetterStep("Supper", $"{Colony.Tag(bride)} cooks.")), PlanEvent("The wedding", 10, LetterStep("The wedding", pair + " said yes."))]);
-        yield return PlanRound();
+        yield return PlanRound(letterDue: true);
         Check(Requests() == 2 && Listed().Contains(pair + " got married") && LastReport.Contains($"no event starts with a letter about \"{pair} got married\""), "a plan is sent back if its letter about a wedding names only one of them or comes too late: " + Listed());
         PlanList.Clear();
-        yield return QuietPlan();
+        yield return QuietPlan(letterDue: true);
         Check(Requests() == 1 && Listed().Contains(pair + " got married"), "but only once, though the AI still reads that the letter is missing");
 
         for (int i = 0; i < Conversation.MaxWaiting; i++) AddPlan(-20 - i, "Waiting", NowTick + GenDate.TicksPerDay, LetterStep("Waiting", "It waits."));
         SayPlan([PlanEvent("Wed at last", 0, LetterStep("Wed at last", pair + " said yes."))]);
-        yield return PlanRound();
+        yield return PlanRound(letterDue: true);
         Check(Requests() == 1 && Master.AwaitingLetter.Count == 0 && InPlans("Wed at last"), $"with six events waiting there is still room for it: {Master.Problem}");
         PlanList.Clear();
 
         lost.Kill(null);
         other.Kill(null);
         for (int i = 0; i < 2; i++) SayPlan([PlanEvent("Two graves", 0, LetterStep("Two graves", dead + " are gone."), PawnStep("illness", "nobody", "nothing"))]);
-        yield return PlanRound();
+        yield return PlanRound(letterDue: true);
         Check(Requests() == 2 && Listed().Contains(Colony.Tag(lost) + " died") && Listed().Contains(Colony.Tag(other) + " died") && !Listed().Contains("married") && !LastReport.Contains("no event starts with a letter") && Master.AwaitingLetter.Count == 0
             && PlanTitled("Two graves") is { } graves && !graves.steps.Contains("illness"), $"one letter is enough for two who died, and it stays when what follows it is wrong: {Listed()} {Commas(PlanList.Select(item => item.title + item.steps))}");
         yield return Ticks(120);
         Check(Letter("Two graves") != null, "and it comes at once");
-        yield return QuietPlan();
+        yield return QuietPlan(letterDue: true);
         Check(Requests() == 1 && Listed() == "", "then the AI is not told of it again");
 
         Master.Milestone(new("Unwritten.HadChild", Colony.Tag(bride)), ownLetter: true);
@@ -84,11 +83,11 @@ public partial class SelfTest
 
         Master.Milestone(new("Unwritten.Died", "Greta #987654321"), ownLetter: true);
         SayPlan([PlanEvent("A trader", 0, LetterStep("A trader", "He greets you."))]);
-        yield return PlanRound();
+        yield return PlanRound(letterDue: true);
         Check(Requests() == 2 && Master.AwaitingLetter.Count == 1, "nor does a letter about something else count for somebody the game no longer finds");
         PlanList.Clear();
         SayPlan([PlanEvent("Greta", 10, LetterStep("Greta", "Greta is gone."))]);
-        yield return PlanRound();
+        yield return PlanRound(letterDue: true);
         Check(Requests() == 1 && InPlans("Greta") && Master.AwaitingLetter.Count == 0, "a late letter that is taken anyway is not asked for again");
         PlanList.Clear();
     }

@@ -79,7 +79,6 @@ public partial class SelfTest
         Checked("""{"do":"delay","hours":30},""" + Sky(later), out string inTime);
         Check(tooSoon.Contains("something forces the weather") && inTime == "", $"no step can promise other weather while something forces it, only later: {tooSoon} / {inTime}");
         Master.Sky.Clear();
-        NoLetterDue();
         int asked = Asked;
         Say(Answer("[]", $$""","weather":[{"name":"{{rare.defName}}","hours":60},{"name":"{{later}}","hours":5}]"""));
         yield return PlanRound();

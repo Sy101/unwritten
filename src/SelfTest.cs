@@ -198,8 +198,10 @@ public partial class SelfTest(Game game) : GameComponent
         }
     }
 
-    internal static IEnumerable PlanRound()
+    // Somebody can die by chance in the long test, and a plan without a letter about them is sent back.
+    internal static IEnumerable PlanRound(bool letterDue = false)
     {
+        if (!letterDue) NoLetterDue();
         Master.PlanNow();
         for (int i = 0; i < 200 && !Master.Thinking; i++) yield return Ticks(10);
         yield return WaitForTalk();
@@ -207,10 +209,10 @@ public partial class SelfTest(Game game) : GameComponent
         while (Master.Thinking && clock.Elapsed.TotalSeconds < 300) yield return 0;
     }
 
-    internal static IEnumerable QuietPlan()
+    internal static IEnumerable QuietPlan(bool letterDue = false)
     {
         Say(Answer());
-        return PlanRound();
+        return PlanRound(letterDue);
     }
 
     private static IEnumerable WhileThinking(bool untilAsked = false)
