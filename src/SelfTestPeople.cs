@@ -310,6 +310,51 @@ public partial class SelfTest
         log.RemoveRange(lines, log.Count - lines);
         Check(!others && off && drawn.Where(line => line.StartsWith("event ")).SequenceEqual(["event " + free.defName]) && drawn.Count(line => line.StartsWith("step ")) == 2 && drawn.Any(line => line.StartsWith("somebody: ")), "only a local model gets dice, unless the player switched them off, and they leave out big threats and what came lately: " + string.Join(" | ", drawn));
 
+        string Missing() => Report().Split("in the same choice. ")[1].Split("The player's language")[0];
+        int today = NowTick;
+        var (pastThreats, oldLog, offered) = ((List<PastThreat>)Master.Threats, log.ToList(), Find.QuestManager.QuestsListForReading.Where(quest => !quest.hidden).ToList());
+        var oldThreats = pastThreats.ToList();
+        void Sent(string what, int days) => log.Add(new LogLine { tick = NowTick - days * GenDate.TicksPerDay, text = $"[{what}, started by you]" });
+        foreach (var quest in offered) quest.hidden = true;
+        Find.TickManager.DebugSetTicksGame(today + 100 * GenDate.TicksPerDay);
+        log.Clear();
+        pastThreats.Clear();
+        log.Add(new LogLine { tick = today, text = "The first day" });
+        for (int i = 0; i < 4; i++)
+        {
+            Sent("TraderCaravanArrival by Somebody", 15 - i);
+            pastThreats.Add(new PastThreat { tick = NowTick - (40 - i * 8) * GenDate.TicksPerDay, what = "RaidEnemy by Somebody " + i, by = PastThreat.ByAi });
+        }
+        string nudge = Missing();
+        bool otherThreats = scan.Events.Any(option => Catalog.IsBigThreat(option.def) && option.def != IncidentDefOf.RaidEnemy);
+        Check(HasAll(nudge, "quests (none offered for ", "illness (nobody fell ill for ", "Sent often: 4 of your 4 events in the last 20 days were TraderCaravanArrival.") && nudge.Contains("big threats other than RaidEnemy (the last 4 were all that)") == otherThreats, $"the AI hears what has been missing for long (other threats possible: {otherThreats}): {nudge}");
+        Set.service = "local";
+        string toLocal = Missing();
+        (Set.service, Set.unusualEvents) = (service, false);
+        string unasked = Missing();
+        Set.unusualEvents = true;
+        Check(toLocal + unasked == "", "but not a local model, which gets dice, nor if the player switched it off: " + toLocal + unasked);
+        var soon = Master.Schedule("Soon", Json.Array($$"""[{"do":"quest","name":"{{scan.Quests[0].defName}}"}]"""), NowTick + 60_000);
+        string planning = Missing();
+        PlanList.Remove(soon);
+        log.Add(new LogLine { tick = NowTick - GenDate.TicksPerDay, text = $"Somebody: {Catalog.Illnesses.Keys.First().LabelCap}: Somebody is ill." });
+        pastThreats.Add(new PastThreat { tick = NowTick - 8 * GenDate.TicksPerDay, what = "ManhunterPack", by = PastThreat.ByAi });
+        for (int i = 0; i < 9; i++) Sent("Event" + i, 1);
+        string rest = Missing();
+        Check(!planning.Contains("quests (") && HasAll(planning, "illness (") && rest.StartsWith("Missing for long: quests (") && !rest.Contains("illness") && !rest.Contains("threats") && !rest.Contains("often:"), $"each part goes once it is planned or has come: {planning} | {rest}");
+        var fresh = Quest.MakeRaw();
+        (fresh.name, fresh.root, fresh.appearanceTick) = ("Fresh", scan.Quests[0], NowTick - 5 * GenDate.TicksPerDay);
+        Find.QuestManager.Add(fresh);
+        string nothing = Missing();
+        Find.QuestManager.Remove(fresh);
+        Check(nothing == "", "and nothing is left to say after a new quest: " + nothing);
+        Find.TickManager.DebugSetTicksGame(today);
+        foreach (var quest in offered) quest.hidden = false;
+        log.Clear();
+        log.AddRange(oldLog);
+        pastThreats.Clear();
+        pastThreats.AddRange(oldThreats);
+
         const string Deal = """[{"do":"delay","hours":5},{"do":"letter","title":"A deal","text":"They want silver.","choices":[{"label":"Pay","if_not":"No.","steps":[{"do":"take_items","name":"Silver","amount":50},{"do":"chance","percent":60,"steps":[{"do":"event","name":"TraderCaravanArrival","strength":1}],"otherwise":[{"do":"goodwill","name":"Them","amount":-5}]}]},{"label":"Refuse","if_not":"","steps":[]}]}]""";
         var planned = Master.Schedule("The deal", Json.Array(Deal), NowTick + 60_000);
         string plans = PartOf(Report(), "ALREADY PLANNED");
