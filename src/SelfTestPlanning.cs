@@ -52,6 +52,35 @@ public partial class SelfTest
         yield return PlanRound();
         Check(PlanList.Count == 0 && Master.Log[^1].text == "You cancelled \"Two parts\"", $"and so does one that is tried again, so the AI can still cancel it: {PlanList.Count} left, {Master.Log[^1].text}");
 
+        Pawn bride = OurPeople[0], groom = OurPeople[1];
+        string Engaged(string title) => LetterStep(title, $"{Colony.Tag(bride)} is engaged.");
+        void Soon(string title, string step) => Master.Schedule(title, Json.Array($"[{step}]"), NowTick + 60);
+        Soon("One wedding supper", Engaged("One wedding supper"));
+        Soon("Too early to tell", Engaged("Too early to tell"));
+        Soon("Nobody's wedding", Tale("Nobody's wedding"));
+        Soon("Paid for the wedding", Engaged("Paid for the wedding"));
+        PlanTitled("Paid for the wedding").promised = true;
+        TaleRecorder.RecordTale(TaleDefOf.Marriage, bride, groom);
+        Master.Milestone(new("Unwritten.CameHome", Colony.Tag(OurPeople[2])));
+        Soon("Home again", LetterStep("Home again", $"{Colony.Tag(OurPeople[2])} tells of it."));
+        Check(Master.NewsFor(new Planned { steps = $$"""[{"do":"custom","name":"x","text":"{{Colony.Tag(bride)}} gets ready for her wedding."}]""" }) == null, "a custom event that was paid for is never called outdated");
+        int plansAsked = Asked;
+        yield return Ticks(180);
+        Check(Letter("Nobody's wedding") != null && Letter("Paid for the wedding") != null && Letter("Home again") != null && Letter("One wedding supper") == null && InPlans("One wedding supper") && InPlans("Too early to tell") && Asked == plansAsked,
+            $"a letter about somebody who has married since waits for the next plan, without asking for one, and others don't: {Commas(PlanList.Select(item => item.title))}");
+        Say(Answer("[]", $$""","cancel":[{{PlanTitled("Too early to tell")?.id}}]"""));
+        yield return PlanRound();
+        Check(LastReport.Split('\n').Count(line => line.Contains($"{Colony.Tag(bride)} and {Colony.Tag(groom)} got married\". If a text") && line.Contains($"«{Colony.Tag(bride)} is engaged.»")) == 2, "the AI reads what has happened since, and the text it wrote before");
+        yield return Ticks(GenDate.TicksPerHour + 120);
+        Check(Letter("One wedding supper") != null && Letter("Too early to tell") == null && PlanList.Count == 0, $"then it comes, unless the AI cancels it: {Commas(PlanList.Select(item => item.title))}");
+        Soon("Without the AI", Engaged("Without the AI"));
+        TaleRecorder.RecordTale(TaleDefOf.Marriage, bride, groom);
+        int covered = (int)FieldOf("coveredUntil", Master);
+        SetField("coveredUntil", Master, 0);
+        yield return Ticks(180);
+        Check(Letter("Without the AI") != null, "nor does it wait for an AI that no longer answers");
+        SetField("coveredUntil", Master, covered);
+
         Master.Sky.Clear();
         Master.Sky.Add(new SkyPlan { mapId = -77, weather = "Clear", ticks = 1000 });
         Master.Sky.Add(new SkyPlan { mapId = Map.uniqueID, weather = "Clear", ticks = 1000 });

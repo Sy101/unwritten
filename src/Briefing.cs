@@ -38,7 +38,7 @@ public static class Briefing
         Part(text, "YOUR NOTES", [master.Notes], GameMaster.MaxNotes + 100); // Longer than the notes, because a line that does not fit is left out as a whole.
         Part(text, "HOW YOU FEEL ABOUT THEM (from -100 to 100)", Late<string>(() => [(master.Attitude?.ForAi ?? "Nothing in particular.") + (master.JudgedUntil > 0 ? $" You have judged what happened until {Day(master.JudgedUntil)}, {Hour(master.JudgedUntil, map)}h." : "")]), 400);
         if (settings.remarks && master.Remarks.Said.Count > 0) Part(text, "YOUR LAST REMARKS", master.Remarks.Said, 600);
-        Part(text, "ALREADY PLANNED (id: hours from now, title: the steps still to come)", Planned(master), 3600);
+        Part(text, "ALREADY PLANNED (id: hours from now, title: the steps still to come)", Planned(master).Select(each => each.line + Outdated(master, each.item)), 9000);
         var open = Lines("OPEN LETTERS", () => Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_Story>().Where(letter => letter.choices != "[]").Select(OpenLetter).Concat(master.AddOn.OpenLetters));
         if (open.Count > 0) Part(text, "LETTERS THE PLAYER HAS NOT ANSWERED YET", open, 1500);
         master.AddOn.Report(text);
@@ -58,7 +58,10 @@ public static class Briefing
         return text.ToString();
     }
 
-    private static IEnumerable<string> Planned(GameMaster master) => master.Plans.Where(item => item.rollKey == "").Select(item => $"{item.id}: {Conversation.Hours(item.tick - Now)}h, {item.title}{(item.promised ? " (the player chose this, so it can't be cancelled)" : "")}: {Steps.Summary(Json.Array(item.steps))}");
+    private static IEnumerable<(Planned item, string line)> Planned(GameMaster master) => master.Plans.Where(item => item.rollKey == "").Select(item => (item, $"{item.id}: {Conversation.Hours(item.tick - Now)}h, {item.title}{(item.promised ? " (the player chose this, so it can't be cancelled)" : "")}: {Steps.Summary(Json.Array(item.steps))}"));
+
+    private static string Outdated(GameMaster master, Planned item) => master.NewsFor(item) is not { } news ? ""
+        : $". Written before \"{news.text}\". If a text no longer fits, cancel this, and plan it again with new texts if it is still worth it. The texts: «{Text.Clean(string.Join(" / ", Steps.Texts(Json.Array(item.steps), "text")), 1200)}»";
 
     // Small models lose what stands in the middle of a long report, so what they get wrong most comes again at the end.
     public static string Reminder(GameMaster master, Map map) => Safely("the reminder", () =>
@@ -67,7 +70,7 @@ public static class Briefing
         string Names(bool prisoners) => people.Where(pawn => pawn.IsPrisonerOfColony == prisoners).Take(40).Select(Colony.Tag).Listed("none");
         float food = DaysOfFood(map);
         int medicine = Colony.Medicine(map);
-        string planned = string.Join("; ", Planned(master).Take(6));
+        string planned = string.Join("; ", Planned(master).Take(6).Select(each => each.line));
         int room = Math.Max(0, Conversation.MaxWaiting - Planned(master).Count());
         return $"""
 

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using HarmonyLib;
 using RimWorld.Planet;
 using Verse.Sound;
@@ -520,9 +521,28 @@ public class GameMaster : GameComponent
         foreach (var item in plans.Where(item => item.tick <= Now && (Active || item.promised)).ToList())
         {
             if (Recorder.Asking) return;
+            if (AiInCharge && NewsFor(item) != null && Steps.WaitsUntil(item) == null)
+            {
+                item.tick = Now + GenDate.TicksPerHour;
+                item.giveUpTick = Math.Max(item.giveUpTick, item.tick + GenDate.TicksPerDay / 2);
+                continue;
+            }
             if (!plans.Remove(item)) continue; // Removed before it runs, so an event that breaks can't come back every tick.
             if (Now <= item.giveUpTick) Run(item);
         }
+    }
+
+    // Such as a marriage since the AI last read its plans, so that a letter may still call them engaged.
+    public LogLine NewsFor(Planned item)
+    {
+        if (item.promised || item.rollKey != "") return null;
+        var steps = Json.Array(item.steps);
+        if (steps is [JsonObject first, ..] && first.Str("do") == "custom") return null; // Its text is only the idea, and it has cost many requests.
+        if (!Steps.Texts(steps, "text").Any()) return null;
+        string words = string.Join("\n", Steps.Texts(steps).Prepend(item.title.English));
+        return History.Reverse().TakeWhile(line => line.tick >= judgedUntil).FirstOrDefault(line => line.lasting
+            && line.phrase?.Is("Unwritten.Joined") != true && line.phrase?.Is("Unwritten.CameHome") != true // Only the AI's own plans bring them, and go on with them.
+            && Regex.Matches(line.text, @"#\d+").SelectMany(tag => Colony.Anyone(tag.Value)).Any(pawn => Steps.Names(words, pawn)));
     }
 
     private void Run(Planned item)
