@@ -489,7 +489,9 @@ public class GameMaster : GameComponent
 
     private void ShortenChronicle(bool lasting, int most)
     {
-        while (ChronicleLength(lasting) > most) chronicle.Remove(chronicle.Find(line => line.lasting == lasting));
+        // shortcut: after about 80 deaths nothing else fits beside them, raise MaxLastingChronicle if colonies get there.
+        while (ChronicleLength(lasting) > most)
+            chronicle.Remove(chronicle.Find(line => line.lasting == lasting && !line.text.EndsWith(" died")) ?? chronicle.Find(line => line.lasting == lasting));
     }
 
     public Planned Schedule(Phrase title, JsonArray steps, int tick, int giveUpTick = 0, string rollKey = "", int mapId = -1)
