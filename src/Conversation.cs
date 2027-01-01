@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace Unwritten;
 
-public sealed record PlannedEvent(Phrase Title, float InHours, JsonArray Steps, string Why);
+public sealed record PlannedEvent(Phrase Title, float InHours, JsonArray Steps, string Why, List<LogLine> TellsOf);
 public sealed record WeatherChoice(string Name, float Hours);
 public sealed record RollChoice(int Id, string Action, float Hours, JsonObject Step, string Why);
 
@@ -33,6 +33,7 @@ public sealed class Conversation
 {
     private const int MaxLookupRounds = 2;
     internal const int MaxWaiting = 6;
+    internal const int MomentHours = 6;
     private const int MaxTicksForClick = GenDate.TicksPerDay / 2;
 
     private readonly GameMaster master;
@@ -61,6 +62,7 @@ public sealed class Conversation
     private bool sent;
 
     private readonly List<Plea> heard = GameMaster.Current.Prayers.Next;
+    private readonly List<LogLine> moments = GameMaster.Current.AwaitingLetter;
     private readonly string rules, schema, report;
 
     public Plan Result { get; private set; }
@@ -246,6 +248,7 @@ public sealed class Conversation
         int waiting = kept.Count;
         var planned = kept.SelectMany(item => Steps.Times(Json.Array(item.steps), item.tick)).ToList();
         int number = 0;
+        var soon = new HashSet<LogLine>();
         foreach (var item in answer.List("events").Take(4))
         {
             Phrase title = item.Said("title", 60) is { Length: > 0 } named ? named : new Phrase("Unwritten.Event");
@@ -253,29 +256,42 @@ public sealed class Conversation
             float hours = item.Num("in_hours") ?? 0;
             int tick = check.StartTick + Steps.Hours(hours), latest = tick;
             (check.Tick, check.Latest, check.Rares, check.WorldMoves, check.Swayed, check.Claimed) = (tick, latest, rares, worldMoves, swayed, claimed);
-            if (waiting + plan.Events.Count >= MaxWaiting) check.Fail($"too many events are already waiting, at most {MaxWaiting}. Cancel some or leave this out");
-            if (hours < 0 || hours > Horizon) check.Fail($"in_hours must be from 0 to {Horizon:0}");
             var steps = (item["steps"] as JsonArray)?.DeepClone() as JsonArray;
+            var about = moments.Where(moment => Steps.TellsOf(moment, steps)).ToList();
+            if (hours <= MomentHours) soon.UnionWith(about);
+            if (about.Count == 0 && waiting + plan.Events.Count >= MaxWaiting) check.Fail($"too many events are already waiting, at most {MaxWaiting}. Cancel some or leave this out");
+            if (hours < 0 || hours > Horizon) check.Fail($"in_hours must be from 0 to {Horizon:0}");
             if (steps != null && Steps.Repeats(steps, tick, planned) is { Count: > 0 } repeats)
             {
-                if (Steps.OnlyTells(steps.OfType<JsonObject>().Except(repeats))) { Log.Message($"[Unwritten] Left out, because it is already planned: {title}"); continue; }
+                if (about.Count == 0 && Steps.OnlyTells(steps.OfType<JsonObject>().Except(repeats))) { Log.Message($"[Unwritten] Left out, because it is already planned: {title}"); continue; }
                 if (replaceBroken) foreach (var step in repeats) steps.Remove(step);
                 else check.Fail($"{string.Join(" and ", repeats.Select(step => step.Str("name")).Distinct())} is already planned for that time. Leave it out here, and don't announce it again");
             }
             if (steps is not { Count: > 0 }) check.Fail("has no steps");
             else Steps.CheckList(steps, check);
+            if (check.Errors.Count > 0 && replaceBroken && about.Count > 0 && steps[0]["choices"] == null)
+            {
+                errors.AddRange(check.Errors);
+                check.Errors.Clear();
+                (steps, check.Steps) = ([steps[0].DeepClone()], 0);
+                Steps.CheckList(steps, check);
+            }
             worldMoves = check.WorldMoves;
             if (check.Errors.Count == 0)
             {
-                plan.Events.Add(new PlannedEvent(title, hours, steps, item.Said("why", 200)));
+                plan.Events.Add(new PlannedEvent(title, hours, steps, item.Said("why", 200), about));
                 rares.AddRange(Steps.RareTicks(steps, ref tick, ref latest));
                 claimed.UnionWith(Steps.Claims(steps.OfType<JsonObject>()));
                 continue;
             }
             errors.AddRange(check.Errors);
             if (replaceBroken && waiting + plan.Events.Count < MaxWaiting && scan.NormalEvent() is { } normal)
-                plan.Events.Add(new PlannedEvent((string)normal.LabelCap, Math.Clamp(hours, 0, Horizon), [new JsonObject { ["do"] = "event", ["name"] = normal.defName, ["target"] = "home", ["strength"] = 1 }], ""));
+                plan.Events.Add(new PlannedEvent((string)normal.LabelCap, Math.Clamp(hours, 0, Horizon), [new JsonObject { ["do"] = "event", ["name"] = normal.defName, ["target"] = "home", ["strength"] = 1 }], "", []));
         }
+
+        // Only the first plan since then is sent back for it: the player may not want such letters, and each time costs a request.
+        foreach (var moment in moments.Where(moment => moment.tick >= master.JudgedUntil && !soon.Contains(moment)))
+            errors.Add($"no event starts with a letter about \"{moment.text}\" that names everybody in it and comes within {MomentHours} hours. See {Briefing.MomentsTitle}");
 
         foreach (var entry in Settings.Current.leftToGame.Contains("weather") ? [] : answer.List("weather").Take(5))
         {

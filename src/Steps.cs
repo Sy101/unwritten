@@ -412,6 +412,10 @@ public static partial class Steps
         return Text.Mentions(text, name) && (evenIfWord || !IsWord(name)) && !Regex.Matches(text, @"#\d+").Any(number => Colony.Anyone(number.Value).Any(other => other.LabelShort == pawn.LabelShort));
     }
 
+    // By the words of the line, because nobody finds the pawn of somebody who is buried.
+    public static bool TellsOf(LogLine moment, JsonArray steps) => steps is [JsonObject first, ..] && Kind(first) == "letter" && first.Str("title") + "\n" + first.Str("text") is var words
+        && Regex.Matches(moment.text, @"(\S+) (#\d+)").All(who => Text.Mentions(words, who.Groups[2].Value) || Text.Mentions(words, who.Groups[1].Value));
+
     private static LoadedLanguage language;
     private static HashSet<string> words;
 
