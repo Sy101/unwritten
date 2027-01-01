@@ -95,6 +95,7 @@ public static class Briefing
             + (!Find.Storyteller.difficulty.allowBigThreats ? "Big threats are switched off. " : bigThreat > 0 ? $"The next big threat may come {Conversation.Hours(bigThreat)} hours from now at the earliest. " : "A big threat is allowed, but not required. ")
             + (settlement > 0 ? $"The next settlement change may come {Conversation.Hours(settlement)} hours from now at the earliest. " : "A settlement change is allowed, but not required. ")
             + Plot.Turn(master.Plot)
+            + Steps.WorldTurn(master)
             + (Steps.MayGrow ? "Somebody new may join. " : "Nobody new may join for now. ")
             + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver, plus what is paid for them in the same choice. {Language}";
     }

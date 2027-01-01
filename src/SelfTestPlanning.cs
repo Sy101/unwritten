@@ -61,9 +61,40 @@ public partial class SelfTest
         Master.Plot = null;
     }
 
+    private static IEnumerable WorldStory()
+    {
+        const string Nudge = "Nothing is going on between the other factions";
+        PlanList.Clear();
+        (Master.Plot, Master.worldStoryEnd) = (null, -1);
+        yield return QuietPlan();
+        Check(!LastReport.Contains(Nudge), "the other factions wait until there is a main plot");
+        Master.Plot = new Plot { goal = "Who owns Ytt", driver = "The clan", stages = ["A demand", "A theft"], now = 1, since = NowTick };
+        var (north, south, _) = TestFactions();
+        north.TryAffectGoodwillWith(south, -north.GoodwillWith(south), canSendMessage: false, canSendHostilityLetter: false);
+        SayPlan([PlanEvent("Toll", 1, LetterStep("Shouting", "They shout."), DelayStep(60), $$"""{"do":"relations","name":"{{north.Name}}","faction":"{{south.Name}}","to":"hostile","title":"War","text":"They are at war."}""", DelayStep(72), LetterStep("Refugees", "They flee."))]);
+        yield return PlanRound();
+        int end = NowTick + 133 * GenDate.TicksPerHour;
+        Check(LastReport.Contains(Nudge) && InPlans("Toll") && Math.Abs(Master.worldStoryEnd - end) < GenDate.TicksPerHour, $"then the AI is asked for a story among them, and its end is known: {Master.Problem}, {Master.worldStoryEnd - end}");
+        yield return QuietPlan();
+        Check(!LastReport.Contains(Nudge), "but for no second one while it goes on");
+        foreach (string stage in (string[])["Shouting", "War", "Refugees"])
+        {
+            foreach (var item in PlanList) (item.tick, item.giveUpTick) = (NowTick, NowTick + GenDate.TicksPerDay);
+            yield return Ticks(120);
+            Check(Letter(stage) != null, $"its stages come without the AI: {stage}");
+        }
+        Check(north.HostileTo(south) && PlanList.Count == 0, "and the two are at war");
+        Master.worldStoryEnd = NowTick - 6 * GenDate.TicksPerDay;
+        yield return QuietPlan();
+        Check(LastReport.Contains(Nudge), "some days after its end comes the next one");
+        north.TryAffectGoodwillWith(south, -north.GoodwillWith(south), canSendMessage: false, canSendHostilityLetter: false);
+        (Master.Plot, Master.worldStoryEnd) = (null, -1);
+    }
+
     private static IEnumerable PlansAndMemory()
     {
         yield return SecretPlot();
+        yield return WorldStory();
         PlanList.Clear();
         static string Tale(string title) => LetterStep(title, "It happened.");
         string later = DelayStep(1);

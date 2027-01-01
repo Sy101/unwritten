@@ -134,6 +134,7 @@ public class GameMaster : GameComponent
     public Prayers Prayers = new();
     public Remarks Remarks = new();
     public int lastSettlementTick = -1;
+    public int worldStoryEnd = -1;
     public Dictionary<int, int> changed = [];
     public int hideout = -1;
     private string backup = Settings.Current.backup;
@@ -444,7 +445,11 @@ public class GameMaster : GameComponent
         plan.Extra?.Invoke();
         // From now, not from the report: a long think at full speed can take a day, and everything would come at once.
         foreach (var item in plan.Events)
-            Schedule(item.Title, item.Steps, Now + Steps.Hours(item.InHours), mapId: plan.MapId).why = item.Why;
+        {
+            int start = Now + Steps.Hours(item.InHours);
+            Schedule(item.Title, item.Steps, start, mapId: plan.MapId).why = item.Why;
+            if (Steps.EndOfWorldStory(item.Steps, start) is { } end) worldStoryEnd = Math.Max(worldStoryEnd, end);
+        }
         if (plan.Weather.Count > 0 && Colony.HomeOf(plan.MapId) is { } map)
         {
             Sky.RemoveAll(entry => entry.mapId == map.uniqueID);
@@ -810,6 +815,7 @@ public class GameMaster : GameComponent
         Scribe_Deep.Look(ref Prayers, "prayers");
         Scribe_Deep.Look(ref Remarks, "remarks");
         Scribe_Values.Look(ref lastSettlementTick, "lastSettlementTick", -1);
+        Scribe_Values.Look(ref worldStoryEnd, "worldStoryEnd", -1);
         Scribe_Collections.Look(ref changed, "changed", LookMode.Value, LookMode.Value);
         Scribe_Values.Look(ref hideout, "hideout", -1);
         Scribe_Values.Look(ref backup, "backup", Settings.Current.backup, forceSave: true); // forceSave, because the default is a setting that can change later.
