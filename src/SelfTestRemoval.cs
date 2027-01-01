@@ -40,9 +40,9 @@ public partial class SelfTest
         Check(Find.WorldObjects.Sites.Count == 2 && Master.hideout > 0 && Map.gameConditionManager.ConditionIsActive(GameConditionDefOf.Eclipse) && Master.changed.ContainsKey(three.thingIDNumber), $"the colony has a hideout, a camp, an eclipse and somebody who changed: {Commas(Find.WorldObjects.Sites.Select(site => site.Label))}, {Master.Decisions.LastOrDefault()?.text}");
 
         Master.Prayers.Say(new Plea { way = Way.Ritual, with = "Festival", tone = "gives thanks", words = "Thank you." });
-        Say(Answer($"[{PlanEvent("Traders", 30, EventStep("TraderCaravanArrival"))}]", ""","answer":{"text":"Something for something.","choices":[{"label":"Pay","if_not":"","steps":[{"do":"items","name":"Gold","amount":1}]},{"label":"No","if_not":"","steps":[]}]},"remarks":[{"when":"survived","text":"All still standing."}]"""));
+        Say(Answer($"[{PlanEvent("Traders", 30, EventStep("TraderCaravanArrival"))}]", ""","answer":{"text":"Something for something.","choices":[{"label":"Pay","if_not":"","steps":[{"do":"items","name":"Gold","amount":1}]},{"label":"No","if_not":"","steps":[]}]},"remarks":[{"when":"survived","text":"All still standing."}],"plot":{"goal":"Who owns Ytt","driver":"The clan","stages":["A demand","A theft","A war"],"now":2}"""));
         yield return PlanRound();
-        Check(InPlans("Traders") && LetterList.OfType<ChoiceLetter_Answer>().Any() && Master.Remarks.Waiting.Count == 1, $"it has a plan, a remark for later, and an answer with a choice: {Master.Problem}");
+        Check(InPlans("Traders") && LetterList.OfType<ChoiceLetter_Answer>().Any() && Master.Remarks.Waiting.Count == 1 && Master.Plot != null, $"it has a plan, a plot, a remark for later, and an answer with a choice: {Master.Problem}");
         foreach (int delay in (int[])[0, 9 * GenDate.TicksPerHour])
         {
             var ear = (Letter_Listening)LetterMaker.MakeLetter(DefDatabase<LetterDef>.GetNamed("Unwritten_Listening"));

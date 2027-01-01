@@ -16,6 +16,7 @@ public sealed class Plan
     public HashSet<int> Cancel = [];
     public string Reason = "", Notes = "", ChronicleAdd = "", ChronicleRewrite = "";
     public int CondensedUntil, Asked;
+    public Plot Plot; // Null if the old one stays.
     public StorytellerDef Teller;
     public float Feeling;
     public string Because = "";
@@ -227,6 +228,7 @@ public sealed class Conversation
             MapId = map.uniqueID,
             Reason = answer.Said("reason", 400),
             Notes = answer.Said("notes", GameMaster.MaxNotes, lines: true),
+            Plot = Plot.Read(answer, master.Plot),
             ChronicleAdd = answer.Said("chronicle_add", 400),
             ChronicleRewrite = answer.Said("chronicle_rewrite", 2000, lines: true),
             CondensedUntil = condensedUntil,

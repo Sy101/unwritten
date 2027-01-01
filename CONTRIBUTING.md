@@ -51,6 +51,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 | `Rhythm.cs` | How often and how strong a storyteller's threats come: the reference for the AI |
 | `Personality.cs`, `Portrait.cs`, `Attitude.cs` | The personalities (texts in `mod/Defs/Storyteller.xml`), what the storyteller should know, and how each feels about the colony |
 | `Conversation.cs`, `Protocol.cs` | One planning talk, its rules, and the JSON schema of the answer |
+| `Plot.cs` | The secret main plot, which only the AI reads |
 | `Briefing.cs`, `ActiveQuests.cs`, `Character.cs`, `Defences.cs`, `Fights.cs` | The report and the lookups: quests, people, the colony's strength, past fights |
 | `Catalog.cs` | Finds every event and quest, and which can happen now |
 | `Steps.cs`, `World.cs`, `If.cs`, `Changes.cs`, `Feelings.cs`, `Theft.cs`, `Truces.cs`, `Conditions.cs` | The building blocks: a check and a run for each |
@@ -129,7 +130,7 @@ A new part also goes into the list in `test.ps1`.
 | Links in letters | `LetterLinks` |
 | What RimTalk and EchoColony hear of the story | `StoryForRimTalk`, also with `-WorkshopMods 2009463077,3551203752` |
 | What the AI is told about people, fights, quests | `WhatTheAiKnows`, `FightRecords`, `QuestsInTheReport` |
-| Plans, notes and history, letters about weddings, births and losses, more than one colony | `PlansAndMemory`, `TwoColonies` |
+| Plans, notes, the main plot and history, letters about weddings, births and losses, more than one colony | `PlansAndMemory`, `TwoColonies` |
 | Prayers and rituals | `PrayersTest` |
 | What the storyteller remembers of how the colony treats it | `Attitudes` |
 | The fact check of a chapter, saving the book | `CheckedChapters` |
