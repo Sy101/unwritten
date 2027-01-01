@@ -13,6 +13,7 @@ if (args is ["--setting-sources", "", "auth", "status"] or ["auth", "status"] or
 if (args is ["app-server", ..] || args.Contains("--verbose") && !args.Contains("--json-schema")) return FakeLimits(args[0] == "app-server", args);
 if (args.Length > 0 && args[0] is "--setting-sources" or "-p" or "exec" or "--input-format") return FakeProgram(args);
 if (args.Length == 5 && args[0] is "ask" or "ask-custom") return await AskReal(args[1], args[2], args[3], args[4], args[0] == "ask-custom");
+if (args is ["models", var listedAt]) { await WebAi.Models(listedAt, ""); return 0; }
 return await Checks();
 
 static async Task<int> AskReal(string id, string model, string effort, string report, bool custom)
@@ -437,6 +438,7 @@ static async Task<int> Checks()
     Check((await Web("low", Key, 20)).reply.Error.English.StartsWith("Could not reach Testco"), "a service that is not there is reported");
     Check(Service.All.All(each => each.Models.Length == 0 || each.Models.Any(model => model.id == each.DefaultModel)) && Service.All.Select(each => each.Id).Distinct().Count() == Service.All.Length, "every default model is in its list");
 
+    await AsksThisComputerDirectly();
     await SignsIn();
 
     string Licence(string file) => File.ReadAllText(Path.Combine(Root, file)).ReplaceLineEndings("\n");
@@ -493,6 +495,32 @@ static async Task AsksOllama()
     Check(own.reply.Error?.English.Contains("only part of the report") == true && !own.reply.Error.English.Contains("context length"), "a report that was cut off is noticed, and the player isn't told to set what the mod sets: " + own.reply.Error);
     own = await Ask("low", "<html>KoboldCpp</html>", Levels, (200, """{"choices":[{"message":{"content":"{}"}}]}"""));
     Check(own.asked == "/ /v1/chat/completions" && own.reply.Answer != null, "any other program is asked as before: " + own.asked);
+}
+
+static async Task AsksThisComputerDirectly()
+{
+    using var proxy = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+    proxy.Start();
+    int port = ((IPEndPoint)proxy.LocalEndpoint).Port;
+    // In a process of its own, because .NET reads the proxy setting only once.
+    async Task<string> Asked(string address)
+    {
+        var start = new ProcessStartInfo(Environment.ProcessPath, ["models", address]);
+        start.Environment["HTTP_PROXY"] = $"http://127.0.0.1:{port}";
+        start.Environment.Remove("NO_PROXY");
+        using var asking = Process.Start(start);
+        using var client = await proxy.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        var reader = new StreamReader(client.GetStream());
+        string line = await reader.ReadLineAsync();
+        while (await reader.ReadLineAsync() is { Length: > 0 }) { }
+        await client.GetStream().WriteAsync("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"u8.ToArray());
+        await asking.WaitForExitAsync();
+        return line;
+    }
+    // Only a proxy gets the whole address in the first line.
+    foreach (string host in (string[])["localhost", "127.0.0.1"])
+        Check(await Asked($"http://{host}:{port}/v1") is var local && local == "GET /v1/models HTTP/1.1", $"a model at {host} is asked without the proxy: {local}");
+    Check(await Asked("http://elsewhere.invalid/v1") is var online && online == "GET http://elsewhere.invalid/v1/models HTTP/1.1", "any other address still goes through it: " + online);
 }
 
 static async Task FindsPrograms(HttpListener server, string address)
