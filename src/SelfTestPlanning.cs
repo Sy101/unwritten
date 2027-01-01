@@ -31,8 +31,77 @@ public partial class SelfTest
         PlanList.Clear();
     }
 
+    private static IEnumerable SecretPlot()
+    {
+        static string Told(string stages, int at) => $$""","plot":{"goal":"Gorblat wants the colony","driver":"Gorblat","stages":{{stages}},"now":{{at}}}""";
+        const string Three = """["Gorblat asks","Gorblat steals","Gorblat attacks"]""";
+        Master.Plot = null;
+        Say(Answer("[]", Told(Three, 1)));
+        yield return PlanRound();
+        Check(LastReport.Contains("You have no main plot yet") && Master.Plot is { now: 1, stages.Count: 3 }, $"the AI is asked for a main plot, and it is kept: {Master.Problem}");
+        int began = Master.Plot.since -= 2 * GenDate.TicksPerDay, asked = Asked;
+        Say(Answer("[]"));
+        yield return PlanRound();
+        Check(LastReport.Contains("stage 1 (NOW): Gorblat asks\nstage 2: Gorblat steals") && LastReport.Contains("Stage 1 of 3 of your main plot began 2"), "the next report has it, with the stage under way");
+        foreach (string broken in (string[])[Told("[]", 2), Told("7", 2), Told("""["Gorblat asks",{},"Gorblat attacks"]""", 2), Told("""["a","b","c","d","e","f"]""", 6), Told(Three, 2).Replace(":2}", ":\"stage 2\"}")])
+        {
+            Say(Answer("[]", broken));
+            yield return PlanRound();
+        }
+        Check(Asked == asked + 6 && Master.Plot is { now: 1, stages.Count: 3 }, $"it stays when it is left out or broken, without another request: {Asked - asked}");
+        Say(Answer("[]", Told("""["They paid Gorblat","Gorblat wants more","Gorblat attacks"]""", 1)));
+        yield return PlanRound();
+        Check(Master.Plot.since == began && Master.Plot.stages[0] == "They paid Gorblat", "a stage that is only rewritten goes on");
+        Say(Answer("[]", Told(Three, 9)));
+        yield return PlanRound();
+        Say(Answer("[]"));
+        yield return PlanRound();
+        Check(Master.Plot.now == 4 && Master.Plot.since > began && LastReport.Contains("Let it rest"), "after the last stage it is over, and no new one is asked for yet");
+        Check(!ChapterWriter.Data(Master).Contains("Gorblat") && !Master.Log.Concat(Master.Decisions).Concat(HistoryList).Any(line => line.text.Contains("Gorblat")), "nothing that the player, a chapter or RimTalk reads has it");
+        Master.Plot = null;
+    }
+
+    private static IEnumerable WorldStory()
+    {
+        const string Nudge = "Nothing is going on between the other factions";
+        PlanList.Clear();
+        (Master.Plot, Master.worldStoryEnd) = (null, -1);
+        yield return QuietPlan();
+        Check(!LastReport.Contains(Nudge), "the other factions wait until there is a main plot");
+        Master.Plot = new Plot { goal = "Who owns Ytt", driver = "The clan", stages = ["A demand", "A theft"], now = 1, since = NowTick };
+        var (north, south, _) = TestFactions();
+        north.TryAffectGoodwillWith(south, -north.GoodwillWith(south), canSendMessage: false, canSendHostilityLetter: false);
+        SayPlan([PlanEvent("Toll", 1, LetterStep("Shouting", "They shout."), DelayStep(60), $$"""{"do":"relations","name":"{{north.Name}}","faction":"{{south.Name}}","to":"hostile","title":"War","text":"They are at war."}""", DelayStep(72), LetterStep("Refugees", "They flee."))]);
+        yield return PlanRound();
+        int end = NowTick + 133 * GenDate.TicksPerHour;
+        Check(LastReport.Contains(Nudge) && InPlans("Toll") && Math.Abs(Master.worldStoryEnd - end) < GenDate.TicksPerHour, $"then the AI is asked for a story among them, and its end is known: {Master.Problem}, {Master.worldStoryEnd - end}");
+        yield return QuietPlan();
+        Check(!LastReport.Contains(Nudge) && LastReport.Contains($"factions, {Master.worldStory} under ALREADY PLANNED"), "but for no second one while it goes on");
+        foreach (string stage in (string[])["Shouting", "War", "Refugees"])
+        {
+            foreach (var item in PlanList) (item.tick, item.giveUpTick) = (NowTick, NowTick + GenDate.TicksPerDay);
+            yield return Ticks(120);
+            Check(Letter(stage) != null, $"its stages come without the AI: {stage}");
+        }
+        Check(north.HostileTo(south) && PlanList.Count == 0, "and the two are at war");
+        Master.worldStoryEnd = NowTick - 6 * GenDate.TicksPerDay;
+        yield return QuietPlan();
+        Check(LastReport.Contains(Nudge), "some days after its end comes the next one");
+        Say(Answer($$"""[{"title":"War","in_hours":1,"steps":[{{DelayStep(200)}},{"do":"relations","name":"{{north.Name}}","faction":"{{south.Name}}","to":"neutral","title":"Peace","text":"They made peace."}]}]"""));
+        yield return PlanRound();
+        int began = Master.worldStory;
+        bool runs = Master.worldStoryEnd > NowTick && PlanList.Any(item => item.id == began);
+        Say(Answer("[]", $$""","cancel":[{{began}}]"""));
+        yield return PlanRound();
+        Check(runs && Master.worldStoryEnd <= NowTick && PlanList.Count == 0, $"one that is cancelled is over at once: {Master.Problem}");
+        north.TryAffectGoodwillWith(south, -north.GoodwillWith(south), canSendMessage: false, canSendHostilityLetter: false);
+        (Master.Plot, Master.worldStory, Master.worldStoryEnd) = (null, 0, -1);
+    }
+
     private static IEnumerable PlansAndMemory()
     {
+        yield return SecretPlot();
+        yield return WorldStory();
         PlanList.Clear();
         static string Tale(string title) => LetterStep(title, "It happened.");
         string later = DelayStep(1);

@@ -122,6 +122,7 @@ public class GameMaster : GameComponent
     private List<LogLine> decisions = [];
     private Dictionary<int, int> breakHeldSince = [];
     public string Notes = "";
+    public Plot Plot;
     private Phrase problem;
     private int nextId = 1;
     private int nextPlanTick;
@@ -134,6 +135,7 @@ public class GameMaster : GameComponent
     public Prayers Prayers = new();
     public Remarks Remarks = new();
     public int lastSettlementTick = -1;
+    public int worldStory, worldStoryEnd = -1;
     public Dictionary<int, int> changed = [];
     public int hideout = -1;
     private string backup = Settings.Current.backup;
@@ -443,11 +445,17 @@ public class GameMaster : GameComponent
         foreach (var title in plans.Where(item => plan.Cancel.Contains(item.id)).Select(item => item.title).ToList())
             Record($"You cancelled \"{title}\"");
         plans.RemoveAll(item => plan.Cancel.Contains(item.id));
+        if (Now < worldStoryEnd && plan.Cancel.Contains(worldStory)) worldStoryEnd = Now;
         AddOn.Cancel(plan.Cancel);
         plan.Extra?.Invoke();
         // From now, not from the report: a long think at full speed can take a day, and everything would come at once.
         foreach (var item in plan.Events)
-            Schedule(item.Title, item.Steps, Now + Steps.Hours(item.InHours), mapId: plan.MapId).why = item.Why;
+        {
+            int start = Now + Steps.Hours(item.InHours);
+            var planned = Schedule(item.Title, item.Steps, start, mapId: plan.MapId);
+            planned.why = item.Why;
+            if (Steps.EndOfWorldStory(item.Steps, start) is { } end) (worldStory, worldStoryEnd) = (planned.id, end);
+        }
         if (plan.Weather.Count > 0 && Colony.HomeOf(plan.MapId) is { } map)
         {
             Sky.RemoveAll(entry => entry.mapId == map.uniqueID);
@@ -462,6 +470,7 @@ public class GameMaster : GameComponent
         if (plan.Feeling != 0 && plan.Teller == game.storyteller.def) Feel(plan.Feeling, plan.Because);
 
         if (plan.Notes != "" || plan.Heard.Count == 0) Notes = plan.Notes; // A plan that is hardly more than an answer must not wipe them.
+        Plot = plan.Plot ?? Plot;
         if (plan.ChronicleRewrite != "" && ChronicleFull)
         {
             chronicle.RemoveAll(line => !line.lasting);
@@ -832,6 +841,7 @@ public class GameMaster : GameComponent
         Look(ref decisions, "decisions");
         Scribe_Collections.Look(ref breakHeldSince, "breakHeldSince", LookMode.Value, LookMode.Value);
         Scribe_Values.Look(ref Notes, "notes", "");
+        Scribe_Deep.Look(ref Plot, "plot");
         Look(ref problem, "problem");
         Scribe_Values.Look(ref nextId, "nextId", 1);
         Scribe_Values.Look(ref nextPlanTick, "nextPlanTick");
@@ -844,6 +854,8 @@ public class GameMaster : GameComponent
         Scribe_Deep.Look(ref Prayers, "prayers");
         Scribe_Deep.Look(ref Remarks, "remarks");
         Scribe_Values.Look(ref lastSettlementTick, "lastSettlementTick", -1);
+        Scribe_Values.Look(ref worldStory, "worldStory");
+        Scribe_Values.Look(ref worldStoryEnd, "worldStoryEnd", -1);
         Scribe_Collections.Look(ref changed, "changed", LookMode.Value, LookMode.Value);
         Scribe_Values.Look(ref hideout, "hideout", -1);
         Scribe_Values.Look(ref backup, "backup", Settings.Current.backup, forceSave: true); // forceSave, because the default is a setting that can change later.

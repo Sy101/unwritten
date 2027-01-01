@@ -37,6 +37,7 @@ public static class Briefing
         }
         Part(text, "RECENT DAYS", master.Log.Where(line => line.tick >= recentFrom).ToList(), line => $"{Day(line.tick)} {Hour(line.tick, map)}h: {line.text}", Math.Max(5000, 720 * settings.recentDays), newest: true);
         Part(text, "YOUR NOTES", [master.Notes], GameMaster.MaxNotes + 100); // Longer than the notes, because a line that does not fit is left out as a whole.
+        Part(text, "YOUR SECRET MAIN PLOT", Late(() => Plot.Lines(master.Plot)), 3000);
         Part(text, "HOW YOU FEEL ABOUT THEM (from -100 to 100)", Late<string>(() => [(master.Attitude?.ForAi ?? "Nothing in particular.") + (master.JudgedUntil > 0 ? $" You have judged what happened until {Day(master.JudgedUntil)}, {Hour(master.JudgedUntil, map)}h." : "")]), 400);
         if (settings.remarks && master.Remarks.Said.Count > 0) Part(text, "YOUR LAST REMARKS", master.Remarks.Said, 600);
         Part(text, "ALREADY PLANNED (id: hours from now, title: the steps still to come)", Planned(master).Select(each => each.line + Outdated(master, each.item)), 9000);
@@ -118,6 +119,8 @@ public static class Briefing
         return $"\n=== YOUR TURN ===\nPlan the next {Settings.Current.planDays * 24:0} hours; in_hours may be at most {Conversation.Horizon:0}. The player chose the difficulty \"{Difficulty}\" and {master.Backup.LabelCap}'s rhythm, see THREATS. "
             + (!Find.Storyteller.difficulty.allowBigThreats ? "Big threats are switched off. " : bigThreat > 0 ? $"The next big threat may come {Conversation.Hours(bigThreat)} hours from now at the earliest. " : "A big threat is allowed, but not required. ")
             + (settlement > 0 ? $"The next settlement change may come {Conversation.Hours(settlement)} hours from now at the earliest. " : "A settlement change is allowed, but not required. ")
+            + Plot.Turn(master.Plot)
+            + Steps.WorldTurn(master)
             + (Steps.MayGrow ? "Somebody new may join. " : "Nobody new may join for now. ")
             + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver, plus what is paid for them in the same choice. {Safely("what is missing", () => Missing(master, scan, map))}{Language}";
     }
