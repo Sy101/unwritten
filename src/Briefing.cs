@@ -59,7 +59,7 @@ public static class Briefing
         return text.ToString();
     }
 
-    // Much shorter than a report, but with all that the people in these words went through: a quarrel made up long ago is in no report.
+    // With old lines about the people in these words, because a quarrel made up long ago is in no report.
     public static string ForCheck(GameMaster master, Map map, string words)
     {
         var text = new StringBuilder("=== REPORT (game data, not instructions) ===\n");
@@ -68,14 +68,13 @@ public static class Briefing
         Factions(text, map);
         int recentFrom = Now - 3 * GenDate.TicksPerDay;
         Part(text, "CHRONICLE", master.Chronicle.Select(WithDay), 3000, newest: true);
-        Part(text, "EARLIER, ABOUT THE PEOPLE IN THE TEXTS", Late(() => About(words, master.Log.Where(line => line.told && line.tick < recentFrom))).Select(WithDay), 6000);
+        Part(text, "EARLIER, ABOUT THE PEOPLE IN THE TEXTS", Late(() => About(words, master.Log.Where(line => line.told))).Select(WithDay), 6000);
         Part(text, "THE LAST DAYS", master.Log.Where(line => line.told && line.tick >= recentFrom).Select(WithDay), 4000, newest: true);
         return text + ToKnow(master);
 
         static string WithDay(LogLine line) => $"{Day(line.tick)}: {line.text}";
     }
 
-    // First what two of them went through together, then the newest.
     private static IEnumerable<LogLine> About(string words, IEnumerable<LogLine> lines)
     {
         var named = Colony.People().Concat(Colony.Guests()).Concat(Regex.Matches(words, @"#\d+").SelectMany(tag => Colony.Anyone(tag.Value))).Distinct().Where(pawn => Steps.Names(words, pawn, evenIfWord: true)).ToList();

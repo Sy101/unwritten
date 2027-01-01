@@ -179,7 +179,7 @@ What you choose in a letter may come on top of that.
 | Reminders about your open quests | off | Whoever asked for a quest sends word, or you hear that time is running out. No extra request |
 | Your people talk about the story (RimTalk) | on | With [RimTalk](https://github.com/jlibrary/RimTalk) or [EchoColony](https://github.com/CarlosNahuelcoy/EchoColony), your colonists can talk about what you have already seen of the story. Makes that mod's requests up to about 350 tokens longer |
 | Check the facts in each chapter | off | A second request corrects mistakes in each new chapter |
-| Check the facts in each event before it comes | off | The AI writes ahead and sometimes forgets, so a letter can speak of an engagement after the wedding. One more request per event corrects that, or leaves the event out. About two or three requests more per in-game day, each about a third as long as one for a plan |
+| Check the facts in each event before it comes | off | The AI writes ahead and sometimes forgets, so a letter can speak of an engagement after the wedding. One more request right before each event, or each later part of it, corrects that or leaves the event out. About two or three requests more per in-game day, each about a third as long as one for a plan |
 
 Under **Advanced**:
 

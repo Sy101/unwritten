@@ -4,7 +4,6 @@ public sealed class LetterCheck(Planned item)
 {
     public const int MaxTicks = GenDate.TicksPerDay / 4;
 
-    // Every text of an event that the player can read, and how long it may be.
     private static readonly Dictionary<string, int> Longest = new() { ["title"] = 60, ["why"] = 200, ["text"] = 900, ["label"] = 120, ["if_not"] = 400, ["goal"] = 60 };
 
     public readonly Planned Item = item;
@@ -16,6 +15,7 @@ public sealed class LetterCheck(Planned item)
 
     public bool AwaitsClick => asked == null && Settings.Current.AskFirst && !clicked;
     public bool Drop { get; private set; }
+    private bool MayDrop => !Item.promised && Steps.OnlyWords(Json.Array(Item.steps).OfType<JsonObject>());
 
     // Half of the limit stays for plans and chapters.
     public static bool Possible => Settings.Current is { checkLetters: true, Missing: null } settings && settings.CallsUsed * 2 < settings.callLimit;
@@ -23,7 +23,6 @@ public sealed class LetterCheck(Planned item)
     public void Cancel() => cancel.Cancel();
     public void Click() => clicked = true;
 
-    // False once the event may come, with or without an answer.
     public bool Waits(GameMaster master, Map map)
     {
         if (service != Settings.Current.Service || Now > Item.tick + MaxTicks) Cancel();
@@ -34,7 +33,7 @@ public sealed class LetterCheck(Planned item)
             var reply = asked.Reply.Result; // Ask never throws.
             Settings.Current.Answered(service, reply);
             if (reply.Answer == null) asked.Problem = reply.Error;
-            else if (!(Drop = reply.Answer.Bool("drop") && !Item.promised) && Correct(reply.Answer)) master.Decide(new("Unwritten.TextsCorrected", Item.title));
+            else if (!(Drop = reply.Answer.Bool("drop") && MayDrop) && Correct(reply.Answer)) master.Decide(new("Unwritten.TextsCorrected", Item.title));
         }
         return false;
     }
@@ -44,7 +43,7 @@ public sealed class LetterCheck(Planned item)
         if (!Possible || !Settings.Current.TryUseCall()) return false;
         var whole = Whole();
         texts = Longest.Keys.SelectMany(key => Steps.Texts(whole, key)).Distinct().ToList();
-        string data = $"{Briefing.ForCheck(master, map, string.Join("\n", texts))}\n\n--- THE EVENT ---\n{Steps.Summary(Json.Array(Item.steps))}{(Item.promised ? "\nThe player chose this, so it can't be dropped." : "")}"
+        string data = $"{Briefing.ForCheck(master, map, string.Join("\n", texts))}\n\n--- THE EVENT ---\n{whole["steps"].ToJsonString(Json.Readable)}{(MayDrop ? "" : "\nThis event can't be dropped, only corrected.")}"
             + $"\n\n--- ITS TEXTS (check these) ---\n{string.Join("\n", texts.Select((text, i) => $"{i + 1}: {text}"))}\n\n=== YOUR TURN ===\nList the corrections. ";
         asked = Exchange.Start("Checking an event", Settings.Current.With(Settings.Current.Correcting), Protocol.LetterCheckRules, Protocol.LetterCheckSchema, [data], cancel.Token);
         return true;

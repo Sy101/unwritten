@@ -547,13 +547,14 @@ public class GameMaster : GameComponent
         if (item.textsChecked || !AiInCharge || Colony.HomeOf(item.mapId) is not { } map) return false;
         if (check?.Item != item)
         {
-            if (!Settings.Current.checkLetters || Now > item.tick + LetterCheck.MaxTicks || !Tells(item) || Steps.StillWaits(item, map)) return false;
+            if (!Settings.Current.checkLetters || Now > item.tick + LetterCheck.MaxTicks || !Tells(item) || Steps.CheckedLater(item, map)) return false;
             if (check != null) return true;
             if (!LetterCheck.Possible) return false;
             check = new LetterCheck(item);
         }
         if (check.Waits(this, map)) return true;
         item.textsChecked = true;
+        item.giveUpTick = Math.Max(item.giveUpTick, Now + GenDate.TicksPerDay / 2);
         if (check.Drop)
         {
             plans.Remove(item);
@@ -628,7 +629,11 @@ public class GameMaster : GameComponent
     public void Answered(Phrase title, string choice, JsonArray steps, int mapId = -1)
     {
         Record($"The player answered \"{title}\" with: {choice}", told: true);
-        if (steps is { Count: > 0 } && Schedule(title, steps, Now, mapId: mapId) is var item) item.promised = item.textsChecked = true; // Checked with the letter, and the player waits for what they chose.
+        if (steps is { Count: > 0 })
+        {
+            var item = Schedule(title, steps, Now, mapId: mapId);
+            item.promised = item.textsChecked = true; // Not checked, because the player waits for what they just chose.
+        }
         PlanSoon();
     }
 

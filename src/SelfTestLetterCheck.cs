@@ -59,6 +59,13 @@ public partial class SelfTest
         yield return Answered();
         Check(Letter("Promised") is StandardLetter { Text: var kept } && kept.Resolve().Contains(right), "what was promised is corrected, but never left out");
 
+        string wealth = ThingDefOf.Silver.defName;
+        Reply(drop: true);
+        var gift = Due("Gift", LetterStep("Gift", wrong), GiveStep(wealth, 5));
+        gift.giveUpTick = NowTick;
+        yield return Answered();
+        Check(Letter("Gift") != null && LastReport.Contains("can't be dropped") && LastReport.Contains($"\"name\":\"{wealth}\""), "nor is an event in which something happens, and the time for the check doesn't count against it");
+
         foreach (string broken in (string[])["crash", "nonsense", "half the limit", "no answer in time", "the check is off", "cancelled"])
         {
             asked = Asked;
@@ -95,7 +102,10 @@ public partial class SelfTest
         asked = Asked;
         Due("Not yet", $$"""{"do":"if","is":"gone","who":"{{Colony.Tag(ann)}}","hours":5,"steps":[{{LetterStep("Gone", wrong)}}]}""");
         yield return Ticks(61);
-        Check(Asked == asked && Steps.WaitsUntil(PlanTitled("Not yet")) != null, "an event that waits for something is not checked before that");
+        Due("Later", DelayStep(5), LetterStep("Later", wrong));
+        Due("Reached", $$"""{"do":"if","is":"healthy","who":"{{Colony.Tag(ann)}}","hours":5,"goal":"Stay well","steps":[{{LetterStep("Reached", wrong)}}],"otherwise":[{{LetterStep("Missed", wrong)}}]}""");
+        yield return Ticks(61);
+        Check(Asked == asked && Steps.WaitsUntil(PlanTitled("Not yet")) != null && InPlans("Later") && Letter("Reached") != null, "an event that waits for something is not checked before that, and a goal that was reached counts at once");
         PlanList.Clear();
 
         Set.askFirst = true;

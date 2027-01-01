@@ -131,7 +131,9 @@ public static partial class Steps
         return false;
     }
 
-    public static bool StillWaits(Planned item, Map map) => Json.Array(item.steps) is [JsonObject step, ..] && Kind(step) == "if" && Now < TimeUp(step, Now, Now).latest && !Holds(step, map);
+    // A goal is never held back for a check, because it could be missed again meanwhile, after the player has reached it.
+    public static bool CheckedLater(Planned item, Map map) => Json.Array(item.steps) is [JsonObject step, ..]
+        && (Kind(step) == "delay" || step["goal"] != null || (Kind(step) == "if" && Now < TimeUp(step, Now, Now).latest && !Holds(step, map)));
 
     private static bool StripIf(JsonObject step, Pawn gone)
     {
