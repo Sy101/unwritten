@@ -129,7 +129,7 @@ public static class Briefing
             + (settlement > 0 ? $"The next settlement change may come {Conversation.Hours(settlement)} hours from now at the earliest. " : "A settlement change is allowed, but not required. ")
             + Plot.Turn(master.Plot)
             + Steps.WorldTurn(master)
-            + (Steps.MayGrow ? "Somebody new may join. " : "Nobody new may join for now. ")
+            + (Steps.MayGrow ? $"Somebody new may join{(Steps.MinAge > 0 ? $", aged {Steps.MinAge} or more" : "")}. " : "Nobody new may join for now. ")
             + $"Gifts in one event may be worth up to {Steps.GiftLimit(map):0} silver, plus what is paid for them in the same choice. {Safely("what is missing", () => Missing(master, scan, map))}"
             + (Told(master).Any() ? "ALREADY TOLD is for looking back: whoever or whatever comes back from there brings a real change or an ending, not the same visit, request or kind gesture again. " : "") + Language;
     }
