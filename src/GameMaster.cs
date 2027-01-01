@@ -535,6 +535,7 @@ public class GameMaster : GameComponent
     {
         if (item.promised || item.rollKey != "") return null;
         var steps = Json.Array(item.steps);
+        if (steps is [JsonObject first, ..] && first.Str("do") == "custom") return null; // Its text is only the idea, and it has cost many requests.
         if (!Steps.Texts(steps, "text").Any()) return null;
         string words = string.Join("\n", Steps.Texts(steps).Prepend(item.title.English));
         return History.Reverse().TakeWhile(line => line.tick >= judgedUntil).FirstOrDefault(line => line.lasting

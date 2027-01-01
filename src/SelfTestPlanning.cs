@@ -63,6 +63,7 @@ public partial class SelfTest
         TaleRecorder.RecordTale(TaleDefOf.Marriage, bride, groom);
         Master.Milestone(new("Unwritten.CameHome", Colony.Tag(OurPeople[2])));
         Soon("Home again", LetterStep("Home again", $"{Colony.Tag(OurPeople[2])} tells of it."));
+        Check(Master.NewsFor(new Planned { steps = $$"""[{"do":"custom","name":"x","text":"{{Colony.Tag(bride)}} gets ready for her wedding."}]""" }) == null, "a custom event that was paid for is never called outdated");
         int plansAsked = Asked;
         yield return Ticks(180);
         Check(Letter("Nobody's wedding") != null && Letter("Paid for the wedding") != null && Letter("Home again") != null && Letter("One wedding supper") == null && InPlans("One wedding supper") && InPlans("Too early to tell") && Asked == plansAsked,
