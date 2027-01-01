@@ -44,12 +44,12 @@ public partial class SelfTest
         }
         int Told(Pawn pawn, string what) => Master.Log.Count(line => line.told && line.text == $"{Colony.Tag(pawn)} {what}");
 
-        var surgeon = Comes(""","name":"Mara Quill","gender":"female","skill":"medicine","amount":11,"trait":"iron-willed","faction":"Southern League" """);
+        var surgeon = Comes(""","name":"Mara Quill","age":67,"gender":"female","skill":"medicine","amount":11,"trait":"iron-willed","faction":"Southern League" """);
         if (surgeon == null) yield break;
         var letter = Letter("A new face") as ChoiceLetter;
         Check(surgeon.IsFreeColonist && surgeon.Spawned && surgeon.gender == Gender.Female && surgeon.Name.ToStringFull.Contains("Mara") && surgeon.LabelShort == "Mara" && ((NameTriple)surgeon.Name).Last == "Quill", $"she joins under her name: {surgeon.Name.ToStringFull}, {surgeon.Faction}");
         Check(surgeon.skills.GetSkill(SkillDefOf.Medicine).Level == 11 && surgeon.story.traits.allTraits.Any(trait => trait.def.defName == "Nerves" && trait.Degree == 2), $"with the skill and the trait she was given: {surgeon.skills.GetSkill(SkillDefOf.Medicine).Level}, {string.Join(", ", surgeon.story.traits.allTraits.Select(trait => trait.Label))}");
-        Check(surgeon.def == ThingDefOf.Human && surgeon.DevelopmentalStage.Adult() && !surgeon.relations.RelatedToAnyoneOrAnyoneRelatedToMe, "she is a grown human without relatives here");
+        Check(surgeon.def == ThingDefOf.Human && surgeon.ageTracker.AgeBiologicalYears == 67 && !surgeon.relations.RelatedToAnyoneOrAnyoneRelatedToMe, $"she is a human of her age without relatives here: {surgeon.ageTracker.AgeBiologicalYears}");
         Check(letter != null && letter.lookTargets.PrimaryTarget.Thing == surgeon && letter.relatedFaction == home && letter.Text.Resolve().Contains("Mara Quill"), $"the letter shows who came and says the name if the AI didn't: {letter?.Text.Resolve()}");
         Check(Told(surgeon, "joined the colony") == 1 && Master.Log.Count(line => line.text.Contains(Colony.Tag(surgeon))) == 1, "and it is recorded once");
 
@@ -60,13 +60,27 @@ public partial class SelfTest
         {
             string trait = ((string[])["pyromaniac", "volatile", "industrious", "wimp"])[i % 4];
             var any = Comes($$""","skill":"{{((string[])["Shooting", "Cooking", "Intellectual"])[i % 3]}}","amount":12,"trait":"{{trait}}" """, "Another " + i);
-            Check(any != null && any.def == ThingDefOf.Human && any.DevelopmentalStage.Adult() && any.genes?.Xenotype is null or { defName: "Baseliner" } && any.skills.skills.Any(skill => skill.Level == 12) && any.story.traits.allTraits.Any(each => each.CurrentData.untranslatedLabel == trait), $"others fit too: {trait}, {any?.Name}");
+            Check(any != null && any.def == ThingDefOf.Human && any.ageTracker.AgeBiologicalYears >= 18 && any.genes?.Xenotype is null or { defName: "Baseliner" } && any.skills.skills.Any(skill => skill.Level == 12) && any.story.traits.allTraits.Any(each => each.CurrentData.untranslatedLabel == trait), $"others fit too: {trait}, {any?.Name}");
         }
+        var boy = Comes(""","age":"13","gender":"male","skill":"Plants" """, "A boy");
+        Check(boy?.ageTracker.AgeBiologicalYears == 13, $"somebody young comes only when asked for: {boy?.ageTracker.AgeBiologicalYears}");
+
+        var pasts = DefDatabase<BackstoryDef>.AllDefs.Select(def => (def, had: def.workDisables)).ToList();
+        foreach (var (def, _) in pasts.Where((_, i) => i % 2 == 0)) def.workDisables |= WorkTags.Social;
+        for (int i = 0; i < 8; i++)
+        {
+            var talks = Comes("", "Talks " + i);
+            Check(talks?.skills.GetSkill(SkillDefOf.Social).TotallyDisabled == false, $"who can't talk doesn't come: {talks?.story.Childhood?.defName}, {talks?.story.Adulthood?.defName}");
+        }
+        foreach (var (def, _) in pasts) def.workDisables |= WorkTags.Social;
+        Check(Comes("", "Nobody talks") != null, "unless nobody can");
+        foreach (var (def, had) in pasts) def.workDisables = had;
         Check(Errors() == errors, "nobody causes an error: " + string.Join(" | ", Log.Messages.Where(message => message.type == LogMessageType.Error).Skip(errors).Select(message => message.text.Split('\n')[0])));
 
         Refused("""{"do":"person"}""", "a person needs words", "needs a title and a text");
         Refused(Person(""","skill":"surgery" """), "a skill must exist", "is no skill. Skills: ");
         Refused(Person(""","skill":"Medicine","amount":19"""), "and has a limit", "12");
+        Refused(Person(""","age":9"""), "children can't come", "age must be from 13 to 80");
         Refused(Person(""","trait":"iron willd" """), "so must a trait", "iron-willed");
         var (groups, basic) = (home.def.pawnGroupMakers, home.def.basicMemberKind);
         (home.def.pawnGroupMakers, home.def.basicMemberKind) = (null, PawnKindDefOf.Muffalo);
