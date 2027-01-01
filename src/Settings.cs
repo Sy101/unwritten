@@ -416,7 +416,7 @@ public class UnwrittenMod : Mod
                 Hint(list, Say("Unwritten.InstallLocal"));
             }
             else if (settings.Missing is { } missing) Warn(list, missing.Shown);
-            Hint(list, Say((Chosen(settings)?.Program ?? (settings.Address == Service.KoboldAddress ? "KoboldCpp" : "")) == "KoboldCpp" ? "Unwritten.KoboldLimits" : "Unwritten.ContextLength"));
+            if (settings.Address != Service.LocalAddress) Hint(list, Say((Chosen(settings)?.Program ?? (settings.Address == Service.KoboldAddress ? "KoboldCpp" : "")) == "KoboldCpp" ? "Unwritten.KoboldLimits" : "Unwritten.ContextLength"));
         }
         else if (service.Program == null) ApiKey(list, settings);
         Connection(list, settings);

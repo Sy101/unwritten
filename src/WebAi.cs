@@ -22,17 +22,28 @@ public static class WebAi
         // Errors end up in the save file, so the key must never be in them.
         string WithoutKey(string text) => key == "" ? text : text.Replace(key, "(key)");
         string Clean(string text) => Text.Clean(WithoutKey(text), 200);
-        // Ollama's default context is only 4,000 tokens on most computers, and what comes back then is often nonsense or an error.
-        bool local = Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.IsLoopback;
-        Phrase WithHint(Phrase problem) => local ? new("Unwritten.NextSentence", problem, new Phrase("Unwritten.SetContextLength")) : problem;
+        string ollama = null;
+        // With a short context, what comes back is often nonsense or an error.
+        bool onThisComputer = Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.IsLoopback;
+        Phrase WithHint(Phrase problem) => onThisComputer && ollama == null ? new("Unwritten.NextSentence", problem, new Phrase("Unwritten.SetContextLength")) : problem;
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(timeout);
+        HttpRequestMessage To(string url, JsonObject body = null)
+        {
+            var request = new HttpRequestMessage(body == null ? HttpMethod.Get : HttpMethod.Post, url);
+            if (body != null) request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+            if (key != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
+            return request;
+        }
         try
         {
+            if (service.Local) ollama = await OllamaAt(address, To, limit.Token);
+            bool onOff = ollama != null && await OnlyThinksOrNot(ollama, model, To, limit.Token);
             // Not every model knows every reasoning level or JSON mode, and some refuse what they don't know. So ask again with less.
-            // LM Studio knows no JSON mode, but may know the level.
-            var attempts = new List<(string effort, bool json)> { (effort, true), (null, true), (effort, false), (null, false) };
-            if (effort is "xhigh" or "max") attempts.Insert(1, ("high", true));
+            // LM Studio knows no JSON mode, only a schema, and may know the level.
+            string[] formats = service.Local ? ["json_schema", "json_object", null] : ["json_object", null];
+            var attempts = formats.SelectMany(format => new[] { (effort, format), (effort: null, format) }).ToList();
+            if (effort is "xhigh" or "max") attempts.Insert(1, ("high", formats[0]));
             Phrase refused = null;
             string[] free = service.Id == "openrouter" && model == Service.FreeModels ? await FreeNow(address) : [];
             foreach (var attempt in attempts)
@@ -55,13 +66,24 @@ public static class WebAi
                     if (free.Length > 1) body["models"] = new JsonArray([.. free.Skip(1)]);
                     body["provider"] = new JsonObject { ["data_collection"] = "deny" }; // Leaves out hosts that may train on it. Without it that depends on the player's account.
                 }
-                if (attempt.effort != null) body["reasoning_effort"] = attempt.effort;
-                if (attempt.json) body["response_format"] = new JsonObject { ["type"] = "json_object" };
-                using var request = new HttpRequestMessage(HttpMethod.Post, address.TrimEnd('/') + "/chat/completions") { Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json") };
-                if (key != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
+                if (ollama != null)
+                {
+                    body["stream"] = false;
+                    body["options"] = new JsonObject { ["num_ctx"] = OllamaContext };
+                    if (attempt.effort != null) body["think"] = onOff ? true : attempt.effort;
+                    if (attempt.format != null) body["format"] = attempt.format == "json_schema" ? JsonNode.Parse(schema) : "json";
+                }
+                else
+                {
+                    if (attempt.effort != null) body["reasoning_effort"] = attempt.effort;
+                    if (attempt.format != null) body["response_format"] = new JsonObject { ["type"] = attempt.format };
+                    if (attempt.format == "json_schema") body["response_format"]["json_schema"] = new JsonObject { ["name"] = "answer", ["strict"] = true, ["schema"] = JsonNode.Parse(schema) };
+                }
+                using var request = To(ollama != null ? ollama + "/api/chat" : address.TrimEnd('/') + "/chat/completions", body);
                 using var response = await Http.SendAsync(request, limit.Token);
                 string text = await response.Content.ReadAsStringAsync(limit.Token);
                 heard?.Invoke($"({(int)response.StatusCode}) {WithoutKey(text)}");
+                if (ollama != null) text = LikeTheOthers(text);
                 if (response.IsSuccessStatusCode)
                 {
                     var used = UsedIn(text, model);
@@ -85,6 +107,43 @@ public static class WebAi
             return new AiReply(null, new("Unwritten.CouldNotReach", name, Clean(e.Message)));
         }
     }
+
+    private const int OllamaContext = 32768;
+
+    // Ollama ignores a context length at the address it shares with the others, and its default is 4,096 tokens on most computers. https://docs.ollama.com/api/openai-compatibility
+    // KoboldCpp and llama.cpp answer at some of Ollama's own addresses too, but not with these words.
+    private static async Task<string> OllamaAt(string address, Func<string, JsonObject, HttpRequestMessage> to, CancellationToken cancel)
+    {
+        string root = address.TrimEnd('/');
+        if (!root.EndsWith("/v1")) return null;
+        root = root[..^3];
+        return await Small(to(root + "/", null), cancel) == "Ollama is running" ? root : null;
+    }
+
+    // For a model without levels, Ollama's own address takes one to mean "as usual", and for some that is no thinking at all.
+    private static async Task<bool> OnlyThinksOrNot(string ollama, string model, Func<string, JsonObject, HttpRequestMessage> to, CancellationToken cancel) =>
+        Json.Parse<JsonObject>(await Small(to(ollama + "/api/show", new JsonObject { ["model"] = model }), cancel))?["thinking"] is JsonObject thinking
+            && thinking["values"]?.ToJsonString() is { } values && values.Contains("true") && !values.Contains('"');
+
+    private static async Task<string> Small(HttpRequestMessage request, CancellationToken cancel)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        limit.CancelAfter(TimeSpan.FromSeconds(5));
+        try
+        {
+            using var response = await Http.SendAsync(request, limit.Token);
+            return await response.Content.ReadAsStringAsync(limit.Token);
+        }
+        catch (Exception) when (!cancel.IsCancellationRequested) { return ""; }
+        finally { request.Dispose(); }
+    }
+
+    private static string LikeTheOthers(string ollamas) => Json.Parse<JsonObject>(ollamas) is not { } root || root["message"] is not JsonObject message ? ollamas
+        : new JsonObject
+        {
+            ["choices"] = new JsonArray(new JsonObject { ["message"] = message.DeepClone() }),
+            ["usage"] = new JsonObject { ["prompt_tokens"] = root["prompt_eval_count"]?.DeepClone(), ["completion_tokens"] = root["eval_count"]?.DeepClone() },
+        }.ToJsonString();
 
     private static JsonArray Marked(string text, string how) => [new JsonObject { ["type"] = "text", ["text"] = text, ["cache_control"] = JsonNode.Parse(how) }];
 

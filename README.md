@@ -30,7 +30,7 @@ A small window comes up in the first colony you play with the mod. The same page
 | Service | What you need |
 |---|---|
 | OpenRouter's free models | A free [OpenRouter](https://openrouter.ai) account |
-| Local model, free | [Ollama](https://ollama.com), [LM Studio](https://lmstudio.ai) with its server started, or [another program](#other-local-programs). Set the context length to 32,000 tokens or more |
+| Local model, free | [Ollama](https://ollama.com), [LM Studio](https://lmstudio.ai) with its server started, or [another program](#other-local-programs). Except in Ollama, set the context length to 32,000 tokens or more |
 | Claude plan | [Claude Code](https://code.claude.com/docs), signed in |
 | ChatGPT plan | [Codex](https://github.com/openai/codex), signed in |
 | Google AI plan | [Antigravity](https://antigravity.google), signed in. **The riskiest choice**, see below |
@@ -73,7 +73,7 @@ Free and private, but it needs a good graphics card. Of more than ten open model
 | 12 GB | The file ending in `IQ2_XS.gguf` (11.0 GB), which makes more mistakes | About 50 seconds (estimated) |
 | Less | Another service. Models that fit are slow or get too much wrong | |
 
-1. Install [Ollama](https://ollama.com/download). In its settings, set the **context length** to 32k.
+1. Install [Ollama](https://ollama.com/download). The mod sets the context length it needs by itself.
 2. Download the file from [Hugging Face](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/tree/main) into an empty folder. Don't use `ollama pull`: the reasoning level then doesn't work, and the model takes 2 GB more.
 3. In the same folder, make a text file called `muse.txt` with these lines. For the other file, change the name in the first line.
 
@@ -95,7 +95,7 @@ The game, your mods and the model have to fit on the graphics card together, or 
 
 The mod also finds LM Studio Bionic, KoboldCpp, llama.cpp, Jan, TextGen, LocalAI and vLLM while they run with a model loaded at their default port. If yours uses another port, or wants an API key as TabbyAPI does, type its address under **Address**, for example `http://localhost:5000/v1`. The key goes under **Advanced**.
 
-- **Any program:** set the context length to 32,000 tokens or more.
+- **Any program but Ollama:** set the context length to 32,000 tokens or more.
 - **KoboldCpp:** also raise **Default Gen Amt** to 8192, or longer answers are cut off.
 - **Jan:** start its local API server first. Models that Jan only passes on to an online service are not listed.
 
