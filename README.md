@@ -73,7 +73,7 @@ Free and private, but it needs a good graphics card. Of more than ten open model
 | 12 GB | The file ending in `IQ2_XS.gguf` (11.0 GB), which makes more mistakes | About 50 seconds (estimated) |
 | Less | Another service. Models that fit are slow or get too much wrong | |
 
-1. Install [Ollama](https://ollama.com/download). The mod sets the context length it needs by itself.
+1. Install [Ollama](https://ollama.com/download). The mod sets the context length it needs by itself. If another mod uses the same model, also set it to 32k in Ollama's settings, or the model is loaded again each time they take turns.
 2. Download the file from [Hugging Face](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/tree/main) into an empty folder. Don't use `ollama pull`: the reasoning level then doesn't work, and the model takes 2 GB more.
 3. In the same folder, make a text file called `muse.txt` with these lines. For the other file, change the name in the first line.
 

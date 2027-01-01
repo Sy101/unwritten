@@ -94,7 +94,9 @@ public static class WebAi
                 }
                 refused = new("Unwritten.WebServiceSaid", name, $"{(int)response.StatusCode}", Clean(ErrorIn(text) is { Length: > 0 } why ? why : response.ReasonPhrase ?? ""));
                 if (response.StatusCode == HttpStatusCode.InternalServerError) refused = WithHint(refused);
-                if (response.StatusCode is not (HttpStatusCode.BadRequest or HttpStatusCode.UnprocessableEntity)) break;
+                // Another program may break on a schema that holds itself. Ollama's 500 is about memory, and trying again would load the model again.
+                bool brokeOnSchema = response.StatusCode == HttpStatusCode.InternalServerError && attempt.format == "json_schema" && ollama == null;
+                if (!brokeOnSchema && response.StatusCode is not (HttpStatusCode.BadRequest or HttpStatusCode.UnprocessableEntity)) break;
             }
             return new AiReply(null, refused);
         }
