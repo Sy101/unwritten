@@ -677,16 +677,8 @@
   <Unwritten.Pray.Tip>{0} молится, а слушает {1}, от кого зависит всё, что с вами происходит.</Unwritten.Pray.Tip>
   <!-- EN: {0} prays to {1} -->
   <Unwritten.PraysTo>{0} молится, {1} слушает</Unwritten.PraysTo>
-  <!-- EN: Beg for help -->
-  <Unwritten.Tone.Beg>Молить о помощи</Unwritten.Tone.Beg>
-  <!-- EN: Offer a deal -->
-  <Unwritten.Tone.Deal>Предложить сделку</Unwritten.Tone.Deal>
-  <!-- EN: Give thanks -->
-  <Unwritten.Tone.Thank>Поблагодарить</Unwritten.Tone.Thank>
-  <!-- EN: Defy -->
-  <Unwritten.Tone.Defy>Бросить вызов</Unwritten.Tone.Defy>
-  <!-- EN: In your own words, if you like. -->
-  <Unwritten.OwnWords>Если хотите, своими словами.</Unwritten.OwnWords>
+  <!-- EN: Beg, offer a deal, give thanks, defy: say what you like, or nothing at all. -->
+  <Unwritten.OwnWords>Молите, предлагайте сделку, благодарите, бросайте вызов: говорите что хотите или молчите.</Unwritten.OwnWords>
   <!-- EN: The answer comes within a few hours. -->
   <Unwritten.AnswerSoon>Ответ придёт в течение нескольких часов.</Unwritten.AnswerSoon>
   <!-- EN: The answer comes with the next plan. -->

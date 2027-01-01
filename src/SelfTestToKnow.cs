@@ -33,7 +33,7 @@ public partial class SelfTest
             Check(Told(Wish) && Master.Problem == null, $"{Find.Storyteller.def.label} gets it with the plan. {Master.Problem}");
         }
 
-        Master.Prayers.Say(new Plea { way = Way.Prayer, who = "Somebody", tone = "begs for help", words = "Help us." });
+        Master.Prayers.Say(new Plea { way = Way.Prayer, who = "Somebody", words = "Help us." });
         Say(Answer("[]", ""","answer":{"text":"No."}"""));
         yield return PlanRound();
         Check(Told(Wish) && LastReport.IndexOf(Protocol.ToKnowTitle) < LastReport.IndexOf("=== SPOKEN TO YOU ==="), "and with a prayer, before what was said");
