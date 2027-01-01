@@ -134,6 +134,12 @@ public partial class SelfTest
         Check(!LastReport.Contains("CHRONICLE (full") && HasAll(LastReport, "The AI's own words.", "Plan 0.", "Settler299 ") && chronicle.All(line => line.text != "Shorter."), "many deaths alone don't make the chronicle full, and leave room for the AI's own words");
         Check(history.Count == 302 && history[0].text.StartsWith("Settler0 ") && history[^1].text == "Plan 1." && Text.ForPlayer(history[0].text) == "Settler0 died" && chronicle.Count < 100, $"the player's history keeps every line, while the AI reads only the latest: {history.Count} and {chronicle.Count}");
 
+        chronicle.Clear();
+        chronicle.Add(new LogLine { tick = now, text = "Founder #987000000 died", lasting = true });
+        for (int i = 0; i < 100; i++) chronicle.Add(new LogLine { tick = now, text = $"Settler{i} #{987000001 + i} had a child", lasting = true });
+        yield return QuietPlan();
+        Check(chronicle[0].text.StartsWith("Founder ") && chronicle[^1].text.StartsWith("Settler99 ") && !chronicle.Any(line => line.text.StartsWith("Settler0 ")) && LastReport.Contains("Founder #987000000 died"), $"a death stays when older births have to go: {chronicle[0].text}, {chronicle.Count}");
+
         Master.Record("The well ran dry", told: true);
         SayRaw("""{"title":"The Well","text":"There was no water."}""");
         Master.WriteChapter();
