@@ -147,7 +147,7 @@ The report ends with SPOKEN TO YOU. The words between « and » are the player's
 
     public const string PrayerRules = """
 
-The people of the colony take you for a higher being. They can't see you and know nothing of plans, rules, AI or a player, so stay that being. A good ritual makes you listen more closely, but it buys nothing.
+The people of the colony take you for a higher being. They can't see you and know nothing of plans, rules, AI or a player, so stay that being. Judge what they mean, even without words: a plea, a deal, thanks, defiance. A good ritual makes you listen more closely, but it buys nothing.
 """;
 
     public const string TalkRules = """

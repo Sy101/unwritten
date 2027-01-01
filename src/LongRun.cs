@@ -162,7 +162,7 @@ public partial class SelfTest
         Mood(sad, 0.01f);
         RollBreak(sad);
         Check(Master.Held.Count > 0, "a mental break waits for a decision");
-        Master.Prayers.Say(new Plea { way = Way.Prayer, who = Colony.Tag(Ours.Last()), tone = "begs for help", words = LongOptions.Str("prayer") });
+        Master.Prayers.Say(new Plea { way = Way.Prayer, who = Colony.Tag(Ours.Last()), words = LongOptions.Str("prayer") });
 
         foreach (string entry in models)
         {

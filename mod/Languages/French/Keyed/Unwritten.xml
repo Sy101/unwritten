@@ -677,16 +677,8 @@
   <Unwritten.Pray.Tip>Demandez à {0} de prier {1}, qui décide de votre sort à tous.</Unwritten.Pray.Tip>
   <!-- EN: {0} prays to {1} -->
   <Unwritten.PraysTo>{0} prie {1}</Unwritten.PraysTo>
-  <!-- EN: Beg for help -->
-  <Unwritten.Tone.Beg>Implorer de l'aide</Unwritten.Tone.Beg>
-  <!-- EN: Offer a deal -->
-  <Unwritten.Tone.Deal>Proposer un marché</Unwritten.Tone.Deal>
-  <!-- EN: Give thanks -->
-  <Unwritten.Tone.Thank>Remercier</Unwritten.Tone.Thank>
-  <!-- EN: Defy -->
-  <Unwritten.Tone.Defy>Défier</Unwritten.Tone.Defy>
-  <!-- EN: In your own words, if you like. -->
-  <Unwritten.OwnWords>Avec vos propres mots, si vous voulez.</Unwritten.OwnWords>
+  <!-- EN: Beg, offer a deal, give thanks, defy: say what you like, or nothing at all. -->
+  <Unwritten.OwnWords>Implorez, proposez un marché, remerciez, défiez : dites ce que vous voulez, ou rien du tout.</Unwritten.OwnWords>
   <!-- EN: The answer comes within a few hours. -->
   <Unwritten.AnswerSoon>La réponse viendra d'ici quelques heures.</Unwritten.AnswerSoon>
   <!-- EN: The answer comes with the next plan. -->

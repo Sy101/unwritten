@@ -51,7 +51,7 @@ public partial class SelfTest
             Check(prayers.Waiting.Count == 0 && Master.Problem == null, $"{name}: it answers. {Master.Problem}");
             if (!live) Check(LastReport.Contains("=== SPOKEN TO YOU ==="), $"{name}: what was said is in the report");
             var last = prayers.All.Last();
-            talk.Add($"## {name} ({Prayers.Name})\n{last.who} {last.tone} {last.with}\n> {last.words}\n\n{last.answer}\n\nPLANNED: {string.Join("; ", Master.Plans.Select(item => $"{item.title} ({item.why}): {Steps.Summary(Json.Array(item.steps))}"))}");
+            talk.Add($"## {name} ({Prayers.Name})\n{last.who} {last.with}\n> {last.words}\n\n{last.answer}\n\nPLANNED: {string.Join("; ", Master.Plans.Select(item => $"{item.title} ({item.why}): {Steps.Summary(Json.Array(item.steps))}"))}");
             if (LetterList.OfType<ChoiceLetter_Answer>().LastOrDefault() is not { } letter) { Check(name == "talk", $"{name}: the answer is a letter"); yield break; }
             if (letter.choices == "[]")
             {
@@ -108,7 +108,7 @@ public partial class SelfTest
         Tell("Unwritten_Martha");
         WakeAll();
         PlaceNear(ThingDefOf.Silver, 400, one.Position, Map).SetForbidden(false, false);
-        window = new Dialog_Plea(one) { tone = 1, words = "We have a little silver. What would medicine cost us?" };
+        window = new Dialog_Plea(one) { words = "We have a little silver. What would medicine cost us?" };
         Find.WindowStack.Add(window);
         window.Send();
         yield return Ticks(GenDate.TicksPerHour + 300);
@@ -149,7 +149,7 @@ public partial class SelfTest
             {
                 ear.OpenLetter();
                 window = Find.WindowStack.WindowOfType<Dialog_Plea>();
-                (window.tone, window.words) = (2, "We have lived to see another season. Give us a sign that our story means something.");
+                window.words = "We have lived to see another season. Give us a sign that our story means something.";
                 yield return Shot("prayer-ritual-window");
                 window.Send();
                 Check(Ear() == null && prayers.Waiting.Count == 1, "and what they say there reaches the storyteller");
@@ -170,7 +170,7 @@ public partial class SelfTest
         }
         if (!live)
         {
-            prayers.Say(new Plea { way = Way.Prayer, who = "Somebody", tone = "begs for help", words = "A prayer in between." });
+            prayers.Say(new Plea { way = Way.Prayer, who = "Somebody", words = "A prayer in between." });
             prayers.Say(new Plea { way = Way.Direct, words = "And a chat." });
             Fake("""{"text":"Only to you.","choices":[{"label":"Yes","steps":[],"if_not":""},{"label":"No","steps":[],"if_not":""}]}""");
             yield return PlanRound();
@@ -178,11 +178,11 @@ public partial class SelfTest
             Fake("""{"text":"Now to them."}""");
             yield return PlanRound();
             Check(prayers.Waiting.Count == 0 && prayers.All.Last(plea => !plea.Direct).answer == "Now to them.", "and the prayer is answered after it");
-            Check(Master.Log.Any(line => line.told && line.text.Contains(" turned to you (prayer) and ")) && Master.Log.Any(line => line.told && line.text == "You answered: Now to them.") && Master.Log.Any(line => line.text.Contains("Only to you.")) && !Master.Log.Any(line => line.told && line.text.Contains("Only to you.")), "a chapter can tell of a prayer and its answer, but not of a chat, even one with a deal");
+            Check(Master.Log.Any(line => line.told && line.text.Contains(" turned to you (prayer)")) && Master.Log.Any(line => line.told && line.text == "You answered: Now to them.") && Master.Log.Any(line => line.text.Contains("Only to you.")) && !Master.Log.Any(line => line.told && line.text.Contains("Only to you.")), "a chapter can tell of a prayer and its answer, but not of a chat, even one with a deal");
 
             NextDay();
             foreach (var letter in LetterList.ToList()) Find.LetterStack.RemoveLetter(letter);
-            prayers.Say(new Plea { way = Way.Prayer, who = Colony.Tag(one), tone = "begs for help", words = "Again, please." });
+            prayers.Say(new Plea { way = Way.Prayer, who = Colony.Tag(one), words = "Again, please." });
             SayRaw("""{"lookups":[],"events":[],"rolls":[],"notes":"","reason":"","answer":{"text":"","ignore":true}}""");
             int asked = Asked;
             yield return PlanRound();

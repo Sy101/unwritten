@@ -45,7 +45,7 @@ public partial class SelfTest
         using (Recorder.Watch("AI", "Gift from the sky", "They say it was meant for the old mayor.")) Recorder.Fire(new FiringIncident(IncidentDefOf.Eclipse, null, new IncidentParms { target = Map, forced = true }), out _);
         RunSteps("Mood", $$"""{"do":"mood","who":"{{first}}","amount":5,"hours":24,"text":"Slept like a stone"}""");
         RunSteps("Opinion", $$"""{"do":"mood","who":"{{first}}","with":"{{second}}","amount":-12,"hours":48,"text":"The saddle straps"}""");
-        Master.Record($"{first} turned to you (prayer) and begged", told: true);
+        Master.Record($"{first} turned to you (prayer)", told: true);
         Master.Record("You answered: Patience.", told: true);
         Master.Answered("Bad blood", "Look the other way", []);
         Master.Record("SECRET plan of the storyteller");
@@ -60,7 +60,7 @@ public partial class SelfTest
         string[] wanted =
         [
             "The talk of the colony:", "Bad blood: Somebody has cut the saddle straps. (3h ago)", "Gift from the sky: They say it was meant for the old mayor.", $"{one.LabelShort} thinks worse of {other.LabelShort} now: The saddle straps (3h ago)",
-            $"{one.LabelShort} turned to the higher being {Prayers.Name} (prayer) and begged", $"The higher being {Prayers.Name} answered: Patience.", "The colony answered \"Bad blood\" with: Look the other way", $"Longer ago (today is {Briefing.Day(NowTick)}): Day 1: {one.LabelShort} came to the valley.",
+            $"{one.LabelShort} turned to the higher being {Prayers.Name} (prayer)", $"The higher being {Prayers.Name} answered: Patience.", "The colony answered \"Bad blood\" with: Look the other way", $"Longer ago (today is {Briefing.Day(NowTick)}): Day 1: {one.LabelShort} came to the valley.",
         ];
         Check(wanted.All(all.Contains), $"what the player saw of the story is passed on, missing: {Commas(wanted.Where(want => !all.Contains(want)))}: {all} / {kinds}");
         Check(!all.Contains("SECRET") && !all.Contains('#'), "but nothing planned or decided, and no numbers of people");

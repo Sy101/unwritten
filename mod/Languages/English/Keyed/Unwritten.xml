@@ -373,11 +373,7 @@
   <!-- {0} = the one who prays, {1} = the storyteller, also in the next -->
   <Unwritten.Pray.Tip>Let {0} pray to {1}, who decides what happens to all of you.</Unwritten.Pray.Tip>
   <Unwritten.PraysTo>{0} prays to {1}</Unwritten.PraysTo>
-  <Unwritten.Tone.Beg>Beg for help</Unwritten.Tone.Beg>
-  <Unwritten.Tone.Deal>Offer a deal</Unwritten.Tone.Deal>
-  <Unwritten.Tone.Thank>Give thanks</Unwritten.Tone.Thank>
-  <Unwritten.Tone.Defy>Defy</Unwritten.Tone.Defy>
-  <Unwritten.OwnWords>In your own words, if you like.</Unwritten.OwnWords>
+  <Unwritten.OwnWords>Beg, offer a deal, give thanks, defy: say what you like, or nothing at all.</Unwritten.OwnWords>
   <Unwritten.AnswerSoon>The answer comes within a few hours.</Unwritten.AnswerSoon>
   <Unwritten.AnswerWithPlan>The answer comes with the next plan.</Unwritten.AnswerWithPlan>
   <!-- A button: somebody speaks to the storyteller for the whole colony, after a ritual -->

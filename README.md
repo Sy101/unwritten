@@ -134,7 +134,7 @@ It is a request, not a switch, so now and then something can slip through. Your 
 
 ## Prayers and rituals
 
-To your colony, the storyteller is a higher being. They can beg, offer a deal, give thanks or defy it, and it answers in character. Expect a price, a catch, a no, or to be ignored, except from the kind ones.
+To your colony, the storyteller is a higher being. They can beg, offer a deal, give thanks or defy it, all in your own words, and it answers in character. Expect a price, a catch, a no, or to be ignored, except from the kind ones.
 
 - **Prayer:** select your leader or a moral guide and click **Pray**, once a day. The answer comes with the next plan, at no extra request. Without Ideology, every colonist can pray. If you have no leader yet, switch on **Everyone can pray** in the settings.
 - **Ritual:** after a ritual that went well, the storyteller listens for half a day. Open the letter to speak to it. The next plan then comes earlier, which can cost an extra request.
