@@ -30,6 +30,8 @@ public sealed class Phrase
     private string Write(Func<string, string> find) => key == null ? words
         : Regex.Replace(find(key), @"\{(\d+)\}", match => int.Parse(match.Groups[1].Value) is var at && at < parts.Length ? parts[at]?.Write(find) ?? "" : match.Value);
 
+    public bool Is(string key) => this.key == key;
+
     // Empty for plain words, which are the same in every language.
     public string Saved => key == null ? "" : Node.ToJsonString(Json.Readable);
 
