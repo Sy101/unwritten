@@ -62,10 +62,10 @@ public partial class SelfTest
         Feel(0, "");
         Check(limits == Limits(), $"but it moves no limit: {limits} and {Limits()}");
         Feel(-55, "You called me a hag, twice.");
-        var before = Master.Decisions[^1];
+        var newest = Master.Decisions[^1];
         NoLetterDue();
         yield return Judged("""{"change":20,"because":"You said something like sorry."}""");
-        Check(Line() == "Drusilla Dread holds a grudge against you: \"You called me a hag, twice.\"" && Master.Decisions[^2] == before, $"an apology that is not enough doesn't become the reason for the grudge, and is no news: {Line()}, {LastDecision}");
+        Check(Line() == "Drusilla Dread holds a grudge against you: \"You called me a hag, twice.\"" && Master.Decisions[^2] == newest, $"an apology that is not enough doesn't become the reason for the grudge, and is no news: {Line()}, {LastDecision}");
         Feel(-20, "You called me a hag, twice.");
         yield return StoryShot("attitude-grudge");
         yield return Judged("""{"change":15,"because":"You begged my pardon, on your knees."}""");
