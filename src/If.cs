@@ -131,6 +131,8 @@ public static partial class Steps
         return false;
     }
 
+    public static bool StillWaits(Planned item, Map map) => Json.Array(item.steps) is [JsonObject step, ..] && Kind(step) == "if" && Now < TimeUp(step, Now, Now).latest && !Holds(step, map);
+
     private static bool StripIf(JsonObject step, Pawn gone)
     {
         bool asksForThem = Names(step.Str("who"), gone);

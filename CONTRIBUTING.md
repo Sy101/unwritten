@@ -57,6 +57,7 @@ A planned event is a list of steps. Choices, chances and conditions (`if`) hold 
 | `Arrivals.cs`, `EventFields.cs`, `Newcomers.cs`, `Choices.cs`, `LetterLinks.cs` | Their details: who comes, with which trader, animal or leader, who stays, what a choice costs, whom a letter leads to |
 | `OtherMods.cs`, `Gossip.cs`, `AddOn.cs` | Other mods: making their code work with our storyteller, telling RimTalk and EchoColony the story, and where our add-on joins in |
 | `AlliedHelp.cs` | Allies who help in a fight |
+| `LetterCheck.cs` | The optional check of an event's texts, right before it comes |
 | `Prayers.cs`, `Remarks.cs`, `Chapter.cs` | Speaking to the storyteller, its short remarks, and its chapters |
 | `Rolls.cs` | Hooks into the game's dice |
 | `Recorder.cs` | Writes down what happens, and puts the AI's words on letters |
@@ -133,6 +134,7 @@ A new part also goes into the list in `test.ps1`.
 | Prayers and rituals | `PrayersTest` |
 | What the storyteller remembers of how the colony treats it | `Attitudes` |
 | The fact check of a chapter, saving the book | `CheckedChapters` |
+| The fact check of an event before it comes | `CheckedLetters` |
 | What the storyteller should know | `WhatToKnow` |
 | Pacing and the backup storyteller | `RhythmAndBackup` |
 | AI services with a key or an address | `WebService` |

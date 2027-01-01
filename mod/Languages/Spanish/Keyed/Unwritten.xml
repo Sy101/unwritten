@@ -311,6 +311,10 @@
   <Unwritten.CheckChapters>Comprobar los hechos de cada capítulo</Unwritten.CheckChapters>
   <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
   <Unwritten.CheckChapters.Tip>Cuando el capítulo está escrito, una segunda petición lo compara con lo que ocurrió de verdad y corrige los errores, como un nombre equivocado. Cada capítulo cuesta entonces dos peticiones en lugar de una. Con "Preguntar antes de cada petición", la comprobación espera su propio clic. Si no funciona, el capítulo se queda como estaba.</Unwritten.CheckChapters.Tip>
+  <!-- EN: Check the facts in each event before it comes -->
+  <Unwritten.CheckLetters>Comprobar los hechos de cada evento antes de que llegue</Unwritten.CheckLetters>
+  <!-- EN: The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before each request", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written. -->
+  <Unwritten.CheckLetters.Tip>La IA escribe los eventos con horas o días de antelación y a veces olvida lo que ha pasado. Con esta opción, una petición más compara los textos de cada evento con tu colonia justo antes de que llegue. Los errores se corrigen, y un evento que ya no tiene sentido se descarta. Esto cuesta unas dos o tres peticiones más por día de juego, es decir, más o menos el doble que antes, pero cada una es solo un tercio de larga que la de un guion. Usa el modelo de "Corregir un guion" en "Avanzado" y se detiene cuando se ha usado la mitad de tu límite de peticiones. Con "Preguntar antes de cada petición", cada comprobación espera su propio clic. Un evento que no se haya podido comprobar en 6 horas de juego llega tal como se escribió.</Unwritten.CheckLetters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -898,6 +902,10 @@
   <!-- {0} = the title of a planned event, {1} = the faction -->
   <!-- EN: "{0}" was cancelled, because there is a truce with {1}. -->
   <Unwritten.CancelledByTruce>"{0}" se ha cancelado, porque hay una tregua con la facción {1}.</Unwritten.CancelledByTruce>
+  <!-- EN: "{0}" was corrected before it came. -->
+  <Unwritten.TextsCorrected>"{0}" se corrigió antes de llegar.</Unwritten.TextsCorrected>
+  <!-- EN: "{0}" was left out, because it no longer fits what has happened. -->
+  <Unwritten.CancelledAsUntrue>"{0}" se ha descartado, porque ya no encaja con lo que ha pasado.</Unwritten.CancelledAsUntrue>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <!-- EN: "{0}": {1} -->
   <Unwritten.EventProblem>"{0}": {1}</Unwritten.EventProblem>
