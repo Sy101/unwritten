@@ -60,28 +60,33 @@ public partial class SelfTest
         {
             string trait = ((string[])["pyromaniac", "volatile", "industrious", "wimp"])[i % 4];
             var any = Comes($$""","skill":"{{((string[])["Shooting", "Cooking", "Intellectual"])[i % 3]}}","amount":12,"trait":"{{trait}}" """, "Another " + i);
-            Check(any != null && any.def == ThingDefOf.Human && any.ageTracker.AgeBiologicalYears >= 18 && any.genes?.Xenotype is null or { defName: "Baseliner" } && any.skills.skills.Any(skill => skill.Level == 12) && any.story.traits.allTraits.Any(each => each.CurrentData.untranslatedLabel == trait), $"others fit too: {trait}, {any?.Name}");
+            Check(any != null && any.def == ThingDefOf.Human && any.genes?.Xenotype is null or { defName: "Baseliner" } && any.skills.skills.Any(skill => skill.Level == 12) && any.story.traits.allTraits.Any(each => each.CurrentData.untranslatedLabel == trait), $"others fit too: {trait}, {any?.Name}");
         }
-        var boy = Comes(""","age":"13","gender":"male","skill":"Plants" """, "A boy");
-        Check(boy?.ageTracker.AgeBiologicalYears == 13, $"somebody young comes only when asked for: {boy?.ageTracker.AgeBiologicalYears}");
-
-        var pasts = DefDatabase<BackstoryDef>.AllDefs.Select(def => (def, had: def.workDisables)).ToList();
-        foreach (var (def, _) in pasts) _ = def.DisabledWorkTypes; // The game works them out once and keeps them, so not from the changed tags.
-        foreach (var (def, _) in pasts.Where((_, i) => i % 3 == 0)) def.workDisables |= WorkTags.Social;
-        for (int i = 0; i < 8; i++)
+        var difficulty = Find.Storyteller.difficulty;
+        bool none = difficulty.noBabiesOrChildren;
+        difficulty.noBabiesOrChildren = false;
+        foreach (int age in (int[])[0, 2, 3, 8, 12, 13, 17, 95])
         {
-            var talks = Comes("", "Talks " + i);
-            Check(talks?.skills.GetSkill(SkillDefOf.Social).TotallyDisabled == false, $"who can't talk doesn't come: {talks?.story.Childhood?.defName}, {talks?.story.Adulthood?.defName}");
+            if (age < Steps.MinAge) continue;
+            string more = age < 3 ? ""","skill":"Medicine","trait":"kind" """ : ""","skill":"Shooting","amount":6,"trait":"kind" """;
+            foreach (string from in (string[])["", ""","faction":"Southern League" """, ""","prisoner":true"""])
+            {
+                var any = Comes($$""","age":"{{age}}"{{more}}{{from}}""", $"Aged {age}{from.Length}");
+                Check(any?.ageTracker.AgeBiologicalYears == age && (age < 3 || (any.skills.GetSkill(SkillDefOf.Shooting) is var shooting && shooting.Level == Math.Max(6, shooting.Aptitude) && any.story.traits.HasTrait(TraitDefOf.Kind))), $"every age can come: {age}{from}, {any?.ageTracker.AgeBiologicalYears}, {any?.skills.GetSkill(SkillDefOf.Shooting).Level}, {any?.skills.GetSkill(SkillDefOf.Shooting).Aptitude}, {string.Join(", ", any?.story.traits.allTraits.Select(trait => trait.Label) ?? [])}");
+                any?.Destroy();
+            }
         }
-        foreach (var (def, _) in pasts) def.workDisables |= WorkTags.Social;
-        Check(Comes("", "Nobody talks") != null, "unless nobody can");
-        foreach (var (def, had) in pasts) def.workDisables = had;
+        if (ModsConfig.BiotechActive) Refused(Person(""","age":8,"skill":"Intellectual" """), "a skill must be possible at that age", "at the age of 8");
+        Refused(Person(""","age":-1"""), "nor can an age be below zero", "age must be from");
+        difficulty.noBabiesOrChildren = true;
+        Refused(Person(""","age":9"""), "children can't come where the player wants none", "age must be from 13 to 100");
+        Check(Briefing.Write(Master, scan, Map, out _).Contains("Somebody new may join, aged 13 or more."), "and the report says so");
+        difficulty.noBabiesOrChildren = none;
         Check(Errors() == errors, "nobody causes an error: " + string.Join(" | ", Log.Messages.Where(message => message.type == LogMessageType.Error).Skip(errors).Select(message => message.text.Split('\n')[0])));
 
         Refused("""{"do":"person"}""", "a person needs words", "needs a title and a text");
         Refused(Person(""","skill":"surgery" """), "a skill must exist", "is no skill. Skills: ");
         Refused(Person(""","skill":"Medicine","amount":19"""), "and has a limit", "12");
-        Refused(Person(""","age":9"""), "children can't come", "age must be from 13 to 80");
         Refused(Person(""","trait":"iron willd" """), "so must a trait", "iron-willed");
         var (groups, basic) = (home.def.pawnGroupMakers, home.def.basicMemberKind);
         (home.def.pawnGroupMakers, home.def.basicMemberKind) = (null, PawnKindDefOf.Muffalo);

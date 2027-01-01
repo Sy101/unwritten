@@ -7,9 +7,10 @@ public static partial class Steps
 {
     private const int MaxSkill = 12;
     private const int DaysGone = 3;
-    private const int Grown = 18; // The game counts everybody from 13 as an adult.
+    private const int MaxAge = 100; // Nobody the game makes is older.
 
     public static bool MayGrow => StorytellerUtilityPopulation.PopulationIntent > 0;
+    public static int MinAge => Find.Storyteller.difficulty.ChildrenAllowed ? 0 : 13;
 
     private static int Most(string kind, IEnumerable<JsonObject> steps) => steps.Sum(step => Kind(step) == kind ? 1
         : ((IEnumerable<JsonObject>[])[step.List("steps"), step.List("otherwise"), .. step.List("choices").Select(choice => choice.List("steps"))]).Max(inner => Most(kind, inner)));
@@ -29,7 +30,7 @@ public static partial class Steps
     // The weakest, because better ones bring gear that is worth a lot. Only humans, or other mods' races would come unasked.
     private static PawnKindDef KindFrom(Faction home) => home == null ? PawnKindDefOf.Villager
         : (home.def.pawnGroupMakers ?? []).SelectMany(maker => maker.options ?? []).Select(option => option.kind).Append(home.def.basicMemberKind)
-            .Where(kind => kind is { factionLeader: false, mutant: null, maxGenerationAge: > Grown, pawnGroupDevelopmentStage: null or DevelopmentalStage.Adult } && kind.race == ThingDefOf.Human).OrderBy(kind => kind.combatPower).FirstOrDefault();
+            .Where(kind => kind is { factionLeader: false, mutant: null, pawnGroupDevelopmentStage: null or DevelopmentalStage.Adult } && kind.race == ThingDefOf.Human).OrderBy(kind => kind.combatPower).FirstOrDefault();
 
     private static string NameOf(TraitDegreeData trait) => trait.untranslatedLabel.NullOrEmpty() ? trait.label : trait.untranslatedLabel;
 
@@ -45,7 +46,7 @@ public static partial class Steps
         return found;
     }
 
-    private static string ProperName(string name) => Text.Clean(Regex.Replace(Text.Clean(name, 40), @"[^\p{L}\p{M} .'’-]", ""), 40);
+    private static string ProperName(string name) => Text.Clean(Regex.Replace(Text.Clean(name, 40), @"[^\p{L}\p{M} .'â€™-]", ""), 40);
 
     private static void CheckNewcomer(JsonObject step, Check check)
     {
@@ -70,7 +71,11 @@ public static partial class Steps
             else if (Colony.Anyone(name).Find(pawn => pawn.IsColonist || CanComeHome(pawn)) is { } same) check.Fail($"{Colony.Tag(same)} is called that already. If you mean them, use who, otherwise another name");
         }
         if (step.Num("age") == null) step.Remove("age");
-        else Range(step, check, "age", 13, 80, Grown);
+        else
+        {
+            Range(step, check, "age", MinAge, MaxAge, MinAge);
+            if (StageAt((float)step.Num("age")).Baby()) foreach (string field in (string[])["skill", "trait"]) step.Remove(field);
+        }
         if (step["gender"] != null && step.Str("gender") is not ("male" or "female")) check.Fail("gender must be male or female");
         if (step["faction"] != null)
         {
@@ -85,6 +90,7 @@ public static partial class Steps
         {
             skill = Colony.Match(step.Str("skill"), DefDatabase<SkillDef>.AllDefs, out _);
             if (skill == null) check.Fail($"\"{Text.Clean(step.Str("skill"), 40)}\" is no skill. Skills: {string.Join(", ", DefDatabase<SkillDef>.AllDefs.Select(def => def.defName))}");
+            else if (step.Num("age") is { } age && skill.IsDisabled(WorkTags.None, (ThingDefOf.Human.race.lifeStageWorkSettings ?? []).Where(work => age < work.minAge).Select(work => work.workType))) check.Fail($"nobody can have the skill {skill.defName} at the age of {age}");
             else step["skill"] = skill.defName;
             Range(step, check, "amount", 1, MaxSkill, 8);
         }
@@ -136,6 +142,8 @@ public static partial class Steps
         return Outcome.Done;
     }
 
+    private static DevelopmentalStage StageAt(float age) => ThingDefOf.Human.race.lifeStageAges.Last(stage => stage.minAge <= Math.Max(0, age)).def.developmentalStage;
+
     private static Pawn NewPerson(JsonObject step, Faction home, bool prisoner, Map map)
     {
         string skillName = step.Str("skill"), traitName = step.Str("trait");
@@ -145,13 +153,14 @@ public static partial class Steps
         if (kind == null || (skill == null && skillName != "") || (trait.def == null && traitName != "")) return null;
         var rivals = trait.def == null ? null : DefDatabase<TraitDef>.AllDefs.Where(other => other == trait.def || other.ConflictsWith(trait.def)).ToList();
         float? age = step.Num("age") + Rand.Value; // Or everybody would have their birthday on the day they come.
+        var stage = age is { } years ? StageAt(years) : DevelopmentalStage.Adult;
         // Not the request's own validators and forced traits: those log errors after many tries, and know only degree 0.
         for (int tries = 0; tries < 30; tries++)
         {
             var pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, home, tile: map.Tile, forceGenerateNewPawn: true, canGeneratePawnRelations: false, forceAddFreeWarmLayerIfNeeded: true, allowAddictions: false,
-                prohibitedTraits: rivals, fixedBiologicalAge: age, biologicalAgeRange: age == null ? new FloatRange(Grown, float.MaxValue) : null, fixedGender: step.Str("gender") switch { "male" => Gender.Male, "female" => Gender.Female, _ => null }, forbidAnyTitle: true, forcedXenotype: home == null ? XenotypeDefOf.Baseliner : null, forceRecruitable: true, dontGiveWeapon: prisoner, maximumAgeTraits: rivals == null ? -1 : 2));
+                prohibitedTraits: rivals, fixedBiologicalAge: age, developmentalStages: stage, allowDowned: stage.Baby(), fixedGender: step.Str("gender") switch { "male" => Gender.Male, "female" => Gender.Female, _ => null }, forbidAnyTitle: true, forcedXenotype: home == null ? XenotypeDefOf.Baseliner : null, forceRecruitable: true, dontGiveWeapon: prisoner, maximumAgeTraits: rivals == null ? -1 : 2));
             if (pawn == null) return null;
-            if ((Speaks(pawn) || tries >= 20) && (trait.def == null || Gain(pawn, trait.def, trait.data.degree)) && (skill == null || Learn(pawn, skill, (int)(step.Num("amount") ?? 8))))
+            if ((trait.def == null || Gain(pawn, trait.def, trait.data.degree)) && (skill == null || Learn(pawn, skill, (int)(step.Num("amount") ?? 8))))
             {
                 Rename(pawn, step.Str("name"));
                 return pawn;
@@ -160,9 +169,6 @@ public static partial class Steps
         }
         return null;
     }
-
-    // Letters let newcomers talk. Mute people can't do social work, in the game as in mods.
-    private static bool Speaks(Pawn pawn) => pawn.health.capacities.CapableOf(PawnCapacityDefOf.Talking) && !pawn.skills.GetSkill(SkillDefOf.Social).TotallyDisabled;
 
     // What PawnGenerator.GenerateTraitsFor asks before it gives a trait.
     private static bool Gain(Pawn pawn, TraitDef def, int degree)
