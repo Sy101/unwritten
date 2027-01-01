@@ -597,7 +597,6 @@ public class GameMaster : GameComponent
         try { Steps.RunList(Json.Array(item.steps), new Scene(this, map, item)); }
         catch (Exception e) { Verse.Log.Warning($"[Unwritten] \"{item.title}\" was stopped. {e}"); }
         finally { Rolls.Releasing = false; }
-        if (item.why != "") Decide(new("Unwritten.TitleAndWhy", item.title, item.why));
     }
 
     public void PlanRest(Planned item, IEnumerable<JsonObject> left, int ticks, bool retry) =>
@@ -605,8 +604,6 @@ public class GameMaster : GameComponent
 
     private void PlanAgain(Planned item, JsonArray left, int ticks, bool retry)
     {
-        string why = retry ? item.why : "";
-        if (retry) item.why = "";
         if (retry && Now + ticks > item.giveUpTick)
         {
             Note(new("Unwritten.Dropped", item.title));
@@ -614,7 +611,7 @@ public class GameMaster : GameComponent
             return;
         }
         var rest = Schedule(item.title, left, Now + ticks, retry ? item.giveUpTick : 0, item.rollKey, item.mapId);
-        (rest.id, rest.why, rest.promised) = (item.id, why, item.promised); // The AI may be about to cancel it by the id it was told.
+        (rest.id, rest.why, rest.promised) = (item.id, item.why, item.promised); // The AI may be about to cancel it by the id it was told.
         rest.textsChecked = item.textsChecked && ticks <= GenDate.TicksPerHour;
     }
 

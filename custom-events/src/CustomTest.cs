@@ -162,14 +162,25 @@ public static class CustomTest
         yield return Frames(5);
         Check(!Workshop.AwaitsClick, "and goes on after it: " + Workshop.Status);
         while (!Workshop.Status.StartsWith("waiting:")) yield return 0;
+        for (int i = 0; i < 2; i++)
+        {
+            Workshop.Stop();
+            yield return Frames(5);
+            Workshop.Click();
+            yield return Frames(5);
+            while (Workshop.Drafts.Count > 0 && !Workshop.Status.StartsWith("waiting:")) yield return 0;
+        }
+        Check(Workshop.Drafts.Count == 1 && Workshop.Drafts[0].tries == 0, $"signed out, it is not given up either, however often the game is loaded: {Workshop.Status}. {LastDecision}");
         var clock = Stopwatch.StartNew();
         var (got, model) = (new List<string>(), Set.model);
         using (UseLocal(got, () => new JsonObject { ["look_up"] = new JsonArray("ThingDef: gold"), ["code"] = "" }))
         {
             Later();
             yield return Frames(5);
-            Check(Workshop.AwaitsClick && Workshop.Drafts[0].tries == 1 && got.Count == 0, "with another service, one that waits to try again goes on with that one, and asks first: " + Workshop.Status);
+            Check(Workshop.AwaitsClick && Workshop.Drafts[0].tries == 0 && got.Count == 0, "with another service, one that waits to try again goes on with that one, and asks first: " + Workshop.Status);
             Workshop.Click();
+            while (Workshop.AwaitsClick) yield return 0;
+            Check(Workshop.Drafts[0].tries == 1, "a request counts as a try before its answer is there, so one that is interrupted does too");
             yield return Frames(5);
             while (!Workshop.AwaitsClick && clock.Elapsed.TotalSeconds < 30) yield return 0;
             Check(got.FirstOrDefault() is { } sent && sent.Contains("No insect attacks.") && sent.Split(Protocol.ToKnowTitle).Length == 3, "who writes it gets what the player wants the storyteller to know, and the rules for it");

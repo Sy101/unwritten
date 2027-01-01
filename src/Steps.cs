@@ -207,7 +207,11 @@ public static partial class Steps
                 }
                 string what = Label(kind) ?? $"{kind.Replace('_', ' ')} {step.Str("name")}".Trim();
                 outcome = scene.Fail(scene.WaitsFor == null ? new("Unwritten.MomentNeverCame", what) : new("Unwritten.MomentNeverCameBecause", what, scene.WaitsFor));
-                if (left.Count == 0) scene.Item.why = "";
+            }
+            if (outcome == Outcome.Done && scene.Item.why != "")
+            {
+                scene.Master.Decide(new("Unwritten.TitleAndWhy", scene.Item.title, scene.Item.why));
+                scene.Item.why = "";
             }
             if (outcome == Outcome.Done) scene.Master.LetterCame(step);
             scene.Item.giveUpTick = Now + GenDate.TicksPerDay / 2;
@@ -924,7 +928,7 @@ public static partial class Steps
         {
             scene.Master.Note(new("Unwritten.FeelsBetter", pawn.LabelShort));
             scene.Master.ForgetHold(pawn.thingIDNumber);
-            return Outcome.Done;
+            return Outcome.Failed;
         }
         if (Busy(pawn)) return Outcome.Later;
         if (!BreakFits(pawn, def))

@@ -18,7 +18,7 @@ public sealed class EventWriter
     private RehearsalRun rehearsal;
     private int lookups, fixes, failures;
     private Access used;
-    private bool counted, clicked;
+    private bool sent, clicked;
     private Action next;
     private int waitUntil;
     private string waitWhy;
@@ -128,6 +128,8 @@ public sealed class EventWriter
             var reply = asking.Result;
             asked.Problem = reply.Error;
             asking = null;
+            sent |= !reply.Unsent;
+            if (!sent) draft.tries--;
             Settings.Current.Answered(used.Service, reply);
             if (reply.Answer != null) { failures = 0; Handle(reply.Answer); }
             else if (!reply.Unsent && used == Chosen && ++failures > 2) Problem = reply.Error.English;
@@ -167,8 +169,7 @@ public sealed class EventWriter
         if (room && !clicked && Settings.Current.AskFirst) { AwaitsClick = true; return; }
         clicked = false;
         if (!room || !Settings.Current.TryUseCall()) { Wait("half of the request limit is used", Send); return; }
-        if (!counted) draft.tries++; // Not before, because waiting may go on over many saves and loads.
-        counted = true;
+        if (!sent) draft.tries++; // Before the answer, so that a request cut off by loading or closing the game counts too.
         string[] parts = [.. talk];
         if (used != Chosen) failures = 0;
         used = Chosen;

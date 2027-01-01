@@ -134,9 +134,9 @@ public static class Briefing
             + (Told(master).Any() ? "ALREADY TOLD is for looking back: whoever or whatever comes back from there brings a real change or an ending, not the same visit, request or kind gesture again. " : "") + Language;
     }
 
-    // Remarks and problems are written in the same form. An event that starts with a delay has its line before anything happened.
+    // Remarks and problems are written in the same form.
     private static IEnumerable<LogLine> Told(GameMaster master) => Settings.Current.Service.Local ? []
-        : master.Decisions.Where(line => !line.problem && line.phrase?.Is("Unwritten.TitleAndWhy") == true && !line.text.StartsWith($"{Find.Storyteller.def.LabelCap}: ")
+        : master.Decisions.Where(line => !line.problem && line.phrase?.Is("Unwritten.TitleAndWhy") == true && !DefDatabase<StorytellerDef>.AllDefs.Any(def => Catalog.IsOurs(def) && line.text.StartsWith($"{def.LabelCap}: "))
             && !master.Plans.Any(item => line.text.StartsWith($"{Text.ForPlayer(item.title.English)}: ")));
 
     private const int QuestDays = 12; // The game's own storytellers offer one or two quests in that time.
