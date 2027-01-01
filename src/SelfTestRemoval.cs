@@ -39,7 +39,7 @@ public partial class SelfTest
         Master.StartTruce(Find.FactionManager.FirstFactionOfDef(FactionDefOf.Mechanoid), NowTick + 3 * GenDate.TicksPerDay);
         Check(Find.WorldObjects.Sites.Count == 2 && Master.hideout > 0 && Map.gameConditionManager.ConditionIsActive(GameConditionDefOf.Eclipse) && Master.changed.ContainsKey(three.thingIDNumber), $"the colony has a hideout, a camp, an eclipse and somebody who changed: {Commas(Find.WorldObjects.Sites.Select(site => site.Label))}, {Master.Decisions.LastOrDefault()?.text}");
 
-        Master.Prayers.Say(new Plea { way = Way.Ritual, with = "Festival", tone = "gives thanks", words = "Thank you." });
+        Master.Prayers.Say(new Plea { way = Way.Ritual, with = "Festival", words = "Thank you." });
         Say(Answer($"[{PlanEvent("Traders", 30, EventStep("TraderCaravanArrival"))}]", ""","answer":{"text":"Something for something.","choices":[{"label":"Pay","if_not":"","steps":[{"do":"items","name":"Gold","amount":1}]},{"label":"No","if_not":"","steps":[]}]},"remarks":[{"when":"survived","text":"All still standing."}],"plot":{"goal":"Who owns Ytt","driver":"The clan","stages":["A demand","A theft","A war"],"now":2}"""));
         yield return PlanRound();
         Check(InPlans("Traders") && LetterList.OfType<ChoiceLetter_Answer>().Any() && Master.Remarks.Waiting.Count == 1 && Master.Plot != null, $"it has a plan, a plot, a remark for later, and an answer with a choice: {Master.Problem}");
@@ -53,7 +53,7 @@ public partial class SelfTest
         Master.Sky.Add(new SkyPlan { mapId = Map.uniqueID, weather = "Clear", ticks = 9 * GenDate.TicksPerHour });
         Master.RecordThreat("RaidEnemy", PastThreat.ByAi, Map);
         WakeAll();
-        Master.Prayers.Send(one, new Plea { way = Way.Prayer, who = Colony.Tag(one), tone = "begs for help", words = "Please." });
+        Master.Prayers.Send(one, new Plea { way = Way.Prayer, who = Colony.Tag(one), words = "Please." });
         two.jobs.jobQueue.EnqueueLast(JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed("Unwritten_Pray"), two.Position));
         yield return Ticks(30);
         Check(one.jobs.curDriver is JobDriver_Pray && two.jobs.jobQueue.Any(queued => queued.job.def.defName == "Unwritten_Pray"), $"somebody prays, and somebody will: {one.CurJobDef}, {two.CurJobDef}");

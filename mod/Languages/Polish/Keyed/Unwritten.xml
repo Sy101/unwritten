@@ -677,16 +677,8 @@
   <Unwritten.Pray.Tip>Niech {0} się pomodli. Słucha {1}, a od tej postaci zależy los was wszystkich.</Unwritten.Pray.Tip>
   <!-- EN: {0} prays to {1} -->
   <Unwritten.PraysTo>{0} modli się, {1} słucha</Unwritten.PraysTo>
-  <!-- EN: Beg for help -->
-  <Unwritten.Tone.Beg>Błagaj o pomoc</Unwritten.Tone.Beg>
-  <!-- EN: Offer a deal -->
-  <Unwritten.Tone.Deal>Zaproponuj układ</Unwritten.Tone.Deal>
-  <!-- EN: Give thanks -->
-  <Unwritten.Tone.Thank>Podziękuj</Unwritten.Tone.Thank>
-  <!-- EN: Defy -->
-  <Unwritten.Tone.Defy>Rzuć wyzwanie</Unwritten.Tone.Defy>
-  <!-- EN: In your own words, if you like. -->
-  <Unwritten.OwnWords>Jeśli chcesz, własnymi słowami.</Unwritten.OwnWords>
+  <!-- EN: Beg, offer a deal, give thanks, defy: say what you like, or nothing at all. -->
+  <Unwritten.OwnWords>Błagaj, zaproponuj układ, podziękuj, rzuć wyzwanie: powiedz, co chcesz, albo nic nie mów.</Unwritten.OwnWords>
   <!-- EN: The answer comes within a few hours. -->
   <Unwritten.AnswerSoon>Odpowiedź nadejdzie w ciągu kilku godzin.</Unwritten.AnswerSoon>
   <!-- EN: The answer comes with the next plan. -->

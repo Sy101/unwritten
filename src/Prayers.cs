@@ -13,7 +13,6 @@ public class Plea : IExposable
     public int tick;
     public Way way;
     public string who = "";
-    public string tone = "";
     public string words = "";
     public string with = "";
     public string answer = "";
@@ -26,7 +25,6 @@ public class Plea : IExposable
         Scribe_Values.Look(ref tick, "tick");
         Scribe_Values.Look(ref way, "way");
         Scribe_Values.Look(ref who, "who", "");
-        Scribe_Values.Look(ref tone, "tone", "");
         Scribe_Values.Look(ref words, "words", "");
         Scribe_Values.Look(ref with, "with", "");
         Scribe_Values.Look(ref answer, "answer", "");
@@ -38,10 +36,6 @@ public class Prayers : IExposable
 {
     public const int MaxWords = 500;
     private const int Kept = 50;
-
-    // The AI reads what is said, the player what is shown.
-    public static readonly (string said, string shown)[] Tones =
-        [("begs for help", "Unwritten.Tone.Beg"), ("offers a deal", "Unwritten.Tone.Deal"), ("gives thanks", "Unwritten.Tone.Thank"), ("is defiant", "Unwritten.Tone.Defy")];
 
     private List<Plea> all = [];
     private Plea coming;
@@ -77,7 +71,7 @@ public class Prayers : IExposable
             master.PlanNow(byPlayer: true);
             return;
         }
-        master.Record($"{(plea.who == "" ? "The colony" : plea.who)} turned to you ({plea.way.ToString().ToLowerInvariant()}) and {plea.tone}", told: true);
+        master.Record($"{(plea.who == "" ? "The colony" : plea.who)} turned to you ({plea.way.ToString().ToLowerInvariant()})", told: true);
         if (plea.way != Way.Prayer) master.PlanSoon();
     }
 
@@ -104,8 +98,8 @@ public class Prayers : IExposable
             text.Append(plea.way switch
             {
                 Way.Direct => "The player writes to you",
-                Way.Ritual => $"The colony held a ritual ({plea.with}). Then somebody spoke for all of them and {plea.tone}",
-                _ => $"{plea.who}{(plea.with == "" ? "" : $", {plea.with},")} prays to you and {plea.tone}",
+                Way.Ritual => $"The colony held a ritual ({plea.with}). Then somebody spoke for all of them",
+                _ => $"{plea.who}{(plea.with == "" ? "" : $", {plea.with},")} prays to you",
             });
             text.Append(plea.words == "" ? ", without words.\n" : $": «{plea.words}»\n");
         }
@@ -113,7 +107,7 @@ public class Prayers : IExposable
         var before = all.Where(plea => !plea.waiting && plea.Direct == direct).TakeLast(direct ? 8 : 4).ToList();
         if (before.Count > 0) text.Append("Before that, already judged:\n");
         foreach (var plea in before)
-            text.Append($"{Briefing.Day(plea.tick)}, {(plea.Direct ? "the player" : $"{(plea.who == "" ? "the colony" : plea.who)} ({plea.tone}{(plea.with == "" ? "" : ", " + plea.with)})")}: «{Text.Clean(plea.words, 200)}» You: {(plea.answer == "" ? "silence" : Text.Clean(plea.answer, 300))}\n");
+            text.Append($"{Briefing.Day(plea.tick)}, {(plea.Direct ? "the player" : $"{(plea.who == "" ? "the colony" : plea.who)}{(plea.with == "" ? "" : $" ({plea.with})")}")}: «{Text.Clean(plea.words, 200)}» You: {(plea.answer == "" ? "silence" : Text.Clean(plea.answer, 300))}\n");
         return text.ToString();
     }
 
@@ -278,7 +272,6 @@ public class Dialog_Plea : Window
     private readonly Pawn pawn;
     private readonly Letter_Listening listening;
     private readonly string feeling = GameMaster.Current.Attitude?.Line?.Shown;
-    internal int tone;
     internal string words = "";
 
     public override Vector2 InitialSize => new(740, feeling == null ? 410 : 470);
@@ -319,9 +312,6 @@ public class Dialog_Plea : Window
             UnwrittenMod.Gray(new Rect(left, y, width, tall), feeling);
             y += tall + 8;
         }
-        for (int i = 0; i < Prayers.Tones.Length; i++)
-            if (Widgets.RadioButtonLabeled(new Rect(left + i % 2 * (width / 2), y + i / 2 * 28, width / 2 - 30, 26), Say(Prayers.Tones[i].shown), tone == i)) tone = i;
-        y += 2 * 28 + 8;
 
         var box = new Rect(left, y, width, inRect.height - y - 82);
         GUI.SetNextControlName("UnwrittenPlea");
@@ -339,7 +329,7 @@ public class Dialog_Plea : Window
     {
         var plea = pawn == null ? new Plea { way = Way.Ritual, with = listening.with }
             : new Plea { way = Way.Prayer, who = Colony.Tag(pawn), with = pawn.Ideo?.GetRole(pawn) is { } role ? Text.Clean(role.LabelForPawn(pawn), 40) : "" };
-        (plea.tone, plea.words) = (Prayers.Tones[tone].said, words);
+        plea.words = words;
         if (pawn == null)
         {
             master.Prayers.Say(plea);
