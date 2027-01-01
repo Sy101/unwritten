@@ -361,11 +361,14 @@ static async Task<int> Checks()
 
     var web = await Web("low", Key, 20, (200, Says("""{"reason":"é😀"}""")));
     Check((string)web.reply.Answer?["reason"] == "é😀" && web.auth == "/v1/chat/completions Bearer " + Key, "a web service is asked with the key, and its answer arrives");
-    Check((string)web.sent[0]["model"] == "some/model:1" && (string)web.sent[0]["reasoning_effort"] == "low" && (string)web.sent[0]["response_format"]["type"] == "json_object"
+    Check((string)web.sent[0]["model"] == "some/model:1" && (string)web.sent[0]["reasoning_effort"] == "low" && web.sent[0]["response_format"].ToJsonString() == """{"type":"json_schema","json_schema":{"name":"answer","strict":true,"schema":{"type":"object"}}}"""
         && (string)web.sent[0]["messages"][0]["content"] is { } system && system.StartsWith("RULES") && system.Contains("""{"type":"object"}""") && (string)web.sent[0]["messages"][1]["content"] == "Héllo", "model, reasoning level, rules, schema and report are sent");
     const string Refusal = """{"error":{"message":"unsupported"}}""";
-    web = await Web("max", "", 20, (400, Refusal), (422, Refusal), (400, Refusal), (400, Refusal), (200, Says("<think>{hm}</think>Sure:\n```json\n{\"reason\":\"ok\"}\n```")));
-    Check((string)web.reply.Answer?["reason"] == "ok" && web.sent.Select(each => (string)each["reasoning_effort"]).SequenceEqual(["max", "high", null, "max", null]) && web.sent[2]["response_format"] != null && web.sent[3]["response_format"] == null && web.sent[4]["response_format"] == null && web.auth.EndsWith("completions "), "settings the model refuses are left out, step by step, and no key means none is sent");
+    web = await Web("max", "", 20, (400, Refusal), (422, Refusal), (400, Refusal), (400, Refusal), (400, Refusal), (400, Refusal), (200, Says("<think>{hm}</think>Sure:\n```json\n{\"reason\":\"ok\"}\n```")));
+    Check((string)web.reply.Answer?["reason"] == "ok" && web.sent.Select(each => (string)each["reasoning_effort"]).SequenceEqual(["max", "high", null, "max", null, "max", null]) && web.sent.Select(each => (string)each["response_format"]?["type"]).SequenceEqual(["json_schema", "json_schema", "json_schema", "json_object", "json_object", null, null]) && web.auth.EndsWith("completions "), "settings the model refuses are left out, step by step, and no key means none is sent");
+    web = await Web("low", "", 20, (500, Refusal), (200, Says("{}")));
+    Check(web.reply.Answer != null && (string)web.sent[1]["response_format"]["type"] == "json_object", "a program that breaks on the schema is asked without it");
+    Check((await Web("low", "", 20, (500, Refusal), (500, Refusal))).reply.Error?.English.StartsWith("Testco said (500): unsupported") == true, "but not again after any other breakdown");
     reply = await WebReply(200, Says(JsonNode.Parse("""[{"type":"thinking","thinking":[{"type":"text","text":"{no}"}]},{"type":"text","text":"{\"reason\":\"parts\"}"}]""")));
     Check((string)reply.Answer?["reason"] == "parts", "an answer in parts is put together, without the thoughts");
     reply = await WebReply(401, """{"error":{"message":"Wrong \"key\" KEY","code":1}}""".Replace("KEY", Key));
@@ -412,6 +415,8 @@ static async Task<int> Checks()
         await asking;
         return (sent, about);
     }
+    Check((string)(await SentTo("openai", "gpt-6.2-sol"))["response_format"]["type"] == "json_object", "services on the web are asked as before");
+    await AsksOllama();
     static string Tried(JsonObject sent) => string.Join(" ", [(string)sent["model"], .. (sent["models"] as JsonArray ?? []).Select(each => (string)each)]);
     var free = await FreeWith("""{"data":[{"id":"nvidia/x:free"},{"id":"~recursive/flint-latest:free"},{"id":"~z-ai/glm-latest:free"}]}""");
     Check(Tried(free.sent) == "~z-ai/glm-latest:free ~recursive/flint-latest:free" && (string)free.sent["provider"]?["data_collection"] == "deny" && free.asked == "/v1/models?max_price=0 ", "free models: the best first, then the next, only from hosts that don't train on it: " + Tried(free.sent));
@@ -446,6 +451,50 @@ static async Task<int> Checks()
 }
 
 // Answers as in each program's documentation or code.
+static async Task AsksOllama()
+{
+    async Task<(AiReply reply, string asked, JsonObject[] sent)> Ask(string effort, string home, string thinking, params (int code, string body)[] answers)
+    {
+        using var server = new HttpListener();
+        using (var any = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0)) { any.Start(); server.Prefixes.Add($"http://localhost:{((IPEndPoint)any.LocalEndpoint).Port}/"); }
+        server.Start();
+        var (paths, sent) = (new List<string>(), new List<JsonObject>());
+        var asking = WebAi.Ask(Service.Get("local") with { Name = "Testco" }, server.Prefixes.Single() + "v1/", "", "muse", effort, "RULES", """{"type":"object"}""", ["Hi"], TimeSpan.FromSeconds(20), default);
+        async Task Serve()
+        {
+            while (true)
+            {
+                var context = await server.GetContextAsync();
+                string path = context.Request.Url.AbsolutePath, body = await new StreamReader(context.Request.InputStream, Encoding.UTF8).ReadToEndAsync();
+                paths.Add(path);
+                if (path is not ("/" or "/api/show")) sent.Add(Object(body));
+                var (code, text) = path == "/" ? (200, home) : path == "/api/show" ? (200, $$"""{"capabilities":["completion"]{{thinking}}}""") : answers[sent.Count - 1];
+                context.Response.StatusCode = code;
+                context.Response.Close(Encoding.UTF8.GetBytes(text), false);
+            }
+        }
+        await Task.WhenAny(asking, Serve());
+        return (await asking, string.Join(" ", paths), [.. sent]);
+    }
+    const string Running = "Ollama is running", Levels = ""","thinking":{"values":["low","high"],"default":"high"}""", OnOff = ""","thinking":{"values":[false,true],"default":false}""";
+    const string Answer = """{"model":"muse","message":{"role":"assistant","content":"{\"reason\":\"ok\"}","thinking":"{hm}"},"done":true,"done_reason":"stop","prompt_eval_count":30,"eval_count":4}""";
+
+    var own = await Ask("low", Running, Levels, (200, Answer));
+    Check(own.asked == "/ /api/show /api/chat" && (string)own.reply.Answer?["reason"] == "ok" && own.reply.Used is { Read: 30, Written: 4 }, $"Ollama is asked at its own address, and its answer arrives: {own.asked}, {own.reply.Error}");
+    Check(own.sent[0]["options"].ToJsonString() == """{"num_ctx":32768}""" && own.sent[0]["format"].ToJsonString() == """{"type":"object"}""" && (string)own.sent[0]["think"] == "low" && !(bool)own.sent[0]["stream"] && own.sent[0]["response_format"] == null && ((JsonArray)own.sent[0]["messages"]).Count == 2,
+        "with a context length, the schema and the reasoning level: " + own.sent[0].ToJsonString());
+    Check((await Ask("low", Running, OnOff, (200, Answer))).sent[0]["think"].ToJsonString() == "true", "a model that can only think or not does think");
+    Check((string)(await Ask("low", Running, "", (200, Answer))).sent[0]["think"] == "low", "an Ollama that doesn't say gets the level");
+    own = await Ask("low", Running, Levels, (400, """{"error":"\"muse\" does not support thinking"}"""), (400, """{"error":"no schema"}"""), (400, """{"error":"no"}"""), (200, Answer));
+    Check(own.reply.Answer != null && own.sent.Select(each => $"{each["think"]}/{each["format"]?.ToJsonString()}").SequenceEqual(["low/{\"type\":\"object\"}", "/{\"type\":\"object\"}", "low/\"json\"", "/\"json\""]), "what it refuses is left out, step by step");
+    own = await Ask("low", Running, Levels, (404, """{"error":"model 'muse' not found"}"""));
+    Check(own.reply.Error?.English == "Testco said (404): model 'muse' not found", "its errors are passed on: " + own.reply.Error);
+    own = await Ask("low", Running, Levels, (200, Answer.Replace(":30", ":3")));
+    Check(own.reply.Error?.English.Contains("only part of the report") == true && !own.reply.Error.English.Contains("context length"), "a report that was cut off is noticed, and the player isn't told to set what the mod sets: " + own.reply.Error);
+    own = await Ask("low", "<html>KoboldCpp</html>", Levels, (200, """{"choices":[{"message":{"content":"{}"}}]}"""));
+    Check(own.asked == "/ /v1/chat/completions" && own.reply.Answer != null, "any other program is asked as before: " + own.asked);
+}
+
 static async Task FindsPrograms(HttpListener server, string address)
 {
     async Task<Found> Look(string answer, string usual = "Usual", int code = 200, params (string, string)[] others)

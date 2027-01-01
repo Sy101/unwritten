@@ -366,6 +366,13 @@ public static partial class Steps
         return changed;
     }
 
+    public static IEnumerable<string> Texts(JsonNode from, string field = null) => from switch
+    {
+        JsonArray list => list.SelectMany(each => Texts(each, field)),
+        JsonObject step => step.SelectMany(each => each.Value is not JsonValue ? Texts(each.Value, field) : field == null || each.Key == field ? [step.Str(each.Key)] : []).Where(text => text != ""),
+        _ => [],
+    };
+
     public static string Summary(JsonArray steps)
     {
         for (int depth = 4; ; depth--)
