@@ -121,6 +121,7 @@ public class GameMaster : GameComponent
     private List<LogLine> decisions = [];
     private Dictionary<int, int> breakHeldSince = [];
     public string Notes = "";
+    public Plot Plot;
     private Phrase problem;
     private int nextId = 1;
     private int nextPlanTick;
@@ -458,6 +459,7 @@ public class GameMaster : GameComponent
         if (plan.Feeling != 0 && plan.Teller == game.storyteller.def) Feel(plan.Feeling, plan.Because);
 
         if (plan.Notes != "" || plan.Heard.Count == 0) Notes = plan.Notes; // A plan that is hardly more than an answer must not wipe them.
+        Plot = plan.Plot ?? Plot;
         if (plan.ChronicleRewrite != "" && ChronicleFull)
         {
             chronicle.RemoveAll(line => !line.lasting);
@@ -795,6 +797,7 @@ public class GameMaster : GameComponent
         Look(ref decisions, "decisions");
         Scribe_Collections.Look(ref breakHeldSince, "breakHeldSince", LookMode.Value, LookMode.Value);
         Scribe_Values.Look(ref Notes, "notes", "");
+        Scribe_Deep.Look(ref Plot, "plot");
         Look(ref problem, "problem");
         Scribe_Values.Look(ref nextId, "nextId", 1);
         Scribe_Values.Look(ref nextPlanTick, "nextPlanTick");

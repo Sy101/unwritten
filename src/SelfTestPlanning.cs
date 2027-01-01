@@ -31,8 +31,39 @@ public partial class SelfTest
         PlanList.Clear();
     }
 
+    private static IEnumerable SecretPlot()
+    {
+        static string Told(string stages, int at) => $$""","plot":{"goal":"Gorblat wants the colony","driver":"Gorblat","stages":{{stages}},"now":{{at}}}""";
+        const string Three = """["Gorblat asks","Gorblat steals","Gorblat attacks"]""";
+        Master.Plot = null;
+        Say(Answer("[]", Told(Three, 1)));
+        yield return PlanRound();
+        Check(LastReport.Contains("You have no main plot yet") && Master.Plot is { now: 1, stages.Count: 3 }, $"the AI is asked for a main plot, and it is kept: {Master.Problem}");
+        int began = Master.Plot.since -= 2 * GenDate.TicksPerDay, asked = Asked;
+        Say(Answer("[]"));
+        yield return PlanRound();
+        Check(LastReport.Contains("stage 1 (NOW): Gorblat asks\nstage 2: Gorblat steals") && LastReport.Contains("Stage 1 of 3 of your main plot began 2"), "the next report has it, with the stage under way");
+        foreach (string broken in (string[])["[]", "7", """["Gorblat asks",{},"Gorblat attacks"]"""])
+        {
+            Say(Answer("[]", Told(broken, 2)));
+            yield return PlanRound();
+        }
+        Check(Asked == asked + 4 && Master.Plot is { now: 1, stages.Count: 3 }, $"it stays when it is left out or broken, without another request: {Asked - asked}");
+        Say(Answer("[]", Told("""["They paid Gorblat","Gorblat wants more","Gorblat attacks"]""", 1)));
+        yield return PlanRound();
+        Check(Master.Plot.since == began && Master.Plot.stages[0] == "They paid Gorblat", "a stage that is only rewritten goes on");
+        Say(Answer("[]", Told(Three, 9)));
+        yield return PlanRound();
+        Say(Answer("[]"));
+        yield return PlanRound();
+        Check(Master.Plot.now == 4 && Master.Plot.since > began && LastReport.Contains("Let it rest"), "after the last stage it is over, and no new one is asked for yet");
+        Check(!ChapterWriter.Data(Master).Contains("Gorblat") && !Master.Log.Concat(Master.Decisions).Concat(HistoryList).Any(line => line.text.Contains("Gorblat")), "nothing that the player, a chapter or RimTalk reads has it");
+        Master.Plot = null;
+    }
+
     private static IEnumerable PlansAndMemory()
     {
+        yield return SecretPlot();
         PlanList.Clear();
         static string Tale(string title) => LetterStep(title, "It happened.");
         string later = DelayStep(1);
