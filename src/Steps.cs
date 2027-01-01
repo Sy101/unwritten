@@ -924,7 +924,7 @@ public static partial class Steps
         {
             scene.Master.Note(new("Unwritten.FeelsBetter", pawn.LabelShort));
             scene.Master.ForgetHold(pawn.thingIDNumber);
-            return Outcome.Done;
+            return Outcome.Failed;
         }
         if (Busy(pawn)) return Outcome.Later;
         if (!BreakFits(pawn, def))

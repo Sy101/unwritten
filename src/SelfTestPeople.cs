@@ -384,13 +384,16 @@ public partial class SelfTest
         Due("Salt and silk", "They bring medicine.", EventStep("TraderCaravanArrival", $",\"target\":\"home\",\"faction\":\"{PermanentEnemy().Name}\""));
         Due("The pale rider", "He returns the ring.", DelayStep(10), LetterStep("The pale rider", "He is here."));
         Due("Old friends", "They keep their word.", DelayStep(10), LetterStep("Old friends", "They are back."));
+        var content = OurPeople.First();
+        Mood(content, 0.9f);
+        Due("Dark thoughts", "The long winter weighs on them.", $$"""{"do":"mental_break","who":"#{{content.thingIDNumber}}","name":"Wander_Sad"}""");
         yield return Ticks(120);
-        Check(!InPlans("Salt and silk") && InPlans("The pale rider") && InPlans("Old friends"), "one event has failed, and two wait: " + LastDecision);
+        Check(!InPlans("Salt and silk") && !InPlans("Dark thoughts") && !content.InMentalState && InPlans("The pale rider") && InPlans("Old friends"), "two events have failed, and two wait: " + LastDecision);
         PlanList.Remove(PlanTitled("The pale rider"));
         PlanTitled("Old friends").tick = NowTick;
         yield return Ticks(120);
         string came = PartOf(Report(), "ALREADY TOLD");
-        Check(came.Contains(": Old friends: They keep their word.") && !came.Contains("Salt and silk") && !came.Contains("The pale rider"), $"an event is told once something of it came, not when it failed or was cancelled while it waited: {came}");
+        Check(came.Contains(": Old friends: They keep their word.") && !came.Contains("Salt and silk") && !came.Contains("Dark thoughts") && !came.Contains("The pale rider"), $"an event is told once something of it came, not when it failed or was cancelled while it waited: {came}");
 
         int decided = Master.Decisions.Count;
         Master.Decide(new("Unwritten.TitleAndWhy", "The knot", "She came back."));
