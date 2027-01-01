@@ -287,6 +287,8 @@ public static partial class Steps
         "letter" => !CanAsk(step), "take_items" or "delay" => true, "chance" or "if" => OnlyTells(Branches(step)), _ => false,
     });
 
+    public static bool OnlyWords(IEnumerable<JsonObject> steps) => steps.All(step => Kind(step) is "letter" or "mood" or "delay" || (Kind(step) is "chance" or "if" && OnlyWords(Branches(step))));
+
     public static IEnumerable<(JsonObject step, int tick)> Times(JsonArray steps, int tick, bool soonest = false)
     {
         foreach (var step in steps.OfType<JsonObject>())

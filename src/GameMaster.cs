@@ -17,6 +17,7 @@ public class Planned : IExposable
     public string why = "";
     public bool promised; // The player picked it and may have paid, so the AI can't cancel it.
     public int mapId = -1;
+    public bool textsChecked; // Not saved: after loading, one more check does no harm.
 
     public void ExposeData()
     {
@@ -149,6 +150,7 @@ public class GameMaster : GameComponent
     private Scan scan;
     private Conversation talk;
     private ChapterWriter writer;
+    private LetterCheck check;
     public readonly StandIn StandIn = new();
     private Rhythm rhythm;
     private StorytellerDef teller;
@@ -171,6 +173,7 @@ public class GameMaster : GameComponent
         this.game = game;
         instance?.talk?.Cancel();
         instance?.writer?.Cancel();
+        instance?.check?.Cancel();
         instance?.AddOn.Stop();
         instance = this;
     }
@@ -228,7 +231,7 @@ public class GameMaster : GameComponent
     public Rhythm Rhythm => rhythm?.Of == Backup ? rhythm : rhythm = new Rhythm(Backup);
 
     public bool Thinking => talk != null || scan != null;
-    public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || writer?.AwaitsClick == true || AddOn.AwaitsClick);
+    public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || writer?.AwaitsClick == true || check?.AwaitsClick == true || AddOn.AwaitsClick);
     public Phrase Problem => problem;
     public Phrase WhyBackupAi => talk?.WhyBackupAi;
     private Conversation NextClick => talk?.AwaitsClick == true && writer?.AwaitsClick != true ? talk : null;
@@ -370,6 +373,7 @@ public class GameMaster : GameComponent
         if (writer?.AwaitsClick == true) writer.Click();
         else if (talk?.AwaitsClick == true) talk.Click();
         else if (readyToPlan) (Clicked, readyToPlan) = (true, false);
+        else if (check?.AwaitsClick == true) check.Click();
         else AddOn.Click();
         TakeLetter();
     }
@@ -526,6 +530,11 @@ public class GameMaster : GameComponent
 
     private void RunDue()
     {
+        if (check != null && (!AiInCharge || !Settings.Current.checkLetters || !plans.Contains(check.Item)))
+        {
+            check.Cancel();
+            check = null;
+        }
         // The player may have paid for a promise, so it comes under any storyteller.
         foreach (var item in plans.Where(item => item.tick <= Now && (Active || item.promised)).ToList())
         {
@@ -536,19 +545,42 @@ public class GameMaster : GameComponent
                 item.giveUpTick = Math.Max(item.giveUpTick, item.tick + GenDate.TicksPerDay / 2);
                 continue;
             }
+            if (Briefing.Safely("the check of an event", () => InCheck(item))) continue;
             if (!plans.Remove(item)) continue; // Removed before it runs, so an event that breaks can't come back every tick.
             if (Now <= item.giveUpTick) Run(item);
         }
     }
 
+    private bool InCheck(Planned item)
+    {
+        if (item.textsChecked || !AiInCharge || Colony.HomeOf(item.mapId) is not { } map) return false;
+        if (check?.Item != item)
+        {
+            if (!Settings.Current.checkLetters || Now > item.tick + LetterCheck.MaxTicks || !Tells(item) || Steps.CheckedLater(item, map)) return false;
+            if (check != null) return true;
+            if (!LetterCheck.Possible) return false;
+            check = new LetterCheck(item);
+        }
+        if (check.Waits(this, map)) return true;
+        item.textsChecked = true;
+        item.giveUpTick = Math.Max(item.giveUpTick, Now + GenDate.TicksPerDay / 2);
+        if (check.Drop)
+        {
+            plans.Remove(item);
+            Note(new("Unwritten.CancelledAsUntrue", item.title));
+        }
+        check = null;
+        return false;
+    }
+
+    // The text of a custom event is only the idea, and it has cost many requests.
+    private static bool Tells(Planned item) => item.rollKey == "" && Json.Array(item.steps) is var steps && !(steps is [JsonObject first, ..] && first.Str("do") == "custom") && Steps.Texts(steps, "text").Any();
+
     // Such as a marriage since the AI last read its plans, so that a letter may still call them engaged.
     public LogLine NewsFor(Planned item)
     {
-        if (item.promised || item.rollKey != "") return null;
-        var steps = Json.Array(item.steps);
-        if (steps is [JsonObject first, ..] && first.Str("do") == "custom") return null; // Its text is only the idea, and it has cost many requests.
-        if (!Steps.Texts(steps, "text").Any()) return null;
-        string words = string.Join("\n", Steps.Texts(steps).Prepend(item.title.English));
+        if (item.promised || !Tells(item)) return null;
+        string words = string.Join("\n", Steps.Texts(Json.Array(item.steps)).Prepend(item.title.English));
         return History.Reverse().TakeWhile(line => line.tick >= judgedUntil).FirstOrDefault(line => line.lasting
             && line.phrase?.Is("Unwritten.Joined") != true && line.phrase?.Is("Unwritten.CameHome") != true // Only the AI's own plans bring them, and go on with them.
             && Regex.Matches(line.text, @"#\d+").SelectMany(tag => Colony.Anyone(tag.Value)).Any(pawn => Steps.Names(words, pawn)));
@@ -581,6 +613,7 @@ public class GameMaster : GameComponent
         }
         var rest = Schedule(item.title, left, Now + ticks, retry ? item.giveUpTick : 0, item.rollKey, item.mapId);
         (rest.id, rest.why, rest.promised) = (item.id, why, item.promised); // The AI may be about to cancel it by the id it was told.
+        rest.textsChecked = item.textsChecked && ticks <= GenDate.TicksPerHour;
     }
 
     // What was agreed or asked while the AI was thinking is newer than their leaving, and may be the reward for it.
@@ -605,7 +638,11 @@ public class GameMaster : GameComponent
     public void Answered(Phrase title, string choice, JsonArray steps, int mapId = -1)
     {
         Record($"The player answered \"{title}\" with: {choice}", told: true);
-        if (steps is { Count: > 0 }) Schedule(title, steps, Now, mapId: mapId).promised = true;
+        if (steps is { Count: > 0 })
+        {
+            var item = Schedule(title, steps, Now, mapId: mapId);
+            item.promised = item.textsChecked = true; // Not checked, because the player waits for what they just chose.
+        }
         PlanSoon();
     }
 

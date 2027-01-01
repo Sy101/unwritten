@@ -231,4 +231,25 @@ You check one chapter about a RimWorld colony against the record of what really 
     public const string CheckSchema = """
 {"type":"object","additionalProperties":false,"required":["corrections"],"properties":{"corrections":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["sentence","record","corrected"],"properties":{"sentence":{"type":"string"},"record":{"type":"string"},"corrected":{"type":"string"}}}}}}
 """;
+
+    public const string LetterCheckRules = """
+You check what one event in a RimWorld colony tells the player, just before it comes. A storyteller wrote it hours or days ago. The colony has changed since, and the storyteller also forgets things. You correct facts, never the style.
+
+=== THE RULES ===
+- Compare each numbered text with the report. A mistake is what the report shows to be no longer true, or never to have been true. Examples: two people are still engaged who have married, a quarrel goes on that was made up, somebody is ill who is well again, here who has left, or hungry while there is plenty.
+- If the report says different things, the latest one counts.
+- No mistake: what the event itself brings in, such as strangers, messages, claims, rumours, lies, plans, moods and feelings that are new; what its steps cause, such as an illness or visitors, which the report can't show yet; either outcome of a chance or an if; what the report does not mention; and, in what follows a choice or comes later, what can still come true.
+- Many lines of the report are cut off at the end, so don't correct what may stand in the missing part.
+- THE EVENT shows what will really happen. That does not change, so a corrected text must still fit it: never add, promise or take away anything that happens.
+- One entry in "texts" for each text with a mistake, and no entry for any other text:
+  - number: the number of the text.
+  - fact: the line of the report that proves the mistake.
+  - corrected: the whole text again with only the wrong fact changed, in the same voice, language and length. Never mention the mistake, the report or numbers like #123 that are not in the old text.
+- drop: true only if the whole event rests on the mistake, so that nothing of it is left to tell, such as a letter about ending a quarrel that is over. If a correction is enough, it is false.
+- Most texts are right. If you are not sure, leave the text alone. If nothing is wrong, "texts" is an empty list.
+""";
+
+    public const string LetterCheckSchema = """
+{"type":"object","additionalProperties":false,"required":["texts","drop"],"properties":{"texts":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["number","fact","corrected"],"properties":{"number":{"type":"integer"},"fact":{"type":"string"},"corrected":{"type":"string"}}}},"drop":{"type":"boolean"}}}
+""";
 }

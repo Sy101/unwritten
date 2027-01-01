@@ -311,6 +311,10 @@
   <Unwritten.CheckChapters>各章の事実を確認する</Unwritten.CheckChapters>
   <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
   <Unwritten.CheckChapters.Tip>章を書いた後、2回目のリクエストで実際の出来事と照らし合わせ、名前の間違いなどを直します。その場合、1つの章にかかるリクエストは1回ではなく2回になります。「送信前に毎回確認する」がオンの場合、この確認にも別のクリックが必要です。確認できなかった場合、章は元のまま残ります。</Unwritten.CheckChapters.Tip>
+  <!-- EN: Check the facts in each event before it comes -->
+  <Unwritten.CheckLetters>イベントが起こる前に事実を確認する</Unwritten.CheckLetters>
+  <!-- EN: The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before each request", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written. -->
+  <Unwritten.CheckLetters.Tip>AIはイベントを数時間から数日前に書くため、起きたことを忘れている場合があります。オンにすると、イベントが起こる直前にもう1回リクエストを送り、その文章をコロニーの現状と照らし合わせます。間違いは直され、もう意味をなさないイベントは取りやめになります。ゲーム内の1日あたりリクエストが約2〜3回増え、全体ではこれまでのおよそ2倍になりますが、1回の長さは計画のリクエストの約3分の1です。「詳細設定」の「計画の修正」のモデルを使い、リクエスト上限の半分を使った時点で確認は止まります。「送信前に毎回確認する」がオンの場合、確認のたびに別のクリックが必要です。ゲーム内の6時間以内に確認できなかったイベントは、書かれたまま起こります。</Unwritten.CheckLetters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -898,6 +902,10 @@
   <!-- {0} = the title of a planned event, {1} = the faction -->
   <!-- EN: "{0}" was cancelled, because there is a truce with {1}. -->
   <Unwritten.CancelledByTruce>「{0}」は、{1}と休戦中のため中止されました。</Unwritten.CancelledByTruce>
+  <!-- EN: "{0}" was corrected before it came. -->
+  <Unwritten.TextsCorrected>「{0}」は、起こる前に修正されました。</Unwritten.TextsCorrected>
+  <!-- EN: "{0}" was left out, because it no longer fits what has happened. -->
+  <Unwritten.CancelledAsUntrue>「{0}」は、実際の出来事に合わなくなったため取りやめになりました。</Unwritten.CancelledAsUntrue>
   <!-- {1} = one of the reasons from here to the end of the file -->
   <!-- EN: "{0}": {1} -->
   <Unwritten.EventProblem>「{0}」：{1}</Unwritten.EventProblem>

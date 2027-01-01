@@ -773,6 +773,7 @@ public partial class SelfTest(Game game) : GameComponent
         ChapterWriter.Read(Master.Chapters[^1]);
         yield return ShotThenClose<Dialog_MessageBox>("story-chapter-open");
         yield return CheckedChapters();
+        yield return CheckedLetters();
         MainTabWindow_Story.page = MainTabWindow_Story.Page.Decisions;
         CloseStory();
 
