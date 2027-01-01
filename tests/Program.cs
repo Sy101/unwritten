@@ -366,9 +366,9 @@ static async Task<int> Checks()
     const string Refusal = """{"error":{"message":"unsupported"}}""";
     web = await Web("max", "", 20, (400, Refusal), (422, Refusal), (400, Refusal), (400, Refusal), (400, Refusal), (400, Refusal), (200, Says("<think>{hm}</think>Sure:\n```json\n{\"reason\":\"ok\"}\n```")));
     Check((string)web.reply.Answer?["reason"] == "ok" && web.sent.Select(each => (string)each["reasoning_effort"]).SequenceEqual(["max", "high", null, "max", null, "max", null]) && web.sent.Select(each => (string)each["response_format"]?["type"]).SequenceEqual(["json_schema", "json_schema", "json_schema", "json_object", "json_object", null, null]) && web.auth.EndsWith("completions "), "settings the model refuses are left out, step by step, and no key means none is sent");
-    web = await Web("low", "", 20, (500, Refusal), (500, Refusal), (200, Says("{}")));
-    Check(web.reply.Answer != null && (string)web.sent[2]["response_format"]["type"] == "json_object", "a program that breaks on the schema is asked without it");
-    Check((await Web("low", "", 20, (400, Refusal), (400, Refusal), (500, Refusal))).reply.Error?.English.StartsWith("Testco said (500): unsupported") == true, "but not again after any other breakdown");
+    web = await Web("low", "", 20, (500, Refusal), (200, Says("{}")));
+    Check(web.reply.Answer != null && (string)web.sent[1]["response_format"]["type"] == "json_object", "a program that breaks on the schema is asked without it");
+    Check((await Web("low", "", 20, (500, Refusal), (500, Refusal))).reply.Error?.English.StartsWith("Testco said (500): unsupported") == true, "but not again after any other breakdown");
     reply = await WebReply(200, Says(JsonNode.Parse("""[{"type":"thinking","thinking":[{"type":"text","text":"{no}"}]},{"type":"text","text":"{\"reason\":\"parts\"}"}]""")));
     Check((string)reply.Answer?["reason"] == "parts", "an answer in parts is put together, without the thoughts");
     reply = await WebReply(401, """{"error":{"message":"Wrong \"key\" KEY","code":1}}""".Replace("KEY", Key));

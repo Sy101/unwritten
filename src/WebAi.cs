@@ -46,8 +46,10 @@ public static class WebAi
             if (effort is "xhigh" or "max") attempts.Insert(1, ("high", formats[0]));
             Phrase refused = null;
             string[] free = service.Id == "openrouter" && model == Service.FreeModels ? await FreeNow(address) : [];
+            bool brokeOnSchema = false;
             foreach (var attempt in attempts)
             {
+                if (brokeOnSchema && attempt.format == "json_schema") continue;
                 string system = Protocol.InText(rules, schema);
                 var messages = new JsonArray(new JsonObject
                 {
@@ -95,7 +97,7 @@ public static class WebAi
                 refused = new("Unwritten.WebServiceSaid", name, $"{(int)response.StatusCode}", Clean(ErrorIn(text) is { Length: > 0 } why ? why : response.ReasonPhrase ?? ""));
                 if (response.StatusCode == HttpStatusCode.InternalServerError) refused = WithHint(refused);
                 // Another program may break on a schema that holds itself. Ollama's 500 is about memory, and trying again would load the model again.
-                bool brokeOnSchema = response.StatusCode == HttpStatusCode.InternalServerError && attempt.format == "json_schema" && ollama == null;
+                brokeOnSchema = response.StatusCode == HttpStatusCode.InternalServerError && attempt.format == "json_schema" && ollama == null;
                 if (!brokeOnSchema && response.StatusCode is not (HttpStatusCode.BadRequest or HttpStatusCode.UnprocessableEntity)) break;
             }
             return new AiReply(null, refused);
