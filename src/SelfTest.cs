@@ -863,7 +863,7 @@ public partial class SelfTest(Game game) : GameComponent
         }
         Check(new Settings { program = FakeProgram } is { Untouched: true, Missing.English: "No AI is chosen yet." }, "a plan is not used before the player chooses it, also when its program is there");
         Check(With(_ => { }) is { service: "local", model: "qwen3:8b", address: Service.LmStudioAddress, Untouched: false, AskFirst: false }, "a new player starts with the local model that is on their computer");
-        Check(Service.All.All(each => new Settings { service = each.Id }.AskFirst == each.OnPlan && new Settings { service = each.Id, askFirst = !each.OnPlan }.AskFirst != each.OnPlan && each.OnPlan == (each.Risk != null)), "a plan asks before each request and says what the risk is, unless the player decides otherwise");
+        Check(Service.All.All(each => new Settings { service = each.Id }.AskFirst == each.OnPlan && new Settings { service = each.Id, askFirst = !each.OnPlan }.AskFirst != each.OnPlan && each.OnPlan == (each.Risk != null)), "a plan asks before it sends and says what the risk is, unless the player decides otherwise");
         (Set.serviceChosen, Set.askFirst) = (false, null);
         ShowSettings();
         yield return Shot("settings-new");
@@ -875,7 +875,7 @@ public partial class SelfTest(Game game) : GameComponent
         risk?.Close(false);
         Set.Write();
         var fresh = SavedSettings();
-        Check(Set is { Untouched: false, service: "claude" } && fresh is { Untouched: false, askFirst: null, AskFirst: true }, "and then it is chosen, also after a restart, and asks before each request");
+        Check(Set is { Untouched: false, service: "claude" } && fresh is { Untouched: false, askFirst: null, AskFirst: true }, "and then it is chosen, also after a restart, and asks before it sends");
         Set.askFirst = false;
         (Set.service, Set.correctionModel) = ("gone", "gone-small");
         Set.keys["gone"] = "x";
@@ -936,7 +936,9 @@ public partial class SelfTest(Game game) : GameComponent
         asked = Asked;
         Set.askFirst = true;
         SayLookup("log", "x");
-        Say(Answer());
+        SayPlan([PlanEvent("Bad", 2, EventStep("RaidEnmy"))]);
+        SayPlan([PlanEvent("One click", 5, LetterStep("x", "y"))]);
+        int calls = Set.CallsUsed;
         Master.PlanNow();
         yield return Ticks(600);
         Check(Asked == asked && !Master.Thinking && Master.AwaitsClick && new Alert_Send().GetReport().active, "nothing is sent before the click, and an alert asks for it");
@@ -955,8 +957,13 @@ public partial class SelfTest(Game game) : GameComponent
         Check(Master.SendLetter == null && !Kept(), "sent from the letter, it is gone");
         yield return WaitForTalk();
         yield return WhileThinking(untilAsked: true);
+        Check(Asked == asked + 3 && Set.CallsUsed == calls + 3 && !Master.Thinking && !Master.AwaitsClick && Master.Problem == null && InPlans("One click"), $"one click covers the whole plan, with what the AI looks up and corrects, and each request counts: {Asked - asked} requests, {Master.Problem}");
+        Unplan("One click");
+        Master.Click();
+        Master.PlanNow();
+        yield return Ticks(600);
         yield return Frames(20);
-        Check(Asked == asked + 1 && Master.Thinking && Master.AwaitsClick && !Master.AwaitsAnswer, $"what the AI looked up needs a click of its own: {Asked - asked} requests");
+        Check(Asked == asked + 3 && Master.AwaitsClick && !Master.Thinking, "a click too many does not send the next one");
         bool second = Master.SendLetter != null;
         Master.SendLetter?.OpenLetter();
         yield return ShotThenClose<Dialog_NodeTreeWithFactionInfo>("send-letter");
@@ -970,58 +977,72 @@ public partial class SelfTest(Game game) : GameComponent
         yield return Frames(10);
         Check(Find.LetterStack.LastTopY - top == 42, $"it is drawn like any other letter until it is dismissed: {top} and {Find.LetterStack.LastTopY}");
         letters.AddRange(others);
-        Check(second && Master.SendLetter == null && Master.AwaitsClick && new Alert_Send().GetReport().active, "it gets a letter of its own, which doesn't come back once dismissed, but the alert stays");
+        Check(second && Master.SendLetter == null && Master.AwaitsClick && new Alert_Send().GetReport().active, "the next plan gets a letter of its own, which doesn't come back once dismissed, but the alert stays");
         object until = FieldOf("coveredUntil", Master);
         SetField("coveredUntil", Master, 0);
         Check(!Master.AiInCharge, "without a click, the backup storyteller takes over once the last plan has run out");
         SetField("coveredUntil", Master, until);
-        Master.Click();
-        yield return WhileThinking();
-        Check(Asked == asked + 2 && Master.Problem == null && !Master.AwaitsClick, $"and after that the plan is there: {Asked - asked} requests, {Master.Problem}");
-        Master.Click();
-        Master.PlanNow();
-        yield return Ticks(600);
-        Check(Asked == asked + 2 && Master.AwaitsClick && !Master.Thinking, "a click too many does not send the next one");
         while (Master.JustClicked) yield return 0;
         Master.Click();
         Set.aiOn = false;
         yield return Frames(5);
         Set.aiOn = true;
         yield return Ticks(600);
-        Check(Asked == asked + 2 && Master.AwaitsClick, "nor does one from before the AI was switched off");
-        foreach (bool late in new[] { false, true })
+        Check(Asked == asked + 3 && Master.AwaitsClick, "nor does one from before the AI was switched off");
+        foreach (string change in new[] { "service", "model", "key", "model for corrections" })
         {
-            SayLookup("log", "x");
-            int had = Asked;
-            Master.PlanNow(byPlayer: true);
-            yield return WaitForTalk();
-            yield return WhileThinking(untilAsked: true);
-            bool waits = Master.Thinking && Master.AwaitsClick && Asked == had + 1;
-            if (late) SetField("giveUpTick", Talk(Master), NowTick - 1);
-            else Set.service = "claude-key";
-            yield return Frames(5);
-            Set.service = "claude";
-            Check(waits && !Master.Thinking && Asked == had + 1 && ProblemSays(late ? "not sent in time" : "Another AI service"), $"a waiting request is dropped {(late ? "after half a day" : "when another service is chosen")}: {Master.Problem}");
-        }
-        {
-            Set.askFirst = null;
+            void Other(bool on)
+            {
+                if (change == "service") Set.service = on ? "claude-key" : "claude";
+                else if (change == "model") Set.model = on ? "opus" : "sonnet";
+                else if (change == "key") Set.Key = on ? "sk-other" : "";
+                else Set.correctionModel = on ? "haiku" : "";
+            }
             SayLookup("log", "x");
             int had = Asked;
             Master.PlanNow(byPlayer: true);
             yield return WaitForTalk();
             bool sending = Master.Thinking && Master.AwaitsAnswer && !Master.AwaitsClick;
-            Set.service = "claude-key";
-            yield return WhileThinking();
-            Set.service = "claude";
-            Check(sending && !Master.Thinking && Asked == had + 1 && ProblemSays("Another AI service"), $"a plan the player has left gets no second request: {Asked - had}, {Master.Problem}");
+            Other(true);
+            yield return WhileThinking(untilAsked: true);
+            Other(false);
+            Check(sending && !Master.Thinking && Asked == had + 1 && ProblemSays("settings for the AI"), $"with another {change}, nothing more is sent on the old click: {Asked - had}, {Master.Problem}");
+            asked = Asked;
+            Other(true);
+            Master.PlanNow(byPlayer: true);
+            Other(false);
+            yield return Ticks(600);
+            Check(Asked == asked && !Master.Thinking && Master.AwaitsClick, $"a click for one {change} sends nothing to another");
         }
-        Set.askFirst = true;
-        asked = Asked;
-        Set.service = "claude-key";
-        Master.PlanNow(byPlayer: true);
-        Set.service = "claude";
-        yield return Ticks(600);
-        Check(Asked == asked && !Master.Thinking && Master.AwaitsClick, "a click for one service sends nothing to another");
+        {
+            Say(null, "hang");
+            int had = Asked;
+            Master.PlanNow(byPlayer: true);
+            yield return WaitForTalk();
+            while (Asked == had) yield return 0;
+            Set.aiOn = false;
+            yield return Frames(5);
+            Set.aiOn = true;
+            yield return Ticks(600);
+            Check(Asked == had + 1 && !Master.Thinking && Master.AwaitsClick, $"switched off and on again during a plan, the AI needs a new click: {Asked - had}");
+        }
+        foreach (bool scanning in new[] { true, false })
+        {
+            Set.askFirst = false;
+            if (!scanning) SayLookup("log", "x");
+            int had = Asked;
+            Master.PlanNow();
+            if (scanning) for (int i = 0; i < 600 && !Master.Thinking; i++) yield return Ticks(1);
+            else yield return WaitForTalk();
+            bool underWay = Master.Thinking && Talk(Master) == null == scanning;
+            Set.askFirst = true;
+            if (scanning) yield return Ticks(900);
+            yield return WhileThinking(untilAsked: true);
+            Check(underWay && Master.AwaitsClick && !Master.AwaitsAnswer && Asked == had + (scanning ? 0 : 1), $"if the player wants to be asked only once a plan is {(scanning ? "in preparation" : "running")}, it waits for a click: {Asked - had}");
+        }
+        SetField("giveUpTick", Talk(Master), NowTick - 1);
+        yield return Frames(5);
+        Check(!Master.Thinking && ProblemSays("not sent in time"), "a waiting request is dropped after half a day: " + Master.Problem);
         Set.askFirst = false;
         yield return QuietPlan();
         Check(Master.Problem == null, "without the option the AI plans by itself again: " + Master.Problem);

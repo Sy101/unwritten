@@ -87,10 +87,10 @@
   <Unwritten.HavePlanOrKey>你已经有Claude、ChatGPT或Google AI订阅，或API密钥了吗？</Unwritten.HavePlanOrKey>
   <!-- EN: Other ways -->
   <Unwritten.OtherWays>其他方式</Unwritten.OtherWays>
-  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
-  <Unwritten.SendsOnClick>不会自动向AI发送任何内容：本Mod会等你点击「发送」后才发送（屏幕右侧显示事件的位置会出现通知）。可在「高级」中更改。</Unwritten.SendsOnClick>
-  <!-- EN: Requests are sent by themselves, because "Ask me before each request" is off under Advanced. -->
-  <Unwritten.SendsByItself>请求会自动发送，因为「高级」中的「每次请求前先询问我」已关闭。</Unwritten.SendsByItself>
+  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. One click covers a whole plan for the story, with everything the AI then looks up or corrects for it. -->
+  <Unwritten.SendsOnClick>不会自动向AI发送任何内容：本Mod会等你点击「发送」后才发送（屏幕右侧显示事件的位置会出现通知）。可在「高级」中更改。一次点击涵盖一份完整的故事计划，包括AI随后为它查询或修正的所有内容。</Unwritten.SendsOnClick>
+  <!-- EN: Requests are sent by themselves, because "Ask me before sending" is off under Advanced. -->
+  <Unwritten.SendsByItself>请求会自动发送，因为「高级」中的「发送前先询问我」已关闭。</Unwritten.SendsByItself>
   <!-- EN: The safest choices are a local model or an API key. -->
   <Unwritten.SafestChoices>最安全的选择是本地模型或API密钥。</Unwritten.SafestChoices>
   <!-- EN: Use my plan -->
@@ -114,8 +114,14 @@
   <!-- A button that opens a download page. {0} = Ollama or LM Studio -->
   <!-- EN: Get {0} -->
   <Unwritten.Get>获取{0}</Unwritten.Get>
-  <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
-  <Unwritten.InstallLocal>安装其中一个，并在里面下载一个模型。使用LM Studio时，还需在它的Developer页面启动服务器。</Unwritten.InstallLocal>
+  <!-- EN: Install one of the two. Our guide uses Ollama. In LM Studio, download a model and then start the server on its Developer page. -->
+  <Unwritten.InstallLocal>安装其中一个。我们的指南使用Ollama。使用LM Studio时，请先下载一个模型，再在它的Developer页面启动服务器。</Unwritten.InstallLocal>
+  <!-- EN: We recommend the small version of Muse Glimmer 1.5 30B. It needs a graphics card with at least 12 GB of memory, better 16 GB. -->
+  <Unwritten.LocalAdvice>我们推荐Muse Glimmer 1.5 30B的小型版本。它需要显存至少12 GB的显卡，最好16 GB。</Unwritten.LocalAdvice>
+  <!-- EN: Open our guide -->
+  <Unwritten.OpenGuide>打开指南</Unwritten.OpenGuide>
+  <!-- EN: If your card has less, choose OpenRouter under "AI service": its free models need no graphics card. -->
+  <Unwritten.SmallCard>如果显存不够，请在“AI服务”中选择OpenRouter：它的免费模型不需要显卡。</Unwritten.SmallCard>
   <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
   <Unwritten.ContextLength>请在你的AI程序中将上下文长度设为32000个token或更多，否则AI会漏读部分报告。</Unwritten.ContextLength>
   <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->
@@ -293,8 +299,8 @@
   <Unwritten.EveryonePrays.Tip>否则只有领袖和各文化的传道者可以祈祷。无论哪种情况，每天只有一次祈祷会被听到。</Unwritten.EveryonePrays.Tip>
   <!-- EN: Write to the storyteller directly -->
   <Unwritten.TalkDirectly>直接给叙事者写信</Unwritten.TalkDirectly>
-  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
-  <Unwritten.TalkDirectly.Tip>在「故事」标签页中增加一页，让你以自己的身份与AI对话。这会稍微破坏沉浸感：在故事里，你的殖民者可以向叙事者祈祷。每条消息都是一次单独的请求，并附上殖民地的完整报告。</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message starts a plan of its own, with the whole report on your colony. It counts as your click for that plan. -->
+  <Unwritten.TalkDirectly.Tip>在「故事」标签页中增加一页，让你以自己的身份与AI对话。这会稍微破坏沉浸感：在故事里，你的殖民者可以向叙事者祈祷。每条消息都会启动一份单独的计划，并附上殖民地的完整报告，同时视为你为该计划点击了一次。</Unwritten.TalkDirectly.Tip>
   <!-- EN: Short remarks from the storyteller -->
   <Unwritten.Remarks>叙事者的简短点评</Unwritten.Remarks>
   <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
@@ -309,12 +315,12 @@
   <Unwritten.Gossip.Tip>把你已经看到的故事内容告诉{0}，让殖民者可以谈论。这些文字会发送给你在{0}中选择的AI服务，并使它的每次请求稍长一些。</Unwritten.Gossip.Tip>
   <!-- EN: Check the facts in each chapter -->
   <Unwritten.CheckChapters>核对每个章节的事实</Unwritten.CheckChapters>
-  <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
-  <Unwritten.CheckChapters.Tip>章节写好后，第二次请求会将其与实际发生的事进行比对，并改正错误，例如写错的名字。这样每个章节需要两次请求，而不是一次。如果开启了「每次请求前先询问我」，核对也需要单独点击一次。如果核对失败，章节保持原样。</Unwritten.CheckChapters.Tip>
+  <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before sending", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
+  <Unwritten.CheckChapters.Tip>章节写好后，第二次请求会将其与实际发生的事进行比对，并改正错误，例如写错的名字。这样每个章节需要两次请求，而不是一次。如果开启了「发送前先询问我」，核对也需要单独点击一次。如果核对失败，章节保持原样。</Unwritten.CheckChapters.Tip>
   <!-- EN: Check the facts in each event before it comes -->
   <Unwritten.CheckLetters>在每个事件发生前核对事实</Unwritten.CheckLetters>
-  <!-- EN: The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before each request", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written. -->
-  <Unwritten.CheckLetters.Tip>AI会提前数小时或数天写好事件，有时会忘记已经发生的事。开启后，每个事件发生前会再发送一次请求，将其文字与殖民地的现状进行比对。错误会被改正，已经说不通的事件会被取消。这样每个游戏日大约多出两到三次请求，总数约为原来的两倍，但每次的长度只有计划请求的三分之一左右。核对使用「高级」中「修正计划」的模型，并在用掉一半请求上限后停止。如果开启了「每次请求前先询问我」，每次核对都需要单独点击一次。如果在6个游戏小时内未能核对，事件会按原文发生。</Unwritten.CheckLetters.Tip>
+  <!-- EN: The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before sending", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written. -->
+  <Unwritten.CheckLetters.Tip>AI会提前数小时或数天写好事件，有时会忘记已经发生的事。开启后，每个事件发生前会再发送一次请求，将其文字与殖民地的现状进行比对。错误会被改正，已经说不通的事件会被取消。这样每个游戏日大约多出两到三次请求，总数约为原来的两倍，但每次的长度只有计划请求的三分之一左右。核对使用「高级」中「修正计划」的模型，并在用掉一半请求上限后停止。如果开启了「发送前先询问我」，每次核对都需要单独点击一次。如果在6个游戏小时内未能核对，事件会按原文发生。</Unwritten.CheckLetters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -367,10 +373,10 @@
   <Unwritten.ProgramLocation>{0}的位置</Unwritten.ProgramLocation>
   <!-- EN: Leave this empty to let the mod find it. -->
   <Unwritten.ProgramLocation.Tip>留空则由本Mod自动查找。</Unwritten.ProgramLocation.Tip>
-  <!-- EN: Ask me before each request -->
-  <Unwritten.AskFirst>每次请求前先询问我</Unwritten.AskFirst>
-  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
-  <Unwritten.AskFirst.Tip>使用订阅时默认开启。不会自动向AI发送任何内容：本Mod会等你在弹出的信件或「故事」标签页中点击「发送」，或点击屏幕右侧的警报。一次计划通常需要点击一到两次。撰写章节无需再次点击，但核对事实需要。如果你不点击，上一个计划用完后，就由备用叙事者接手。</Unwritten.AskFirst.Tip>
+  <!-- EN: Ask me before sending -->
+  <Unwritten.AskFirst>发送前先询问我</Unwritten.AskFirst>
+  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. One click covers a whole plan for the story: what the AI looks up or corrects for it is sent without asking again, usually one or two requests in all, sometimes more. If another AI has to take over, the mod asks again. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
+  <Unwritten.AskFirst.Tip>使用订阅时默认开启。不会自动向AI发送任何内容：本Mod会等你在弹出的信件或「故事」标签页中点击「发送」，或点击屏幕右侧的警报。一次点击涵盖一份完整的计划：AI为它查询或修正的内容会直接发送，不再询问，通常总共一到两次请求，有时更多。如果需要由其他AI接手，本Mod会再次询问。撰写章节无需再次点击，但核对事实需要。如果你不点击，上一个计划用完后，就由备用叙事者接手。</Unwritten.AskFirst.Tip>
   <!-- EN: Look for unusual events -->
   <Unwritten.UnusualEvents>寻找不寻常的事件</Unwritten.UnusualEvents>
   <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
@@ -659,8 +665,8 @@
   <Unwritten.WantsToAsk>本Mod想向{0}发送请求。在你点击之前，不会发送任何内容。</Unwritten.WantsToAsk>
   <!-- EN: Send request to the AI -->
   <Unwritten.SendRequest>向AI发送请求</Unwritten.SendRequest>
-  <!-- EN: Click to send this one request. You can switch this off in the mod's settings, under Advanced. -->
-  <Unwritten.SendRequest.Tip>点击以发送这一次请求。可在本Mod设置的「高级」中关闭这种询问。</Unwritten.SendRequest.Tip>
+  <!-- EN: Click to send this request. For a plan for the story, that includes everything the AI then looks up or corrects. You can switch these questions off in the mod's settings, under Advanced. -->
+  <Unwritten.SendRequest.Tip>点击以发送此请求。如果是计划请求，还包括AI随后为它查询或修正的所有内容。可在本Mod设置的「高级」中关闭这种询问。</Unwritten.SendRequest.Tip>
   <!-- EN: AI storyteller away -->
   <Unwritten.TellerAway>AI叙事者不在</Unwritten.TellerAway>
   <!-- {0} = the backup storyteller -->
@@ -794,8 +800,8 @@
   <Unwritten.ReadOnlyPart>{0}只读取了部分报告。</Unwritten.ReadOnlyPart>
   <!-- EN: (Set its context length to 32,000 tokens or more.) -->
   <Unwritten.SetContextLength>（请将其上下文长度设为32000个token或更多。）</Unwritten.SetContextLength>
-  <!-- EN: Another AI service was chosen. -->
-  <Unwritten.OtherService>已改选其他AI服务。</Unwritten.OtherService>
+  <!-- EN: The settings for the AI were changed. -->
+  <Unwritten.OtherService>AI设置已更改。</Unwritten.OtherService>
   <!-- EN: The request was not sent in time. -->
   <Unwritten.NotSentInTime>请求没有及时发送。</Unwritten.NotSentInTime>
   <!-- EN: Planning took too long. -->

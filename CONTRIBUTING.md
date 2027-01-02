@@ -188,7 +188,7 @@ Mostly, you do nothing. The AI picks from what is loaded:
 
 ## Add a storyteller
 
-A personality is plain text in a `StorytellerDef`, so you need no code. Copy one from [`Storyteller.xml`](mod/Defs/Storyteller.xml), with `ParentName="UnwrittenStoryteller"`, and make your mod load after Unwritten. Change the `defName`, name, description, both portraits and the text (up to 1,500 characters). Say what the storyteller sends, how it leans on threats, what it does with a struggling and a thriving colony, what it loves and resents in people, and how it sounds. `running` is the picture that runs in the Story tab while the AI plans: eight steps side by side, 1024 x 96 in all. Without it, the dots after the title move instead.
+A personality is plain text in a `StorytellerDef`, so you need no code. Copy one from [`Storyteller.xml`](mod/Defs/Storyteller.xml), with `ParentName="UnwrittenStoryteller"`, and make your mod load after Unwritten. Change the `defName`, name, description, both portraits and the text (up to 1,500 characters). Say what the storyteller sends, how it leans on threats, what it does with a struggling and a thriving colony, what it loves and resents in people, and how it sounds. Change or delete `running` too, the animal that runs in the Story tab while the AI plans: eight steps side by side, 1024 x 96 in all. Without it, the dots after the title move instead.
 
 ## Translate the mod
 

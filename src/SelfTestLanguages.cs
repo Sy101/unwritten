@@ -86,8 +86,8 @@ public partial class SelfTest
             foreach (var service in Service.All)
                 foreach (string state in new[] { "", "nothing", "signed out", "works", "KoboldCpp" })
                 {
-                    if (state == "nothing" && service.Program == null || state == "KoboldCpp" && !service.Local) continue;
-                    OurMod.here = service.Local ? [new Found(Service.KoboldAddress, "", "KoboldCpp"), new Found("http://localhost:1235/v1", "", "LM Studio Bionic")] : null;
+                    if (!service.Local && (state == "KoboldCpp" || state == "nothing" && service.Program == null)) continue;
+                    OurMod.here = service.Local && state != "nothing" ? [new Found(Service.KoboldAddress, "", "KoboldCpp"), new Found("http://localhost:1235/v1", "", "LM Studio Bionic")] : null;
                     Set.address = state == "KoboldCpp" ? Service.KoboldAddress : Service.LocalAddress;
                     (Set.service, Set.model, Set.program) = (service.Id, service.DefaultModel, state == "nothing" ? @"C:\nowhere\x.exe" : before.program);
                     if (state is "works" or "signed out")
@@ -95,7 +95,7 @@ public partial class SelfTest
                         OurMod.test = Task.FromResult(state == "works" ? null : service.Program != null ? Programs.NotSignedIn(service) : new Phrase("Unwritten.TimedOut", service.Name, "120"));
                         MarkTested();
                     }
-                    yield return Frames(3);
+                    yield return service.Local && state is "" or "nothing" ? See(folder, "local" + state) : Frames(3);
                     if (OurMod.height > 528) tall.Add($"AI settings {service.Id} {state} {OurMod.height:0}");
                 }
             (Set.service, Set.model, OurMod.test, OurMod.signIn) = ("openrouter", Service.FreeModels, null, new TaskCompletionSource<(string, Phrase)>().Task);

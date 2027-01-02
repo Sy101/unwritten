@@ -194,6 +194,17 @@ public partial class SelfTest
 
     private static IEnumerable PlansAndMemory()
     {
+        Set.askFirst = true;
+        Say(null, "hang");
+        int had = Asked;
+        Master.PlanNow(byPlayer: true);
+        yield return WaitForTalk();
+        while (Asked == had) yield return 0;
+        GameDataSaveLoader.SaveGame("unwritten-click");
+        yield return Load("unwritten-click");
+        yield return Ticks(600);
+        Check(Asked == had + 1 && !Master.Thinking && Master.AwaitsClick, $"a game saved in the middle of a plan needs a new click after loading: {Asked - had}");
+        Set.askFirst = false;
         yield return BigMoments();
         yield return SecretPlot();
         yield return WorldStory();

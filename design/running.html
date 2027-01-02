@@ -17,12 +17,12 @@ const line = (d, color, width = 3) => `<path d="${d}" fill="none" stroke="${colo
 const dot = (x, y, r, fill, width = 4.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${Ink}" stroke-width="${width}"/>`;
 const joined = (parts, fill) => parts.map(d => shape(d, fill, 9)).join('') + parts.map(d => `<path d="${d}" fill="${fill}"/>`).join('');
 
-function foot(t, x, top, wide, ground = 111) {
-  const step = x + 12 * cos(2 * PI * t), sole = ground - 11 * max(0, -sin(2 * PI * t)), half = wide * .8;
+function foot(t, x, top, wide) {
+  const step = x + 12 * cos(2 * PI * t), sole = 111 - 11 * max(0, -sin(2 * PI * t)), half = wide * .8;
   return `M${x - wide},${top} L${x + wide},${top} L${step + half},${sole - 8} Q${step + half},${sole} ${step},${sole} Q${step - half},${sole} ${step - half},${sole - 8}Z`;
 }
-const body = (t, d, fill, far, [hind, front, top, wide, ground]) =>
-  joined([foot(t + .5, hind + 7, top, wide, ground), foot(t, front + 7, top, wide, ground)], far) + joined([d, foot(t, hind, top, wide, ground), foot(t + .5, front, top, wide, ground)], fill);
+const body = (t, d, fill, far, [hind, front, top, wide]) =>
+  joined([foot(t + .5, hind + 7, top, wide), foot(t, front + 7, top, wide)], far) + joined([d, foot(t, hind, top, wide), foot(t + .5, front, top, wide)], fill);
 
 const Animals = {
   Storyteller: t => {

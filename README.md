@@ -49,7 +49,7 @@ The Claude plan is the best tested. The ChatGPT and Gemini models in the list ha
 
 A local model is safest, because no company's account is involved. Next is an API key, which is what most companies want apps to use. There is no Gemini key here, because Google's API is not for consumer use, nor for apps that people under 18 are likely to use. Check your service's terms, also for your age: Claude, Google, OpenRouter and Ollama ask for 18 or older.
 
-The mod starts the company's own program on your computer and tells Claude Code and Codex that it is the one asking. It never reads your login. The Claude and ChatGPT plan services ignore any API key on your computer, because it would cost extra. With a plan, nothing is sent until you click **Send** in a letter on the right of the screen, unless you switch off **Ask me before each request** under **Advanced**.
+The mod starts the company's own program on your computer and tells Claude Code and Codex that it is the one asking. It never reads your login. The Claude and ChatGPT plan services ignore any API key on your computer, because it would cost extra. With a plan, nothing is sent until you click **Send** in a letter on the right of the screen, unless you switch off **Ask me before sending** under **Advanced**. One click covers a whole plan for the story: what the AI looks up or corrects for it is sent without asking again. Another AI, the next plan, fact checks and custom events each ask for themselves.
 
 ## Free models from OpenRouter
 
@@ -71,7 +71,9 @@ Free and private, but it needs a good graphics card. Of more than ten open model
 |---|---|---|
 | 16 GB or more | The file ending in `IQ3_XXS.gguf` (12.6 GB) | About 30 seconds |
 | 12 GB | The file ending in `IQ2_XS.gguf` (11.0 GB), which makes more mistakes | About 50 seconds (estimated) |
-| Less | Another service. Models that fit are slow or get too much wrong | |
+| Less | Another service, such as [OpenRouter's free models](#free-models-from-openrouter). Models that fit are slow or get too much wrong | |
+
+Windows shows the memory in Task Manager, under **Performance > GPU**, as dedicated GPU memory.
 
 1. Install [Ollama](https://ollama.com/download). The mod sets the context length it needs by itself. If another mod uses the same model, also set it to 32k in Ollama's settings, or the model is loaded again each time they take turns.
 2. Download the file from [Hugging Face](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/tree/main) into an empty folder. Don't use `ollama pull`: the reasoning level then doesn't work, and the model takes 2 GB more.
@@ -86,8 +88,8 @@ Free and private, but it needs a good graphics card. Of more than ten open model
    PARAMETER top_p 0.95
    ```
 
-4. Open a terminal in that folder and run `ollama create muse-small -f muse.txt`. After that you can delete the download.
-5. In the mod's settings, choose **Local model** and pick `muse-small` under **Model**. Leave the reasoning level on **Low**.
+4. Open a terminal in that folder (in Windows 11, right-click in it and choose **Open in Terminal**) and run `ollama create muse-small -f muse.txt`. After that you can delete the download.
+5. In the mod's settings, click **Set it up** under **A model on your own computer**, or choose **Local model** under **AI service**. Pick `muse-small` under **Model**, unless it is already chosen. Leave the reasoning level, under **Advanced**, on **Low**.
 
 The game, your mods and the model have to fit on the graphics card together, or a plan takes minutes. If Task Manager shows the dedicated GPU memory as full, close other programs that use the card, or take the smaller file.
 
@@ -190,14 +192,14 @@ Under **Advanced**:
 | Which model does what | all as planning | A model and a reasoning level each for planning (also chapters) and for correcting a plan (also for checking events) |
 | Look for unusual events | on | The AI looks for events that fit your own people and neighbours. In a test, Claude Sonnet made clearly better plans this way but used about twice as many requests |
 | How much the AI is told | | More detail gives a better picture and costs more |
-| Ask me before each request | on with a plan, otherwise off | You send every request yourself. If you don't, your backup storyteller takes over once the last plan has run out |
+| Ask me before sending | on with a plan, otherwise off | You start every plan with a click, which also covers what the AI looks up or corrects for it. If you don't, your backup storyteller takes over once the last plan has run out |
 
 ## Other AIs to try first
 
 When your AI makes no plan, for example because it is overloaded, the next try comes a few in-game hours later. If you don't want to wait, list other AIs under **Advanced > Other AIs to try**. They are asked from top to bottom, before the [backup storyteller](#difficulty-and-backup-storyteller) takes over. An entry can also be the same service with another model.
 
 - Each one asked gets the same report on your colony, and may cost money. The request limit counts all of them together.
-- Adding a plan switches on **Ask me before each request** for all of them, unless you decided about that yourself.
+- Adding a plan switches on **Ask me before sending** for all of them, unless you decided about that yourself. Each AI then waits for a click of its own.
 - Chapters and custom events only use your first AI.
 
 ## Languages

@@ -123,6 +123,13 @@ public partial class SelfTest
         yield return Ticks(61);
         yield return Frames(3);
         Check(Asked == asked && Master.AwaitsClick && Letter("Clicked") == null, "the check waits for a click of its own");
+        NoLetterDue();
+        Say(Answer());
+        Master.PlanNow(byPlayer: true);
+        yield return WaitForTalk();
+        while (Master.Thinking) yield return 0;
+        yield return Ticks(61);
+        Check(Asked == ++asked && Master.AwaitsClick && Letter("Clicked") == null, "and doesn't get through on the click for a plan");
         Reply(Better(2, right));
         Master.Click();
         yield return Answered();
