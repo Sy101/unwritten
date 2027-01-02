@@ -154,15 +154,21 @@ public partial class SelfTest
         foreach (string then in new[] { "click", "removed", "other model", "too late", "off" })
         {
             PlanList.Clear();
+            if (then == "click")
+            {
+                SayLookup("log", "x");
+                local.Enqueue(JsonNode.Parse("""{"lookups":[{"kind":"log","query":"x"}],"events":[]}""").AsObject());
+                local.Enqueue(Answer($"[{PlanEvent("Bad", 2, EventStep("RaidEnmy"))}]"));
+                local.Enqueue(Planned("Clicked twice"));
+            }
             Say(null, "crash");
-            if (then == "click") local.Enqueue(Planned("Clicked twice"));
-            before = got.Count;
+            (asked, before) = (Asked, got.Count);
             Set.program = then == "off" ? @"C:\nowhere\x.exe" : program;
             Master.PlanNow(byPlayer: then != "off");
             yield return WaitForTalk();
             yield return WhileThinking(untilAsked: true);
             yield return Frames(20);
-            Check(got.Count == before && Master.AwaitsClick && Master.SendLetter?.Text.Resolve() is { } text && HasAll(text, "Newest Sonnet: ", "The mod wants to ask Local model"), $"the next AI needs a click of its own, which says who is asked and why: {Master.SendLetter?.Text.Resolve()}");
+            Check(got.Count == before && Asked == asked + (then == "click" ? 2 : then == "off" ? 0 : 1) && Master.AwaitsClick && Master.SendLetter?.Text.Resolve() is { } text && HasAll(text, "Newest Sonnet: ", "The mod wants to ask Local model"), $"the next AI needs a click of its own, also after a lookup, which says who is asked and why: {Master.SendLetter?.Text.Resolve()}");
             if (then == "click")
             {
                 yield return StoryShot("story-send-other-ai");
@@ -180,7 +186,7 @@ public partial class SelfTest
             if (then == "off") Set.aiOn = false;
             yield return Frames(5);
             yield return WhileThinking();
-            Check(got.Count == before + (then == "click" ? 1 : 0) && !Master.Thinking && (then != "click" || InPlans("Clicked twice")), $"after \"{then}\" it is asked only if the player clicked: {got.Count - before}, {Master.Problem}");
+            Check(got.Count == before + (then == "click" ? 3 : 0) && !Master.Thinking && (then != "click" || InPlans("Clicked twice")), $"after \"{then}\" it is asked only if the player clicked, and then one click covers the rest of the plan: {got.Count - before}, {Master.Problem}");
             Set.aiOn = true;
             Set.program = program;
             foreach (string left in Directory.GetFiles(Fake, "answer-*.json")) File.Delete(left);
@@ -192,7 +198,7 @@ public partial class SelfTest
         UseAi("openai", "gpt-6.2-sol");
         bool alone = Set.AskFirst;
         Try(("claude", "haiku"));
-        Check(!alone && Set.AskFirst && !new Settings { service = "openai", askFirst = false, backupAis = Set.backupAis }.AskFirst, "a plan on the list asks before each request too, unless the player decided otherwise");
+        Check(!alone && Set.AskFirst && !new Settings { service = "openai", askFirst = false, backupAis = Set.backupAis }.AskFirst, "a plan on the list asks before it sends too, unless the player decided otherwise");
         Try(("gone", "x"), ("mistral", "mistral-large-4-0"), ("local", "qwen3:8b"));
         Set.Write();
         var loaded = SavedSettings();

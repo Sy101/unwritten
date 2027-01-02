@@ -64,7 +64,7 @@ public class Settings : ModSettings
     public Service Service => Service.Get(service);
     public string Model => Own(model) ?? Service.DefaultModel;
 
-    internal (Service service, string model) Ai => (Service, Model);
+    internal (Service service, string model, string address) Ai => (Service, Model, Address);
     internal IEnumerable<Settings> BackupAis => Untouched ? [] : backupAis.Select(Using);
 
     // Only to read from and to set a key: saved, it would replace the player's first AI.
@@ -728,7 +728,7 @@ public class UnwrittenMod : Mod
 
     internal static void AddBackupAi(Settings settings, Service picked) => WarnFirst(settings, picked, () =>
     {
-        var used = settings.BackupAis.Prepend(settings).Select(each => each.Ai).ToList();
+        var used = settings.BackupAis.Prepend(settings).Select(each => (each.Service, each.Model)).ToList();
         string model = picked.Models.Select(each => each.id).Prepend(picked.DefaultModel).FirstOrDefault(each => !used.Contains((picked, each))) ?? picked.DefaultModel;
         settings.backupAis.Add(new BackupAi { service = picked.Id, model = model });
     });
