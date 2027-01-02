@@ -38,6 +38,7 @@ public class Settings : ModSettings
     public bool serviceChosen;
     public string model = "sonnet";
     public string address = Service.LocalAddress;
+    public string takenModel;
     internal Dictionary<string, string> keys = [];
     public string effort = "low";
     public int callLimit = 40;
@@ -102,11 +103,13 @@ public class Settings : ModSettings
     public static Phrase NoneChosen => new("Unwritten.NoneChosen");
     public bool NeedsLocal => Service.Local && model == "" && address == Service.LocalAddress;
 
-    public bool Take(Found found)
+    public bool NeedsAdvice => Service.Local && (Model == "" || Model == takenModel && !Model.Contains("muse", StringComparison.OrdinalIgnoreCase));
+
+    public void Take(Found found)
     {
-        if (!Untouched && !NeedsLocal) return false;
+        if (!Untouched && !NeedsLocal) return;
         Use(found);
-        return true;
+        takenModel = Model;
     }
 
     public void Use(Found found)
@@ -212,6 +215,7 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref serviceChosen, "serviceChosen");
         Scribe_Values.Look(ref model, "model", "sonnet");
         Scribe_Values.Look(ref address, "address", Service.LocalAddress);
+        Scribe_Values.Look(ref takenModel, "takenModel");
         Scribe_Collections.Look(ref keys, "keys", LookMode.Value, LookMode.Value);
         Scribe_Values.Look(ref effort, "effort", "low");
         Number(ref callLimit, "callLimit", 40, 1, MaxCallLimit);
@@ -297,7 +301,6 @@ public class UnwrittenMod : Mod
     internal string HereNames => string.Join(", ", here.Select(each => each.Program));
     private float lookAgain;
     private bool lookedOnce;
-    private string takenModel;
     internal Task<(string key, Phrase problem)> signIn;
     private CancellationTokenSource stopSignIn;
 
@@ -387,13 +390,10 @@ public class UnwrittenMod : Mod
         {
             here = looked.Result;
             // Only these two: behind the other ports can be anything, also a program that passes the report on to an online service.
-            if (here.Find(each => each.Address is Service.LocalAddress or Service.LmStudioAddress) is { } usual && settings.Take(usual)) takenModel = settings.Model;
+            if (here.Find(each => each.Address is Service.LocalAddress or Service.LmStudioAddress) is { } usual) settings.Take(usual);
         }
         (looked, lookAgain, lookedOnce) = (null, Time.realtimeSinceStartup + 5, true);
     }
-
-    internal bool NeedsAdvice(Settings settings) =>
-        settings.Service.Local && (settings.Model == "" || settings.Model == takenModel && !takenModel.Contains("muse", StringComparison.OrdinalIgnoreCase));
 
     internal bool Looking => looked != null && !lookedOnce && Settings.Current.Untouched;
 
@@ -416,14 +416,14 @@ public class UnwrittenMod : Mod
         {
             AddressField(list, settings);
             FoundHere(list, settings);
-            if (list.ButtonTextLabeledPct(Say("Unwritten.Model"), installed != null ? Say("Unwritten.Looking") : settings.Model == "" ? Say("Unwritten.Choose") : ModelLabel(settings.Model), 0.6f, TextAnchor.MiddleLeft, null, Say("Unwritten.LocalModel.Tip"))) ModelMenu(settings, "Model", name => (settings.model, takenModel) = (name, null));
+            if (list.ButtonTextLabeledPct(Say("Unwritten.Model"), installed != null ? Say("Unwritten.Looking") : settings.Model == "" ? Say("Unwritten.Choose") : ModelLabel(settings.Model), 0.6f, TextAnchor.MiddleLeft, null, Say("Unwritten.LocalModel.Tip"))) ModelMenu(settings, "Model", name => (settings.model, settings.takenModel) = (name, null));
             if (settings.Model == "" && here is not { Count: > 0 })
             {
                 Todo(list, Say("Unwritten.NoLocalModel"), null, (Say("Unwritten.Get", "Ollama"), () => Application.OpenURL(service.Page)), (Say("Unwritten.Get", "LM Studio"), () => Application.OpenURL(Service.LmStudioPage)));
                 Hint(list, Say("Unwritten.InstallLocal"));
             }
             else if (settings.Missing is { } missing) Warn(list, missing.Shown);
-            if (NeedsAdvice(settings))
+            if (settings.NeedsAdvice)
             {
                 Buttons(list, Say("Unwritten.LocalAdvice"), null, (Say("Unwritten.OpenGuide"), () => Application.OpenURL(Service.LocalGuide)));
                 Hint(list, Say("Unwritten.SmallCard"));

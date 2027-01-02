@@ -114,8 +114,8 @@
   <!-- A button that opens a download page. {0} = Ollama or LM Studio -->
   <!-- EN: Get {0} -->
   <Unwritten.Get>{0} 받기</Unwritten.Get>
-  <!-- EN: Install one of the two. Our guide uses Ollama. In LM Studio, also start the server, on its Developer page. -->
-  <Unwritten.InstallLocal>둘 중 하나를 설치하세요. 저희 가이드는 Ollama를 사용합니다. LM Studio는 Developer 페이지에서 서버도 시작해야 합니다.</Unwritten.InstallLocal>
+  <!-- EN: Install one of the two. Our guide uses Ollama. In LM Studio, download a model and then start the server on its Developer page. -->
+  <Unwritten.InstallLocal>둘 중 하나를 설치하세요. 저희 가이드는 Ollama를 사용합니다. LM Studio에서는 모델을 다운로드한 다음 Developer 페이지에서 서버를 시작하세요.</Unwritten.InstallLocal>
   <!-- EN: We recommend the small version of Muse Glimmer 1.5 30B. It needs a graphics card with at least 12 GB of memory, better 16 GB. -->
   <Unwritten.LocalAdvice>Muse Glimmer 1.5 30B의 작은 버전을 추천합니다. 메모리가 12GB 이상인 그래픽 카드가 필요합니다(16GB 권장).</Unwritten.LocalAdvice>
   <!-- EN: Open our guide -->
