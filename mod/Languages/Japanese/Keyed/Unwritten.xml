@@ -501,6 +501,8 @@
   <Unwritten.State.Away>AIは不在</Unwritten.State.Away>
   <!-- EN: The AI is waiting -->
   <Unwritten.State.Waiting>AIは待機中</Unwritten.State.Waiting>
+  <!-- EN: The AI is not telling this story -->
+  <Unwritten.State.NotTelling>AIはこの物語を担当していません</Unwritten.State.NotTelling>
   <!-- The line below it. {0} = the backup storyteller -->
   <!-- EN: {0}, your backup storyteller, runs the story. Turn the AI on in the settings. -->
   <Unwritten.TurnAiOn>代理ストーリーテラーの{0}が物語を進めています。設定でAIをオンにできます。</Unwritten.TurnAiOn>

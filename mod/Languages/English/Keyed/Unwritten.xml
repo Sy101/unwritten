@@ -273,6 +273,7 @@
   <Unwritten.State.InCharge>The AI is in charge</Unwritten.State.InCharge>
   <Unwritten.State.Away>The AI is away</Unwritten.State.Away>
   <Unwritten.State.Waiting>The AI is waiting</Unwritten.State.Waiting>
+  <Unwritten.State.NotTelling>The AI is not telling this story</Unwritten.State.NotTelling>
   <!-- The line below it. {0} = the backup storyteller -->
   <Unwritten.TurnAiOn>{0}, your backup storyteller, runs the story. Turn the AI on in the settings.</Unwritten.TurnAiOn>
   <Unwritten.ChooseAi>{0}, your backup storyteller, runs the story. Choose an AI in the settings.</Unwritten.ChooseAi>

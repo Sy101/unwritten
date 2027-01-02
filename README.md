@@ -109,6 +109,8 @@ We have only tried Ollama with real models. The others are built from their docu
 
 The **Story** tab at the bottom of the screen shows what the AI decided and why, the history of your colony, and what is coming up (hidden until you ask for spoilers). **Write a chapter** there lets your storyteller tell what happened since the last one, in about 500 words. That sends one request, or two with the [fact check](#settings-worth-knowing).
 
+With any other storyteller, such as Cassandra, the AI does nothing. The **Story** tab then leads you to the storyteller screen and, if you have none yet, to the choice of an AI. What the AI told before stays there to read.
+
 If the AI can't be reached or you hit your request limit, an alert tells you, and your backup storyteller stands in once the last plan has run out. The AI takes over again by itself. You can also list [other AIs to try first](#other-ais-to-try-first).
 
 ## Storytellers
