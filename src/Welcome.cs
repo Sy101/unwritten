@@ -34,25 +34,32 @@ public class Dialog_Welcome : Window
 
     public override void DoWindowContents(Rect inRect)
     {
-        var settings = Settings.Current;
-        UnwrittenMod.Instance.LookAround(settings);
+        UnwrittenMod.Instance.LookAround(Settings.Current);
         UnwrittenMod.Title(new Rect(0, 0, inRect.width, 34), Say("Unwritten.Welcome"));
         Widgets.Label(new Rect(0, 40, inRect.width, 24), Say("Unwritten.ThankYou"));
 
         height = 76;
-        bool works = UnwrittenMod.Instance.Works;
-        if (Step(ref height, inRect.width, Say("Unwritten.YourAi"), Status(settings), works, Say(works ? "Unwritten.AiSettings" : "Unwritten.ConnectAi")))
-        {
-            UnwrittenMod.Instance.page = UnwrittenMod.Page.AI;
-            Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
-        }
+        AiStep(ref height, inRect.width);
         height += 10;
-        var teller = Find.Storyteller.def;
-        bool ours = Catalog.IsOurs(teller);
-        if (Step(ref height, inRect.width, Say("Unwritten.YourStoryteller"), Say(ours ? "Unwritten.PlayedByAi" : "Unwritten.NotPlayedByAi", (string)teller.LabelCap), ours, Say("Unwritten.ChooseStoryteller")))
-            Find.WindowStack.Add(new Page_SelectStorytellerInGame());
+        StorytellerStep(ref height, inRect.width);
 
         CloseButton(this, inRect, Say("Unwritten.StartPlaying"), Say("Unwritten.StartPlaying.Tip"));
+    }
+
+    internal static void AiStep(ref float height, float width)
+    {
+        bool works = UnwrittenMod.Instance.Works;
+        if (!Step(ref height, width, Say("Unwritten.YourAi"), Status(Settings.Current), works, Say(works ? "Unwritten.AiSettings" : "Unwritten.ConnectAi"))) return;
+        UnwrittenMod.Instance.page = UnwrittenMod.Page.AI;
+        Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
+    }
+
+    internal static void StorytellerStep(ref float height, float width)
+    {
+        var teller = Find.Storyteller.def;
+        bool ours = Catalog.IsOurs(teller);
+        if (Step(ref height, width, Say("Unwritten.YourStoryteller"), Say(ours ? "Unwritten.PlayedByAi" : "Unwritten.NotPlayedByAi", (string)teller.LabelCap), ours, Say("Unwritten.ChooseStoryteller")))
+            Find.WindowStack.Add(new Page_SelectStorytellerInGame());
     }
 
     internal static readonly Vector2 ButtonSize = new(190, 38);

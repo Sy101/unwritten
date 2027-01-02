@@ -34,7 +34,7 @@ public sealed class ChapterWriter
     }
 
     public static string WhyNot(GameMaster master) =>
-        Settings.Current.WhyNoRequest() ?? (News(master).Any() ? null : Say("Unwritten.NothingNew"));
+        !master.Active ? Say("Unwritten.NotPlayedByAi", (string)Find.Storyteller.def.LabelCap) : Settings.Current.WhyNoRequest() ?? (News(master).Any() ? null : Say("Unwritten.NothingNew"));
 
     // The player can answer letters while the game is paused, so lines from the tick of a chapter can be newer than it.
     private static IEnumerable<LogLine> News(GameMaster master)

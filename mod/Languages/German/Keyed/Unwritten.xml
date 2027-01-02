@@ -501,6 +501,8 @@
   <Unwritten.State.Away>Die KI ist abwesend</Unwritten.State.Away>
   <!-- EN: The AI is waiting -->
   <Unwritten.State.Waiting>Die KI wartet</Unwritten.State.Waiting>
+  <!-- EN: The AI is not telling this story -->
+  <Unwritten.State.NotTelling>Die KI erzählt hier nicht</Unwritten.State.NotTelling>
   <!-- The line below it. {0} = the backup storyteller -->
   <!-- EN: {0}, your backup storyteller, runs the story. Turn the AI on in the settings. -->
   <Unwritten.TurnAiOn>Dein Ersatzerzähler {0} leitet die Geschichte. Schalte die KI in den Einstellungen ein.</Unwritten.TurnAiOn>
