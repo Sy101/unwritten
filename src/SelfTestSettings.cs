@@ -145,6 +145,13 @@ public partial class SelfTest
             for (var clock = Stopwatch.StartNew(); clock.Elapsed.TotalSeconds < 1;) yield return 0;
             if (meanwhile == "closed") yield return OpenSettings(UnwrittenMod.Page.Story);
             Check(Find.WindowStack.IsOpen<FloatMenu>() == (meanwhile == "nothing"), $"a late list of models only comes up where it was asked for. Meanwhile: {meanwhile}");
+            if (meanwhile == "nothing")
+            {
+                Set.takenModel = "qwen3:8b";
+                bool advised = Set.NeedsAdvice;
+                ((List<FloatMenuOption>)FieldOf("options", Find.WindowStack.WindowOfType<FloatMenu>())).First(option => option.Label == "qwen3:8b").action();
+                Check(advised && !Set.NeedsAdvice, "once the player picks a model, even the same one, no other is recommended");
+            }
             CloseWindow<FloatMenu>();
             yield return LeaveSettings();
             Set.address = address;

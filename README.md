@@ -71,7 +71,9 @@ Free and private, but it needs a good graphics card. Of more than ten open model
 |---|---|---|
 | 16 GB or more | The file ending in `IQ3_XXS.gguf` (12.6 GB) | About 30 seconds |
 | 12 GB | The file ending in `IQ2_XS.gguf` (11.0 GB), which makes more mistakes | About 50 seconds (estimated) |
-| Less | Another service. Models that fit are slow or get too much wrong | |
+| Less | Another service, such as [OpenRouter's free models](#free-models-from-openrouter). Models that fit are slow or get too much wrong | |
+
+Windows shows the memory in Task Manager, under **Performance > GPU**, as dedicated GPU memory.
 
 1. Install [Ollama](https://ollama.com/download). The mod sets the context length it needs by itself. If another mod uses the same model, also set it to 32k in Ollama's settings, or the model is loaded again each time they take turns.
 2. Download the file from [Hugging Face](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/tree/main) into an empty folder. Don't use `ollama pull`: the reasoning level then doesn't work, and the model takes 2 GB more.
@@ -86,8 +88,8 @@ Free and private, but it needs a good graphics card. Of more than ten open model
    PARAMETER top_p 0.95
    ```
 
-4. Open a terminal in that folder and run `ollama create muse-small -f muse.txt`. After that you can delete the download.
-5. In the mod's settings, choose **Local model** and pick `muse-small` under **Model**. Leave the reasoning level on **Low**.
+4. Open a terminal in that folder (in Windows 11, right-click in it and choose **Open in Terminal**) and run `ollama create muse-small -f muse.txt`. After that you can delete the download.
+5. In the mod's settings, click **Set it up** under **A model on your own computer**, or choose **Local model** under **AI service**. Pick `muse-small` under **Model**, unless it is already chosen. Leave the reasoning level, under **Advanced**, on **Low**.
 
 The game, your mods and the model have to fit on the graphics card together, or a plan takes minutes. If Task Manager shows the dedicated GPU memory as full, close other programs that use the card, or take the smaller file.
 

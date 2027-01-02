@@ -12,6 +12,7 @@ public sealed record Service(string Id, Phrase Name, Phrase Uses, string Program
     public const string FreeModels = "openrouter/free"; // OpenRouter's own name for any free model. WebAi asks for better ones first.
     public const string LocalAddress = "http://localhost:11434/v1";
     public const string LmStudioAddress = "http://localhost:1234/v1", LmStudioPage = "https://lmstudio.ai/download", KoboldAddress = "http://localhost:5001/v1";
+    public const string LocalGuide = "https://github.com/Sy101/unwritten#set-up-a-local-model";
 
     // Checked on 28 December 2026 in each program's own documentation or code. llama.cpp used 8080 before, and still does in its container.
     public static readonly (string address, string program)[] Places =
