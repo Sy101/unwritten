@@ -141,7 +141,7 @@ A new part also goes into the list in `test.ps1`.
 | AI services with a key or an address | `WebService` |
 | Which AI is asked when the first one fails | `OtherAis`, and `SettingsTest` for its list in the settings |
 | The problem report, and where to post it | `ReportWindow`, `WebService` |
-| The limit box, model names and saving in the settings, the two free choices, signing in to OpenRouter | `SettingsTest` |
+| The limit box, model names and saving in the settings, the two free choices, signing in to OpenRouter, the Story tab with a storyteller that is not ours | `SettingsTest` |
 | Finding and choosing AI programs on this computer | `LocalPrograms` |
 | Events of other mods, errors while a report is made | `OddEvents`, `BrokenReports` |
 | Texts and windows | `EveryLanguage` |

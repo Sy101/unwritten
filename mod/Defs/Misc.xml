@@ -4,7 +4,6 @@
     <defName>Unwritten_Story</defName>
     <label>story</label>
     <description>See what the AI storyteller is doing and change its settings.</description>
-    <workerClass>Unwritten.MainButtonWorker_Story</workerClass>
     <tabWindowClass>Unwritten.MainTabWindow_Story</tabWindowClass>
     <order>68</order>
   </MainButtonDef>
