@@ -114,8 +114,14 @@
   <!-- A button that opens a download page. {0} = Ollama or LM Studio -->
   <!-- EN: Get {0} -->
   <Unwritten.Get>Obtener {0}</Unwritten.Get>
-  <!-- EN: Install one of the two and download a model there. In LM Studio, also start the server, on its Developer page. -->
-  <Unwritten.InstallLocal>Instala uno de los dos y descarga en él un modelo. En LM Studio, inicia además el servidor, en la página Developer.</Unwritten.InstallLocal>
+  <!-- EN: Install one of the two. Our guide uses Ollama. In LM Studio, also start the server, on its Developer page. -->
+  <Unwritten.InstallLocal>Instala uno de los dos. Nuestra guía usa Ollama. En LM Studio, inicia además el servidor, en la página Developer.</Unwritten.InstallLocal>
+  <!-- EN: We recommend the small version of Muse Glimmer 1.5 30B. It needs a graphics card with at least 12 GB of memory, better 16 GB. -->
+  <Unwritten.LocalAdvice>Recomendamos la versión pequeña de Muse Glimmer 1.5 30B. Necesita una tarjeta gráfica con al menos 12 GB de memoria, mejor 16 GB.</Unwritten.LocalAdvice>
+  <!-- EN: Open our guide -->
+  <Unwritten.OpenGuide>Abrir nuestra guía</Unwritten.OpenGuide>
+  <!-- EN: If your card has less, choose OpenRouter under "AI service": its free models need no graphics card. -->
+  <Unwritten.SmallCard>Si tu tarjeta tiene menos, elige OpenRouter en «Servicio de IA»: sus modelos gratuitos no necesitan tarjeta gráfica.</Unwritten.SmallCard>
   <!-- EN: Set the context length in your AI program to 32,000 tokens or more, or the AI misses part of the report. -->
   <Unwritten.ContextLength>En tu programa de IA, pon una longitud de contexto de 32 000 tokens o más; si no, la IA se perderá parte del informe.</Unwritten.ContextLength>
   <!-- EN: In KoboldCpp, set "Context Size" to 32768 or more and "Default Gen Amt" to 8192, or the AI misses part of the report and its answers are cut off. -->

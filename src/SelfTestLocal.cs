@@ -75,6 +75,7 @@ public partial class SelfTest
         Set.Use(OurMod.here[1]);
         yield return Shot("settings-llama", 5);
         Check(Set.address == llamaAt && Set.Model == "" && Set.Missing != null, "with several models the player still picks one");
+        Check(OurMod.NeedsAdvice(Set), "and is told which one we recommend");
         Set.model = @"C:\new\Muse Glimmer (Q3).gguf";
         yield return Shot("settings-llama-model", 5);
         Set.Write();
@@ -91,6 +92,17 @@ public partial class SelfTest
         SetField("looked", OurMod, Task.FromResult(new List<Found> { new(koboldAt, "a", "KoboldCpp"), new(Service.LmStudioAddress, "b", "LM Studio") }));
         OurMod.LookAround(Set);
         Check(Set is { service: "local", model: "b", address: Service.LmStudioAddress }, $"only LM Studio and Ollama are chosen by themselves, also beside others: {Set.address}");
+        ShowSettings();
+        yield return Shot("settings-taken", 5);
+        bool advised = OurMod.NeedsAdvice(Set);
+        CloseSettings();
+        SetField("takenModel", OurMod, null);
+        Check(advised && !OurMod.NeedsAdvice(Set), "the mod recommends a better model than one it chose by itself, but not than one the player picked");
+        (Set.service, Set.model, Set.address, Set.serviceChosen) = ("claude", "sonnet", Service.LocalAddress, false);
+        SetField("lookAgain", OurMod, 0f);
+        SetField("looked", OurMod, Task.FromResult(new List<Found> { new(Service.LocalAddress, "muse-small:latest", "Ollama") }));
+        OurMod.LookAround(Set);
+        Check(Set.Model == "muse-small:latest" && !OurMod.NeedsAdvice(Set), "nor if it is the recommended one");
 
         UnwrittenMod.LookAt = [];
         OurMod.here = null;
