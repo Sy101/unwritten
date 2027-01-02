@@ -80,6 +80,7 @@ public partial class SelfTest
         yield return LateModels();
         yield return OtherAisPage();
         yield return FirstSetup();
+        yield return OtherStoryteller();
         harmony.UnpatchAll(harmony.Id);
         yield return SavingFails();
         yield return PrayButton();

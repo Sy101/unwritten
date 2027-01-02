@@ -507,6 +507,8 @@
   <Unwritten.State.Away>AI niedostępna</Unwritten.State.Away>
   <!-- EN: The AI is waiting -->
   <Unwritten.State.Waiting>AI czeka</Unwritten.State.Waiting>
+  <!-- EN: The AI is not telling this story -->
+  <Unwritten.State.NotTelling>AI nie prowadzi tej opowieści</Unwritten.State.NotTelling>
   <!-- The line below it. {0} = the backup storyteller -->
   <!-- EN: {0}, your backup storyteller, runs the story. Turn the AI on in the settings. -->
   <Unwritten.TurnAiOn>Opowieść prowadzi zastępczy narrator, {0}. Włącz AI w ustawieniach.</Unwritten.TurnAiOn>

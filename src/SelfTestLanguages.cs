@@ -150,8 +150,14 @@ public partial class SelfTest
                 yield return See(folder, $"story-{page}");
                 CloseStory();
             }
+            var usual = Find.Storyteller.def;
+            (Find.Storyteller.def, Set.serviceChosen) = (StorytellerDefOf.Cassandra, false);
+            ShowStory();
+            yield return See(folder, "story-other");
+            CloseStory();
+            (Find.Storyteller.def, Set.serviceChosen) = (usual, true);
             Verse.Text.Font = GameFont.Medium;
-            foreach (string state in new[] { "Off", "WaitingForYou", "Planning", "InCharge", "Away", "Waiting" })
+            foreach (string state in new[] { "Off", "WaitingForYou", "Planning", "InCharge", "Away", "Waiting", "NotTelling" })
                 if (Phrase.Say("Unwritten.State." + state) is var title && Verse.Text.CalcSize(title).x > MainTabWindow_Story.TitleWidth) cut.Add(title);
             Verse.Text.Font = GameFont.Small;
 

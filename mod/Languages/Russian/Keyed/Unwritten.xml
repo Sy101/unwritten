@@ -507,6 +507,8 @@
   <Unwritten.State.Away>ИИ недоступен</Unwritten.State.Away>
   <!-- EN: The AI is waiting -->
   <Unwritten.State.Waiting>ИИ ждёт</Unwritten.State.Waiting>
+  <!-- EN: The AI is not telling this story -->
+  <Unwritten.State.NotTelling>ИИ не ведёт эту историю</Unwritten.State.NotTelling>
   <!-- The line below it. {0} = the backup storyteller -->
   <!-- EN: {0}, your backup storyteller, runs the story. Turn the AI on in the settings. -->
   <Unwritten.TurnAiOn>Историю ведёт запасной рассказчик, {0}. Включите ИИ в настройках.</Unwritten.TurnAiOn>
