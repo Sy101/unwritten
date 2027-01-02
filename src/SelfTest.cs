@@ -956,7 +956,7 @@ public partial class SelfTest(Game game) : GameComponent
         yield return WaitForTalk();
         yield return WhileThinking(untilAsked: true);
         yield return Frames(20);
-        Check(Asked == asked + 1 && Master.Thinking && Master.AwaitsClick, $"what the AI looked up needs a click of its own: {Asked - asked} requests");
+        Check(Asked == asked + 1 && Master.Thinking && Master.AwaitsClick && !Master.AwaitsAnswer, $"what the AI looked up needs a click of its own: {Asked - asked} requests");
         bool second = Master.SendLetter != null;
         Master.SendLetter?.OpenLetter();
         yield return ShotThenClose<Dialog_NodeTreeWithFactionInfo>("send-letter");
@@ -1009,7 +1009,7 @@ public partial class SelfTest(Game game) : GameComponent
             int had = Asked;
             Master.PlanNow(byPlayer: true);
             yield return WaitForTalk();
-            bool sending = Master.Thinking && !Master.AwaitsClick;
+            bool sending = Master.Thinking && Master.AwaitsAnswer && !Master.AwaitsClick;
             Set.service = "claude-key";
             yield return WhileThinking();
             Set.service = "claude";

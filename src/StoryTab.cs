@@ -50,7 +50,9 @@ public class MainTabWindow_Story : MainTabWindow
         var settings = Settings.Current;
         bool away = settings.aiOn && !master.Thinking && !master.AiInCharge && master.Problem != null;
         GUI.color = away ? ColorLibrary.Yellow : Color.white;
-        UnwrittenMod.Title(new Rect(0, 0, TitleWidth, 34), Say("Unwritten.State." + (!settings.aiOn ? "Off" : master.AwaitsClick ? "WaitingForYou" : master.Thinking ? "Planning" : master.AiInCharge ? "InCharge" : away ? "Away" : "Waiting")));
+        string state = !settings.aiOn ? "Off" : master.AwaitsClick ? "WaitingForYou" : master.Thinking ? "Planning" : master.AiInCharge ? "InCharge" : away ? "Away" : "Waiting";
+        string title = Say("Unwritten.State." + state);
+        UnwrittenMod.Title(new Rect(0, 0, TitleWidth, 34), state == "Planning" && master.AwaitsAnswer ? title.TrimEnd('.') + GenText.MarchingEllipsis() : title);
         GUI.color = Color.white;
 
         if (Widgets.ButtonText(new Rect(inRect.width - 125, 0, 125, 32), Say("Unwritten.Settings"))) Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));

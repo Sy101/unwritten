@@ -233,6 +233,7 @@ public class GameMaster : GameComponent
     public Rhythm Rhythm => rhythm?.Of == Backup ? rhythm : rhythm = new Rhythm(Backup);
 
     public bool Thinking => talk != null || scan != null;
+    public bool AwaitsAnswer => talk?.AwaitsAnswer == true;
     public bool AwaitsClick => Active && Settings.Current.aiOn && Settings.Current.AskFirst && (readyToPlan || talk?.AwaitsClick == true || writer?.AwaitsClick == true || check?.AwaitsClick == true || AddOn.AwaitsClick);
     public Phrase Problem => problem;
     public Phrase WhyBackupAi => talk?.WhyBackupAi;
