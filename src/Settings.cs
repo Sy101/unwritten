@@ -66,6 +66,7 @@ public class Settings : ModSettings
     public string Model => Own(model) ?? Service.DefaultModel;
 
     internal (Service service, string model) Ai => (Service, Model);
+    internal object Setup => (Ai, Address, Key, Correcting.model); // What a click is for. Has the key in it, which must not get into a log.
     internal IEnumerable<Settings> BackupAis => Untouched ? [] : backupAis.Select(Using);
 
     // Only to read from and to set a key: saved, it would replace the player's first AI.

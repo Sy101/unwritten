@@ -87,10 +87,10 @@
   <Unwritten.HavePlanOrKey>Claude、ChatGPT、Google AIのプランやAPIキーをすでにお持ちですか？</Unwritten.HavePlanOrKey>
   <!-- EN: Other ways -->
   <Unwritten.OtherWays>その他の方法</Unwritten.OtherWays>
-  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
-  <Unwritten.SendsOnClick>AIに何かが勝手に送信されることはありません。あなたが「送信」をクリックするまで待ちます（画面右側の、イベントが表示される場所に通知が出ます）。これは「詳細設定」で変更できます。</Unwritten.SendsOnClick>
-  <!-- EN: Requests are sent by themselves, because "Ask me before each request" is off under Advanced. -->
-  <Unwritten.SendsByItself>「詳細設定」の「送信前に毎回確認する」がオフのため、リクエストは自動で送信されます。</Unwritten.SendsByItself>
+  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. One click covers a whole plan for the story, with everything the AI then looks up or corrects for it. -->
+  <Unwritten.SendsOnClick>AIに何かが勝手に送信されることはありません。あなたが「送信」をクリックするまで待ちます（画面右側の、イベントが表示される場所に通知が出ます）。これは「詳細設定」で変更できます。1回のクリックは物語の計画1つ全体に有効で、そのためにAIが後から調べたり直したりする分も含みます。</Unwritten.SendsOnClick>
+  <!-- EN: Requests are sent by themselves, because "Ask me before sending" is off under Advanced. -->
+  <Unwritten.SendsByItself>「詳細設定」の「送信前に確認する」がオフのため、リクエストは自動で送信されます。</Unwritten.SendsByItself>
   <!-- EN: The safest choices are a local model or an API key. -->
   <Unwritten.SafestChoices>最も安全なのは、ローカルモデルかAPIキーです。</Unwritten.SafestChoices>
   <!-- EN: Use my plan -->
@@ -299,8 +299,8 @@
   <Unwritten.EveryonePrays.Tip>オフの場合、祈れるのはリーダーと各思想のモラルガイドだけです。どちらの場合も、聞き届けられる祈りは1日1回です。</Unwritten.EveryonePrays.Tip>
   <!-- EN: Write to the storyteller directly -->
   <Unwritten.TalkDirectly>ストーリーテラーと直接話す</Unwritten.TalkDirectly>
-  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
-  <Unwritten.TalkDirectly.Tip>「ストーリー」タブに、あなた自身としてAIと話せるページを追加します。没入感は少し損なわれます。物語の中では、代わりに入植者たちがストーリーテラーに祈ることができます。メッセージは1通ごとに1回のリクエストになり、コロニーの全レポートも一緒に送られます。</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message starts a plan of its own, with the whole report on your colony. It counts as your click for that plan. -->
+  <Unwritten.TalkDirectly.Tip>「ストーリー」タブに、あなた自身としてAIと話せるページを追加します。没入感は少し損なわれます。物語の中では、代わりに入植者たちがストーリーテラーに祈ることができます。メッセージは1通ごとに新しい計画を開始し、コロニーの全レポートも一緒に送られます。メッセージの送信は、その計画へのクリックとして扱われます。</Unwritten.TalkDirectly.Tip>
   <!-- EN: Short remarks from the storyteller -->
   <Unwritten.Remarks>ストーリーテラーの短いひとこと</Unwritten.Remarks>
   <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
@@ -315,12 +315,12 @@
   <Unwritten.Gossip.Tip>あなたがすでに見たストーリーの内容を{0}に伝え、入植者たちが話題にできるようにします。このテキストは{0}で選んだAIサービスに送られ、リクエストが毎回少し長くなります。</Unwritten.Gossip.Tip>
   <!-- EN: Check the facts in each chapter -->
   <Unwritten.CheckChapters>各章の事実を確認する</Unwritten.CheckChapters>
-  <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
-  <Unwritten.CheckChapters.Tip>章を書いた後、2回目のリクエストで実際の出来事と照らし合わせ、名前の間違いなどを直します。その場合、1つの章にかかるリクエストは1回ではなく2回になります。「送信前に毎回確認する」がオンの場合、この確認にも別のクリックが必要です。確認できなかった場合、章は元のまま残ります。</Unwritten.CheckChapters.Tip>
+  <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before sending", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
+  <Unwritten.CheckChapters.Tip>章を書いた後、2回目のリクエストで実際の出来事と照らし合わせ、名前の間違いなどを直します。その場合、1つの章にかかるリクエストは1回ではなく2回になります。「送信前に確認する」がオンの場合、この確認にも別のクリックが必要です。確認できなかった場合、章は元のまま残ります。</Unwritten.CheckChapters.Tip>
   <!-- EN: Check the facts in each event before it comes -->
   <Unwritten.CheckLetters>イベントが起こる前に事実を確認する</Unwritten.CheckLetters>
-  <!-- EN: The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before each request", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written. -->
-  <Unwritten.CheckLetters.Tip>AIはイベントを数時間から数日前に書くため、起きたことを忘れている場合があります。オンにすると、イベントが起こる直前にもう1回リクエストを送り、その文章をコロニーの現状と照らし合わせます。間違いは直され、もう意味をなさないイベントは取りやめになります。ゲーム内の1日あたりリクエストが約2〜3回増え、全体ではこれまでのおよそ2倍になりますが、1回の長さは計画のリクエストの約3分の1です。「詳細設定」の「計画の修正」のモデルを使い、リクエスト上限の半分を使った時点で確認は止まります。「送信前に毎回確認する」がオンの場合、確認のたびに別のクリックが必要です。ゲーム内の6時間以内に確認できなかったイベントは、書かれたまま起こります。</Unwritten.CheckLetters.Tip>
+  <!-- EN: The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before sending", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written. -->
+  <Unwritten.CheckLetters.Tip>AIはイベントを数時間から数日前に書くため、起きたことを忘れている場合があります。オンにすると、イベントが起こる直前にもう1回リクエストを送り、その文章をコロニーの現状と照らし合わせます。間違いは直され、もう意味をなさないイベントは取りやめになります。ゲーム内の1日あたりリクエストが約2〜3回増え、全体ではこれまでのおよそ2倍になりますが、1回の長さは計画のリクエストの約3分の1です。「詳細設定」の「計画の修正」のモデルを使い、リクエスト上限の半分を使った時点で確認は止まります。「送信前に確認する」がオンの場合、確認のたびに別のクリックが必要です。ゲーム内の6時間以内に確認できなかったイベントは、書かれたまま起こります。</Unwritten.CheckLetters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -373,10 +373,10 @@
   <Unwritten.ProgramLocation>{0}の場所</Unwritten.ProgramLocation>
   <!-- EN: Leave this empty to let the mod find it. -->
   <Unwritten.ProgramLocation.Tip>空欄にすると、Modが自動で探します。</Unwritten.ProgramLocation.Tip>
-  <!-- EN: Ask me before each request -->
-  <Unwritten.AskFirst>送信前に毎回確認する</Unwritten.AskFirst>
-  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
-  <Unwritten.AskFirst.Tip>プランを使う場合は最初からオンです。AIに何かが勝手に送信されることはありません。届いたレターか「ストーリー」タブの「送信」、または画面右側のアラートをクリックするまで待ちます。1回の計画には、通常1〜2回のクリックが必要です。章を書くときに再度クリックする必要はありませんが、事実の確認には必要です。クリックしない場合は、前回の計画が終わった時点で代理ストーリーテラーが引き継ぎます。</Unwritten.AskFirst.Tip>
+  <!-- EN: Ask me before sending -->
+  <Unwritten.AskFirst>送信前に確認する</Unwritten.AskFirst>
+  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. One click covers a whole plan for the story: what the AI looks up or corrects for it is sent without asking again, usually one or two requests in all, sometimes more. If another AI has to take over, the mod asks again. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
+  <Unwritten.AskFirst.Tip>プランを使う場合は最初からオンです。AIに何かが勝手に送信されることはありません。届いたレターか「ストーリー」タブの「送信」、または画面右側のアラートをクリックするまで待ちます。1回のクリックは計画1つ全体に有効です。そのためにAIが調べたり直したりする分は、再確認なしで送信されます。リクエストは通常合わせて1〜2回、ときにはそれ以上です。別のAIが引き継ぐ場合は、もう一度確認します。章を書くときに再度クリックする必要はありませんが、事実の確認には必要です。クリックしない場合は、前回の計画が終わった時点で代理ストーリーテラーが引き継ぎます。</Unwritten.AskFirst.Tip>
   <!-- EN: Look for unusual events -->
   <Unwritten.UnusualEvents>珍しいイベントを探す</Unwritten.UnusualEvents>
   <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
@@ -665,8 +665,8 @@
   <Unwritten.WantsToAsk>{0}にリクエストを送ろうとしています。クリックするまで何も送信されません。</Unwritten.WantsToAsk>
   <!-- EN: Send request to the AI -->
   <Unwritten.SendRequest>AIにリクエストを送信</Unwritten.SendRequest>
-  <!-- EN: Click to send this one request. You can switch this off in the mod's settings, under Advanced. -->
-  <Unwritten.SendRequest.Tip>クリックすると、このリクエストを1回だけ送信します。この確認は、Mod設定の「詳細設定」でオフにできます。</Unwritten.SendRequest.Tip>
+  <!-- EN: Click to send this request. For a plan for the story, that includes everything the AI then looks up or corrects. You can switch these questions off in the mod's settings, under Advanced. -->
+  <Unwritten.SendRequest.Tip>クリックすると、このリクエストを送信します。計画の場合は、そのためにAIが後から調べたり直したりする分も含みます。この確認は、Mod設定の「詳細設定」でオフにできます。</Unwritten.SendRequest.Tip>
   <!-- EN: AI storyteller away -->
   <Unwritten.TellerAway>AIストーリーテラー不在</Unwritten.TellerAway>
   <!-- {0} = the backup storyteller -->
@@ -800,8 +800,8 @@
   <Unwritten.ReadOnlyPart>{0}はレポートの一部しか読み込めませんでした。</Unwritten.ReadOnlyPart>
   <!-- EN: (Set its context length to 32,000 tokens or more.) -->
   <Unwritten.SetContextLength>（コンテキスト長を32,000トークン以上に設定してください。）</Unwritten.SetContextLength>
-  <!-- EN: Another AI service was chosen. -->
-  <Unwritten.OtherService>別のAIサービスが選ばれました。</Unwritten.OtherService>
+  <!-- EN: The settings for the AI were changed. -->
+  <Unwritten.OtherService>AIの設定が変更されました。</Unwritten.OtherService>
   <!-- EN: The request was not sent in time. -->
   <Unwritten.NotSentInTime>リクエストが時間内に送信されませんでした。</Unwritten.NotSentInTime>
   <!-- EN: Planning took too long. -->

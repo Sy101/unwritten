@@ -87,10 +87,10 @@
   <Unwritten.HavePlanOrKey>¿Ya tienes un plan de Claude, ChatGPT o Google AI, o una clave API?</Unwritten.HavePlanOrKey>
   <!-- EN: Other ways -->
   <Unwritten.OtherWays>Otras opciones</Unwritten.OtherWays>
-  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. -->
-  <Unwritten.SendsOnClick>No se envía nada a la IA por su cuenta: el mod espera a que hagas clic en "Enviar" (recibirás una notificación a la derecha de la pantalla, donde aparecen los eventos). Puedes cambiarlo en Avanzado.</Unwritten.SendsOnClick>
-  <!-- EN: Requests are sent by themselves, because "Ask me before each request" is off under Advanced. -->
-  <Unwritten.SendsByItself>Las peticiones se envían solas, porque "Preguntar antes de cada petición" está desactivado en Avanzado.</Unwritten.SendsByItself>
+  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. One click covers a whole plan for the story, with everything the AI then looks up or corrects for it. -->
+  <Unwritten.SendsOnClick>No se envía nada a la IA por su cuenta: el mod espera a que hagas clic en "Enviar" (recibirás una notificación a la derecha de la pantalla, donde aparecen los eventos). Puedes cambiarlo en Avanzado. Un clic vale para un guion entero, con todo lo que la IA consulte o corrija después para él.</Unwritten.SendsOnClick>
+  <!-- EN: Requests are sent by themselves, because "Ask me before sending" is off under Advanced. -->
+  <Unwritten.SendsByItself>Las peticiones se envían solas, porque "Preguntar antes de enviar" está desactivado en Avanzado.</Unwritten.SendsByItself>
   <!-- EN: The safest choices are a local model or an API key. -->
   <Unwritten.SafestChoices>Lo más seguro es un modelo local o una clave API.</Unwritten.SafestChoices>
   <!-- EN: Use my plan -->
@@ -299,8 +299,8 @@
   <Unwritten.EveryonePrays.Tip>Si no, solo pueden hacerlo el líder y los guías morales de tus ideoligiones. En ambos casos, se escucha una oración al día.</Unwritten.EveryonePrays.Tip>
   <!-- EN: Write to the storyteller directly -->
   <Unwritten.TalkDirectly>Escribir directamente al narrador</Unwritten.TalkDirectly>
-  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
-  <Unwritten.TalkDirectly.Tip>Añade a la pestaña Relato una página donde puedes hablar con la IA en tu propio nombre. Eso rompe un poco la inmersión: dentro de la historia, es tu gente quien puede rezar al narrador. Cada mensaje es una petición aparte, con el informe completo de tu colonia.</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message starts a plan of its own, with the whole report on your colony. It counts as your click for that plan. -->
+  <Unwritten.TalkDirectly.Tip>Añade a la pestaña Relato una página donde puedes hablar con la IA en tu propio nombre. Eso rompe un poco la inmersión: dentro de la historia, es tu gente quien puede rezar al narrador. Cada mensaje inicia un guion aparte, con el informe completo de tu colonia. Cuenta como tu clic para ese guion.</Unwritten.TalkDirectly.Tip>
   <!-- EN: Short remarks from the storyteller -->
   <Unwritten.Remarks>Breves comentarios del narrador</Unwritten.Remarks>
   <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
@@ -315,12 +315,12 @@
   <Unwritten.Gossip.Tip>Le cuenta a {0} lo que ya has visto de la historia, para que tu gente pueda hablar de ello. El texto se envía al servicio de IA que elegiste en {0} y alarga un poco cada una de sus peticiones.</Unwritten.Gossip.Tip>
   <!-- EN: Check the facts in each chapter -->
   <Unwritten.CheckChapters>Comprobar los hechos de cada capítulo</Unwritten.CheckChapters>
-  <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
-  <Unwritten.CheckChapters.Tip>Cuando el capítulo está escrito, una segunda petición lo compara con lo que ocurrió de verdad y corrige los errores, como un nombre equivocado. Cada capítulo cuesta entonces dos peticiones en lugar de una. Con "Preguntar antes de cada petición", la comprobación espera su propio clic. Si no funciona, el capítulo se queda como estaba.</Unwritten.CheckChapters.Tip>
+  <!-- EN: After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before sending", the check waits for a click of its own. If it does not work, the chapter stays as it was. -->
+  <Unwritten.CheckChapters.Tip>Cuando el capítulo está escrito, una segunda petición lo compara con lo que ocurrió de verdad y corrige los errores, como un nombre equivocado. Cada capítulo cuesta entonces dos peticiones en lugar de una. Con "Preguntar antes de enviar", la comprobación espera su propio clic. Si no funciona, el capítulo se queda como estaba.</Unwritten.CheckChapters.Tip>
   <!-- EN: Check the facts in each event before it comes -->
   <Unwritten.CheckLetters>Comprobar los hechos de cada evento antes de que llegue</Unwritten.CheckLetters>
-  <!-- EN: The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before each request", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written. -->
-  <Unwritten.CheckLetters.Tip>La IA escribe los eventos con horas o días de antelación y a veces olvida lo que ha pasado. Con esta opción, una petición más compara los textos de cada evento con tu colonia justo antes de que llegue. Los errores se corrigen, y un evento que ya no tiene sentido se descarta. Esto cuesta unas dos o tres peticiones más por día de juego, es decir, más o menos el doble que antes, pero cada una es solo un tercio de larga que la de un guion. Usa el modelo de "Corregir un guion" en "Avanzado" y se detiene cuando se ha usado la mitad de tu límite de peticiones. Con "Preguntar antes de cada petición", cada comprobación espera su propio clic. Un evento que no se haya podido comprobar en 6 horas de juego llega tal como se escribió.</Unwritten.CheckLetters.Tip>
+  <!-- EN: The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before sending", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written. -->
+  <Unwritten.CheckLetters.Tip>La IA escribe los eventos con horas o días de antelación y a veces olvida lo que ha pasado. Con esta opción, una petición más compara los textos de cada evento con tu colonia justo antes de que llegue. Los errores se corrigen, y un evento que ya no tiene sentido se descarta. Esto cuesta unas dos o tres peticiones más por día de juego, es decir, más o menos el doble que antes, pero cada una es solo un tercio de larga que la de un guion. Usa el modelo de "Corregir un guion" en "Avanzado" y se detiene cuando se ha usado la mitad de tu límite de peticiones. Con "Preguntar antes de enviar", cada comprobación espera su propio clic. Un evento que no se haya podido comprobar en 6 horas de juego llega tal como se escribió.</Unwritten.CheckLetters.Tip>
 
   <!-- Settings: the Advanced page -->
   <!-- EN: Which model does what -->
@@ -373,10 +373,10 @@
   <Unwritten.ProgramLocation>Ruta de {0}</Unwritten.ProgramLocation>
   <!-- EN: Leave this empty to let the mod find it. -->
   <Unwritten.ProgramLocation.Tip>Déjalo vacío para que el mod lo busque.</Unwritten.ProgramLocation.Tip>
-  <!-- EN: Ask me before each request -->
-  <Unwritten.AskFirst>Preguntar antes de cada petición</Unwritten.AskFirst>
-  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
-  <Unwritten.AskFirst.Tip>Activado de entrada si usas un plan. No se envía nada a la IA por su cuenta: el mod espera a que hagas clic en "Enviar" (en la notificación que aparece o en la pestaña Relato) o en la alerta de la derecha de la pantalla. Un guion suele requerir uno o dos clics. Un capítulo no necesita un segundo clic, pero la comprobación de sus hechos sí. Si no haces clic, el narrador suplente toma el relevo cuando se agota el último guion.</Unwritten.AskFirst.Tip>
+  <!-- EN: Ask me before sending -->
+  <Unwritten.AskFirst>Preguntar antes de enviar</Unwritten.AskFirst>
+  <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. One click covers a whole plan for the story: what the AI looks up or corrects for it is sent without asking again, usually one or two requests in all, sometimes more. If another AI has to take over, the mod asks again. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
+  <Unwritten.AskFirst.Tip>Activado de entrada si usas un plan. No se envía nada a la IA por su cuenta: el mod espera a que hagas clic en "Enviar" (en la notificación que aparece o en la pestaña Relato) o en la alerta de la derecha de la pantalla. Un clic vale para un guion entero: lo que la IA consulte o corrija para él se envía sin volver a preguntar, normalmente una o dos peticiones en total, a veces más. Si otra IA tiene que tomar el relevo, el mod vuelve a preguntar. Un capítulo no necesita un segundo clic, pero la comprobación de sus hechos sí. Si no haces clic, el narrador suplente toma el relevo cuando se agota el último guion.</Unwritten.AskFirst.Tip>
   <!-- EN: Look for unusual events -->
   <Unwritten.UnusualEvents>Buscar eventos poco comunes</Unwritten.UnusualEvents>
   <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
@@ -665,8 +665,8 @@
   <Unwritten.WantsToAsk>El mod quiere consultar a {0}. No se envía nada hasta que hagas clic.</Unwritten.WantsToAsk>
   <!-- EN: Send request to the AI -->
   <Unwritten.SendRequest>Enviar petición a la IA</Unwritten.SendRequest>
-  <!-- EN: Click to send this one request. You can switch this off in the mod's settings, under Advanced. -->
-  <Unwritten.SendRequest.Tip>Haz clic para enviar esta petición. Puedes desactivar esta pregunta en los ajustes del mod, en Avanzado.</Unwritten.SendRequest.Tip>
+  <!-- EN: Click to send this request. For a plan for the story, that includes everything the AI then looks up or corrects. You can switch these questions off in the mod's settings, under Advanced. -->
+  <Unwritten.SendRequest.Tip>Haz clic para enviar esta petición. Si es para un guion, incluye todo lo que la IA consulte o corrija después para él. Puedes desactivar estas preguntas en los ajustes del mod, en Avanzado.</Unwritten.SendRequest.Tip>
   <!-- EN: AI storyteller away -->
   <Unwritten.TellerAway>Narrador IA ausente</Unwritten.TellerAway>
   <!-- {0} = the backup storyteller -->
@@ -800,8 +800,8 @@
   <Unwritten.ReadOnlyPart>{0} solo ha leído parte del informe.</Unwritten.ReadOnlyPart>
   <!-- EN: (Set its context length to 32,000 tokens or more.) -->
   <Unwritten.SetContextLength>(Pon su longitud de contexto en 32 000 tokens o más).</Unwritten.SetContextLength>
-  <!-- EN: Another AI service was chosen. -->
-  <Unwritten.OtherService>Has elegido otro servicio de IA.</Unwritten.OtherService>
+  <!-- EN: The settings for the AI were changed. -->
+  <Unwritten.OtherService>Se han cambiado los ajustes de la IA.</Unwritten.OtherService>
   <!-- EN: The request was not sent in time. -->
   <Unwritten.NotSentInTime>La petición no se ha enviado a tiempo.</Unwritten.NotSentInTime>
   <!-- EN: Planning took too long. -->

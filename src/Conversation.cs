@@ -48,7 +48,7 @@ public sealed class Conversation
     private Exchange asked;
     private int lookupRounds;
     private bool corrected;
-    private bool clicked;
+    private bool clicked; // Counts for everything the AI that is asked now still needs for this plan.
     private int giveUpTick;
     private (JsonObject answer, Service from, Phrase byBackupAi) first; // Read only if no correction comes, because the checks are for that moment.
 
@@ -56,8 +56,9 @@ public sealed class Conversation
     private Service service;
     private Access planning, correcting;
     private TimeSpan longest = Settings.Current.Timeout;
-    private readonly Service firstService = Settings.Current.Service;
     private readonly List<(Service service, string model)> tried = [];
+    private readonly object firstSetup = Settings.Current.Setup;
+    private object setup;
     private bool over; // Another AI would not help, or must not be asked.
     private bool sent;
 
@@ -72,7 +73,7 @@ public sealed class Conversation
     public bool AwaitsClick { get; private set; }
     public Phrase WhyBackupAi { get; private set; } // Null while the first AI is asked.
     public Service Service => service;
-    public bool OtherChosen => tried[0] != Settings.Current.Ai;
+    public bool OtherChosen => !Settings.Current.Setup.Equals(firstSetup);
     public Phrase Asks => new("Unwritten.List", service.Label, service.NameOf(tried[^1].model));
 
     public Conversation(GameMaster master, Scan scan, Map map)
@@ -84,12 +85,15 @@ public sealed class Conversation
         if (heard.Count > 0) (rules, schema) = (rules + Protocol.AnswerRulesFor(heard.Any(plea => !plea.Direct), heard.Any(plea => plea.Direct)), Protocol.WithAnswer(schema));
         report = Briefing.Write(master, scan, map, out condensedUntil) + Briefing.ToKnow(master) + master.Prayers.Report(heard);
         talk.Add(report);
-        if (Use(Settings.Current)) Send();
+        if (!Use(Settings.Current)) return;
+        clicked = scan.Clicked;
+        Send();
     }
 
     private bool Use(Settings ai)
     {
         tried.Add(ai.Ai);
+        (setup, clicked) = (ai.Setup, false);
         (service, planning) = (ai.Service, ai.With(ai.Planning));
         correcting = planning with { How = ai.Correcting };
         talk[0] = report + (service.Local ? Briefing.Reminder(master, map) : "");
@@ -127,7 +131,7 @@ public sealed class Conversation
 
     private bool AskNext()
     {
-        var next = over || firstService != Settings.Current.Service ? null : Settings.Current.BackupAis.FirstOrDefault(each => !tried.Contains(each.Ai));
+        var next = over || OtherChosen ? null : Settings.Current.BackupAis.FirstOrDefault(each => !tried.Contains(each.Ai));
         if (next == null && WhyBackupAi == null) return false;
         var why = over ? Problem : new("Unwritten.TitleAndWhy", service.NameOf(tried[^1].model), Problem);
         if (WhyBackupAi != null) why = new("Unwritten.NextLine", WhyBackupAi, why);
@@ -144,7 +148,7 @@ public sealed class Conversation
         {
             var late = Left ? OtherService : !clicked && Now > giveUpTick ? new Phrase("Unwritten.NotSentInTime") : null;
             if (late == null && Settings.Current.AskFirst && !clicked) return false;
-            AwaitsClick = clicked = false;
+            AwaitsClick = false;
             clock.Start();
             if (late != null) (Problem, Unsent, over) = (late, true, true);
             else Send();
@@ -169,12 +173,12 @@ public sealed class Conversation
     private static Phrase OtherService => new("Unwritten.OtherService");
 
     // The player may have left it because of the risk or the cost.
-    private bool Left => firstService != Settings.Current.Service || WhyBackupAi != null && !Settings.Current.BackupAis.Any(each => each.Ai == tried[^1]);
+    private bool Left => OtherChosen || WhyBackupAi != null && !Settings.Current.BackupAis.Any(each => each.Setup.Equals(setup));
 
     private void SendNext()
     {
         if (Left) { (Problem, Unsent, over) = (OtherService, true, true); return; }
-        AwaitsClick = Settings.Current.AskFirst;
+        AwaitsClick = Settings.Current.AskFirst && !clicked;
         if (!AwaitsClick) { Send(); return; }
         clock.Stop();
         giveUpTick = Now + MaxTicksForClick;

@@ -49,8 +49,8 @@
   <Unwritten.SetUp>Set it up</Unwritten.SetUp>
   <Unwritten.HavePlanOrKey>Do you already have a Claude, ChatGPT or Google AI plan, or an API key?</Unwritten.HavePlanOrKey>
   <Unwritten.OtherWays>Other ways</Unwritten.OtherWays>
-  <Unwritten.SendsOnClick>Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced.</Unwritten.SendsOnClick>
-  <Unwritten.SendsByItself>Requests are sent by themselves, because "Ask me before each request" is off under Advanced.</Unwritten.SendsByItself>
+  <Unwritten.SendsOnClick>Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. One click covers a whole plan for the story, with everything the AI then looks up or corrects for it.</Unwritten.SendsOnClick>
+  <Unwritten.SendsByItself>Requests are sent by themselves, because "Ask me before sending" is off under Advanced.</Unwritten.SendsByItself>
   <Unwritten.SafestChoices>The safest choices are a local model or an API key.</Unwritten.SafestChoices>
   <Unwritten.UseMyPlan>Use my plan</Unwritten.UseMyPlan>
   <Unwritten.Address>Address</Unwritten.Address>
@@ -164,7 +164,7 @@
   <Unwritten.EveryonePrays>Everyone can pray to the storyteller</Unwritten.EveryonePrays>
   <Unwritten.EveryonePrays.Tip>Otherwise only the leader and the moral guides of your ideoligions can. Either way, one prayer a day is heard.</Unwritten.EveryonePrays.Tip>
   <Unwritten.TalkDirectly>Write to the storyteller directly</Unwritten.TalkDirectly>
-  <Unwritten.TalkDirectly.Tip>Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony.</Unwritten.TalkDirectly.Tip>
+  <Unwritten.TalkDirectly.Tip>Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message starts a plan of its own, with the whole report on your colony. It counts as your click for that plan.</Unwritten.TalkDirectly.Tip>
   <Unwritten.Remarks>Short remarks from the storyteller</Unwritten.Remarks>
   <Unwritten.Remarks.Tip>Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens.</Unwritten.Remarks.Tip>
   <Unwritten.RemindOfQuests>Reminders about your open quests</Unwritten.RemindOfQuests>
@@ -172,9 +172,9 @@
   <Unwritten.Gossip>Your people talk about the story ({0})</Unwritten.Gossip>
   <Unwritten.Gossip.Tip>Tells {0} what you have already seen of the story, so that your people can talk about it. The text goes to the AI service you chose in {0} and makes each of its requests a little longer.</Unwritten.Gossip.Tip>
   <Unwritten.CheckChapters>Check the facts in each chapter</Unwritten.CheckChapters>
-  <Unwritten.CheckChapters.Tip>After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before each request", the check waits for a click of its own. If it does not work, the chapter stays as it was.</Unwritten.CheckChapters.Tip>
+  <Unwritten.CheckChapters.Tip>After a chapter is written, a second request compares it with what really happened and corrects mistakes, such as a wrong name. Each chapter then costs two requests instead of one. With "Ask me before sending", the check waits for a click of its own. If it does not work, the chapter stays as it was.</Unwritten.CheckChapters.Tip>
   <Unwritten.CheckLetters>Check the facts in each event before it comes</Unwritten.CheckLetters>
-  <Unwritten.CheckLetters.Tip>The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before each request", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written.</Unwritten.CheckLetters.Tip>
+  <Unwritten.CheckLetters.Tip>The AI writes events hours or days ahead, and sometimes forgets what has happened. With this, one more request compares the texts of each event with your colony right before it comes. Mistakes are corrected, and an event that makes no sense any more is left out. This costs about two or three requests more per in-game day, so about twice as many as before, but each is only about a third as long as one for a plan. It uses the model for "Correct a plan" under Advanced, and stops once half of your request limit is used. With "Ask me before sending", each check waits for a click of its own. An event that could not be checked within 6 in-game hours comes as it was written.</Unwritten.CheckLetters.Tip>
 
   <!-- Settings: the Advanced page -->
   <Unwritten.WhichModel>Which model does what</Unwritten.WhichModel>
@@ -204,8 +204,8 @@
   <!-- {0} = the name of a program -->
   <Unwritten.ProgramLocation>{0} location</Unwritten.ProgramLocation>
   <Unwritten.ProgramLocation.Tip>Leave this empty to let the mod find it.</Unwritten.ProgramLocation.Tip>
-  <Unwritten.AskFirst>Ask me before each request</Unwritten.AskFirst>
-  <Unwritten.AskFirst.Tip>On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. A plan usually takes one or two clicks. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out.</Unwritten.AskFirst.Tip>
+  <Unwritten.AskFirst>Ask me before sending</Unwritten.AskFirst>
+  <Unwritten.AskFirst.Tip>On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. One click covers a whole plan for the story: what the AI looks up or corrects for it is sent without asking again, usually one or two requests in all, sometimes more. If another AI has to take over, the mod asks again. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out.</Unwritten.AskFirst.Tip>
   <Unwritten.UnusualEvents>Look for unusual events</Unwritten.UnusualEvents>
   <Unwritten.UnusualEvents.Tip>The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often.</Unwritten.UnusualEvents.Tip>
   <Unwritten.MostTold>The most the AI is told about your colony</Unwritten.MostTold>
@@ -364,7 +364,7 @@
   <Unwritten.RequestReady>AI request ready</Unwritten.RequestReady>
   <Unwritten.WantsToAsk>The mod wants to ask {0}. Nothing is sent until you click.</Unwritten.WantsToAsk>
   <Unwritten.SendRequest>Send request to the AI</Unwritten.SendRequest>
-  <Unwritten.SendRequest.Tip>Click to send this one request. You can switch this off in the mod's settings, under Advanced.</Unwritten.SendRequest.Tip>
+  <Unwritten.SendRequest.Tip>Click to send this request. For a plan for the story, that includes everything the AI then looks up or corrects. You can switch these questions off in the mod's settings, under Advanced.</Unwritten.SendRequest.Tip>
   <Unwritten.TellerAway>AI storyteller away</Unwritten.TellerAway>
   <!-- {0} = the backup storyteller -->
   <Unwritten.StandsIn>{0}, your backup storyteller, is standing in, so events are chosen the normal way.</Unwritten.StandsIn>
@@ -444,7 +444,7 @@
   <Unwritten.Stopped>{0} stopped with code {1}: {2}</Unwritten.Stopped>
   <Unwritten.ReadOnlyPart>{0} read only part of the report.</Unwritten.ReadOnlyPart>
   <Unwritten.SetContextLength>(Set its context length to 32,000 tokens or more.)</Unwritten.SetContextLength>
-  <Unwritten.OtherService>Another AI service was chosen.</Unwritten.OtherService>
+  <Unwritten.OtherService>The settings for the AI were changed.</Unwritten.OtherService>
   <Unwritten.NotSentInTime>The request was not sent in time.</Unwritten.NotSentInTime>
   <Unwritten.TookTooLong>Planning took too long.</Unwritten.TookTooLong>
   <Unwritten.KeptAsking>The AI kept asking for details instead of making a plan.</Unwritten.KeptAsking>

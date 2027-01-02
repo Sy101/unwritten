@@ -160,11 +160,11 @@ public class GameMaster : GameComponent
     private readonly List<Pawn> goneMeanwhile = [];
     private bool planAgainSoon;
     private bool readyToPlan;
-    private Service clickedFor; // A click counts only for the service the player had then.
+    private object clickedFor; // A click counts only for the AI the player had then.
     private bool Clicked
     {
-        get => clickedFor == Settings.Current.Service;
-        set => clickedFor = value ? Settings.Current.Service : null;
+        get => Settings.Current.Setup.Equals(clickedFor);
+        set => clickedFor = value ? Settings.Current.Setup : null;
     }
     private object told;
     public ChoiceLetter_Send SendLetter;
@@ -332,8 +332,7 @@ public class GameMaster : GameComponent
         if (Settings.Current.AtLimit) { PlanningFailed(LimitText, limit: true); return; }
         if (Colony.Home == null) { nextPlanTick = Now + GenDate.TicksPerHour; return; }
         if (missing == null && Settings.Current.AskFirst && !Clicked) { readyToPlan = true; return; }
-        Clicked = false;
-        try { scan = new Scan(); }
+        try { (scan, Clicked) = (new Scan { Clicked = missing == null && Clicked }, false); }
         catch (Exception e) { ReportFailed(e); }
     }
 
@@ -345,8 +344,8 @@ public class GameMaster : GameComponent
             var done = scan;
             scan = null;
             // Ticks run before GameComponentUpdate, so aiOn may be off already.
-            if (done.Map == null || done.Map != Colony.Home || done.Service != Settings.Current.Service || !Settings.Current.aiOn) return;
-            if (done.Missing && Settings.Current.Missing == null) return; // Nobody was asked for the click it needs now.
+            if (done.Map == null || done.Map != Colony.Home || !Settings.Current.Setup.Equals(done.Setup) || !Settings.Current.aiOn) return;
+            if (Settings.Current.AskFirst && !done.Clicked && Settings.Current.Missing == null) return; // Nobody was asked for the click it needs now.
             goneMeanwhile.Clear();
             planAgainSoon = Clicked = false;
             talk = new Conversation(this, done, done.Map);

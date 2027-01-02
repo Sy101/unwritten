@@ -49,7 +49,7 @@ The Claude plan is the best tested. The ChatGPT and Gemini models in the list ha
 
 A local model is safest, because no company's account is involved. Next is an API key, which is what most companies want apps to use. There is no Gemini key here, because Google's API is not for consumer use, nor for apps that people under 18 are likely to use. Check your service's terms, also for your age: Claude, Google, OpenRouter and Ollama ask for 18 or older.
 
-The mod starts the company's own program on your computer and tells Claude Code and Codex that it is the one asking. It never reads your login. The Claude and ChatGPT plan services ignore any API key on your computer, because it would cost extra. With a plan, nothing is sent until you click **Send** in a letter on the right of the screen, unless you switch off **Ask me before each request** under **Advanced**.
+The mod starts the company's own program on your computer and tells Claude Code and Codex that it is the one asking. It never reads your login. The Claude and ChatGPT plan services ignore any API key on your computer, because it would cost extra. With a plan, nothing is sent until you click **Send** in a letter on the right of the screen, unless you switch off **Ask me before sending** under **Advanced**. One click covers a whole plan for the story: what the AI looks up or corrects for it is sent without asking again. Another AI, the next plan, fact checks and custom events each ask for themselves.
 
 ## Free models from OpenRouter
 
@@ -192,14 +192,14 @@ Under **Advanced**:
 | Which model does what | all as planning | A model and a reasoning level each for planning (also chapters) and for correcting a plan (also for checking events) |
 | Look for unusual events | on | The AI looks for events that fit your own people and neighbours. In a test, Claude Sonnet made clearly better plans this way but used about twice as many requests |
 | How much the AI is told | | More detail gives a better picture and costs more |
-| Ask me before each request | on with a plan, otherwise off | You send every request yourself. If you don't, your backup storyteller takes over once the last plan has run out |
+| Ask me before sending | on with a plan, otherwise off | You start every plan with a click, which also covers what the AI looks up or corrects for it. If you don't, your backup storyteller takes over once the last plan has run out |
 
 ## Other AIs to try first
 
 When your AI makes no plan, for example because it is overloaded, the next try comes a few in-game hours later. If you don't want to wait, list other AIs under **Advanced > Other AIs to try**. They are asked from top to bottom, before the [backup storyteller](#difficulty-and-backup-storyteller) takes over. An entry can also be the same service with another model.
 
 - Each one asked gets the same report on your colony, and may cost money. The request limit counts all of them together.
-- Adding a plan switches on **Ask me before each request** for all of them, unless you decided about that yourself.
+- Adding a plan switches on **Ask me before sending** for all of them, unless you decided about that yourself. Each AI then waits for a click of its own.
 - Chapters and custom events only use your first AI.
 
 ## Languages
