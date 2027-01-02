@@ -158,7 +158,7 @@ public partial class SelfTest
             (Find.Storyteller.def, Set.serviceChosen) = (usual, true);
             Verse.Text.Font = GameFont.Medium;
             foreach (string state in new[] { "Off", "WaitingForYou", "Planning", "InCharge", "Away", "Waiting", "NotTelling" })
-                if (Phrase.Say("Unwritten.State." + state) is var title && Verse.Text.CalcSize(title).x > MainTabWindow_Story.TitleWidth) cut.Add(title);
+                if (Phrase.Say("Unwritten.State." + state) is var title && Verse.Text.CalcSize(title).x + (state == "Planning" ? MainTabWindow_Story.RunningGap + MainTabWindow_Story.RunningWidth : 0) > MainTabWindow_Story.TitleWidth) cut.Add(title);
             Verse.Text.Font = GameFont.Small;
 
             int what = 0;

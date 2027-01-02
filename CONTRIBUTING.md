@@ -188,7 +188,7 @@ Mostly, you do nothing. The AI picks from what is loaded:
 
 ## Add a storyteller
 
-A personality is plain text in a `StorytellerDef`, so you need no code. Copy one from [`Storyteller.xml`](mod/Defs/Storyteller.xml), with `ParentName="UnwrittenStoryteller"`, and make your mod load after Unwritten. Change the `defName`, name, description, both portraits and the text (up to 1,500 characters). Say what the storyteller sends, how it leans on threats, what it does with a struggling and a thriving colony, what it loves and resents in people, and how it sounds.
+A personality is plain text in a `StorytellerDef`, so you need no code. Copy one from [`Storyteller.xml`](mod/Defs/Storyteller.xml), with `ParentName="UnwrittenStoryteller"`, and make your mod load after Unwritten. Change the `defName`, name, description, both portraits and the text (up to 1,500 characters). Say what the storyteller sends, how it leans on threats, what it does with a struggling and a thriving colony, what it loves and resents in people, and how it sounds. `running` is the picture that runs in the Story tab while the AI plans: eight steps side by side, 1024 x 96 in all. Without it, the dots after the title move instead.
 
 ## Translate the mod
 
@@ -211,4 +211,4 @@ Keep `{0}`, `{1}` and `\n`: the mod fills in names and numbers there. It can't c
 - **Before the first upload to Steam,** ask Anthropic whether starting the player's own Claude Code is allowed. Its [rules](https://code.claude.com/docs/en/legal-and-compliance) leave that unclear.
 - **Keep the add-on off the Workshop for now.** It compiles code and starts a hidden game, which can look like malware.
 - **After the first upload, never rename** the `packageId`, the namespace, def names, the class `UnwrittenMod` or the mod's folders in the save data and config. Players would lose their colonies, settings or files.
-- **After a new name or picture,** run `design/render.ps1`. It draws the Workshop preview and the mod icon.
+- **After a new name or picture,** run `design/render.ps1`. It draws the Workshop preview, the mod icon and the running storytellers, which are in `design/running.html`.

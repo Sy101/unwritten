@@ -10,7 +10,7 @@ public class MainTabWindow_Story : MainTabWindow
 
     internal static Page page = Page.Decisions;
     internal static bool spoilers;
-    internal const float TitleWidth = 760 - 2 * StandardMargin - 270;
+    internal const float TitleWidth = 760 - 2 * StandardMargin - 270, RunningGap = 8, RunningWidth = 52;
     private readonly List<TabRecord> tabs = [];
     private Vector2 scroll;
     private float height;
@@ -47,7 +47,13 @@ public class MainTabWindow_Story : MainTabWindow
         GUI.color = away ? ColorLibrary.Yellow : Color.white;
         string state = !master.Active ? "NotTelling" : !settings.aiOn ? "Off" : master.AwaitsClick ? "WaitingForYou" : master.Thinking ? "Planning" : master.AiInCharge ? "InCharge" : away ? "Away" : "Waiting";
         string title = Say("Unwritten.State." + state);
-        UnwrittenMod.Title(new Rect(0, 0, TitleWidth, 34), state == "Planning" && master.AwaitsAnswer ? title.TrimEnd('.') + GenText.MarchingEllipsis() : title);
+        if (state == "Planning" && master.AwaitsAnswer)
+        {
+            title = title.TrimEnd('.');
+            if (Portrait.Running(master) is { } running) DrawRunning(title, running);
+            else title += GenText.MarchingEllipsis();
+        }
+        UnwrittenMod.Title(new Rect(0, 0, TitleWidth, 34), title);
         GUI.color = Color.white;
 
         if (Widgets.ButtonText(new Rect(inRect.width - 125, 0, 125, 32), Say("Unwritten.Settings"))) Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
@@ -159,6 +165,16 @@ public class MainTabWindow_Story : MainTabWindow
 
     internal static string History(GameMaster master) =>
         Say("Unwritten.HistoryOf", Faction.OfPlayer.Name) + "\n\n" + string.Join("\n", master.History.Select(line => $"{When(line.tick)}: {line.Shown}"));
+
+    private static void DrawRunning(string title, Texture2D running)
+    {
+        const int Steps = 8, StepsPerSecond = 12;
+        Verse.Text.Font = GameFont.Medium;
+        float x = Verse.Text.CalcSize(title).x + RunningGap;
+        Verse.Text.Font = GameFont.Small;
+        int step = (int)(Time.realtimeSinceStartup * StepsPerSecond) % Steps;
+        Widgets.DrawTexturePart(new Rect(x, 0, RunningWidth, RunningWidth * 3 / 4), new Rect((float)step / Steps, 0, 1f / Steps, 1), running);
+    }
 
     private static float Wide(string label, float least, float more) => Mathf.Max(least, Verse.Text.CalcSize(label).x + more);
 
