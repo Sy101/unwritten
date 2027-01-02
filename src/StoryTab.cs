@@ -10,9 +10,11 @@ public class MainTabWindow_Story : MainTabWindow
 
     internal static Page page = Page.Decisions;
     internal static bool spoilers;
-    internal const float TitleWidth = 760 - 2 * StandardMargin - 270;
+    internal const float TitleWidth = 760 - 2 * StandardMargin - 270, AnimalGap = 8, AnimalWidth = 52;
     private readonly List<TabRecord> tabs = [];
     private Vector2 scroll;
+    private Texture2D animal;
+    private float animalX;
     private float height;
     private List<Entry> history = [];
     private (int, int, bool) historyOf;
@@ -41,11 +43,20 @@ public class MainTabWindow_Story : MainTabWindow
     public override void DoWindowContents(Rect inRect)
     {
         preventCameraMotion = page == Page.Talk && GUI.GetNameOfFocusedControl() == "UnwrittenTalk"; // Or W, A, S and D would move the map too.
+        animal = null;
         if (GameMaster.Current is not { } master) return;
         var settings = Settings.Current;
         bool away = master.Active && settings.aiOn && !master.Thinking && !master.AiInCharge && master.Problem != null;
         GUI.color = away ? ColorLibrary.Yellow : Color.white;
-        UnwrittenMod.Title(new Rect(0, 0, TitleWidth, 34), Say("Unwritten.State." + (!master.Active ? "NotTelling" : !settings.aiOn ? "Off" : master.AwaitsClick ? "WaitingForYou" : master.Thinking ? "Planning" : master.AiInCharge ? "InCharge" : away ? "Away" : "Waiting")));
+        string state = !master.Active ? "NotTelling" : !settings.aiOn ? "Off" : master.AwaitsClick ? "WaitingForYou" : master.Thinking ? "Planning" : master.AiInCharge ? "InCharge" : away ? "Away" : "Waiting";
+        string title = Say("Unwritten.State." + state);
+        animal = state is "NotTelling" or "Off" or "Away" ? null : Portrait.Animal(master);
+        if (animal != null) title = title.TrimEnd('.');
+        else if (state == "Planning" && master.AwaitsAnswer) title = title.TrimEnd('.') + GenText.MarchingEllipsis();
+        UnwrittenMod.Title(new Rect(0, 0, TitleWidth, 34), title);
+        Verse.Text.Font = GameFont.Medium;
+        animalX = Verse.Text.CalcSize(title).x + AnimalGap;
+        Verse.Text.Font = GameFont.Small;
         GUI.color = Color.white;
 
         if (Widgets.ButtonText(new Rect(inRect.width - 125, 0, 125, 32), Say("Unwritten.Settings"))) Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
@@ -157,6 +168,16 @@ public class MainTabWindow_Story : MainTabWindow
 
     internal static string History(GameMaster master) =>
         Say("Unwritten.HistoryOf", Faction.OfPlayer.Name) + "\n\n" + string.Join("\n", master.History.Select(line => $"{When(line.tick)}: {line.Shown}"));
+
+    // Drawn here because its head reaches above the area that DoWindowContents can draw in.
+    protected override void LateWindowOnGUI(Rect inRect)
+    {
+        if (animal == null) return;
+        const int Steps = 8, StepsPerSecond = 12;
+        const float TitleBottom = 25, Height = AnimalWidth * 3 / 4;
+        int picture = Exchange.AnyUnderway ? (int)(Time.realtimeSinceStartup * StepsPerSecond) % Steps : Steps;
+        Widgets.DrawTexturePart(new Rect(inRect.x + animalX, inRect.y + TitleBottom - Height, AnimalWidth, Height), new Rect(picture / (Steps + 1f), 0, 1 / (Steps + 1f), 1), animal);
+    }
 
     private static float Wide(string label, float least, float more) => Mathf.Max(least, Verse.Text.CalcSize(label).x + more);
 

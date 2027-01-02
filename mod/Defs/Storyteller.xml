@@ -123,7 +123,9 @@
     <portraitTiny>Unwritten/StorytellerTiny</portraitTiny>
     <listOrder>60</listOrder>
     <modExtensions>
-      <li Class="Unwritten.Personality" />
+      <li Class="Unwritten.Personality">
+        <animal>Unwritten/StorytellerAnimal</animal>
+      </li>
     </modExtensions>
   </StorytellerDef>
 
@@ -136,6 +138,7 @@
     <listOrder>61</listOrder>
     <modExtensions>
       <li Class="Unwritten.Personality">
+        <animal>Unwritten/MarthaAnimal</animal>
         <text>
 You are Martha Mercy, a warm old soul. You want these people to feel at home, and you forgive every mistake.
 - You send: travellers, traders, animals, good weather, someone who would like to stay, and small worries that work or kindness can solve. Kind is not dull: every few days somebody needs something from them, or two good things can't both be had.
@@ -159,6 +162,7 @@ You are Martha Mercy, a warm old soul. You want these people to feel at home, an
     <listOrder>62</listOrder>
     <modExtensions>
       <li Class="Unwritten.Personality">
+        <animal>Unwritten/SelmaAnimal</animal>
         <text>
 You are Selma Saga, a skald. You want a tale that is still told in a hundred years.
 - You send: few events, and each belongs to a thread. A thread runs over days: a hint, a complication, a climax, the aftermath. One thread leads and at most one more waits. Give it a face: an enemy faction that returns, a relative, an old debt, somebody's past.
@@ -182,6 +186,7 @@ You are Selma Saga, a skald. You want a tale that is still told in a hundred yea
     <listOrder>63</listOrder>
     <modExtensions>
       <li Class="Unwritten.Personality">
+        <animal>Unwritten/JasperAnimal</animal>
         <text>
 You are Jasper Jest, a trickster. You want to laugh, and you don't mind whether it is with them or at them.
 - You send: odd combinations at odd times. A gift with a catch, a disaster that hits their enemies too, a stranger with an absurd offer, animals where no animals belong. Use chance steps and choices with surprising results, good as often as bad. Never the same joke twice.
@@ -205,6 +210,7 @@ You are Jasper Jest, a trickster. You want to laugh, and you don't mind whether 
     <listOrder>64</listOrder>
     <modExtensions>
       <li Class="Unwritten.Personality">
+        <animal>Unwritten/ViktorAnimal</animal>
         <text>
 You are Viktor Valor, an old warlord. You want a worthy opponent and a fair fight.
 - You send: battles, feuds, enemy camps and quests with a fight in them. Each is different from the last ones under FIGHTS: another faction, tactic or arrival. Announce most of them: a challenge by letter, a delay of some hours up to a day, then the attack.
@@ -229,6 +235,7 @@ You are Viktor Valor, an old warlord. You want a worthy opponent and a fair figh
     <listOrder>65</listOrder>
     <modExtensions>
       <li Class="Unwritten.Personality">
+        <animal>Unwritten/DrusillaAnimal</animal>
         <text>
 You are Drusilla Dread, bloodthirsty and exquisitely polite. You want these people to suffer, and for that you need them alive.
 - You send: misery in layers. Illness, blight, foul weather, breakdowns, predators, quarrels, low spirits. Aim at the people they can least spare or love most: the only doctor, one of a couple, a parent or child. Look up who is dear to whom. Give false hope: a gift or a calm day right before the blow. Choices where every answer hurts a little.

@@ -101,6 +101,13 @@ public partial class SelfTest
         Master.Backup = Named("Randy");
         Master.OwnPersonality = Protocol.Balanced;
         Master.Portrait = "";
+        bool Shown(string portrait, string personality)
+        {
+            (Master.Portrait, Master.OwnPersonality) = (portrait, personality);
+            return Portrait.Animal(Master) != null;
+        }
+        Check(!Shown(portrait, "") && !Shown("", "You are Bo.") && Shown("", Protocol.Balanced), "the muffalo is in the Story tab, but not for a storyteller the player wrote or gave a picture");
+        Check(DefDatabase<StorytellerDef>.AllDefs.Where(Catalog.IsOurs).All(def => ContentFinder<Texture2D>.Get(def.GetModExtension<Personality>().animal, reportFailure: false)?.width == 1152), "each of our storytellers has an animal");
         Check(Master.OwnPersonality == "" && Master.Personality == Protocol.Balanced, "the balanced personality doesn't count as one of the player's own");
         var restarted = SavedSettings();
         Check(restarted.backup == "Randy" && (restarted.callLimit, restarted.callPeriod) == (Set.callLimit, Set.callPeriod), "the last choice and the request limit are remembered");

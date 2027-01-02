@@ -27,6 +27,8 @@ public sealed class Exchange(string about, string program, string request)
         }
     }
     public volatile string Heard;
+    private static int underway;
+    public static bool AnyUnderway => Volatile.Read(ref underway) > 0;
 
     // The request runs on another thread, so it must not read the settings, which the player may be changing.
     internal static Exchange Start(string what, Access access, string rules, string schema, string[] parts, CancellationToken cancel)
@@ -34,9 +36,17 @@ public sealed class Exchange(string about, string program, string request)
         var (service, program, address, key, (model, effort, timeout)) = access;
         string text = string.Concat(parts);
         var asked = ProblemReport.Sent(what, service, program, model, effort, text);
-        asked.Reply = Task.Run(() => service.Program != null
-            ? Programs.Ask(service, program, model, effort, rules, schema, parts, timeout, cancel, asked.Hear)
-            : WebAi.Ask(service, address, key, model, effort, rules, schema, parts, timeout, cancel, asked.Hear));
+        Interlocked.Increment(ref underway);
+        asked.Reply = Task.Run(async () =>
+        {
+            try
+            {
+                return await (service.Program != null
+                    ? Programs.Ask(service, program, model, effort, rules, schema, parts, timeout, cancel, asked.Hear)
+                    : WebAi.Ask(service, address, key, model, effort, rules, schema, parts, timeout, cancel, asked.Hear));
+            }
+            finally { Interlocked.Decrement(ref underway); }
+        });
         return asked;
     }
 

@@ -8,6 +8,7 @@ public class Personality : DefModExtension
     public const int MaxLength = 1500;
 
     [NoTranslate] public string text; // Only the AI reads it.
+    [NoTranslate] public string animal;
 }
 
 public abstract class Dialog_Write : Window

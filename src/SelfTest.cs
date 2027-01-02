@@ -1002,7 +1002,7 @@ public partial class SelfTest(Game game) : GameComponent
             int had = Asked;
             Master.PlanNow(byPlayer: true);
             yield return WaitForTalk();
-            bool sending = Master.Thinking && !Master.AwaitsClick;
+            bool sending = Master.Thinking && Master.AwaitsAnswer && !Master.AwaitsClick;
             Other(true);
             yield return WhileThinking(untilAsked: true);
             Other(false);
@@ -1038,7 +1038,7 @@ public partial class SelfTest(Game game) : GameComponent
             Set.askFirst = true;
             if (scanning) yield return Ticks(900);
             yield return WhileThinking(untilAsked: true);
-            Check(underWay && Master.AwaitsClick && Asked == had + (scanning ? 0 : 1), $"if the player wants to be asked only once a plan is {(scanning ? "in preparation" : "running")}, it waits for a click: {Asked - had}");
+            Check(underWay && Master.AwaitsClick && !Master.AwaitsAnswer && Asked == had + (scanning ? 0 : 1), $"if the player wants to be asked only once a plan is {(scanning ? "in preparation" : "running")}, it waits for a click: {Asked - had}");
         }
         SetField("giveUpTick", Talk(Master), NowTick - 1);
         yield return Frames(5);

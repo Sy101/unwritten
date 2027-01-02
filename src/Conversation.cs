@@ -71,6 +71,7 @@ public sealed class Conversation
     public bool HitLimit { get; private set; }
     public bool Unsent { get; private set; }
     public bool AwaitsClick { get; private set; }
+    public bool AwaitsAnswer => waiting is { IsCompleted: false };
     public Phrase WhyBackupAi { get; private set; } // Null while the first AI is asked.
     public Service Service => service;
     public bool OtherChosen => !Settings.Current.Setup.Equals(firstSetup);
