@@ -1,11 +1,11 @@
-# Draws mod\About\Preview.png and ModIcon.png, and the storytellers that run in the Story tab, with the Edge that comes with Windows.
+# Draws mod\About\Preview.png and ModIcon.png, and the storytellers' animals in the Story tab, with the Edge that comes with Windows.
 # The title is the mod's name in About.xml, up to a colon. ./design/render.ps1 -Title "Another name" tries a different one.
 param([string]$Title = ([xml](Get-Content "$PSScriptRoot\..\mod\About\About.xml" -Raw -Encoding utf8)).ModMetaData.name.Split(':')[0])
 $ErrorActionPreference = 'Stop'
 $edge = (Get-Item "${env:ProgramFiles(x86)}\Microsoft\Edge*\*\msedge.exe")[-1].FullName
 $mod = (Resolve-Path "$PSScriptRoot\..\mod").Path
-$running = 'Storyteller', 'Martha', 'Selma', 'Jasper', 'Viktor', 'Drusilla' | ForEach-Object { , @('running.html', "Textures\Unwritten\$($_)Running.png", '1024,96', $_) }
-foreach ($picture in @(@('preview.html', 'About\Preview.png', '640,360', $Title), @('icon.svg', 'About\ModIcon.png', '64,64', $Title)) + $running) {
+$animals = 'Storyteller', 'Martha', 'Selma', 'Jasper', 'Viktor', 'Drusilla' | ForEach-Object { , @('animals.html', "Textures\Unwritten\$($_)Animal.png", '1152,96', $_) }
+foreach ($picture in @(@('preview.html', 'About\Preview.png', '640,360', $Title), @('icon.svg', 'About\ModIcon.png', '64,64', $Title)) + $animals) {
     $png = "$mod\$($picture[1])"
     Remove-Item $png -ErrorAction SilentlyContinue
     $url = ([Uri]"$PSScriptRoot\$($picture[0])").AbsoluteUri + '#' + [Uri]::EscapeDataString($picture[3])

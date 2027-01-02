@@ -47,11 +47,11 @@ public static class Portrait
         (def.portraitLargeTex, def.portraitTinyTex) = loaded.Value;
     }
 
-    public static Texture2D Running(GameMaster master)
+    public static Texture2D Animal(GameMaster master)
     {
         var def = Find.Storyteller.def;
         bool changed = def == Catalog.Ours && (master.Portrait != "" || master.OwnPersonality != "");
-        return !changed && def.GetModExtension<Personality>()?.running is { } path ? ContentFinder<Texture2D>.Get(path, reportFailure: false) : null;
+        return !changed && def.GetModExtension<Personality>()?.animal is { } path ? ContentFinder<Texture2D>.Get(path, reportFailure: false) : null;
     }
 
     public static void Choose(GameMaster master)

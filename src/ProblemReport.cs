@@ -51,6 +51,8 @@ public static class ProblemReport
     private static Exchange last;
     internal static Exchange failed;
 
+    public static bool AwaitsAnswer => last?.Reply is { IsCompleted: false };
+
     public static Exchange Sent(string what, Service service, string program, string model, string effort, string request) =>
         last = new Exchange($"{what}, at {DateTime.Now:HH:mm}, with {service.Label}, model {model}, reasoning level {effort}", program, request);
 
