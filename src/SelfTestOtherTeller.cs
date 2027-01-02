@@ -39,6 +39,10 @@ public partial class SelfTest
         Check(Set.aiOn && !writes && Asked == asked && !Master.Thinking && !Master.AwaitsClick && !Shows("button Connect your AI") && !forOurs.Any(Shows), $"the story so far is there to read, but nothing asks the AI: {Asked - asked} requests");
 
         foreach (var window in Find.WindowStack.Windows.OfType<Dialog_GiveName>().ToList()) window.Close(false);
+        Find.Storyteller.def = null;
+        yield return Frames(5);
+        Check(Shows("button Choose storyteller") && Shows("button Write a chapter") && Dialog_Welcome.NotPlayedByAi.StartsWith("Your storyteller is not"), "the tab also works when the mod of the storyteller is gone");
+        Tell("Cassandra");
         yield return Click("button Choose storyteller");
         Check(Find.WindowStack.IsOpen<Page_SelectStorytellerInGame>(), "one click leads to the game's storyteller screen");
         yield return Shot("story-other-choose");
@@ -55,6 +59,7 @@ public partial class SelfTest
         chapters.Clear();
         chapters.AddRange(realChapters);
         (Set.service, Set.model, Set.program, Set.serviceChosen, Set.talk) = before;
+        SetField("lookAgain", OurMod, 0f); // NewPlayer stopped the search, and LocalPrograms needs it.
     }
 }
 #endif

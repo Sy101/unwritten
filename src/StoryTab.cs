@@ -101,8 +101,9 @@ public class MainTabWindow_Story : MainTabWindow
             Dialog_Welcome.AiStep(ref y, inRect.width);
             y += 10;
         }
+        if (master.History.Count + master.Chapters.Count == 0) return;
         page = Page.Chronicle;
-        if (master.History.Count + master.Chapters.Count > 0) DrawPage(new Rect(0, y, inRect.width, inRect.height - y), master);
+        DrawPage(new Rect(0, y, inRect.width, inRect.height - y), master);
     }
 
     private void DrawPage(Rect body, GameMaster master)

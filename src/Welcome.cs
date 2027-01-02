@@ -34,7 +34,6 @@ public class Dialog_Welcome : Window
 
     public override void DoWindowContents(Rect inRect)
     {
-        UnwrittenMod.Instance.LookAround(Settings.Current);
         UnwrittenMod.Title(new Rect(0, 0, inRect.width, 34), Say("Unwritten.Welcome"));
         Widgets.Label(new Rect(0, 40, inRect.width, 24), Say("Unwritten.ThankYou"));
 
@@ -48,17 +47,21 @@ public class Dialog_Welcome : Window
 
     internal static void AiStep(ref float height, float width)
     {
+        UnwrittenMod.Instance.LookAround(Settings.Current);
         bool works = UnwrittenMod.Instance.Works;
         if (!Step(ref height, width, Say("Unwritten.YourAi"), Status(Settings.Current), works, Say(works ? "Unwritten.AiSettings" : "Unwritten.ConnectAi"))) return;
         UnwrittenMod.Instance.page = UnwrittenMod.Page.AI;
         Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
     }
 
+    // The game loads a colony without a storyteller when the mod it came from is gone.
+    internal static string NotPlayedByAi => Say("Unwritten.NotPlayedByAi", Find.Storyteller.def is { } teller ? (string)teller.LabelCap : Say("Unwritten.YourStoryteller"));
+
     internal static void StorytellerStep(ref float height, float width)
     {
         var teller = Find.Storyteller.def;
-        bool ours = Catalog.IsOurs(teller);
-        if (Step(ref height, width, Say("Unwritten.YourStoryteller"), Say(ours ? "Unwritten.PlayedByAi" : "Unwritten.NotPlayedByAi", (string)teller.LabelCap), ours, Say("Unwritten.ChooseStoryteller")))
+        bool ours = teller != null && Catalog.IsOurs(teller);
+        if (Step(ref height, width, Say("Unwritten.YourStoryteller"), ours ? Say("Unwritten.PlayedByAi", (string)teller.LabelCap) : NotPlayedByAi, ours, Say("Unwritten.ChooseStoryteller")))
             Find.WindowStack.Add(new Page_SelectStorytellerInGame());
     }
 
