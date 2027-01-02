@@ -51,7 +51,7 @@ public class MainTabWindow_Story : MainTabWindow
         if (animal != null) title = title.TrimEnd('.');
         else if (state == "Planning" && master.AwaitsAnswer) title = title.TrimEnd('.') + GenText.MarchingEllipsis();
         UnwrittenMod.Title(new Rect(0, 0, TitleWidth, 34), title);
-        if (animal != null) DrawAnimal(title, animal, runs: !master.AwaitsClick && (master.AwaitsAnswer || ProblemReport.AwaitsAnswer));
+        if (animal != null) DrawAnimal(title, animal, Exchange.AnyUnderway);
         GUI.color = Color.white;
 
         if (Widgets.ButtonText(new Rect(inRect.width - 125, 0, 125, 32), Say("Unwritten.Settings"))) Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));

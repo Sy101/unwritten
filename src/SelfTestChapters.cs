@@ -55,9 +55,9 @@ public partial class SelfTest
         Master.ToKnow = "Rose and Mia are sisters.";
         SayChapter();
         SayCheck();
-        bool idle = !ProblemReport.AwaitsAnswer;
+        bool idle = !Exchange.AnyUnderway;
         Master.WriteChapter();
-        Check(idle && ProblemReport.AwaitsAnswer && !Master.AwaitsAnswer, "the AI is at work while it writes a chapter, and idle before");
+        Check(idle && Exchange.AnyUnderway && !Master.AwaitsAnswer, "the AI is at work while it writes a chapter, and idle before");
         while (!Master.ChecksChapter) yield return 0;
         Check(Master.WritesChapter && Last().text == First && LastMessage() == "", "the first version is kept while it is checked, but not announced yet: " + LastMessage());
         while (Master.WritesChapter) yield return 0;
