@@ -49,7 +49,7 @@
   <Unwritten.SetUp>Set it up</Unwritten.SetUp>
   <Unwritten.HavePlanOrKey>Do you already have a Claude, ChatGPT or Google AI plan, or an API key?</Unwritten.HavePlanOrKey>
   <Unwritten.OtherWays>Other ways</Unwritten.OtherWays>
-  <Unwritten.SendsOnClick>Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). One click covers a whole plan for the story, with everything the AI then looks up or corrects for it. You can change this under Advanced.</Unwritten.SendsOnClick>
+  <Unwritten.SendsOnClick>Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. One click covers a whole plan for the story, with everything the AI then looks up or corrects for it.</Unwritten.SendsOnClick>
   <Unwritten.SendsByItself>Requests are sent by themselves, because "Ask me before sending" is off under Advanced.</Unwritten.SendsByItself>
   <Unwritten.SafestChoices>The safest choices are a local model or an API key.</Unwritten.SafestChoices>
   <Unwritten.UseMyPlan>Use my plan</Unwritten.UseMyPlan>
@@ -161,7 +161,7 @@
   <Unwritten.EveryonePrays>Everyone can pray to the storyteller</Unwritten.EveryonePrays>
   <Unwritten.EveryonePrays.Tip>Otherwise only the leader and the moral guides of your ideoligions can. Either way, one prayer a day is heard.</Unwritten.EveryonePrays.Tip>
   <Unwritten.TalkDirectly>Write to the storyteller directly</Unwritten.TalkDirectly>
-  <Unwritten.TalkDirectly.Tip>Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony.</Unwritten.TalkDirectly.Tip>
+  <Unwritten.TalkDirectly.Tip>Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message starts a plan of its own, with the whole report on your colony. It counts as your click for that plan.</Unwritten.TalkDirectly.Tip>
   <Unwritten.Remarks>Short remarks from the storyteller</Unwritten.Remarks>
   <Unwritten.Remarks.Tip>Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens.</Unwritten.Remarks.Tip>
   <Unwritten.RemindOfQuests>Reminders about your open quests</Unwritten.RemindOfQuests>
@@ -440,7 +440,7 @@
   <Unwritten.Stopped>{0} stopped with code {1}: {2}</Unwritten.Stopped>
   <Unwritten.ReadOnlyPart>{0} read only part of the report.</Unwritten.ReadOnlyPart>
   <Unwritten.SetContextLength>(Set its context length to 32,000 tokens or more.)</Unwritten.SetContextLength>
-  <Unwritten.OtherService>Another AI service was chosen.</Unwritten.OtherService>
+  <Unwritten.OtherService>The settings for the AI were changed.</Unwritten.OtherService>
   <Unwritten.NotSentInTime>The request was not sent in time.</Unwritten.NotSentInTime>
   <Unwritten.TookTooLong>Planning took too long.</Unwritten.TookTooLong>
   <Unwritten.KeptAsking>The AI kept asking for details instead of making a plan.</Unwritten.KeptAsking>

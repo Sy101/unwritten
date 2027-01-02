@@ -87,8 +87,8 @@
   <Unwritten.HavePlanOrKey>你已经有Claude、ChatGPT或Google AI订阅，或API密钥了吗？</Unwritten.HavePlanOrKey>
   <!-- EN: Other ways -->
   <Unwritten.OtherWays>其他方式</Unwritten.OtherWays>
-  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). One click covers a whole plan for the story, with everything the AI then looks up or corrects for it. You can change this under Advanced. -->
-  <Unwritten.SendsOnClick>不会自动向AI发送任何内容：本Mod会等你点击「发送」后才发送（屏幕右侧显示事件的位置会出现通知）。一次点击适用于整个故事计划，包括AI随后为它查询或修正的所有内容。可在「高级」中更改。</Unwritten.SendsOnClick>
+  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. One click covers a whole plan for the story, with everything the AI then looks up or corrects for it. -->
+  <Unwritten.SendsOnClick>不会自动向AI发送任何内容：本Mod会等你点击「发送」后才发送（屏幕右侧显示事件的位置会出现通知）。可在「高级」中更改。一次点击涵盖一份完整的故事计划，包括AI随后为它查询或修正的所有内容。</Unwritten.SendsOnClick>
   <!-- EN: Requests are sent by themselves, because "Ask me before sending" is off under Advanced. -->
   <Unwritten.SendsByItself>请求会自动发送，因为「高级」中的「发送前先询问我」已关闭。</Unwritten.SendsByItself>
   <!-- EN: The safest choices are a local model or an API key. -->
@@ -293,8 +293,8 @@
   <Unwritten.EveryonePrays.Tip>否则只有领袖和各文化的传道者可以祈祷。无论哪种情况，每天只有一次祈祷会被听到。</Unwritten.EveryonePrays.Tip>
   <!-- EN: Write to the storyteller directly -->
   <Unwritten.TalkDirectly>直接给叙事者写信</Unwritten.TalkDirectly>
-  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
-  <Unwritten.TalkDirectly.Tip>在「故事」标签页中增加一页，让你以自己的身份与AI对话。这会稍微破坏沉浸感：在故事里，你的殖民者可以向叙事者祈祷。每条消息都是一次单独的请求，并附上殖民地的完整报告。</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message starts a plan of its own, with the whole report on your colony. It counts as your click for that plan. -->
+  <Unwritten.TalkDirectly.Tip>在「故事」标签页中增加一页，让你以自己的身份与AI对话。这会稍微破坏沉浸感：在故事里，你的殖民者可以向叙事者祈祷。每条消息都会启动一份单独的计划，并附上殖民地的完整报告，同时视为你为该计划点击了一次。</Unwritten.TalkDirectly.Tip>
   <!-- EN: Short remarks from the storyteller -->
   <Unwritten.Remarks>叙事者的简短点评</Unwritten.Remarks>
   <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
@@ -370,7 +370,7 @@
   <!-- EN: Ask me before sending -->
   <Unwritten.AskFirst>发送前先询问我</Unwritten.AskFirst>
   <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. One click covers a whole plan for the story: what the AI looks up or corrects for it is sent without asking again, usually one or two requests in all, sometimes more. If another AI has to take over, the mod asks again. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
-  <Unwritten.AskFirst.Tip>使用订阅时默认开启。不会自动向AI发送任何内容：本Mod会等你在弹出的信件或「故事」标签页中点击「发送」，或点击屏幕右侧的警报。一次点击适用于整个计划：AI为它查询或修正的内容会直接发送，不再询问，通常总共一到两次请求，有时更多。如果需要由其他AI接手，本Mod会再次询问。撰写章节无需再次点击，但核对事实需要。如果你不点击，上一个计划用完后，就由备用叙事者接手。</Unwritten.AskFirst.Tip>
+  <Unwritten.AskFirst.Tip>使用订阅时默认开启。不会自动向AI发送任何内容：本Mod会等你在弹出的信件或「故事」标签页中点击「发送」，或点击屏幕右侧的警报。一次点击涵盖一份完整的计划：AI为它查询或修正的内容会直接发送，不再询问，通常总共一到两次请求，有时更多。如果需要由其他AI接手，本Mod会再次询问。撰写章节无需再次点击，但核对事实需要。如果你不点击，上一个计划用完后，就由备用叙事者接手。</Unwritten.AskFirst.Tip>
   <!-- EN: Look for unusual events -->
   <Unwritten.UnusualEvents>寻找不寻常的事件</Unwritten.UnusualEvents>
   <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
@@ -792,8 +792,8 @@
   <Unwritten.ReadOnlyPart>{0}只读取了部分报告。</Unwritten.ReadOnlyPart>
   <!-- EN: (Set its context length to 32,000 tokens or more.) -->
   <Unwritten.SetContextLength>（请将其上下文长度设为32000个token或更多。）</Unwritten.SetContextLength>
-  <!-- EN: Another AI service was chosen. -->
-  <Unwritten.OtherService>已改选其他AI服务。</Unwritten.OtherService>
+  <!-- EN: The settings for the AI were changed. -->
+  <Unwritten.OtherService>AI设置已更改。</Unwritten.OtherService>
   <!-- EN: The request was not sent in time. -->
   <Unwritten.NotSentInTime>请求没有及时发送。</Unwritten.NotSentInTime>
   <!-- EN: Planning took too long. -->

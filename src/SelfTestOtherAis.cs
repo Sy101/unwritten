@@ -135,6 +135,15 @@ public partial class SelfTest
         yield return WaitForTalk();
         yield return WhileThinking();
         Check(got.Count == before + 1 && InPlans("From the newly chosen AI") && Failures() == 0, $"then the new one makes the plan: {got.Count - before}, {Master.Problem}");
+        local.Enqueue(JsonNode.Parse("""{"lookups":[{"kind":"log","query":"x"}],"events":[]}""").AsObject());
+        before = got.Count;
+        string here = Set.address;
+        Master.PlanNow(byPlayer: true);
+        yield return WaitForTalk();
+        Set.address = "http://localhost:1/v1";
+        yield return WhileThinking(untilAsked: true);
+        Set.address = here;
+        Check(got.Count == before + 1 && !Master.Thinking && ProblemSays("settings for the AI"), $"with another address, the old one gets nothing more: {got.Count - before}, {Master.Problem}");
         UseAi("claude", "sonnet");
 
         PlanList.Clear();

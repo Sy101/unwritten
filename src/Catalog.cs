@@ -184,7 +184,7 @@ public sealed class Scan
     private const double MillisecondsPerTick = 1.0;
 
     public readonly Map Map = Colony.Home;
-    internal readonly (Service, string, string) Ai = Settings.Current.Ai;
+    internal readonly object Setup = Settings.Current.Setup;
     public bool Clicked;
     public readonly List<(string place, IncidentDef def)> Events = [];
     public readonly List<QuestScriptDef> Quests = [];

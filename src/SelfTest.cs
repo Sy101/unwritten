@@ -989,21 +989,28 @@ public partial class SelfTest(Game game) : GameComponent
         Set.aiOn = true;
         yield return Ticks(600);
         Check(Asked == asked + 3 && Master.AwaitsClick, "nor does one from before the AI was switched off");
-        foreach (string change in new[] { "service", "model" })
+        foreach (string change in new[] { "service", "model", "key", "model for corrections" })
         {
+            void Other(bool on)
+            {
+                if (change == "service") Set.service = on ? "claude-key" : "claude";
+                else if (change == "model") Set.model = on ? "opus" : "sonnet";
+                else if (change == "key") Set.Key = on ? "sk-other" : "";
+                else Set.correctionModel = on ? "haiku" : "";
+            }
             SayLookup("log", "x");
             int had = Asked;
             Master.PlanNow(byPlayer: true);
             yield return WaitForTalk();
             bool sending = Master.Thinking && !Master.AwaitsClick;
-            UseAi(change == "service" ? "claude-key" : "claude", change == "model" ? "opus" : "sonnet");
+            Other(true);
             yield return WhileThinking(untilAsked: true);
-            UseAi("claude", "sonnet");
-            Check(sending && !Master.Thinking && Asked == had + 1 && ProblemSays("Another AI service"), $"with another {change}, nothing more is sent on the old click: {Asked - had}, {Master.Problem}");
+            Other(false);
+            Check(sending && !Master.Thinking && Asked == had + 1 && ProblemSays("settings for the AI"), $"with another {change}, nothing more is sent on the old click: {Asked - had}, {Master.Problem}");
             asked = Asked;
-            UseAi(change == "service" ? "claude-key" : "claude", change == "model" ? "opus" : "sonnet");
+            Other(true);
             Master.PlanNow(byPlayer: true);
-            UseAi("claude", "sonnet");
+            Other(false);
             yield return Ticks(600);
             Check(Asked == asked && !Master.Thinking && Master.AwaitsClick, $"a click for one {change} sends nothing to another");
         }

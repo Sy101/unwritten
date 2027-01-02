@@ -56,7 +56,9 @@ public sealed class Conversation
     private Service service;
     private Access planning, correcting;
     private TimeSpan longest = Settings.Current.Timeout;
-    private readonly List<(Service service, string model, string address)> tried = [];
+    private readonly List<(Service service, string model)> tried = [];
+    private readonly object firstSetup = Settings.Current.Setup;
+    private object setup;
     private bool over; // Another AI would not help, or must not be asked.
     private bool sent;
 
@@ -71,7 +73,7 @@ public sealed class Conversation
     public bool AwaitsClick { get; private set; }
     public Phrase WhyBackupAi { get; private set; } // Null while the first AI is asked.
     public Service Service => service;
-    public bool OtherChosen => tried[0] != Settings.Current.Ai;
+    public bool OtherChosen => !Settings.Current.Setup.Equals(firstSetup);
     public Phrase Asks => new("Unwritten.List", service.Label, service.NameOf(tried[^1].model));
 
     public Conversation(GameMaster master, Scan scan, Map map)
@@ -91,7 +93,7 @@ public sealed class Conversation
     private bool Use(Settings ai)
     {
         tried.Add(ai.Ai);
-        clicked = false;
+        (setup, clicked) = (ai.Setup, false);
         (service, planning) = (ai.Service, ai.With(ai.Planning));
         correcting = planning with { How = ai.Correcting };
         talk[0] = report + (service.Local ? Briefing.Reminder(master, map) : "");
@@ -171,7 +173,7 @@ public sealed class Conversation
     private static Phrase OtherService => new("Unwritten.OtherService");
 
     // The player may have left it because of the risk or the cost.
-    private bool Left => OtherChosen || WhyBackupAi != null && !Settings.Current.BackupAis.Any(each => each.Ai == tried[^1]);
+    private bool Left => OtherChosen || WhyBackupAi != null && !Settings.Current.BackupAis.Any(each => each.Setup.Equals(setup));
 
     private void SendNext()
     {

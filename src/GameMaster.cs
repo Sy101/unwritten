@@ -160,11 +160,11 @@ public class GameMaster : GameComponent
     private readonly List<Pawn> goneMeanwhile = [];
     private bool planAgainSoon;
     private bool readyToPlan;
-    private (Service, string, string)? clickedFor; // A click counts only for the AI the player had then.
+    private object clickedFor; // A click counts only for the AI the player had then.
     private bool Clicked
     {
-        get => clickedFor == Settings.Current.Ai;
-        set => clickedFor = value ? Settings.Current.Ai : null;
+        get => Settings.Current.Setup.Equals(clickedFor);
+        set => clickedFor = value ? Settings.Current.Setup : null;
     }
     private object told;
     public ChoiceLetter_Send SendLetter;
@@ -344,7 +344,7 @@ public class GameMaster : GameComponent
             var done = scan;
             scan = null;
             // Ticks run before GameComponentUpdate, so aiOn may be off already.
-            if (done.Map == null || done.Map != Colony.Home || done.Ai != Settings.Current.Ai || !Settings.Current.aiOn) return;
+            if (done.Map == null || done.Map != Colony.Home || !Settings.Current.Setup.Equals(done.Setup) || !Settings.Current.aiOn) return;
             if (Settings.Current.AskFirst && !done.Clicked && Settings.Current.Missing == null) return; // Nobody was asked for the click it needs now.
             goneMeanwhile.Clear();
             planAgainSoon = Clicked = false;

@@ -87,8 +87,8 @@
   <Unwritten.HavePlanOrKey>Masz już abonament Claude, ChatGPT lub Google AI albo klucz API?</Unwritten.HavePlanOrKey>
   <!-- EN: Other ways -->
   <Unwritten.OtherWays>Inne sposoby</Unwritten.OtherWays>
-  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). One click covers a whole plan for the story, with everything the AI then looks up or corrects for it. You can change this under Advanced. -->
-  <Unwritten.SendsOnClick>Nic nie trafia do AI samo z siebie: mod czeka, aż klikniesz „Wyślij” (powiadomienie pojawi się po prawej stronie ekranu, tam gdzie wydarzenia). Jedno kliknięcie obejmuje cały plan fabuły, razem ze wszystkim, co AI potem do niego sprawdzi lub poprawi. Możesz to zmienić na stronie „Zaawansowane”.</Unwritten.SendsOnClick>
+  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. One click covers a whole plan for the story, with everything the AI then looks up or corrects for it. -->
+  <Unwritten.SendsOnClick>Nic nie trafia do AI samo z siebie: mod czeka, aż klikniesz „Wyślij” (powiadomienie pojawi się po prawej stronie ekranu, tam gdzie wydarzenia). Możesz to zmienić na stronie „Zaawansowane”. Jedno kliknięcie obejmuje cały plan fabuły, razem ze wszystkim, co AI potem do niego sprawdzi lub poprawi.</Unwritten.SendsOnClick>
   <!-- EN: Requests are sent by themselves, because "Ask me before sending" is off under Advanced. -->
   <Unwritten.SendsByItself>Zapytania wysyłają się same, bo na stronie „Zaawansowane” wyłączono opcję „Pytaj przed wysłaniem”.</Unwritten.SendsByItself>
   <!-- EN: The safest choices are a local model or an API key. -->
@@ -293,8 +293,8 @@
   <Unwritten.EveryonePrays.Tip>W przeciwnym razie mogą to robić tylko lider i przewodnicy moralni Twoich ideologii. Tak czy inaczej, wysłuchana zostaje jedna modlitwa dziennie.</Unwritten.EveryonePrays.Tip>
   <!-- EN: Write to the storyteller directly -->
   <Unwritten.TalkDirectly>Pisanie wprost do narratora</Unwritten.TalkDirectly>
-  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
-  <Unwritten.TalkDirectly.Tip>Dodaje do zakładki Fabuła stronę, na której rozmawiasz z AI we własnym imieniu. To trochę psuje klimat: w samej opowieści do narratora mogą modlić się Twoi ludzie. Każda wiadomość to osobne zapytanie z całym raportem o Twojej kolonii.</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message starts a plan of its own, with the whole report on your colony. It counts as your click for that plan. -->
+  <Unwritten.TalkDirectly.Tip>Dodaje do zakładki Fabuła stronę, na której rozmawiasz z AI we własnym imieniu. To trochę psuje klimat: w samej opowieści do narratora mogą modlić się Twoi ludzie. Każda wiadomość uruchamia osobny plan, z całym raportem o Twojej kolonii. Liczy się jako Twoje kliknięcie dla tego planu.</Unwritten.TalkDirectly.Tip>
   <!-- EN: Short remarks from the storyteller -->
   <Unwritten.Remarks>Krótkie uwagi narratora</Unwritten.Remarks>
   <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
@@ -792,8 +792,8 @@
   <Unwritten.ReadOnlyPart>{0}: przeczytano tylko część raportu.</Unwritten.ReadOnlyPart>
   <!-- EN: (Set its context length to 32,000 tokens or more.) -->
   <Unwritten.SetContextLength>(Ustaw długość kontekstu na co najmniej 32 000 tokenów).</Unwritten.SetContextLength>
-  <!-- EN: Another AI service was chosen. -->
-  <Unwritten.OtherService>Wybrano inną usługę AI.</Unwritten.OtherService>
+  <!-- EN: The settings for the AI were changed. -->
+  <Unwritten.OtherService>Zmieniono ustawienia AI.</Unwritten.OtherService>
   <!-- EN: The request was not sent in time. -->
   <Unwritten.NotSentInTime>Zapytanie nie zostało wysłane na czas.</Unwritten.NotSentInTime>
   <!-- EN: Planning took too long. -->

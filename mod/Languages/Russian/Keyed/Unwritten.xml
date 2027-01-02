@@ -87,8 +87,8 @@
   <Unwritten.HavePlanOrKey>У вас уже есть подписка Claude, ChatGPT или Google AI либо ключ API?</Unwritten.HavePlanOrKey>
   <!-- EN: Other ways -->
   <Unwritten.OtherWays>Другие способы</Unwritten.OtherWays>
-  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). One click covers a whole plan for the story, with everything the AI then looks up or corrects for it. You can change this under Advanced. -->
-  <Unwritten.SendsOnClick>Сам по себе мод ничего не отправляет ИИ: он ждёт, пока вы не нажмёте «Отправить» (оповещение появится справа на экране, там же, где и события). Одно нажатие действует на весь план истории, со всем, что ИИ затем запросит или исправит для него. Это можно изменить в разделе «Расширенные».</Unwritten.SendsOnClick>
+  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. One click covers a whole plan for the story, with everything the AI then looks up or corrects for it. -->
+  <Unwritten.SendsOnClick>Сам по себе мод ничего не отправляет ИИ: он ждёт, пока вы не нажмёте «Отправить» (оповещение появится справа на экране, там же, где и события). Это можно изменить в разделе «Расширенные». Одно нажатие действует на весь план истории, со всем, что ИИ затем запросит или исправит для него.</Unwritten.SendsOnClick>
   <!-- EN: Requests are sent by themselves, because "Ask me before sending" is off under Advanced. -->
   <Unwritten.SendsByItself>Запросы отправляются сами, потому что в разделе «Расширенные» выключено «Спрашивать перед отправкой».</Unwritten.SendsByItself>
   <!-- EN: The safest choices are a local model or an API key. -->
@@ -293,8 +293,8 @@
   <Unwritten.EveryonePrays.Tip>Иначе это могут только лидер и моральные наставники ваших идеолигий. В любом случае рассказчик слышит одну молитву в день.</Unwritten.EveryonePrays.Tip>
   <!-- EN: Write to the storyteller directly -->
   <Unwritten.TalkDirectly>Писать рассказчику напрямую</Unwritten.TalkDirectly>
-  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
-  <Unwritten.TalkDirectly.Tip>Добавляет на вкладку «Сюжет» страницу, где вы можете говорить с ИИ от своего лица. Это немного мешает погружению: внутри истории рассказчику могут молиться сами поселенцы. Каждое сообщение — отдельный запрос с полной сводкой о поселении.</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message starts a plan of its own, with the whole report on your colony. It counts as your click for that plan. -->
+  <Unwritten.TalkDirectly.Tip>Добавляет на вкладку «Сюжет» страницу, где вы можете говорить с ИИ от своего лица. Это немного мешает погружению: внутри истории рассказчику могут молиться сами поселенцы. Каждое сообщение запускает отдельный план с полной сводкой о поселении и считается вашим нажатием для этого плана.</Unwritten.TalkDirectly.Tip>
   <!-- EN: Short remarks from the storyteller -->
   <Unwritten.Remarks>Короткие замечания рассказчика</Unwritten.Remarks>
   <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
@@ -370,7 +370,7 @@
   <!-- EN: Ask me before sending -->
   <Unwritten.AskFirst>Спрашивать перед отправкой</Unwritten.AskFirst>
   <!-- EN: On from the start if you use a plan. Nothing is sent to the AI on its own: the mod waits until you click "Send" in the letter that comes up or in the Story tab, or the alert on the right of the screen. One click covers a whole plan for the story: what the AI looks up or corrects for it is sent without asking again, usually one or two requests in all, sometimes more. If another AI has to take over, the mod asks again. A chapter needs no second click, but its fact check does. If you don't click, your backup storyteller takes over once the last plan has run out. -->
-  <Unwritten.AskFirst.Tip>С подпиской включено с самого начала. Сам по себе мод ничего не отправляет ИИ: он ждёт, пока вы не нажмёте «Отправить» в пришедшем письме или на вкладке «Сюжет» либо не щёлкнете по оповещению справа на экране. Одно нажатие действует на весь план: всё, что ИИ запрашивает или исправляет для него, отправляется без нового вопроса — обычно один или два запроса в сумме, иногда больше. Если его должен заменить другой ИИ, мод спросит снова. Для главы второе нажатие не требуется, а для проверки фактов в ней — требуется. Если ничего не нажимать, то после завершения последнего плана историю поведёт запасной рассказчик.</Unwritten.AskFirst.Tip>
+  <Unwritten.AskFirst.Tip>С подпиской включено с самого начала. Сам по себе мод ничего не отправляет ИИ: он ждёт, пока вы не нажмёте «Отправить» в пришедшем письме или на вкладке «Сюжет» либо не щёлкнете по оповещению справа на экране. Одно нажатие действует на весь план: всё, что ИИ запрашивает или исправляет для него, отправляется без нового вопроса — обычно один или два запроса в сумме, иногда больше. Если за план должен взяться другой ИИ, мод спросит снова. Для главы второе нажатие не требуется, а для проверки фактов в ней — требуется. Если ничего не нажимать, то после завершения последнего плана историю поведёт запасной рассказчик.</Unwritten.AskFirst.Tip>
   <!-- EN: Look for unusual events -->
   <Unwritten.UnusualEvents>Искать необычные события</Unwritten.UnusualEvents>
   <!-- EN: The AI skips the obvious ideas, such as traders and visitors, and looks for events that fit your own people and neighbours. It often looks them up first, and each time is one more request. Switched off, it will likely use fewer requests, but the story gets a bit more ordinary and repeats itself more often. -->
@@ -792,8 +792,8 @@
   <Unwritten.ReadOnlyPart>{0}: прочитана только часть сводки.</Unwritten.ReadOnlyPart>
   <!-- EN: (Set its context length to 32,000 tokens or more.) -->
   <Unwritten.SetContextLength>(Задайте длину контекста не меньше 32 000 токенов.)</Unwritten.SetContextLength>
-  <!-- EN: Another AI service was chosen. -->
-  <Unwritten.OtherService>Выбран другой сервис ИИ.</Unwritten.OtherService>
+  <!-- EN: The settings for the AI were changed. -->
+  <Unwritten.OtherService>Настройки ИИ были изменены.</Unwritten.OtherService>
   <!-- EN: The request was not sent in time. -->
   <Unwritten.NotSentInTime>Запрос не был отправлен вовремя.</Unwritten.NotSentInTime>
   <!-- EN: Planning took too long. -->

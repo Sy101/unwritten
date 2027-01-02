@@ -87,8 +87,8 @@
   <Unwritten.HavePlanOrKey>이미 Claude, ChatGPT, Google AI 요금제나 API 키가 있나요?</Unwritten.HavePlanOrKey>
   <!-- EN: Other ways -->
   <Unwritten.OtherWays>다른 방법</Unwritten.OtherWays>
-  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). One click covers a whole plan for the story, with everything the AI then looks up or corrects for it. You can change this under Advanced. -->
-  <Unwritten.SendsOnClick>AI에게 자동으로 전송되는 것은 없습니다. 모드는 "보내기"를 클릭할 때까지 기다립니다. (사건이 표시되는 화면 오른쪽에 알림이 나타납니다.) 한 번의 클릭은 이야기 계획 하나 전체에 적용되며, AI가 이어서 그 계획을 위해 찾아보거나 고치는 것도 모두 포함됩니다. 고급 페이지에서 바꿀 수 있습니다.</Unwritten.SendsOnClick>
+  <!-- EN: Nothing is sent to the AI on its own: the mod waits until you click "Send" (you get a notification on the right of the screen, where your events appear). You can change this under Advanced. One click covers a whole plan for the story, with everything the AI then looks up or corrects for it. -->
+  <Unwritten.SendsOnClick>AI에게 자동으로 전송되는 것은 없습니다. 모드는 "보내기"를 클릭할 때까지 기다립니다. (사건이 표시되는 화면 오른쪽에 알림이 나타납니다.) 고급 페이지에서 바꿀 수 있습니다. 한 번의 클릭은 이야기 계획 하나 전체에 적용되며, AI가 이어서 그 계획을 위해 찾아보거나 고치는 것도 모두 포함됩니다.</Unwritten.SendsOnClick>
   <!-- EN: Requests are sent by themselves, because "Ask me before sending" is off under Advanced. -->
   <Unwritten.SendsByItself>고급 페이지의 "보내기 전에 먼저 묻기"가 꺼져 있어 요청이 자동으로 전송됩니다.</Unwritten.SendsByItself>
   <!-- EN: The safest choices are a local model or an API key. -->
@@ -293,8 +293,8 @@
   <Unwritten.EveryonePrays.Tip>끄면 지도자와 사상의 종교 지도자만 기도할 수 있습니다. 어느 쪽이든 하루에 한 번만 기도를 들어줍니다.</Unwritten.EveryonePrays.Tip>
   <!-- EN: Write to the storyteller directly -->
   <Unwritten.TalkDirectly>이야기꾼에게 직접 글쓰기</Unwritten.TalkDirectly>
-  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message is a request of its own, with the whole report on your colony. -->
-  <Unwritten.TalkDirectly.Tip>이야기 탭에 플레이어로서 AI와 대화할 수 있는 페이지를 추가합니다. 몰입이 조금 깨질 수 있습니다. 이야기 속에서는 정착민이 대신 이야기꾼에게 기도할 수 있습니다. 메시지마다 정착지 보고서 전체가 담긴 요청을 하나씩 사용합니다.</Unwritten.TalkDirectly.Tip>
+  <!-- EN: Adds a page to the Story tab where you can talk to the AI as yourself. That breaks the immersion a bit: inside the story, your people can pray to the storyteller instead. Each message starts a plan of its own, with the whole report on your colony. It counts as your click for that plan. -->
+  <Unwritten.TalkDirectly.Tip>이야기 탭에 플레이어로서 AI와 대화할 수 있는 페이지를 추가합니다. 몰입이 조금 깨질 수 있습니다. 이야기 속에서는 정착민이 대신 이야기꾼에게 기도할 수 있습니다. 메시지마다 정착지 보고서 전체와 함께 새 계획이 시작되며, 그 계획에 대한 클릭으로 간주됩니다.</Unwritten.TalkDirectly.Tip>
   <!-- EN: Short remarks from the storyteller -->
   <Unwritten.Remarks>이야기꾼의 짧은 한마디</Unwritten.Remarks>
   <!-- EN: Now and then, your storyteller comments on the colony in one line at the top left, at most every 8 in-game hours. You can read these lines again in the Story tab. The AI writes them together with each plan, so they cost no extra request, only a few more tokens. -->
@@ -792,8 +792,8 @@
   <Unwritten.ReadOnlyPart>{0}에서 보고서의 일부만 읽었습니다.</Unwritten.ReadOnlyPart>
   <!-- EN: (Set its context length to 32,000 tokens or more.) -->
   <Unwritten.SetContextLength>(컨텍스트 길이를 32,000토큰 이상으로 설정하세요.)</Unwritten.SetContextLength>
-  <!-- EN: Another AI service was chosen. -->
-  <Unwritten.OtherService>다른 AI 서비스를 선택했습니다.</Unwritten.OtherService>
+  <!-- EN: The settings for the AI were changed. -->
+  <Unwritten.OtherService>AI 설정이 변경되었습니다.</Unwritten.OtherService>
   <!-- EN: The request was not sent in time. -->
   <Unwritten.NotSentInTime>요청을 제때 보내지 않았습니다.</Unwritten.NotSentInTime>
   <!-- EN: Planning took too long. -->
