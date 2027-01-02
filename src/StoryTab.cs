@@ -4,11 +4,6 @@ using static Unwritten.Phrase;
 
 namespace Unwritten;
 
-public class MainButtonWorker_Story : MainButtonWorker_ToggleTab
-{
-    public override bool Visible => base.Visible && GameMaster.Current is { Active: true };
-}
-
 public class MainTabWindow_Story : MainTabWindow
 {
     internal enum Page { Decisions, Chronicle, Plans, Talk }
@@ -48,14 +43,19 @@ public class MainTabWindow_Story : MainTabWindow
         preventCameraMotion = page == Page.Talk && GUI.GetNameOfFocusedControl() == "UnwrittenTalk"; // Or W, A, S and D would move the map too.
         if (GameMaster.Current is not { } master) return;
         var settings = Settings.Current;
-        bool away = settings.aiOn && !master.Thinking && !master.AiInCharge && master.Problem != null;
+        bool away = master.Active && settings.aiOn && !master.Thinking && !master.AiInCharge && master.Problem != null;
         GUI.color = away ? ColorLibrary.Yellow : Color.white;
-        string state = !settings.aiOn ? "Off" : master.AwaitsClick ? "WaitingForYou" : master.Thinking ? "Planning" : master.AiInCharge ? "InCharge" : away ? "Away" : "Waiting";
+        string state = !master.Active ? "NotTelling" : !settings.aiOn ? "Off" : master.AwaitsClick ? "WaitingForYou" : master.Thinking ? "Planning" : master.AiInCharge ? "InCharge" : away ? "Away" : "Waiting";
         string title = Say("Unwritten.State." + state);
         UnwrittenMod.Title(new Rect(0, 0, TitleWidth, 34), state == "Planning" && master.AwaitsAnswer ? title.TrimEnd('.') + GenText.MarchingEllipsis() : title);
         GUI.color = Color.white;
 
         if (Widgets.ButtonText(new Rect(inRect.width - 125, 0, 125, 32), Say("Unwritten.Settings"))) Find.WindowStack.Add(new Dialog_ModSettings(UnwrittenMod.Instance));
+        if (!master.Active)
+        {
+            DrawWithoutAi(inRect, master);
+            return;
+        }
         bool send = master.AwaitsClick;
         string whyNot = send ? null : settings.WhyNoRequest(master.Thinking ? Say("Unwritten.AlreadyPlanning") : null);
         var planNow = new Rect(inRect.width - 260, 0, 125, 32);
@@ -89,11 +89,30 @@ public class MainTabWindow_Story : MainTabWindow
         if (Widgets.ButtonText(know, knowLabel)) Find.WindowStack.Add(new Dialog_ToKnow(master));
         var known = new Rect(know.xMax + 10, y + 3, inRect.width - know.xMax - 10, 24);
         UnwrittenMod.Gray(known, knows.Truncate(known.width, shortened));
-        y += know.height + 8 + TabDrawer.TabHeight;
+        y += know.height + 8;
+        DrawPage(new Rect(0, y, inRect.width, inRect.height - y), master);
+    }
 
-        var body = new Rect(0, y, inRect.width, inRect.height - y);
+    private void DrawWithoutAi(Rect inRect, GameMaster master)
+    {
+        float y = 44;
+        Dialog_Welcome.StorytellerStep(ref y, inRect.width);
+        y += 10;
+        if (Settings.Current.MissingWith(UnwrittenMod.ShownPath(Settings.Current)) != null)
+        {
+            Dialog_Welcome.AiStep(ref y, inRect.width);
+            y += 10;
+        }
+        if (master.History.Count + master.Chapters.Count == 0) return;
+        page = Page.Chronicle;
+        DrawPage(new Rect(0, y, inRect.width, inRect.height - y), master);
+    }
+
+    private void DrawPage(Rect body, GameMaster master)
+    {
+        body.yMin += TabDrawer.TabHeight;
         Widgets.DrawMenuSection(body);
-        TabDrawer.DrawTabs(body, tabs);
+        TabDrawer.DrawTabs(body, master.Active ? tabs : tabs.FindAll(tab => tab.Selected));
         body = body.ContractedBy(12);
         if (page == Page.Plans)
         {
@@ -107,7 +126,7 @@ public class MainTabWindow_Story : MainTabWindow
             string copyLabel = Say("Unwritten.CopyHistory"), saveLabel = Say("Unwritten.SaveBook"), writeLabel = Say(master.ChapterAwaitsClick ? "Unwritten.WriteChapter" : master.ChecksChapter ? "Unwritten.Checking" : master.WritesChapter ? "Unwritten.Writing" : "Unwritten.WriteChapter");
             float copyWidth = Wide(copyLabel, 125, 20), writeWidth = Wide(writeLabel, 135, 20), saveWidth = Wide(saveLabel, 125, 20);
             var write = new Rect(body.xMax - copyWidth - 10 - writeWidth, body.y, writeWidth, 28);
-            TooltipHandler.TipRegion(write, noChapter ?? Say("Unwritten.WriteChapter.Tip", (string)Find.Storyteller.def.LabelCap, settings.Service.Label) + (settings.checkChapters ? "\n\n" + Say("Unwritten.CheckCosts") : ""));
+            TooltipHandler.TipRegion(write, noChapter ?? Say("Unwritten.WriteChapter.Tip", (string)Find.Storyteller.def.LabelCap, Settings.Current.Service.Label) + (Settings.Current.checkChapters ? "\n\n" + Say("Unwritten.CheckCosts") : ""));
             if (Button(write, writeLabel, noChapter == null)) master.WriteChapter();
 
             var save = new Rect(write.x - 10 - saveWidth, body.y, saveWidth, 28);

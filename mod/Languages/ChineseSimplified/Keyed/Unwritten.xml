@@ -501,6 +501,8 @@
   <Unwritten.State.Away>AI不在</Unwritten.State.Away>
   <!-- EN: The AI is waiting -->
   <Unwritten.State.Waiting>AI正在等待</Unwritten.State.Waiting>
+  <!-- EN: The AI is not telling this story -->
+  <Unwritten.State.NotTelling>这个故事不是由AI讲述的</Unwritten.State.NotTelling>
   <!-- The line below it. {0} = the backup storyteller -->
   <!-- EN: {0}, your backup storyteller, runs the story. Turn the AI on in the settings. -->
   <Unwritten.TurnAiOn>故事由备用叙事者{0}主导。可在设置中开启AI。</Unwritten.TurnAiOn>
