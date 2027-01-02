@@ -1027,11 +1027,11 @@ public partial class SelfTest(Game game) : GameComponent
             Master.PlanNow();
             if (scanning) for (int i = 0; i < 600 && !Master.Thinking; i++) yield return Ticks(1);
             else yield return WaitForTalk();
-            bool started = Master.Thinking && Talk(Master) == null == scanning;
+            bool underWay = Master.Thinking && Talk(Master) == null == scanning;
             Set.askFirst = true;
             if (scanning) yield return Ticks(900);
             yield return WhileThinking(untilAsked: true);
-            Check(started && Master.AwaitsClick && Asked == had + (scanning ? 0 : 1), $"if the player wants to be asked only once a plan is {(scanning ? "in preparation" : "running")}, it waits for a click: {Asked - had}");
+            Check(underWay && Master.AwaitsClick && Asked == had + (scanning ? 0 : 1), $"if the player wants to be asked only once a plan is {(scanning ? "in preparation" : "running")}, it waits for a click: {Asked - had}");
         }
         SetField("giveUpTick", Talk(Master), NowTick - 1);
         yield return Frames(5);
