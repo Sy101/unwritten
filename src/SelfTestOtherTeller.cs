@@ -40,8 +40,7 @@ public partial class SelfTest
 
         foreach (var window in Find.WindowStack.Windows.OfType<Dialog_GiveName>().ToList()) window.Close(false);
         Find.Storyteller.def = null;
-        yield return Frames(5);
-        Check(Shows("button Choose storyteller") && Shows("button Write a chapter") && Dialog_Welcome.NotPlayedByAi.StartsWith("Your storyteller is not"), "the tab also works when the mod of the storyteller is gone");
+        Check(ChapterWriter.WhyNot(Master).StartsWith("Your storyteller is not"), "it also has words for a storyteller whose mod is gone"); // No frame may pass: the game's own alerts break then.
         Tell("Cassandra");
         yield return Click("button Choose storyteller");
         Check(Find.WindowStack.IsOpen<Page_SelectStorytellerInGame>(), "one click leads to the game's storyteller screen");
