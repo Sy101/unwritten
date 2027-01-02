@@ -40,7 +40,10 @@ public partial class SelfTest
         yield return Frames(5);
         yield return Click("button Set it up");
         Check(Set is { service: "local", Untouched: false } && visited.Count == 0, "a model on the own computer is one click");
-        yield return Shot("setup-own-computer", 5);
+        yield return ShotFits("setup-own-computer", "without a program the page names a model, and fits");
+        yield return Click("button Open our guide");
+        Check(visited is [Service.LocalGuide], "and opens our guide: " + Commas(visited));
+        visited.Clear();
 
         NewPlayer();
         (Set.service, Set.model) = ("openrouter", "~openai/gpt-sol-latest"); // As in settings from before the player had to choose.
